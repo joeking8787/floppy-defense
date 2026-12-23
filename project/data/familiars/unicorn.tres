@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/unicorn.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spark.svg" id="sparkle"]
+
+[resource]
+script = ExtResource("script")
+id = &"unicorn"
+display_name = "Princess Joy's Unicorn"
+rarity = 3
+power = 150
+attack_interval = 2.0
+target_count = 1
+reach_spaces = 0
+sprite_texture = ExtResource("sprite")
+sprite_size = Vector2(114, 108)
+sparkle_texture = ExtResource("sparkle")
+sparkle_size = 46.0
+sparkle_colors = Array[Color]([Color(1.0, 0.9529, 0.7686, 1), Color(0.9686, 0.7373, 0.8314, 1), Color(0.7765, 0.698, 0.9412, 1)])

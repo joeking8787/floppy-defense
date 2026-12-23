@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mariposa.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mariposa-sparkle.png" id="sparkle"]
+
+[resource]
+script = ExtResource("script")
+id = &"mariposa"
+display_name = "Mariposa"
+rarity = 1
+power = 8
+attack_interval = 1.0
+target_count = 2
+reach_spaces = 2
+sprite_texture = ExtResource("sprite")
+sprite_size = Vector2(98, 100)
+sparkle_texture = ExtResource("sparkle")
+sparkle_size = 46.0
+sparkle_colors = Array[Color]([Color(1.0, 0.6235, 0.7529, 1), Color(1.0, 0.8784, 0.5412, 1), Color(0.6235, 0.8902, 0.7059, 1), Color(0.6235, 0.8039, 0.9608, 1), Color(0.7961, 0.6902, 0.949, 1)])

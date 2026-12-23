@@ -21,6 +21,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - uses: actions/cache@v5
+        with:
+          path: ~/godot
+          key: godot-${{ hashFiles('tools/install_godot.sh') }}
+      - run: tools/install_godot.sh ~/godot
+      - run: echo ~/godot >> "$GITHUB_PATH"
+      - run: godot --headless --path project --import
+      - run: godot --headless --path project --script res://tools/check_project.gd
+      - run: godot --headless --path project res://tests/tests.tscn
+      # Beside the live game, at /floppy-defense/familiars/, until it replaces it.
+      - run: python3 tools/build_web.py dist/familiars
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

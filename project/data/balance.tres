@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BalanceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/balance_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+spawn_interval_start = 3.0
+sparkle_flight_sec = 0.28
+max_step_sec = 0.1
+autosave_sec = 10.0
+starter_tray = Array[StringName]([&"twinkle", &"twinkle", &"twinkle", &"mariposa", &"grizzla", &"unicorn"])
+arrival_order = Array[StringName]([&"glimmerbug", &"glimmerbug", &"puffpaw", &"glimmerbug", &"glimmerbug", &"shellsnail"])

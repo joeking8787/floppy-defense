@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/burst.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spark.svg" id="2"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, -1.0, 0, 1, Vector2(1, 0), -1.0, 0.0, 1, 0]
+point_count = 2
+
+[node name="Burst" type="CPUParticles2D"]
+z_index = 20
+emitting = false
+one_shot = true
+explosiveness = 1.0
+lifetime = 0.8
+lifetime_randomness = 0.5
+texture = ExtResource("2")
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 210.0
+angle_max = 180.0
+scale_amount_min = 0.42
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("shrink")
+script = ExtResource("1")

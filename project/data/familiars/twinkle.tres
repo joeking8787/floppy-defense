@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/twinkle.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/twinkle-sparkle.png" id="sparkle"]
+
+[resource]
+script = ExtResource("script")
+id = &"twinkle"
+display_name = "Twinkle"
+rarity = 0
+power = 10
+attack_interval = 1.0
+target_count = 1
+reach_spaces = 3
+sprite_texture = ExtResource("sprite")
+sprite_size = Vector2(92, 92)
+sparkle_texture = ExtResource("sparkle")
+sparkle_size = 46.0
+sparkle_colors = Array[Color]([Color(1.0, 0.8863, 0.4784, 1), Color(1.0, 1.0, 1.0, 1)])

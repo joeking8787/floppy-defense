@@ -27,6 +27,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  // The Godot version lives in this folder and has its own service worker.
+  if (request.url.startsWith(`${self.registration.scope}familiars/`)) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const saved = await cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true });
