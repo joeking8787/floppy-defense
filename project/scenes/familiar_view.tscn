@@ -18,3 +18,29 @@ texture = ExtResource("2")
 scale = Vector2(4, 4)
 hframes = 4
 script = ExtResource("3")
+
+[node name="Egg" type="Sprite2D" parent="Body"]
+scale = Vector2(4, 4)
+hframes = 4
+script = ExtResource("3")
+loop = Array[int]([0, 1, 2, 3])
+blinks = false
+
+[node name="HatchBar" type="Node2D" parent="."]
+position = Vector2(0, 68)
+
+[node name="Edge" type="ColorRect" parent="HatchBar"]
+offset_left = -40.0
+offset_top = -8.0
+offset_right = 40.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.227, 0.141, 0.22, 1)
+
+[node name="Fill" type="ColorRect" parent="HatchBar"]
+offset_left = -36.0
+offset_top = -4.0
+offset_right = 36.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(1, 0.89, 0.48, 1)

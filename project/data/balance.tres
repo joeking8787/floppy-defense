@@ -1,12 +1,36 @@
-[gd_resource type="Resource" script_class="BalanceData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BalanceData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/balance_data.gd" id="script"]
 
 [resource]
 script = ExtResource("script")
-spawn_interval_start = 3.0
+starting_stardust = 100
+first_friend = &"glimmerbug"
+first_hatch_sec = 10.0
+wave_rest_sec = 20.0
+wave_size_start = 4
+wave_size_step = 1
+wave_size_max = 12
+wave_blight_growth = 0.07
+spawn_interval_start = 3.5
+spawn_interval_step = 0.1
+spawn_interval_min = 1.5
+safe_wave_bonus = 15
+big_chance = 0.17
+big_multiplier = 1.5
+shimmer_chance = 0.067
+shimmer_multiplier = 4.0
+bubble_sec = 20.0
+bubble_gift_sec = 5.0
+goodbye_gift_sec = 30.0
+starting_nests = 3
+nest_prices = Array[int]([200, 600, 1500, 4000, 10000])
+hedge_price = 10
+first_restock_sec = 120.0
+restock_interval_sec = 180.0
+offline_rate_mult = 0.25
+offline_cap_sec = 7200.0
+offline_min_sec = 60.0
 sparkle_flight_sec = 0.28
 max_step_sec = 0.1
 autosave_sec = 10.0
-starter_tray = Array[StringName]([&"twinkle", &"twinkle", &"twinkle", &"mariposa", &"grizzla", &"unicorn"])
-arrival_order = Array[StringName]([&"glimmerbug", &"glimmerbug", &"puffpaw", &"glimmerbug", &"glimmerbug", &"shellsnail"])

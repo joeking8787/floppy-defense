@@ -8,7 +8,9 @@
 script = ExtResource("script")
 id = &"puffpaw"
 display_name = "Blighted Puffpaw"
-base_blight = 150
-sec_per_space = 4.0
+base_blight = 80
+sec_per_space = 2.0
+first_wave = 3
+stardust_per_sec = 4
 sprite_texture = ExtResource("sprite")
 blighted_texture = ExtResource("blighted")

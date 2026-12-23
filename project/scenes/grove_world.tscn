@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/grove_world.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/views/trail_view.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/views/spots_view.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/views/sounds.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grove.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portal.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portal-glow.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/house.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sydney.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sign.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lantern.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/sprites/arrow.png" id="17"]
+[ext_resource type="AudioStream" path="res://assets/audio/place.wav" id="20"]
+[ext_resource type="AudioStream" path="res://assets/audio/sparkle.wav" id="21"]
+[ext_resource type="AudioStream" path="res://assets/audio/cleanse.wav" id="22"]
+[ext_resource type="AudioStream" path="res://assets/audio/welcome.wav" id="23"]
+[ext_resource type="AudioStream" path="res://assets/audio/scoop.wav" id="24"]
+[ext_resource type="AudioStream" path="res://assets/audio/dim.wav" id="25"]
+
+[node name="GroveWorld" type="Node2D"]
+script = ExtResource("1")
+
+[node name="World" type="Node2D" parent="."]
+scale = Vector2(0.75, 0.75)
+
+[node name="Ground" type="Sprite2D" parent="World"]
+position = Vector2(-412, -92)
+scale = Vector2(4, 4)
+texture = ExtResource("10")
+centered = false
+
+[node name="PortalGlow" type="Sprite2D" parent="World"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(1444, 336)
+scale = Vector2(4, 4)
+texture = ExtResource("12")
+
+[node name="Portal" type="Sprite2D" parent="World"]
+position = Vector2(1444, 336)
+scale = Vector2(4, 4)
+texture = ExtResource("11")
+hframes = 6
+script = ExtResource("4")
+loop = Array[int]([0, 1, 2, 3, 4, 5])
+step_sec = 0.16
+blinks = false
+
+[node name="Trail" type="Node2D" parent="World"]
+script = ExtResource("2")
+
+[node name="Spots" type="Node2D" parent="World"]
+script = ExtResource("3")
+
+[node name="Things" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="House" type="Sprite2D" parent="World/Things"]
+position = Vector2(1444, 688)
+scale = Vector2(4, 4)
+texture = ExtResource("13")
+
+[node name="Sydney" type="Sprite2D" parent="World/Things"]
+position = Vector2(1420, 856)
+scale = Vector2(4, 4)
+texture = ExtResource("14")
+hframes = 4
+script = ExtResource("4")
+
+[node name="Sign" type="Sprite2D" parent="World/Things"]
+position = Vector2(120, 968)
+scale = Vector2(4, 4)
+texture = ExtResource("15")
+
+[node name="Lantern" type="Sprite2D" parent="World/Things"]
+position = Vector2(272, 552)
+scale = Vector2(4, 4)
+texture = ExtResource("16")
+hframes = 2
+
+[node name="Effects" type="Node2D" parent="World"]
+z_index = 5
+
+[node name="Arrow" type="Sprite2D" parent="World"]
+visible = false
+z_index = 40
+scale = Vector2(4, 4)
+texture = ExtResource("17")
+
+[node name="Hud" type="Node2D" parent="."]
+z_index = 30
+script = ExtResource("5")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Place" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("20")
+
+[node name="Sparkle" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("21")
+volume_db = -8.0
+max_polyphony = 4
+
+[node name="Cleanse" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("22")
+volume_db = -3.0
+max_polyphony = 3
+
+[node name="Welcome" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("23")
+volume_db = -5.0
+max_polyphony = 3
+
+[node name="Scoop" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("24")
+volume_db = -5.0
+max_polyphony = 3
+
+[node name="Dim" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("25")
+volume_db = -6.0

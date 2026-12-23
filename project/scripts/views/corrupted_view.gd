@@ -2,14 +2,17 @@ class_name CorruptedView
 extends Node2D
 ## A corrupted Familiar on screen. Its healthy picture waits underneath the blighted one.
 
-signal reached_home
+signal healed
 
 const SCENE := preload("res://scenes/corrupted_view.tscn")
 const COLD := Color("a8dcff")
 const CLEANSE_COLORS: Array[Color] = [Color("fff2a8"), Color.WHITE, Color("a8f57e")]
 const BLIGHT_BAR_WIDTH := 60.0
+const HEAL_SEC := 0.6
+## Big friends are drawn at the size of 4 screen pixels for each of theirs, instead of 3.
+const BIG := Vector2.ONE * 4 / 3
 
-var target: Defense.Corrupted
+var target: Field.Walker
 
 var _phase := randf() * 100
 var _squash: Tween
@@ -25,20 +28,22 @@ var _fade_in: Tween
 @onready var _wash: Sprite2D = $Wash
 
 
-static func make(for_target: Defense.Corrupted) -> CorruptedView:
+static func make(for_target: Field.Walker) -> CorruptedView:
 	var view: CorruptedView = SCENE.instantiate()
 	view.target = for_target
 	return view
 
 
 func _ready() -> void:
-	var data := target.data
+	var data := target.friend.kind
 	_bright.texture = data.sprite_texture
 	_bright.modulate.a = 0
 	_dim.texture = data.blighted_texture
+	if target.friend.big:
+		scale = BIG
+	$Shimmer.emitting = target.friend.shimmer
 	_ring.hide()
 	_wash.hide()
-	z_index = target.row
 	modulate.a = 0
 	_fade_in = create_tween()
 	_fade_in.tween_property(self, "modulate:a", 1.0, 0.5)
@@ -64,22 +69,20 @@ func squash() -> void:
 	_squash.tween_property(_creature, "scale", Vector2.ONE, 0.07)
 
 
-## Slipped past: it fades out and will come through the portal another time.
+## It got through: it fades out and will come through the portal another time.
 func fade_away() -> void:
 	_fade_in.kill()
-	var tween := create_tween().set_parallel()
+	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.5)
-	tween.tween_property(self, "position:x", position.x - 46, 0.5)
-	tween.chain().tween_callback(queue_free)
+	tween.tween_callback(queue_free)
 
 
-## Moss-glow drains the Blight, the light comes back, then it flies home.
-func cleanse(home: Vector2) -> void:
+## Moss-glow drains the Blight and the light comes back. The bubble takes over from here.
+func cleanse() -> void:
 	set_process(false)
 	_fade_in.kill()
 	if _squash:
 		_squash.kill()
-	z_index = 10
 	modulate.a = 1
 	_smoke.emitting = false
 	_bar.hide()
@@ -98,22 +101,11 @@ func cleanse(home: Vector2) -> void:
 	glow.tween_property(_ring, "scale", ring_scale, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	glow.tween_property(_wash, "modulate:a", 0.6, 0.32)
 	glow.tween_property(_wash, "modulate:a", 0.0, 0.32).set_delay(0.32)
-	glow.tween_property(_bright, "modulate:a", 1.0, 0.3).set_delay(0.26)
-	glow.tween_property(_dim, "modulate:a", 0.0, 0.38).set_delay(0.36)
-	glow.tween_callback(func() -> void: add_child(Burst.make(Vector2.ZERO, CLEANSE_COLORS, 16))).set_delay(0.68)
-	glow.tween_property(_ring, "modulate:a", 0.0, 0.5).set_delay(0.68)
-	glow.tween_property(_ring, "scale", ring_scale * 1.25, 0.5).set_delay(0.68)
-	glow.tween_property(_creature, "scale", Vector2.ONE * 1.18, 0.17).set_delay(0.68)
-	glow.tween_property(_creature, "scale", Vector2.ONE, 0.17).set_delay(0.85)
-
-	var start := position
-	var arc := Vector2((start.x + home.x) / 2, minf(start.y, home.y) - 150)
-	var fly := func(t: float) -> void:
-		position = start.lerp(arc, t).lerp(arc.lerp(home, t), t)
-	var flight := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	flight.tween_method(fly, 0.0, 1.0, 0.7 + absf(start.x - home.x) * 0.0007).set_delay(1.08)
-	flight.tween_callback(
-		func() -> void:
-			reached_home.emit()
-			queue_free()
-	)
+	glow.tween_property(_bright, "modulate:a", 1.0, 0.3).set_delay(0.2)
+	glow.tween_property(_dim, "modulate:a", 0.0, 0.3).set_delay(0.3)
+	glow.tween_callback(healed.emit).set_delay(HEAL_SEC)
+	glow.tween_callback(_creature.hide).set_delay(HEAL_SEC)
+	glow.tween_callback(func() -> void: add_child(Burst.make(Vector2.ZERO, CLEANSE_COLORS, 16))).set_delay(HEAL_SEC)
+	glow.tween_property(_ring, "modulate:a", 0.0, 0.5).set_delay(HEAL_SEC)
+	glow.tween_property(_ring, "scale", ring_scale * 1.25, 0.5).set_delay(HEAL_SEC)
+	glow.tween_callback(queue_free).set_delay(HEAL_SEC + 0.9)

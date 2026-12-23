@@ -8,7 +8,9 @@
 script = ExtResource("script")
 id = &"shellsnail"
 display_name = "Blighted Shellsnail"
-base_blight = 500
-sec_per_space = 6.0
+base_blight = 200
+sec_per_space = 3.0
+first_wave = 6
+stardust_per_sec = 12
 sprite_texture = ExtResource("sprite")
 blighted_texture = ExtResource("blighted")

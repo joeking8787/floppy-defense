@@ -1,6 +1,6 @@
 class_name Sounds
 extends Node
-## Plays the paths' sound effects.
+## Plays the grove's sound effects.
 
 ## Steps of a pentatonic scale, so sparkles landing together always sound sweet.
 const SPARKLE_NOTES: Array[float] = [1.0, 1.125, 1.25, 1.5, 1.6875]
@@ -13,6 +13,8 @@ var _last_sparkle := 0
 @onready var _sparkle: AudioStreamPlayer = $Sparkle
 @onready var _cleanse: AudioStreamPlayer = $Cleanse
 @onready var _welcome: AudioStreamPlayer = $Welcome
+@onready var _scoop: AudioStreamPlayer = $Scoop
+@onready var _dim: AudioStreamPlayer = $Dim
 
 
 func place() -> void:
@@ -34,3 +36,11 @@ func cleanse() -> void:
 
 func welcome() -> void:
 	_welcome.play()
+
+
+func scoop() -> void:
+	_scoop.play()
+
+
+func dim() -> void:
+	_dim.play()

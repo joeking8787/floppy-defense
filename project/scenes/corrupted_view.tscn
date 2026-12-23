@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cleanse-ring.png" id="4"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/star.png" id="7"]
+
+[sub_resource type="CanvasItemMaterial" id="twinkling"]
+particles_animation = true
+particles_anim_h_frames = 3
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
 [sub_resource type="Gradient" id="fade"]
 colors = PackedColorArray(1, 1, 1, 0.6, 1, 1, 1, 0)
 
@@ -90,6 +98,21 @@ offset_right = 30.0
 offset_bottom = 2.0
 mouse_filter = 2
 color = Color(0.784, 0.608, 1, 1)
+
+[node name="Shimmer" type="CPUParticles2D" parent="."]
+emitting = false
+material = SubResource("twinkling")
+amount = 8
+lifetime = 0.9
+texture = ExtResource("7")
+emission_shape = 1
+emission_sphere_radius = 58.0
+gravity = Vector2(0, 0)
+scale_amount_min = 4.0
+scale_amount_max = 4.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+color = Color(1, 0.886, 0.478, 1)
 
 [node name="Wash" type="Sprite2D" parent="."]
 self_modulate = Color(0.659, 0.961, 0.494, 1)
