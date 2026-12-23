@@ -8,11 +8,12 @@
 script = ExtResource("script")
 id = &"unicorn"
 display_name = "Princess Joy's Unicorn"
-rarity = 3
+unlock_cost = 3500
+about = "Reaches the whole path!"
 power = 150
 attack_interval = 2.0
 target_count = 1
-reach_spaces = 0
+reach = 0.0
 sprite_texture = ExtResource("sprite")
 sparkle_texture = ExtResource("sparkle")
 sparkle_colors = Array[Color]([Color(1.0, 0.9529, 0.7686, 1), Color(0.9686, 0.7373, 0.8314, 1), Color(0.7765, 0.698, 0.9412, 1)])

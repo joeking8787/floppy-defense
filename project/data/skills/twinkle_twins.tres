@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skill-twins.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"twinkle_twins"
+display_name = "Twinkle Twins"
+about = "A second star helper"
+cost = 1200
+icon = ExtResource("icon")
+icon_frames = 1

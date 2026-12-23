@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools/pixel_art"))
 
 import characters  # noqa: E402
+import dinosaurs  # noqa: E402
+import grove  # noqa: E402
 import world  # noqa: E402
 from canvas import Canvas  # noqa: E402
 
@@ -30,7 +32,7 @@ def icon():
 
 def main():
     sprites = ROOT / "project/assets/sprites"
-    for name, canvas in (characters.sheets() | world.sheets()).items():
+    for name, canvas in (characters.sheets() | dinosaurs.sheets() | world.sheets() | grove.sheets()).items():
         canvas.image(READY_SIZED.get(name, 1)).save(sprites / f"{name}.png")
     square = icon()
     icons = ROOT / "web_template/icons"

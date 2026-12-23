@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 3
 
 var path := "user://save.json"
 
@@ -11,15 +11,14 @@ var _on_visibility: JavaScriptObject
 
 func _ready() -> void:
 	load_game()
-	EventBus.familiar_placed.connect(save_game)
-	EventBus.friend_welcomed.connect(func(_kind: StringName) -> void: save_game())
+	EventBus.progress_made.connect(save_game)
 	var timer := Timer.new()
 	timer.wait_time = Catalog.balance.autosave_sec
 	timer.timeout.connect(save_game)
 	add_child(timer)
 	timer.start()
 	if OS.has_feature("web"):
-		_on_visibility = JavaScriptBridge.create_callback(func(_args: Array) -> void: save_game())
+		_on_visibility = JavaScriptBridge.create_callback(func(_args: Array) -> void: _page_shown_or_hidden())
 		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _on_visibility)
 
 
@@ -54,14 +53,36 @@ func load_game() -> bool:
 
 
 func is_usable(saved: Variant) -> bool:
-	return (
-		saved is Dictionary
-		and saved.get("save_version") is float
-		and saved.get("welcomed", 0.0) is float
-		and saved.get("familiars") is Array
-	)
+	if saved is not Dictionary or saved.get("save_version") is not float:
+		return false
+	for part: String in ["lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars"]:
+		if saved.get(part, []) is not Array:
+			return false
+	for part: String in ["names", "defeated"]:
+		if saved.get(part, {}) is not Dictionary:
+			return false
+	for part: String in ["welcomed", "stardust", "wave", "lesson", "best_wave", "open_stones"]:
+		if saved.get(part, 0.0) is not float:
+			return false
+	# Each version's own list has to be there, so half a save isn't mistaken for an empty one.
+	return saved.has("lumari" if saved["save_version"] >= 3 else "familiars")
 
 
 ## Brings an older save up to date, one version at a time.
 func migrate(saved: Dictionary) -> Dictionary:
+	if saved["save_version"] < 3:
+		# The lane game (1), and a grove that was never published (2). Their Familiars were a free test set for
+		# paths that are gone, so she starts afresh, with a little Stardust for every friend she rescued.
+		var rescued := int(saved.get("welcomed", 0.0))
+		GameState.start_new_game()
+		var fresh: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save()))
+		fresh["stardust"] = float(mini(rescued, GameState.MOST_THANKS))
+		fresh["save_version"] = 3.0
+		saved = fresh
 	return saved
+
+
+## The iPad may close the game behind other apps without a word, so it saves as soon as it is hidden.
+func _page_shown_or_hidden() -> void:
+	if JavaScriptBridge.eval("document.visibilityState", true) == "hidden":
+		save_game()

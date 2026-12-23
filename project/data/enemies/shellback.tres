@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shellback.png" id="sprite"]
+
+[resource]
+script = ExtResource("script")
+id = &"shellback"
+display_name = "Shellback"
+base_blight = 400
+tiles_per_sec = 0.5
+stardust_dropped = 60
+lights_dimmed = 4
+first_wave = 3
+pack_gap_sec = 6.5
+likelihood = 1.5
+sprite_texture = ExtResource("sprite")

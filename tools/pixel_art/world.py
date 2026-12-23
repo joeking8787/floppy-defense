@@ -1,4 +1,4 @@
-"""The forest, the paths, the portal, effects and panels."""
+"""The forest, the portal, effects and panels."""
 
 import math
 import random
@@ -8,8 +8,6 @@ import numpy as np
 from canvas import Canvas, grow, rgb, strip
 
 GRASS = ["7fb85a", "6aa64f", "578f49", "467a44"]
-MOSS = ["c3e86f", "9ed457", "7bbd4b", "5b9c46"]
-SOIL = ["a9764a", "85573d", "633f35"]
 STONE = ["e4dfe6", "bdb6c6", "938ba4", "6b6382"]
 BARK = ["b07a50", "8a5a42", "66403a", "482d33"]
 LEAVES = ["8fce5c", "5fa84c", "3d8248", "295f45", "1d4640"]
@@ -20,36 +18,6 @@ PORTAL = ["fbf6ff", "d9b8ff", "a673ea", "7446c0", "4f2d93", "351d6b"]
 INK = "3a2438"
 WHITE = "ffffff"
 FOREST_INK = "1b3436"
-
-
-def moss(kind="plain"):
-    """One space on a path: a mossy slab 32 pixels wide, two farm tiles across."""
-    c = Canvas(34, 36)
-    tones = ["f2ffa0", "d6f77a", "b4e65c", "7fbf4c"] if kind == "glow" else MOSS
-    corner = lambda y0, y1: c.shape((4, y0), (30, y0), (32, y0 + 2), (33, y0 + 4), (33, y1 - 4), (32, y1 - 2), (30, y1), (4, y1), (2, y1 - 2), (1, y1 - 4), (1, y0 + 4), (2, y0 + 2))
-    c.fill(corner(3, 35), SOIL[1])
-    c.fill(corner(3, 35) & ~corner(3, 34), SOIL[2])
-    for x in (5, 11, 19, 26):
-        c.line([(x, 32), (x + 2, 32)], SOIL[0])
-    top = corner(1, 31)
-    c.fill(top, tones[1])
-    # Light catches the top edge, and grass hangs over the front
-    c.fill(top & ~np.roll(top, 1, 0), tones[0])
-    c.fill(top & ~np.roll(top, -1, 0), tones[2])
-    rng = random.Random(5)
-    for x in range(3, 31):
-        drop = rng.choice([0, 0, 1, 2])
-        c.line([(x, 30), (x, 30 + drop)], tones[2] if drop < 2 else tones[3])
-    for _ in range(13):
-        x, y = rng.randint(4, 27), rng.randint(4, 26)
-        c.art(x, y, rng.choice([["a a", " a "], [" a", "a "], ["aa"]]), {"a": tones[2]})
-    for _ in range(7):
-        c.dot(rng.randint(4, 29), rng.randint(4, 27), tones[0])
-    if kind == "flowers":
-        for x, y, petal in ((6, 6, "ff9cc4"), (24, 23, WHITE), (26, 7, "ffe27a")):
-            c.art(x, y, [" p ", "pyp", " p "], {"p": petal, "y": "f7b02f" if petal != "ffe27a" else "ffffff"})
-    c.outline("3f6b3c" if kind != "glow" else "fff7b0")
-    return c
 
 
 def portal_frame(turn):
@@ -218,16 +186,15 @@ def soft_disc(size, color, squash=1.0):
     return c
 
 
-def ring():
-    """Moss-glow: a wreath of little leaves and light."""
+def word_ring():
+    """The Word of TRUTH: a ring of golden light."""
     c = Canvas(50, 50)
-    for i in range(18):
-        a = i / 18 * math.tau
+    for i in range(24):
+        a = i / 24 * math.tau
+        long = 4.4 if i % 2 else 2.6
         x, y = 25 + math.cos(a) * 19, 25 + math.sin(a) * 19
-        c.shade(c.oval(x, y, 3.6, 2, math.degrees(a) + 60), ["eaff9a", "a8f07a", "5cc05a"])
-        if i % 3 == 0:
-            c.art(round(x) - 1, round(y) - 1, [" w ", "wyw", " w "], {"w": WHITE, "y": "ffe27a"})
-    c.outline("2f8a55")
+        c.shade(c.oval(x, y, long, 1.8, math.degrees(a)), ["fffdf0", "ffe27a", "f5b63a"])
+    c.outline("c47a22")
     return c
 
 
@@ -236,16 +203,6 @@ def star_shrinking():
     for rows in (["  a  ", " aaa ", "aaaaa", " aaa ", "  a  "], ["     ", "  a  ", " aaa ", "  a  ", "     "], ["     ", "     ", "  a  ", "     ", "     "]):
         c = Canvas(5, 5)
         c.art(0, 0, rows, {"a": WHITE})
-        frames.append(c)
-    return strip(frames)
-
-
-def smoke():
-    frames = []
-    for radius in (3.6, 4.6, 3.4, 1.8):
-        c = Canvas(12, 12)
-        c.fill(c.oval(6, 6, radius, radius * 0.9) | c.oval(6 + radius * 0.5, 6.8, radius * 0.6, radius * 0.6), "c9bfd8")
-        c.fill(c.oval(5.4, 5.2, radius * 0.6, radius * 0.5), WHITE)
         frames.append(c)
     return strip(frames)
 
@@ -296,13 +253,9 @@ def sheets():
     wood = ["d99a5b", "b87444", "874d38"]
     return {
         "background": forest(),
-        "moss": moss(),
-        "moss-flowers": moss("flowers"),
-        "moss-glowing": moss("glow"),
         "portal": portal(),
-        "cleanse-ring": ring(),
+        "word-ring": word_ring(),
         "star": star_shrinking(),
-        "smoke": smoke(),
         "glow": soft_disc(32, WHITE),
         "shadow": soft_disc(24, WHITE, 0.36),
         "aura": soft_disc(30, WHITE, 0.45),

@@ -33,244 +33,525 @@ func same(actual: Variant, expected: Variant) -> void:
 		print_stack()
 
 
-## Paths with nobody arriving on their own, unless `arrivals` says so.
-func make(tray: Array[StringName] = [&"twinkle"], arrivals: Array[StringName] = []) -> Defense:
-	var balance := Catalog.balance.duplicate() as BalanceData
-	balance.arrival_order = arrivals
-	var defense := Defense.new(balance)
-	for kind in tray:
-		defense.add_to_tray(Catalog.familiar(kind))
-	defense.arrived.connect(func(target: Defense.Corrupted) -> void: _events.append("arrived " + target.data.id))
-	defense.sparkle_sent.connect(func(_f: Defense.Placed, _t: Defense.Corrupted) -> void: _events.append("sent"))
-	defense.sparkle_landed.connect(func(_t: Defense.Corrupted) -> void: _events.append("landed"))
-	defense.cleansed.connect(func(_t: Defense.Corrupted) -> void: _events.append("cleansed"))
-	defense.returned.connect(func(_t: Defense.Corrupted) -> void: _events.append("returned"))
-	return defense
+## A wave where nobody comes until a test sends them. Floppy waits far from the path.
+func make_battle(wave := 1) -> Battle:
+	var battle := Battle.new(Catalog.balance, Nook.new(Catalog.balance))
+	battle.wave = wave
+	battle.random.seed = 7
+	battle.start_wave()
+	battle._arrivals.clear()
+	battle.hero.position = Vector2(9.5, 6)
+	battle.defeated.connect(func(_d: Battle.Dinosaur) -> void: _events.append("defeated"))
+	battle.reached_lantern.connect(func(_d: Battle.Dinosaur) -> void: _events.append("reached"))
+	battle.egg_popped.connect(func() -> void: _events.append("egg"))
+	battle.bumped.connect(func() -> void: _events.append("bumped"))
+	battle.wave_ended.connect(
+		func(tally: Battle.Tally) -> void: _events.append("wave %d %s" % [tally.wave, "lasted" if tally.lasted else "over"])
+	)
+	return battle
 
 
-func arrive(defense: Defense, kind: StringName, row := 0, x := float(Defense.COLS)) -> Defense.Corrupted:
-	var target := defense.arrive(Catalog.enemy(kind), row)
-	target.x = x
-	return target
+func guard(battle: Battle, kind: StringName, stone := 0, rarity := Lumari.Rarity.COMMON) -> Lumari:
+	var one := Lumari.new(Catalog.familiar(kind), rarity)
+	battle.nook.lumari.append(one)
+	battle.nook.open_stones = maxi(battle.nook.open_stones, stone + 1)
+	battle.nook.place(one, stone)
+	return one
 
 
-func place(defense: Defense, col: int, row: int) -> bool:
-	return defense.place(defense.tray[0], Vector2i(col, row))
+## Sends one in that stands still at a tile of the path.
+func stand(battle: Battle, kind: StringName, tile: Vector2i) -> Battle.Dinosaur:
+	var dinosaur := battle.arrive(Catalog.enemy(kind))
+	dinosaur.along = Battle.PATH.find(tile)
+	dinosaur.speed = 0
+	return dinosaur
 
 
-func run(defense: Defense, seconds: float) -> void:
+func run(battle: Battle, seconds: float) -> void:
 	for i in roundi(seconds / STEP):
-		defense.step(STEP)
+		battle.step(STEP)
+
+
+# Data
 
 
 func test_every_data_file_is_complete() -> void:
-	same(Catalog.familiar_ids().size(), 4)
-	same(Catalog.enemy_ids().size(), 3)
-	for id: StringName in Catalog.familiar_ids():
-		same(Catalog.familiar(id).sprite_texture != null and Catalog.familiar(id).sparkle_texture != null, true)
-	for id: StringName in Catalog.enemy_ids():
-		same(Catalog.enemy(id).sprite_texture != null and Catalog.enemy(id).blighted_texture != null, true)
-	for id in Catalog.balance.starter_tray:
-		same(Catalog.familiar(id) != null, true)
-	for id in Catalog.balance.arrival_order:
-		same(Catalog.enemy(id) != null, true)
-
-
-func test_pictures_have_4_frames_and_blighted_ones_line_up() -> void:
-	for id: StringName in Catalog.familiar_ids():
-		same(Catalog.familiar(id).sprite_texture.get_width() % 4, 0)
-	for id: StringName in Catalog.enemy_ids():
-		var data := Catalog.enemy(id)
+	same(Catalog.familiars().size(), 4)
+	same(Catalog.enemies().size(), 5)
+	same(Catalog.skills().size(), 3)
+	for data in Catalog.familiars():
+		same(data.sprite_texture != null and data.sparkle_texture != null and not data.about.is_empty(), true)
 		same(data.sprite_texture.get_width() % 4, 0)
-		same(data.blighted_texture.get_size(), data.sprite_texture.get_size())
+	for data in Catalog.enemies():
+		same(data.sprite_texture != null, true)
+		same(data.sprite_texture.get_width() % 4, 0)
+	for data in Catalog.skills():
+		same(data.icon != null, true)
+	same(Catalog.boss().id, &"ember")
+	for odds: Vector4 in Catalog.balance.egg_luck + ([Catalog.balance.first_egg_luck, Catalog.balance.boss_egg_luck] as Array[Vector4]):
+		same(odds.x + odds.y + odds.z + odds.w, 1.0)
 
 
-func test_placing_moves_a_familiar_from_the_tray() -> void:
-	var defense := make()
-	same(place(defense, 2, 1), true)
-	same(defense.tray.size(), 0)
-	same(defense.familiar_at(Vector2i(2, 1)).data.id, &"twinkle")
+func test_the_path_is_joined_up_and_stones_stand_beside_it() -> void:
+	for i in range(1, Battle.PATH.size()):
+		same((Battle.PATH[i] - Battle.PATH[i - 1]).length(), 1.0)
+	for stone in Battle.STONES:
+		same(stone in Battle.PATH, false)
+		same(Battle.PATH.any(func(tile: Vector2i) -> bool: return (tile - stone).length() < 1.5), true)
 
 
-func test_a_taken_space_is_refused_and_the_familiar_stays_in_the_tray() -> void:
-	var defense := make([&"twinkle", &"mariposa"])
-	place(defense, 0, 0)
-	same(place(defense, 0, 0), false)
-	same(defense.tray[0].data.id, &"mariposa")
+# Waves
 
 
-func test_a_space_off_the_paths_is_refused() -> void:
-	var defense := make()
-	same(place(defense, 0, 3), false)
-	same(place(defense, 5, 0), false)
+func test_each_wave_brings_who_it_should() -> void:
+	var battle := Battle.new(Catalog.balance, Nook.new(Catalog.balance))
+	for wave in range(1, 11):
+		battle.wave = wave
+		var counts := {}
+		var last := 0.0
+		for arrival in battle.plan_wave():
+			counts[arrival.kind.id] = counts.get(arrival.kind.id, 0) + 1
+			same(arrival.at >= last, true)
+			last = arrival.at
+			same(arrival.kind.first_wave <= wave, true)
+		same(last < battle.length(), true)
+		same(counts.has(&"stomposaur"), wave >= 2)
+		same(counts.get(&"thornback", 0), 1 if wave >= 3 and wave % 5 else 0)
+		same(counts.get(&"ember", 0), 0 if wave % 5 else 1)
 
 
-func test_moving_a_placed_familiar_frees_its_old_space() -> void:
-	var defense := make()
-	place(defense, 0, 0)
-	same(defense.place(defense.familiars[0], Vector2i(4, 2)), true)
-	same(defense.familiar_at(Vector2i(0, 0)), null)
-	same(defense.familiars.size(), 1)
+func test_a_wave_lasts_a_minute_and_the_boss_wave_two() -> void:
+	var battle := make_battle()
+	run(battle, 59.9)
+	same(battle.running, true)
+	run(battle, 0.2)
+	same(_events, ["egg", "wave 1 lasted"] as Array[String])
+	same(battle.wave, 2)
+	same(battle.nook.stardust, 100)
+	same(make_battle(5).time_left, 120.0)
 
 
-func test_a_glimmerbug_crosses_one_space_in_4_seconds() -> void:
-	var defense := make()
-	var bug := arrive(defense, &"glimmerbug")
-	run(defense, 4)
-	same(bug.x, 4.0)
+func test_later_rounds_are_tougher() -> void:
+	var first := make_battle(1).arrive(Catalog.enemy(&"stomposaur"))
+	var later := make_battle(4).arrive(Catalog.enemy(&"stomposaur"))
+	var next_round := make_battle(6).arrive(Catalog.enemy(&"stomposaur"))
+	same(first.max_blight, 120.0)
+	same(later.max_blight > first.max_blight and later.speed > first.speed, true)
+	same(next_round.max_blight > later.max_blight, true)
+	same(make_battle(5).arrive(Catalog.boss()).max_blight, 4000.0)
 
 
-func test_one_that_slips_past_returns_and_nothing_is_lost() -> void:
-	var defense := make()
-	arrive(defense, &"glimmerbug")
-	run(defense, 20.1)
-	same(_events, ["arrived glimmerbug", "returned"] as Array[String])
-	same(defense.corrupted.size(), 0)
+func test_a_dinosaur_that_gets_through_dims_the_lantern() -> void:
+	var battle := make_battle()
+	battle.arrive(Catalog.enemy(&"stomposaur")).along = Battle.PATH.size() - 1.1
+	run(battle, 1)
+	same(_events, ["reached"] as Array[String])
+	same(battle.lights, 18)
 
 
-func test_arrivals_come_every_3_seconds_in_order() -> void:
-	var defense := make([], [&"glimmerbug", &"puffpaw"])
-	run(defense, 9.1)
-	same(_events, ["arrived glimmerbug", "arrived puffpaw", "arrived glimmerbug"] as Array[String])
+func test_game_over_keeps_what_she_earned_and_starts_the_wave_again() -> void:
+	var battle := make_battle(3)
+	battle.nook.stardust = 500
+	battle.nook.eggs.append(1)
+	var drop := Battle.Drop.new()
+	drop.worth = 15
+	drop.left = 10
+	battle.drops.append(drop)
+	for i in 3:
+		battle.arrive(Catalog.enemy(&"thornback")).along = Battle.PATH.size() - 1.01
+	run(battle, 1)
+	same(_events, ["reached", "reached", "reached", "wave 3 over"] as Array[String])
+	same(battle.wave, 3)
+	same(battle.nook.stardust, 515)
+	same(battle.nook.eggs, [1] as Array[int])
+	battle.start_wave()
+	same(battle.lights, 20)
 
 
-func test_twinkle_cleanses_a_glimmerbug_in_4_sparkles() -> void:
-	var defense := make()
-	place(defense, 2, 0)
-	arrive(defense, &"glimmerbug")
-	run(defense, 6)
-	same(_events.count("landed"), 4)
-	same(_events.count("cleansed"), 1)
-	same(defense.corrupted.size(), 0)
+# Fighting
 
 
-func test_familiars_leave_other_paths_alone() -> void:
-	var defense := make()
-	place(defense, 2, 0)
-	var bug := arrive(defense, &"glimmerbug", 1)
-	run(defense, 6)
-	same(bug.blight, 40.0)
+func test_a_lumari_takes_blight_off_what_is_near_its_stone() -> void:
+	var battle := make_battle()
+	guard(battle, &"twinkle", 0)
+	var near := stand(battle, &"stomposaur", Vector2i(3, 2))
+	var far := stand(battle, &"stomposaur", Vector2i(1, 1))
+	run(battle, 0.5)
+	same(near.blight, 110.0)
+	same(far.blight, 120.0)
 
 
-func test_twinkle_reaches_3_spaces_ahead_and_no_further() -> void:
-	var defense := make()
-	place(defense, 0, 0)
-	var snail := arrive(defense, &"shellsnail", 0, 4.5)
-	defense.step(STEP)
-	same(_events.has("sent"), false)
-	snail.x = 3.9
-	defense.step(STEP)
-	same(_events.has("sent"), true)
+func test_rarity_and_level_make_it_stronger() -> void:
+	var one := Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.LEGENDARY)
+	same(one.power(), 40.0)
+	one.level = 5
+	same(one.power(), 80.0)
+	same(one.cheer(), 0.6)
 
 
-func test_only_the_unicorn_reaches_behind_itself() -> void:
-	for kind: StringName in [&"twinkle", &"unicorn"]:
-		_events.clear()
-		var defense := make([kind])
-		place(defense, 3, 0)
-		arrive(defense, &"shellsnail", 0, 1.5)
-		defense.step(STEP)
-		same(_events.has("sent"), kind == &"unicorn")
+func test_mariposa_splits_and_gives_both_to_one_alone() -> void:
+	var battle := make_battle()
+	guard(battle, &"mariposa", 0)
+	var first := stand(battle, &"stomposaur", Vector2i(3, 2))
+	run(battle, 0.5)
+	same(first.blight, 104.0)
+	var second := stand(battle, &"stomposaur", Vector2i(5, 2))
+	run(battle, 1)
+	same([first.blight, second.blight], [96.0, 112.0])
 
 
-func test_mariposa_shares_her_sparkles_between_the_2_nearest() -> void:
-	var defense := make([&"mariposa"])
-	place(defense, 0, 0)
-	var far := arrive(defense, &"shellsnail", 0, 2.8)
-	var near := arrive(defense, &"shellsnail", 0, 1.5)
-	var middle := arrive(defense, &"shellsnail", 0, 2.0)
-	run(defense, 0.5)
-	same([far.blight, near.blight, middle.blight], [500.0, 492.0, 492.0])
+func test_grizzla_slows() -> void:
+	var battle := make_battle()
+	guard(battle, &"grizzla", 0)
+	var slowed := stand(battle, &"shellback", Vector2i(3, 2))
+	run(battle, 0.5)
+	same(slowed.slow_percent, 0.4)
 
 
-func test_mariposa_gives_both_sparkles_to_one_that_is_alone() -> void:
-	var defense := make([&"mariposa"])
-	place(defense, 0, 0)
-	var snail := arrive(defense, &"shellsnail", 0, 2.0)
-	run(defense, 0.5)
-	same(snail.blight, 484.0)
+func test_the_unicorn_reaches_the_whole_path() -> void:
+	var battle := make_battle()
+	guard(battle, &"unicorn", 2)
+	var far := stand(battle, &"shellback", Vector2i(1, 3))
+	run(battle, 0.5)
+	same(far.blight, 250.0)
 
 
-func test_grizzla_slows_by_40_percent_for_2_seconds() -> void:
-	var defense := make([&"grizzla"])
-	place(defense, 3, 0)
-	var snail := arrive(defense, &"shellsnail")
-	run(defense, 0.4)
-	var before := snail.x
-	run(defense, 1)
-	same(before - snail.x, 0.6 / 6)
-	defense.familiars.clear()
-	run(defense, 2.5)
-	before = snail.x
-	run(defense, 1)
-	same(before - snail.x, 1.0 / 6)
+func test_floppy_fights_what_is_near_her() -> void:
+	var battle := make_battle()
+	battle.hero.position = Vector2(4, 3)
+	var near := stand(battle, &"stomposaur", Vector2i(5, 3))
+	run(battle, 2)
+	# Pops at 0, 0.67 and 1.33 seconds.
+	same(near.blight, 84.0)
+	battle.nook.skills.append(&"twinkle_twins")
+	run(battle, 2)
+	same(near.blight, 12.0)
 
 
-func test_a_late_sparkle_does_not_cleanse_twice() -> void:
-	var defense := make([&"unicorn", &"unicorn"])
-	place(defense, 0, 0)
-	place(defense, 1, 0)
-	arrive(defense, &"glimmerbug")
-	run(defense, 1)
-	same(_events.count("cleansed"), 1)
+func test_a_big_bump_makes_floppy_dizzy_for_a_while() -> void:
+	var battle := make_battle(3)
+	battle.hero.position = Vector2(5, 3)
+	stand(battle, &"thornback", Vector2i(5, 3))
+	run(battle, 0.1)
+	same(_events, ["bumped"] as Array[String])
+	battle.hero.go_to(Vector2(7, 5))
+	run(battle, 1)
+	same(battle.hero.position, Vector2(5, 3))
+	run(battle, 4)
+	same(battle.hero.position, Vector2(7, 5))
+	same(_events.count("bumped"), 1)
 
 
-func test_a_save_brings_everything_back() -> void:
+func test_the_word_pushes_back_and_wakes_everyone() -> void:
+	var battle := make_battle()
+	var one := guard(battle, &"twinkle", 5)
+	one.asleep_left = 4
+	battle.hero.position = Vector2(5, 3)
+	var near := stand(battle, &"stomposaur", Vector2i(5, 3))
+	same(battle.speak_word(), false)
+	battle.nook.skills.append(&"word_of_truth")
+	same(battle.speak_word(), true)
+	same(near.blight, 40.0)
+	same(near.position(), Vector2(5, 2))
+	same(one.asleep_left, 0.0)
+	same(battle.speak_word(), false)
+	run(battle, 20.1)
+	same(battle.can_speak_word(), true)
+
+
+func test_the_dragon_puts_a_lumari_to_sleep() -> void:
+	var battle := make_battle(5)
+	var one := guard(battle, &"twinkle", 0)
+	var dragon := stand(battle, &"ember", Vector2i(3, 2))
+	run(battle, 8.1)
+	same(one.asleep_left > 3.5, true)
+	var before := dragon.blight
+	run(battle, 3)
+	same(dragon.blight, before)
+	run(battle, 2)
+	same(dragon.blight < before, true)
+
+
+func test_beating_the_dragon_brings_a_special_egg() -> void:
+	var battle := make_battle(5)
+	var dragon := stand(battle, &"ember", Vector2i(3, 2))
+	battle._take_off(dragon, 5000)
+	same(battle.nook.eggs.count(Nook.BOSS_LUCK), 1)
+	same(battle.nook.eggs.size(), 6)
+	run(battle, 9)
+	same(battle.running, false)
+	same(battle.tally.boss_beaten and battle.tally.lasted, true)
+
+
+# Floppy on the move
+
+
+func test_floppy_walks_around_a_stone() -> void:
+	var battle := make_battle()
+	var hero := battle.hero
+	hero.position = Vector2(4, 0)
+	hero.go_to(Vector2(4, 3.6))
+	var closest := INF
+	for i in 80:
+		battle.step(STEP)
+		closest = minf(closest, hero.position.distance_to(Battle.STONES[0]))
+	same(hero.position, Vector2(4, 3.6))
+	same(closest > 0.35, true)
+
+
+func test_bunny_hop_is_faster() -> void:
+	var far: Array[float] = []
+	for skills: Array in [[], [&"bunny_hop"]]:
+		var battle := make_battle()
+		battle.nook.skills.assign(skills)
+		battle.hero.position = Vector2(0, 5)
+		battle.hero.go_to(Vector2(9, 5.5))
+		run(battle, 1)
+		far.append(battle.hero.position.distance_to(Vector2(0, 5)))
+	same(absf(far[1] / far[0] - 1.5) < 0.05, true)
+
+
+func test_guard_mode_goes_out_and_comes_back() -> void:
+	var battle := make_battle()
+	battle.guard_mode = true
+	battle.hero.position = Vector2(4, 3)
+	battle.hero.post = Vector2(4, 3)
+	stand(battle, &"pip_raptor", Vector2i(5, 1))
+	run(battle, 6)
+	same(_events, ["defeated"] as Array[String])
+	same(battle.hero.position.distance_to(Vector2(4, 3)) < 0.2, true)
+
+
+# Stardust and eggs
+
+
+func test_stardust_only_counts_when_floppy_scoops_it() -> void:
+	for close: bool in [true, false]:
+		var battle := make_battle()
+		battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
+		if close:
+			battle.hero.position = Vector2(3, 2)
+		run(battle, 13.9)
+		# 25 falls as 12 and 13, and is worth half as much again.
+		same(battle.nook.stardust, 18 + 20 if close else 0)
+		same(battle.drops.size(), 0 if close else 2)
+		run(battle, 0.2)
+		same(battle.nook.stardust, 18 + 20 if close else 0)
+		same(battle.drops.size(), 0)
+
+
+func test_stardust_still_fresh_when_the_wave_ends_is_hers() -> void:
+	var battle := make_battle()
+	battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
+	battle._end(false)
+	same(battle.nook.stardust, 25)
+
+
+func test_dropped_stardust_pops_luckier_and_luckier_eggs() -> void:
+	var battle := make_battle(3)
+	for i in 5:
+		battle._take_off(stand(battle, &"thornback", Vector2i(3, 2)), 5000)
+	same(battle.nook.eggs, [0, 0, 1, 1, 2] as Array[int])
+	same(battle.meter(), 0.0)
+	battle._take_off(stand(battle, &"shellback", Vector2i(3, 2)), 5000)
+	same(battle.meter(), 0.4)
+
+
+func test_the_first_egg_is_rare_and_the_dragons_is_epic_or_better() -> void:
+	var nook := Nook.new(Catalog.balance)
+	for i in 40:
+		nook.eggs.assign([Nook.FIRST_LUCK, Nook.BOSS_LUCK])
+		same(nook.hatch().rarity, Lumari.Rarity.RARE)
+		same(nook.hatch().rarity >= Lumari.Rarity.EPIC, true)
+	same(nook.hatch(), null)
+
+
+func test_luck_comes_out_as_often_as_promised() -> void:
+	var nook := Nook.new(Catalog.balance)
+	nook.random.seed = 3
+	var counts := [0, 0, 0, 0]
+	for i in 4000:
+		nook.eggs.append(2)
+		counts[nook.hatch().rarity] += 1
+	for rarity in 4:
+		same(absf(counts[rarity] / 4000.0 - Catalog.balance.egg_luck[2][rarity]) < 0.03, true)
+
+
+func test_a_new_kind_comes_out_of_the_very_next_egg() -> void:
+	var nook := Nook.new(Catalog.balance)
+	nook.eggs.assign([0, 0])
+	same(nook.open_kind(Catalog.familiar(&"unicorn")), false)
+	nook.stardust = 3500
+	same(nook.open_kind(Catalog.familiar(&"unicorn")), true)
+	same(nook.stardust, 0)
+	same(nook.hatch().kind.id, &"unicorn")
+
+
+# The Nook
+
+
+func test_levels_stones_and_skills_cost_what_they_say() -> void:
+	var nook := Nook.new(Catalog.balance)
+	var one := Lumari.new(Catalog.familiar(&"twinkle"))
+	nook.lumari.append(one)
+	nook.stardust = 40 + 100 + 250 + 600 + 300 + 700 + 1500 + 250
+	for price: int in [40, 100, 250, 600]:
+		same(nook.level_price(one), price)
+		same(nook.level_up(one), true)
+	same(nook.level_up(one), false)
+	for i in 3:
+		same(nook.open_stone(), true)
+	same(nook.open_stone(), false)
+	same(nook.learn(Catalog.skill(&"bunny_hop")), true)
+	same(nook.learn(Catalog.skill(&"bunny_hop")), false)
+	same(nook.stardust, 0)
+
+
+func test_a_spare_of_the_same_kind_gives_a_level() -> void:
+	var battle := make_battle()
+	var one := guard(battle, &"twinkle", 0)
+	var spare := Lumari.new(Catalog.familiar(&"twinkle"))
+	var other := Lumari.new(Catalog.familiar(&"grizzla"))
+	battle.nook.lumari.append_array([spare, other])
+	same(battle.nook.join(one, other), false)
+	same(battle.nook.join(one, spare), true)
+	same(one.level, 2)
+	same(battle.nook.lumari, [one, other] as Array[Lumari])
+
+
+func test_two_lumari_swap_places() -> void:
+	var battle := make_battle()
+	var first := guard(battle, &"twinkle", 0)
+	var second := guard(battle, &"mariposa", 1)
+	battle.nook.place(first, 1)
+	same([first.stone, second.stone], [1, 0])
+	same(battle.nook.place(first, 5), false)
+
+
+func test_resting_lumari_cheer_for_what_floppy_scoops() -> void:
+	for close: bool in [true, false]:
+		var battle := make_battle()
+		guard(battle, &"twinkle", 5, Lumari.Rarity.LEGENDARY)
+		var resting := Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.EPIC)
+		resting.level = 2
+		battle.nook.lumari.append(resting)
+		same(battle.nook.cheer(), 0.1)
+		battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
+		if close:
+			battle.hero.position = Vector2(3, 2)
+		run(battle, 15)
+		battle._end(false)
+		same(battle.tally.cheer, 4 if close else 0)
+		same(battle.nook.stardust, 38 + 4 if close else 0)
+
+
+func test_cheering_has_a_limit() -> void:
+	var nook := Nook.new(Catalog.balance)
+	for i in 9:
+		nook.lumari.append(Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.LEGENDARY))
+	same(nook.cheer(), 0.5)
+
+
+func test_nothing_is_earned_without_playing() -> void:
 	GameState.start_new_game()
-	var mariposa: Defense.Placed = GameState.defense.tray[3]
-	GameState.defense.place(mariposa, Vector2i(2, 1))
-	GameState.welcomed = 12
+	GameState.nook.stardust = 7
+	GameState.hatch()
+	run(GameState.battle, 600)
+	SaveManager.save_game()
+	SaveManager.load_game()
+	same(GameState.nook.stardust, 7)
+
+
+# Saving
+
+
+func test_everything_comes_back_after_saving() -> void:
+	GameState.start_new_game()
+	var nook := GameState.nook
+	nook.stardust = 432
+	var one := GameState.hatch()
+	one.own_name = "Zippy"
+	one.level = 3
+	nook.open_stones = 4
+	nook.place(one, 3)
+	nook.eggs.assign([2, Nook.BOSS_LUCK])
+	nook.kinds.append(&"mariposa")
+	nook.promised.append(&"mariposa")
+	nook.skills.append(&"word_of_truth")
+	GameState.battle.wave = 4
+	GameState.battle.guard_mode = true
+	GameState.names["stardust"] = "Sparkles"
+	GameState.asked.append("stardust")
+	GameState.defeated[&"pip_raptor"] = 31
+	GameState.best_wave = 22
+	GameState.lesson = 3
 	SaveManager.save_game()
 	GameState.start_new_game()
 	same(SaveManager.load_game(), true)
-	same(GameState.welcomed, 12)
-	same(GameState.defense.familiar_at(Vector2i(2, 1)).data.id, &"mariposa")
-	same(GameState.defense.tray.size(), Catalog.balance.starter_tray.size() - 1)
+	nook = GameState.nook
+	same(nook.stardust, 432)
+	same(nook.lumari.size(), 2)
+	same([nook.guard_of(3).own_name, nook.guard_of(3).level, nook.guard_of(3).rarity], ["Zippy", 3, Lumari.Rarity.RARE])
+	same(nook.guard_of(0).kind.id, &"twinkle")
+	same(nook.eggs, [2, Nook.BOSS_LUCK] as Array[int])
+	same(nook.kinds, [&"twinkle", &"mariposa"] as Array[StringName])
+	same(nook.promised, [&"mariposa"] as Array[StringName])
+	same(nook.skills, [&"word_of_truth"] as Array[StringName])
+	same(GameState.battle.wave, 4)
+	same(GameState.battle.guard_mode, true)
+	same(GameState.name_of("stardust"), "Sparkles")
+	same(GameState.name_of("nook"), "Cozy Nook")
+	same(GameState.asked, ["stardust"] as Array[String])
+	same(GameState.found, ["twinkle:0", "twinkle:1"] as Array[String])
+	same(GameState.defeated[&"pip_raptor"], 31)
+	same(GameState.best_wave, 22)
+	same(GameState.lesson, 3)
 
 
-func test_a_cleanse_counts_as_soon_as_it_happens() -> void:
+func test_saving_in_a_wave_keeps_stardust_on_the_ground() -> void:
 	GameState.start_new_game()
-	var defense := GameState.defense
-	defense.place(defense.tray[0], Vector2i(2, 0))
-	defense.arrive(Catalog.enemy(&"glimmerbug"), 0).blight = 5
-	run(defense, 2.9)
-	same(GameState.welcomed, 1)
+	GameState.battle.start_wave()
+	GameState.battle._take_off(GameState.battle.arrive(Catalog.enemy(&"stomposaur")), 500)
+	SaveManager.save_game()
+	SaveManager.load_game()
+	same(GameState.nook.stardust, 25)
+	same(GameState.battle.running, false)
+	same(GameState.battle.wave, 1)
+	same(GameState.defeated[&"stomposaur"], 1)
 
 
-func test_placing_and_welcoming_save_right_away() -> void:
-	for something_happens: Callable in [
-		func() -> void: EventBus.familiar_placed.emit(),
-		func() -> void: EventBus.friend_welcomed.emit(&"glimmerbug"),
-	]:
-		_forget_saves()
-		something_happens.call()
-		same(FileAccess.file_exists(SaveManager.path), true)
+func test_progress_saves_right_away() -> void:
+	_forget_saves()
+	EventBus.progress_made.emit()
+	same(FileAccess.file_exists(SaveManager.path), true)
 
 
-## The first shape a save ever had. Never change this text: it stands for saves already on iPads.
-func test_a_version_1_save_still_loads() -> void:
+## The first shape a save ever had, from the lane game. Never change this text: it stands for saves already on iPads.
+func test_a_version_1_save_starts_afresh_with_a_thank_you() -> void:
 	_write_save('{"save_version":1,"welcomed":3,"familiars":[{"kind":"grizzla","col":4,"row":2},{"kind":"twinkle"}]}')
 	same(SaveManager.load_game(), true)
-	same(GameState.welcomed, 3)
-	same(GameState.defense.familiar_at(Vector2i(4, 2)).data.id, &"grizzla")
-	same(GameState.defense.tray.size(), 1)
+	same(GameState.nook.stardust, 3)
+	same(GameState.nook.lumari.size(), 1)
+	same(GameState.nook.eggs, [Nook.FIRST_LUCK] as Array[int])
 
 
-func test_a_familiar_that_no_longer_fits_waits_in_the_tray() -> void:
+func test_what_no_longer_fits_is_left_out() -> void:
 	_write_save(
-		'{"save_version":1,"familiars":[{"kind":"twinkle","col":0,"row":0},{"kind":"grizzla","col":0,"row":0},{"kind":"who"},7]}'
+		'{"save_version":3,"stardust":5,"skills":["flying"],"kinds":["who"],"defeated":{"who":3},'
+		+ '"lumari":[{"kind":"who"},{"kind":"twinkle","stone":0,"level":99},{"kind":"twinkle","stone":0},{"kind":"twinkle","stone":5},7]}'
 	)
-	SaveManager.load_game()
-	same(GameState.defense.familiars.size(), 1)
-	same(GameState.defense.tray.size(), 1)
+	same(SaveManager.load_game(), true)
+	same(GameState.nook.lumari.map(func(one: Lumari) -> int: return one.stone), [0, Lumari.RESTING, Lumari.RESTING])
+	same(GameState.nook.lumari[0].level, 5)
+	same(GameState.nook.skills.size() + GameState.defeated.size(), 0)
 
 
 func test_an_unreadable_save_starts_a_new_game_and_is_kept() -> void:
-	for text: String in ["{oops", "[]", '{"save_version":1}', '{"save_version":1,"welcomed":[],"familiars":[]}']:
+	for text: String in ["{oops", "[]", '{"save_version":1}', '{"save_version":3}', '{"save_version":3,"lumari":[],"stardust":[]}']:
 		GameState.start_new_game()
 		_write_save(text)
 		same(SaveManager.load_game(), false)
-		same(GameState.defense.tray.size(), Catalog.balance.starter_tray.size())
+		same(GameState.nook.lumari.size(), 1)
 		same(FileAccess.get_file_as_string(SaveManager.path + ".unreadable"), text)
 
 

@@ -8,11 +8,12 @@
 script = ExtResource("script")
 id = &"grizzla"
 display_name = "Grizzla"
-rarity = 2
+unlock_cost = 1200
+about = "Frost slows them down."
 power = 25
 attack_interval = 1.5
 target_count = 1
-reach_spaces = 2
+reach = 1.5
 slow_percent = 0.4
 slow_duration = 2.0
 sprite_texture = ExtResource("sprite")

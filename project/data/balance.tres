@@ -1,12 +1,53 @@
-[gd_resource type="Resource" script_class="BalanceData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BalanceData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/balance_data.gd" id="script"]
 
 [resource]
 script = ExtResource("script")
-spawn_interval_start = 3.0
-sparkle_flight_sec = 0.28
+starting_stardust = 0
+first_familiar = &"twinkle"
+wave_sec = 60.0
+waves_per_round = 5
+boss_wave_sec = 120.0
+wave_speed_growth = 0.04
+wave_pace_growth = 0.1
+wave_blight_growth = 0.25
+round_blight_growth = 1.5
+boss_wave_gap = 2.4
+pack_spacing_sec = 0.45
+after_boss_sec = 8.0
+lantern_lights = 20
+lasted_bonus = 100
+stardust_per_egg = 150
+drop_sec = 14.0
+pick_up_bonus = 1.5
+drop_size = 15
+egg_luck = Array[Vector4]([Vector4(0.75, 0.22, 0.03, 0), Vector4(0.55, 0.35, 0.09, 0.01), Vector4(0.4, 0.4, 0.16, 0.04)])
+eggs_per_luck = 2
+first_egg_luck = Vector4(0, 1, 0, 0)
+boss_egg_luck = Vector4(0, 0, 0.75, 0.25)
+rarity_power = Array[float]([1.0, 1.5, 2.5, 4.0])
+level_power = 0.25
+level_prices = Array[int]([40, 100, 250, 600])
+cheer_share = Array[float]([0.01, 0.02, 0.05, 0.12])
+most_cheer = 0.5
+starting_stones = 3
+stone_prices = Array[int]([300, 700, 1500])
+hero_speed = 3.4
+hero_reach = 2.0
+hero_power = 12
+hero_interval = 0.6667
+collect_reach = 1.5
+bump_reach = 0.6
+dizzy_sec = 3.0
+steady_sec = 4.0
+hop_speed = 1.5
+word_reach = 1.5
+word_power = 80
+word_push = 1.0
+word_recharge_sec = 20.0
+guard_reach = 3.0
+fire_sleep_sec = 4.0
+sparkle_flight_sec = 0.22
 max_step_sec = 0.1
 autosave_sec = 10.0
-starter_tray = Array[StringName]([&"twinkle", &"twinkle", &"twinkle", &"mariposa", &"grizzla", &"unicorn"])
-arrival_order = Array[StringName]([&"glimmerbug", &"glimmerbug", &"puffpaw", &"glimmerbug", &"glimmerbug", &"shellsnail"])

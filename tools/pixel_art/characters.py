@@ -20,36 +20,22 @@ SHIRT = ["ffffff", "e3e4f2", "b4b4d2"]
 STAR = ["fff6b0", "ffdc52", "f7b02f", "d57f22"]
 ICE = ["f1fcff", "bfe6fb", "8dc3ee", "6595d2"]
 CRYSTAL = ["ffffff", "a5ecff", "58b5ea"]
-AMBER = ["ffd28a", "f7a04c", "dc7333", "a94e2b"]
-GLOW = ["fffbc2", "ffe95e", "eebb34"]
-WING = ["ffffff", "e2f1fb", "b2cfe8"]
-PUFF = ["ffe9f4", "fbc1dd", "e893c0", "bb679c"]
-SNAIL = ["d8f3c4", "a3dba0", "6db888", "468d77"]
-SHELL = ["ffd9a3", "f0a568", "cc7450", "964b45"]
-LEAF = ["a9dc62", "68b04a", "3f7f45"]
 
-# The Dragon-Blight takes the colour and light out of a Familiar.
-DIM = ["9c93ad", "766c8d", "57496f", "3d3155"]
-DIM_PALE = ["b9b2c4", "978ea9", "71658a"]
-DIM_WARM = ["aa97a4", "857184", "64516a", "47384f"]
-DIM_GREEN = ["7f9197", "5f7079", "46535f", "323b49"]
+# Dragon-Blight cracks whatever it touches.
 CRACK = "b266ff"
 CRACK_LIGHT = "dcb0ff"
 BLIGHT_INK = "241a35"
 
 
-def face(c, x, y, gap, blink=False, sad=False, cheek=BLUSH):
+def face(c, x, y, gap, blink=False):
     """Two eyes `gap` apart with their top left pixel at x, y."""
     for ex in (x, x + gap):
         if blink:
             c.line([(ex, y + 2), (ex + 1, y + 2)], EYE)
         else:
             c.art(ex, y, ["ee", "ee", "ee"], {"e": EYE})
-            c.dot(ex, y, "a79bb8" if sad else WHITE)
-    if sad:
-        c.dots([(x - 1, y - 1), (x, y - 2), (x + gap + 2, y - 1), (x + gap + 1, y - 2)], BLIGHT_INK)
-    elif cheek:
-        c.dots([(x - 2, y + 3), (x - 1, y + 3), (x + gap + 2, y + 3), (x + gap + 3, y + 3)], cheek)
+            c.dot(ex, y, WHITE)
+    c.dots([(x - 2, y + 3), (x - 1, y + 3), (x + gap + 2, y + 3), (x + gap + 3, y + 3)], BLUSH)
 
 
 def cracks(c, *lines):
@@ -256,99 +242,16 @@ def unicorn(blink=False, breath=0):
     return c
 
 
-def glimmerbug(blighted=False, blink=False, flap=0):
-    c = Canvas(28, 30)
-    body, lamp, wing = (DIM_WARM, ["8f8a80", "726c69", "575158"], DIM_PALE) if blighted else (AMBER, GLOW, WING)
-    ink = BLIGHT_INK if blighted else "6b2f2b"
-    for side in (-1, 1):
-        c.part(c.oval(14 + side * 8.6, 11.5 + flap, 3.4, 6.6 - flap, side * (22 + flap * 14)), wing)
-    c.part(c.oval(14, 23.5, 5.8, 4.8), lamp)
-    c.line([(9, 24), (18, 24)], lamp[2])
-    c.part(c.oval(14, 15.5, 8.4, 7.5), body, ink)
-    for side in (-1, 1):
-        c.part(c.oval(14 + side * 5.5, 3, 1.6, 1.6), lamp[:2])
-    face(c, 9, 13, 8, blink, blighted)
-    c.art(12, 18, [" mm ", "m  m"] if blighted else ["m  m", " mm "], {"m": ink})
-    if blighted:
-        cracks(c, [(19, 9), (17, 12), (20, 14), (19, 17)], [(9, 20), (7, 17), (8, 15)], [(4, 7), (6, 11), (4, 14)], [(12, 26), (14, 24), (17, 26)])
-    c.outline(ink)
-    for x, top in ((9, 11), (18, 16)):
-        c.line([(x, 5), (top, 7)], ink)
-    return c
-
-
-def puffpaw(blighted=False, blink=False, squash=0):
-    c = Canvas(32, 32)
-    fur, pale = (DIM, DIM_PALE) if blighted else (PUFF, ["ffffff", "ffeef6", "f6c9df"])
-    ink = BLIGHT_INK if blighted else "7a3b6b"
-    s = squash
-    c.part(c.oval(27, 21, 3.4, 3.6), pale)
-    for x in (6.5, 21.5):
-        c.part(c.oval(x, 6.5 + s, 3.4, 4), fur)
-        c.part(c.oval(x, 7.3 + s, 1.6, 2), pale[1:])
-    fluffy(c, 14, 17 + s * 0.5, 12.8, 12, fur, s)
-    for x in (9, 19):
-        c.part(c.oval(x, 28.7, 3.3, 2), pale, ink)
-    c.part(c.oval(14, 20.5 + s, 5.4, 4.2), pale)
-    face(c, 8, 14 + s, 10, blink, blighted)
-    c.art(13, 17 + s, ["nnn", " n "], {"n": ink if blighted else "d0587f"})
-    c.art(12, 20 + s, [" mmm ", "m   m"] if blighted else ["m   m", " mmm "], {"m": ink})
-    if blighted:
-        cracks(c, [(3, 13), (6, 15), (5, 19), (8, 22)], [(24, 15), (22, 18), (24, 21), (21, 24)], [(5, 5), (8, 7)], [(18, 7), (15, 9), (17, 11)], [(26, 19), (28, 22)])
-    c.outline(ink)
-    return c
-
-
-def shellsnail(blighted=False, blink=False, stretch=0):
-    c = Canvas(38, 30)
-    skin, shell = (DIM_GREEN, DIM_WARM) if blighted else (SNAIL, SHELL)
-    moss = ["6f7d66", "56634f", "3f4a43"] if blighted else LEAF
-    ink = BLIGHT_INK if blighted else "4b3040"
-    x = -stretch
-    c.part(c.shape((3 + x, 24), (8, 21), (30, 20), (35, 23), (36, 28), (4 + x, 28)), skin)
-    c.part(c.oval(22, 14, 11.6, 11), shell, ink)
-    # Spiral: a proper snail curl, two turns
-    last = None
-    for i in range(60):
-        a = i / 60 * math.tau * 1.6 + 0.6
-        r = 1 + i / 60 * 7.2
-        point = (round(22 + math.cos(a) * r), round(15 + math.sin(a) * r * 0.94))
-        if last:
-            c.line([last, point], shell[3])
-        last = point
-    cap = c.oval(22, 14, 11.6, 11) & c.oval(23, 3, 9.5, 5)
-    c.part(cap, moss)
-    c.dots([(17, 8), (21, 8), (22, 8), (27, 8), (28, 7)], moss[1])
-    c.part(c.oval(28, 4, 1.6, 1.6), ["b0a4b4", "8d8196"] if blighted else ["ffd3e6", "f58fb8"], ink)
-    for ex, top in ((5, 8), (12, 7)):
-        c.part(c.oval(ex + 0.5 + x, top + 0.5, 1.6, 1.6), skin[:2])
-    c.part(c.oval(9 + x, 19, 6.3, 5.9), skin, ink)
-    face(c, 5 + x, 17, 6, blink, blighted, None)
-    if not blighted:
-        c.dots([(4 + x, 20), (13 + x, 20)], BLUSH)
-    c.art(7 + x, 21, [" mm ", "m  m"] if blighted else ["m  m", " mm "], {"m": ink})
-    if blighted:
-        cracks(c, [(29, 8), (27, 11), (30, 13), (28, 17)], [(20, 26), (23, 23), (27, 25), (31, 22)], [(15, 10), (17, 13), (15, 17)])
-    c.outline(ink)
-    c.line([(5 + x, 11), (6 + x, 13)], ink)
-    c.line([(12 + x, 10), (12 + x, 13)], ink)
-    return c
-
-
 def sheets():
     """Every character as a strip of frames: rest, halfway, moved, blink. Floppy also has a cheer."""
 
     def four(draw, still, move):
         return strip([draw(**still), draw(**still), draw(**move), draw(**still, blink=True)])
 
-    made = {
+    return {
         "floppy": strip([floppy(), floppy(), floppy(breath=1), floppy(blink=True), floppy(cheer=True)]),
         "twinkle": four(twinkle, {}, {"squash": 1}),
         "mariposa": strip([mariposa(), mariposa(0.5), mariposa(1), mariposa(0, blink=True)]),
         "grizzla": four(grizzla, {}, {"squash": 1}),
         "unicorn": four(unicorn, {}, {"breath": 1}),
     }
-    for name, draw, move in (("glimmerbug", glimmerbug, "flap"), ("puffpaw", puffpaw, "squash"), ("shellsnail", shellsnail, "stretch")):
-        made[name] = four(draw, {}, {move: 1})
-        made[name + "-corrupted"] = four(draw, {"blighted": True}, {"blighted": True, move: 1})
-    return made

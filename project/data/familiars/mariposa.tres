@@ -8,11 +8,12 @@
 script = ExtResource("script")
 id = &"mariposa"
 display_name = "Mariposa"
-rarity = 1
+unlock_cost = 400
+about = "Dust for two at once."
 power = 8
 attack_interval = 1.0
 target_count = 2
-reach_spaces = 2
+reach = 1.5
 sprite_texture = ExtResource("sprite")
 sparkle_texture = ExtResource("sparkle")
 sparkle_colors = Array[Color]([Color(1.0, 0.6235, 0.7529, 1), Color(1.0, 0.8784, 0.5412, 1), Color(0.6235, 0.8902, 0.7059, 1), Color(0.6235, 0.8039, 0.9608, 1), Color(0.7961, 0.6902, 0.949, 1)])

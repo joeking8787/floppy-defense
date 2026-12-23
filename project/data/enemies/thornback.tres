@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/thornback.png" id="sprite"]
+
+[resource]
+script = ExtResource("script")
+id = &"thornback"
+display_name = "Thornback"
+base_blight = 900
+tiles_per_sec = 0.5
+stardust_dropped = 150
+lights_dimmed = 8
+first_wave = 3
+once_per_wave = true
+bumps = true
+sprite_texture = ExtResource("sprite")

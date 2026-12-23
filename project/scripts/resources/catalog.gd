@@ -4,6 +4,7 @@ class_name Catalog
 static var balance: BalanceData = preload("res://data/balance.tres")
 static var _familiars := _load_folder("res://data/familiars")
 static var _enemies := _load_folder("res://data/enemies")
+static var _skills := _load_folder("res://data/skills")
 
 
 ## Returns null for an id the game doesn't know.
@@ -15,12 +16,36 @@ static func enemy(id: StringName) -> EnemyData:
 	return _enemies.get(id)
 
 
-static func familiar_ids() -> Array:
-	return _familiars.keys()
+static func skill(id: StringName) -> SkillData:
+	return _skills.get(id)
 
 
-static func enemy_ids() -> Array:
-	return _enemies.keys()
+## Cheapest first.
+static func familiars() -> Array[FamiliarData]:
+	var all: Array[FamiliarData] = []
+	all.assign(_familiars.values())
+	all.sort_custom(func(a: FamiliarData, b: FamiliarData) -> bool: return a.unlock_cost < b.unlock_cost)
+	return all
+
+
+## Smallest first.
+static func enemies() -> Array[EnemyData]:
+	var all: Array[EnemyData] = []
+	all.assign(_enemies.values())
+	all.sort_custom(func(a: EnemyData, b: EnemyData) -> bool: return a.base_blight < b.base_blight)
+	return all
+
+
+static func boss() -> EnemyData:
+	return enemies().filter(func(kind: EnemyData) -> bool: return kind.is_boss)[0]
+
+
+## Cheapest first.
+static func skills() -> Array[SkillData]:
+	var all: Array[SkillData] = []
+	all.assign(_skills.values())
+	all.sort_custom(func(a: SkillData, b: SkillData) -> bool: return a.cost < b.cost)
+	return all
 
 
 static func _load_folder(folder: String) -> Dictionary:
