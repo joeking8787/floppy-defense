@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/burst.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/star.png" id="2"]
+
+[sub_resource type="CanvasItemMaterial" id="frames"]
+particles_animation = true
+particles_anim_h_frames = 3
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[node name="Burst" type="CPUParticles2D"]
+material = SubResource("frames")
+z_index = 20
+emitting = false
+one_shot = true
+explosiveness = 1.0
+lifetime = 0.8
+lifetime_randomness = 0.5
+texture = ExtResource("2")
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 210.0
+scale_amount_min = 4.0
+scale_amount_max = 4.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+script = ExtResource("1")

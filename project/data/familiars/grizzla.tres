@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grizzla.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grizzla-sparkle.png" id="sparkle"]
+
+[resource]
+script = ExtResource("script")
+id = &"grizzla"
+display_name = "Grizzla"
+rarity = 2
+power = 25
+attack_interval = 1.5
+target_count = 1
+reach_spaces = 2
+slow_percent = 0.4
+slow_duration = 2.0
+sprite_texture = ExtResource("sprite")
+sparkle_texture = ExtResource("sparkle")
+sparkle_colors = Array[Color]([Color(0.7882, 0.9373, 1.0, 1), Color(1.0, 1.0, 1.0, 1)])

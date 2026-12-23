@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game_world.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/views/board.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/views/sounds.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portal.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/floppy.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/star.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portal-glow.png" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/place.wav" id="8"]
+[ext_resource type="AudioStream" path="res://assets/audio/sparkle.wav" id="9"]
+[ext_resource type="AudioStream" path="res://assets/audio/cleanse.wav" id="10"]
+[ext_resource type="AudioStream" path="res://assets/audio/welcome.wav" id="11"]
+[ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="12"]
+
+[sub_resource type="Gradient" id="colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.33, 0.66)
+colors = PackedColorArray(1, 0.953, 0.69, 1, 0.851, 0.784, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="CanvasItemMaterial" id="frames"]
+particles_animation = true
+particles_anim_h_frames = 3
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[node name="GameWorld" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Board" type="Node2D" parent="."]
+position = Vector2(232, 112)
+script = ExtResource("2")
+
+[node name="Reach" type="ColorRect" parent="Board"]
+visible = false
+mouse_filter = 2
+color = Color(1, 0.965, 0.753, 0.4)
+
+[node name="Floppy" type="Sprite2D" parent="."]
+position = Vector2(112, 536)
+scale = Vector2(4, 4)
+texture = ExtResource("5")
+hframes = 5
+script = ExtResource("12")
+
+[node name="Home" type="Marker2D" parent="."]
+position = Vector2(184, 560)
+
+[node name="PortalGlow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(1064, 360)
+scale = Vector2(4, 4)
+texture = ExtResource("7")
+
+[node name="Portal" type="Sprite2D" parent="."]
+position = Vector2(1064, 360)
+scale = Vector2(4, 4)
+texture = ExtResource("4")
+hframes = 6
+script = ExtResource("12")
+loop = Array[int]([0, 1, 2, 3, 4, 5])
+step_sec = 0.16
+blinks = false
+
+[node name="PortalSparks" type="CPUParticles2D" parent="."]
+position = Vector2(1064, 360)
+material = SubResource("frames")
+amount = 11
+lifetime = 1.8
+preprocess = 1.8
+texture = ExtResource("6")
+emission_shape = 3
+emission_rect_extents = Vector2(56, 92)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 26.0
+scale_amount_min = 4.0
+scale_amount_max = 4.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+color_initial_ramp = SubResource("colors")
+
+[node name="Tray" type="Node2D" parent="."]
+position = Vector2(590, 734)
+
+[node name="Panel" type="Panel" parent="Tray"]
+offset_left = -366.0
+offset_top = -74.0
+offset_right = 366.0
+offset_bottom = 74.0
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Tray"]
+offset_left = -300.0
+offset_top = -116.0
+offset_right = 300.0
+offset_bottom = -76.0
+theme_type_variation = &"ForestLabel"
+text = "Drag a Familiar onto a path"
+horizontal_alignment = 1
+
+[node name="Empty" type="Label" parent="Tray"]
+visible = false
+offset_left = -300.0
+offset_top = -20.0
+offset_right = 300.0
+offset_bottom = 20.0
+text = "Everyone is out on the paths"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Familiars" type="Node2D" parent="."]
+
+[node name="Corrupted" type="Node2D" parent="."]
+z_index = 3
+
+[node name="Effects" type="Node2D" parent="."]
+z_index = 5
+
+[node name="Count" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 20.0
+offset_right = 316.0
+offset_bottom = 82.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Count"]
+text = "Welcomed home: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Toast" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_left = 780.0
+offset_top = 30.0
+offset_right = 1160.0
+offset_bottom = 70.0
+theme_type_variation = &"ForestLabel"
+theme_override_font_sizes/font_size = 32
+text = "Ready to play offline"
+horizontal_alignment = 2
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Place" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("8")
+
+[node name="Sparkle" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("9")
+volume_db = -8.0
+max_polyphony = 4
+
+[node name="Cleanse" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("10")
+volume_db = -3.0
+max_polyphony = 3
+
+[node name="Welcome" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("11")
+volume_db = -5.0
+max_polyphony = 3
