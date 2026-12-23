@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { BOARD, FAMILIARS, LAYOUT, PACING } from '../config.js';
 import { Defense } from '../sim/defense.js';
 import { cellAt, cellCenter, fitView, pathX } from '../sim/layout.js';
-import { addArt, createPaperTexture, createPathsTexture, createTextures, loadArtwork } from '../art/textures.js';
+import { addArt, createEffects, createPaperTexture, loadArtwork } from '../art/textures.js';
 import { PALETTE, toNumber } from '../art/palette.js';
 import { CorruptedView, FamiliarView } from './views.js';
 
 const FONT = 'Mali';
+// How many spaces of the path it takes to curve out of the portal.
+const PORTAL_CURVE = 0.8;
 const SPARKLES = {
   twinkle: [0xffe27a, 0xffffff],
   mariposa: [0xff9fc0, 0xffe08a, 0x9fe3b4, 0x9fcdf5, 0xcbb0f2],
@@ -24,7 +26,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    createTextures(this);
+    createEffects(this);
     this.defense = new Defense();
     this.familiarViews = new Map();
     this.corruptedViews = new Map();
@@ -43,6 +45,9 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerupoutside', this.letGo, this);
     this.game.events.on('hidden', this.putBack, this);
     this.scale.on('resize', this.fit, this);
+    const sayOffline = () => this.say('Ready to play offline');
+    if (this.registry.get('offlineReady')) sayOffline();
+    else this.registry.events.once('setdata', sayOffline);
     this.fit();
   }
 
@@ -63,15 +68,10 @@ export class GameScene extends Phaser.Scene {
   drawForest() {
     this.labels = [];
     addArt(this, 'background', LAYOUT.width / 2, LAYOUT.height / 2).setDepth(-10);
-    const { board, nook } = LAYOUT;
-    createPathsTexture(this, board, BOARD.rows, BOARD.cols);
-    this.add
-      .image(board.x + (BOARD.cols * board.cellWidth) / 2, board.y + (BOARD.rows * board.cellHeight) / 2, 'paths')
-      .setScale(0.5);
-    this.add.image(nook.x, nook.y + 92, 'glow').setTint(0xffe9a0).setAlpha(0.6).setDisplaySize(320, 230);
-    this.nook = addArt(this, 'nook', nook.x - 6, nook.y - 20).setDepth(2);
-    this.floppy = addArt(this, 'floppy', nook.x + 72, nook.y + 100).setDepth(3);
-    this.home = { x: nook.x - 6, y: nook.y + 72 };
+    const { x, y } = LAYOUT.floppy;
+    this.floppy = addArt(this, 'floppy', x, y).setDepth(3);
+    // Friends land at Floppy's open hand.
+    this.home = { x: x + 84, y: y - 12 };
   }
 
   drawSpaces() {
@@ -79,29 +79,40 @@ export class GameScene extends Phaser.Scene {
     for (let row = 0; row < BOARD.rows; row++) {
       for (let col = 0; col < BOARD.cols; col++) {
         const { x, y } = cellCenter(row, col);
-        const glow = this.add.ellipse(x, y + 30, 122, 58, 0xf6ffd0, 0.5).setStrokeStyle(4, 0xffffff, 0.95);
-        this.spaces.push({ row, col, glow: glow.setDepth(1).setVisible(false) });
+        addArt(this, (row * 2 + col) % 3 === 1 ? 'moss-flowers' : 'moss', x, y);
+        const glow = addArt(this, 'moss-glowing', x, y).setDepth(1).setVisible(false);
+        this.spaces.push({ row, col, glow, scale: glow.scale });
       }
     }
-    this.reachHint = this.add.rectangle(0, 0, 10, 10, 0xfff6c0, 0.3).setOrigin(0, 0.5).setDepth(1).setVisible(false);
+    this.reachHint = this.add.rectangle(0, 0, 10, 10, 0xfff6c0, 0.4).setOrigin(0, 0.5).setDepth(1).setVisible(false);
   }
 
   drawPortal() {
     const { x, y } = LAYOUT.portal;
-    this.add.image(x, y, 'glow').setTint(0xc9f4ff).setDisplaySize(330, 700).setAlpha(0.75).setDepth(3);
-    // The outer container squashes the turning swirl into a tall doorway.
-    this.swirl = this.add.image(0, 0, 'swirl').setScale(0.5);
-    this.innerSwirl = this.add.image(0, 0, 'swirl').setScale(0.3).setAlpha(0.75);
-    this.portal = this.add.container(x, y, [this.swirl, this.innerSwirl]).setScale(0.8, 2.75).setDepth(4);
+    this.add.image(x, y, 'glow').setTint(0xd9c8ff).setDisplaySize(420, 640).setAlpha(0.8).setDepth(3);
+    this.portal = addArt(this, 'portal', x, y).setDepth(4);
+    this.portalScale = this.portal.scale;
     this.add.particles(x, y, 'spark', {
-      tint: [0xfff3b0, 0xc8f3ea, 0xffffff],
-      scale: { start: 0.22, end: 0 },
-      alpha: { start: 0.9, end: 0 },
+      tint: [0xfff3b0, 0xd9c8ff, 0xffffff],
+      scale: { start: 0.26, end: 0 },
+      alpha: { start: 0.95, end: 0 },
       speed: { min: 6, max: 26 },
       lifespan: 1800,
       frequency: 170,
-      emitZone: { type: 'edge', source: new Phaser.Geom.Ellipse(0, 0, 160, 520), quantity: 40 },
+      emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, 150, 230) },
     }).setDepth(5);
+  }
+
+  /** Where a corrupted Familiar is drawn: it curves out of the portal onto its own path. */
+  driftPoint({ id, row, x }) {
+    // Neighbours float at slightly different heights so a crowd stays readable.
+    const pathY = cellCenter(row, 0).y - 4 + ((id % 3) - 1) * 9;
+    const left = Phaser.Math.Clamp(x - (BOARD.cols - PORTAL_CURVE), 0, PORTAL_CURVE) / PORTAL_CURVE;
+    const pull = left * left;
+    return {
+      x: Phaser.Math.Linear(pathX(x), LAYOUT.portal.x, pull),
+      y: Phaser.Math.Linear(pathY, LAYOUT.portal.y, pull),
+    };
   }
 
   drawTopBar() {
@@ -171,9 +182,9 @@ export class GameScene extends Phaser.Scene {
     view.root.setPosition(pointer.worldX, pointer.worldY - LAYOUT.dragLift);
     const cell = cellAt(pointer.worldX, pointer.worldY);
     const open = cell && this.defense.canPlace(cell.row, cell.col);
-    for (const { row, col, glow } of this.spaces) {
+    for (const { row, col, glow, scale } of this.spaces) {
       const chosen = open && row === cell.row && col === cell.col;
-      glow.setFillStyle(chosen ? 0xfff1a0 : 0xf6ffd0, chosen ? 0.95 : 0.5).setScale(chosen ? 1.12 : 1);
+      glow.setAlpha(chosen ? 1 : 0.75).setScale(chosen ? scale * 1.08 : scale);
     }
     this.showReach(open ? cell : null, view.familiar.kind);
   }
@@ -185,7 +196,7 @@ export class GameScene extends Phaser.Scene {
     const from = reach === 'path' ? 0 : cell.col;
     const to = reach === 'path' ? BOARD.cols : Math.min(BOARD.cols, cell.col + 1 + reach);
     this.reachHint.setPosition(pathX(from), cellCenter(cell.row, 0).y);
-    this.reachHint.setSize(pathX(to) - pathX(from), LAYOUT.board.cellHeight * 0.76);
+    this.reachHint.setSize(pathX(to) - pathX(from), LAYOUT.board.cellHeight * 0.8);
   }
 
   letGo(pointer) {
@@ -237,8 +248,13 @@ export class GameScene extends Phaser.Scene {
     const to = this.corruptedViews.get(target.id);
     from.cast();
     const colors = SPARKLES[familiar.kind];
-    const spark = this.add.image(from.root.x, from.root.y - 8, 'spark').setDepth(30);
-    spark.setTint(Phaser.Utils.Array.GetRandom(colors)).setScale(familiar.kind === 'unicorn' ? 1.1 : 0.62);
+    const x = from.root.x + 30;
+    const y = from.root.y - 8;
+    const spark =
+      familiar.kind === 'unicorn'
+        ? this.add.image(x, y, 'spark').setTint(Phaser.Utils.Array.GetRandom(colors)).setScale(1.1)
+        : addArt(this, `${familiar.kind}-sparkle`, x, y);
+    spark.setDepth(30);
     const start = { x: spark.x, y: spark.y };
     this.tweens.addCounter({
       from: 0,
@@ -263,7 +279,9 @@ export class GameScene extends Phaser.Scene {
     const { type, target } = event;
     if (type === 'arrived') {
       this.corruptedViews.set(target.id, new CorruptedView(this, target));
-      this.tweens.add({ targets: this.portal, scaleX: 0.9, duration: 160, yoyo: true });
+      this.tweens.killTweensOf(this.portal);
+      this.portal.setScale(this.portalScale);
+      this.tweens.add({ targets: this.portal, scale: this.portalScale * 1.05, duration: 160, yoyo: true });
       return;
     }
     if (type === 'cast') {
@@ -289,14 +307,10 @@ export class GameScene extends Phaser.Scene {
   update(time, delta) {
     const step = Math.min(delta / 1000, PACING.maxStep);
     for (const event of this.defense.step(step)) this.show(event);
-    for (const { target, root } of this.corruptedViews.values()) {
-      // Neighbours float at slightly different heights so a crowd stays readable.
-      const y = cellCenter(target.row, 0).y - 6 + ((target.id % 3) - 1) * 13;
-      this.corruptedViews.get(target.id).update(time, pathX(target.x), y);
-      root.setDepth(20 + target.row);
+    for (const view of this.corruptedViews.values()) {
+      const { x, y } = this.driftPoint(view.target);
+      view.update(time, x, y);
     }
     for (const view of this.familiarViews.values()) view.bob(time);
-    this.swirl.rotation -= step * 0.5;
-    this.innerSwirl.rotation -= step * 0.9;
   }
 }

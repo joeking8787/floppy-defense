@@ -20,7 +20,7 @@ npm run dev
 | `src/config.js` | Every number in the game |
 | `src/sim/` | The rules, with no drawing in them |
 | `src/scenes/` | What is on screen and how touch works |
-| `src/art/files/` | Drop real artwork here to replace a placeholder |
+| `src/art/files/` | The pictures; replace a file to change one |
 | `build/` | Makes the service worker that lets the game run offline |
 | `docs/game-lore-sheet.md` | Names, looks and tone |
 

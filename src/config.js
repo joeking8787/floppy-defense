@@ -77,9 +77,9 @@ export const PREVIEW = {
 export const LAYOUT = {
   width: 1180,
   height: 820,
-  board: { x: 268, y: 104, cellWidth: 148, cellHeight: 176 },
-  nook: { x: 134, y: 372 },
-  portal: { x: 1082, y: 368 },
+  board: { x: 246, y: 112, cellWidth: 140, cellHeight: 162 },
+  floppy: { x: 118, y: 540 },
+  portal: { x: 1064, y: 355 },
   tray: { x: 590, y: 733, slot: 112, height: 132 },
   // How far outside a space a finger can let go and still count.
   dropMargin: 24,

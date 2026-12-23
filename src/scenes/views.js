@@ -34,21 +34,18 @@ export class FamiliarView {
   }
 }
 
-/** A corrupted Familiar: one picture shown healthy, dimmed and cracked in layers. */
+/** A corrupted Familiar: its healthy picture waits underneath the blighted one. */
 export class CorruptedView {
   constructor(scene, target) {
     this.scene = scene;
     this.target = target;
-    const { kind } = target;
-    const scale = artScale(scene, kind);
-    this.bright = addArt(scene, kind).setAlpha(0);
-    this.dim = scene.add.image(0, 0, `${kind}-dim`).setScale(scale);
-    this.cracks = scene.add.image(0, 0, `${kind}-cracks`).setScale(scale);
-    this.creature = scene.add.container(0, 0, [this.bright, this.dim, this.cracks]);
+    this.bright = addArt(scene, target.kind).setAlpha(0);
+    this.dim = addArt(scene, `${target.kind}-corrupted`);
+    this.creature = scene.add.container(0, 0, [this.bright, this.dim]);
     this.shadow = scene.add.image(0, 48, 'smoke').setTint(0x2c3440).setAlpha(0.35).setDisplaySize(100, 30);
     this.smoke = scene.add.particles(0, 12, 'smoke', {
       tint: [0x4b3d63, 0x6a5488],
-      alpha: { start: 0.4, end: 0 },
+      alpha: { start: 0.25, end: 0 },
       scale: { start: 0.55, end: 1.2 },
       speedY: { min: -34, max: -14 },
       speedX: { min: -10, max: 24 },
@@ -66,16 +63,13 @@ export class CorruptedView {
 
   update(time, x, y) {
     const { blight, maxBlight, slow } = this.target;
-    const left = blight / maxBlight;
     this.root.setPosition(x, y);
     const t = time / 1000 + this.phase;
     // Slow overlapping waves, like a candle, never a strobe.
     const flicker = calm.matches ? 0 : Math.sin(t * 5.1) * 0.5 + Math.sin(t * 8.3) * 0.5;
     this.creature.y = calm.matches ? 0 : Math.sin(t * 1.9) * 6;
     this.creature.setAlpha(0.88 + flicker * 0.1);
-    this.cracks.setAlpha((0.45 + left * 0.5) * (0.85 + flicker * 0.15));
-    this.bright.setAlpha(0.25);
-    this.bar.scaleX = Math.max(left, 0.02);
+    this.bar.scaleX = Math.max(blight / maxBlight, 0.02);
     if (slow) this.dim.setTint(0xa8dcff);
     else this.dim.clearTint();
   }
@@ -86,27 +80,29 @@ export class CorruptedView {
     this.scene.tweens.add({ targets: this.creature, scaleX: 1.1, scaleY: 0.92, duration: 70, yoyo: true });
   }
 
-  /** Moss-glow drains the cracks, the light comes back, then it flies home. */
+  /** Moss-glow drains the Blight, the light comes back, then it flies home. */
   cleanse(home, onHome) {
     const { scene, root, creature } = this;
     this.smoke.stop();
     scene.tweens.killTweensOf([root, creature]);
     root.setAlpha(1).setDepth(35);
+    this.dim.clearTint();
     creature.setAlpha(1).setScale(1);
     this.bar.setVisible(false);
     this.barBack.setVisible(false);
-    const moss = scene.add.image(0, 0, 'glow').setTint(toNumber(PALETTE.glow)).setScale(0.4).setAlpha(0);
-    root.addAt(moss, 0);
+    const ring = addArt(scene, 'cleanse-ring').setAlpha(0);
+    const ringScale = ring.scale;
+    ring.setScale(ringScale * 0.3);
+    root.addAt(ring, 0);
     const wash = scene.add.image(0, 0, 'glow').setTint(toNumber(PALETTE.glow)).setAlpha(0).setDisplaySize(130, 130);
     root.add(wash);
-    scene.tweens.add({ targets: moss, alpha: 1, scale: 2, duration: 420, ease: 'Sine.out' });
+    scene.tweens.add({ targets: ring, alpha: 1, scale: ringScale, duration: 420, ease: 'Back.out' });
     scene.tweens.add({ targets: wash, alpha: 0.6, duration: 320, yoyo: true });
-    scene.tweens.add({ targets: this.cracks, alpha: 0, duration: 620 });
-    scene.tweens.add({ targets: this.bright, alpha: 1, duration: 420, delay: 240 });
-    scene.tweens.add({ targets: this.dim, alpha: 0, duration: 420, delay: 420 });
+    scene.tweens.add({ targets: this.bright, alpha: 1, duration: 300, delay: 260 });
+    scene.tweens.add({ targets: this.dim, alpha: 0, duration: 380, delay: 360 });
     scene.time.delayedCall(680, () => {
       scene.burst(root.x, root.y, [0xfff2a8, 0xffffff, 0xa8f57e], 16);
-      scene.tweens.add({ targets: moss, alpha: 0, duration: 500 });
+      scene.tweens.add({ targets: ring, alpha: 0, scale: ringScale * 1.25, duration: 500 });
       scene.tweens.add({ targets: creature, scale: 1.18, duration: 170, yoyo: true });
     });
     const start = { x: root.x, y: root.y };

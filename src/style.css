@@ -6,7 +6,7 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
-  background: #5b7d56;
+  background: #5f7a58;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -23,7 +23,7 @@ body {
   inset: 0;
   place-content: center;
   padding: 2rem;
-  background: #5b7d56;
+  background: #5f7a58;
   color: #fbf1da;
   font: 700 2rem/1.4 Mali, sans-serif;
   text-align: center;
