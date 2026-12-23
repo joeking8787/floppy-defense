@@ -2,8 +2,7 @@ class_name Board
 extends Node2D
 ## Draws the forest paths and turns touches into spaces. Points are in the parent's coordinates.
 
-const CELL := Vector2(140, 162)
-const MOSS_SIZE := Vector2(137, 137)
+const CELL := Vector2(144, 160)
 ## How far outside a space a finger can let go and still count.
 const DROP_MARGIN := 24.0
 
@@ -50,12 +49,12 @@ func show_open_spaces(defense: Defense) -> void:
 		_glows[space].visible = defense.can_place(space)
 
 
-## Brightens the space a Familiar would land on and shows how far it would reach.
+## Brightens and lifts the space a Familiar would land on and shows how far it would reach.
 func aim(space: Vector2i, data: FamiliarData) -> void:
 	for other in _glows:
 		var chosen := other == space
 		_glows[other].modulate.a = 1.0 if chosen else 0.75
-		_glows[other].scale = Art.fit(MOSS_GLOWING, MOSS_SIZE) * (1.08 if chosen else 1.0)
+		_glows[other].offset.y = -1 if chosen else 0
 	_reach.visible = space != Defense.NOWHERE
 	if not _reach.visible:
 		return
@@ -74,7 +73,7 @@ func stop_aiming() -> void:
 func _add_moss(space: Vector2i, texture: Texture2D) -> Sprite2D:
 	var moss := Sprite2D.new()
 	moss.texture = texture
-	moss.scale = Art.fit(texture, MOSS_SIZE)
+	moss.scale = Art.PIXEL_SCALE
 	moss.position = center_of(space) - position
 	add_child(moss)
 	return moss

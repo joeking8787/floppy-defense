@@ -8,9 +8,6 @@ extends Resource
 @export var sec_per_space := 4.0
 
 @export_group("Look")
+## 4 frames side by side, see PixelSprite. Both pictures line up exactly.
 @export var sprite_texture: Texture2D
-## The healthy picture is fitted inside this space. The blighted one uses the same scale.
-@export var sprite_size := Vector2(100, 100)
 @export var blighted_texture: Texture2D
-## Lines the two drawings up, in the picture's own pixels.
-@export var blighted_shift_y := 0.0

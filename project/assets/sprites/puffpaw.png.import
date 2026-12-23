@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci033oliwepbk"
+uid="uid://bvje2prk7vy5a"
 path="res://.godot/imported/puffpaw.png-346e0ee2f5402ba82291be83c4f1c24e.ctex"
 metadata={
 "vram_texture": false
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

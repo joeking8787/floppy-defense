@@ -11,6 +11,4 @@ display_name = "Blighted Shellsnail"
 base_blight = 500
 sec_per_space = 6.0
 sprite_texture = ExtResource("sprite")
-sprite_size = Vector2(118, 90)
 blighted_texture = ExtResource("blighted")
-blighted_shift_y = 0.0

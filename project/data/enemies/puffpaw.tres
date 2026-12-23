@@ -11,6 +11,4 @@ display_name = "Blighted Puffpaw"
 base_blight = 150
 sec_per_space = 4.0
 sprite_texture = ExtResource("sprite")
-sprite_size = Vector2(106, 100)
 blighted_texture = ExtResource("blighted")
-blighted_shift_y = 0.0

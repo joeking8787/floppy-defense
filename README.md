@@ -33,6 +33,7 @@ python3 tools/build_web.py                                       # finished game
 | `project/scripts/autoload/` | Signals, game state and saving |
 | `web_template/` | The page around the game, its offline storage and icons |
 | `tools/make_sounds.py` | Makes the sound effects |
+| `tools/make_pixel_art.py` | Draws the pictures and icons; the style is in `docs/pixel-art.md` |
 
 ## Find your way around the live game
 

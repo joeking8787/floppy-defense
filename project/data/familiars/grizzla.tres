@@ -16,7 +16,5 @@ reach_spaces = 2
 slow_percent = 0.4
 slow_duration = 2.0
 sprite_texture = ExtResource("sprite")
-sprite_size = Vector2(106, 106)
 sparkle_texture = ExtResource("sparkle")
-sparkle_size = 46.0
 sparkle_colors = Array[Color]([Color(0.7882, 0.9373, 1.0, 1), Color(1.0, 1.0, 1.0, 1)])

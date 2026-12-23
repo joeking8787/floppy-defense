@@ -1,12 +1,11 @@
 class_name FamiliarView
 extends Node2D
-## A defender Familiar on screen: its picture, a soft shadow and its rarity glow.
+## A defender Familiar on screen: its picture, with its rarity glow underneath.
 
 const SCENE := preload("res://scenes/familiar_view.tscn")
 
 var familiar: Defense.Placed
 
-var _phase := randf() * TAU
 var _glide: Tween
 var _bounce: Tween
 
@@ -23,20 +22,13 @@ static func make(for_familiar: Defense.Placed) -> FamiliarView:
 
 func _ready() -> void:
 	_picture.texture = familiar.data.sprite_texture
-	_picture.scale = Art.fit(_picture.texture, familiar.data.sprite_size)
 	_aura.modulate = Color(familiar.data.rarity_color(), 0.75)
 
 
-func _process(_delta: float) -> void:
-	if not GameState.calm:
-		_body.position.y = sin(Time.get_ticks_msec() / 520.0 + _phase) * 4
-
-
-func glide_to(point: Vector2, size: float) -> void:
+func glide_to(point: Vector2) -> void:
 	stop_gliding()
-	_glide = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_glide = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_glide.tween_property(self, "position", point, 0.22)
-	_glide.tween_property(self, "scale", Vector2.ONE * size, 0.22)
 
 
 func stop_gliding() -> void:

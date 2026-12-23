@@ -76,6 +76,15 @@ func test_every_data_file_is_complete() -> void:
 		same(Catalog.enemy(id) != null, true)
 
 
+func test_pictures_have_4_frames_and_blighted_ones_line_up() -> void:
+	for id: StringName in Catalog.familiar_ids():
+		same(Catalog.familiar(id).sprite_texture.get_width() % 4, 0)
+	for id: StringName in Catalog.enemy_ids():
+		var data := Catalog.enemy(id)
+		same(data.sprite_texture.get_width() % 4, 0)
+		same(data.blighted_texture.get_size(), data.sprite_texture.get_size())
+
+
 func test_placing_moves_a_familiar_from_the_tray() -> void:
 	var defense := make()
 	same(place(defense, 2, 1), true)

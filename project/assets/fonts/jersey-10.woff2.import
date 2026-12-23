@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bqo4l0ftrmlwt"
-path="res://.godot/imported/mali-bold.woff2-3576cfbaa4f500e1bac2711b78c5963a.fontdata"
+uid="uid://c1yite3yhsc5d"
+path="res://.godot/imported/jersey-10.woff2-5872dab83ef2d6db23f7c708eda9c00a.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/mali-bold.woff2"
-dest_files=["res://.godot/imported/mali-bold.woff2-3576cfbaa4f500e1bac2711b78c5963a.fontdata"]
+source_file="res://assets/fonts/jersey-10.woff2"
+dest_files=["res://.godot/imported/jersey-10.woff2-5872dab83ef2d6db23f7c708eda9c00a.fontdata"]
 
 [params]
 

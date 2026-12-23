@@ -6,9 +6,8 @@ signal reached_home
 
 const SCENE := preload("res://scenes/corrupted_view.tscn")
 const COLD := Color("a8dcff")
-const RING_SIZE := Vector2(200, 200)
 const CLEANSE_COLORS: Array[Color] = [Color("fff2a8"), Color.WHITE, Color("a8f57e")]
-const BLIGHT_BAR_WIDTH := 62.0
+const BLIGHT_BAR_WIDTH := 60.0
 
 var target: Defense.Corrupted
 
@@ -35,11 +34,8 @@ static func make(for_target: Defense.Corrupted) -> CorruptedView:
 func _ready() -> void:
 	var data := target.data
 	_bright.texture = data.sprite_texture
-	_bright.scale = Art.fit(data.sprite_texture, data.sprite_size)
 	_bright.modulate.a = 0
 	_dim.texture = data.blighted_texture
-	_dim.scale = _bright.scale
-	_dim.position.y = data.blighted_shift_y * _bright.scale.y
 	_ring.hide()
 	_wash.hide()
 	z_index = target.row
@@ -49,14 +45,14 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_bar_fill.size.x = BLIGHT_BAR_WIDTH * maxf(target.blight / target.max_blight, 0.02)
+	_bar_fill.size.x = maxf(Art.snap(BLIGHT_BAR_WIDTH * target.blight / target.max_blight), Art.PIXEL)
 	_dim.self_modulate = COLD if target.slow_percent > 0 else Color.WHITE
 	if GameState.calm:
 		return
 	var time := Time.get_ticks_msec() / 1000.0 + _phase
 	# Slow overlapping waves, like a candle, never a strobe.
 	var flicker := sin(time * 5.1) * 0.5 + sin(time * 8.3) * 0.5
-	_creature.position.y = sin(time * 1.9) * 6
+	_creature.position.y = Art.snap(sin(time * 1.9) * 6)
 	_creature.modulate.a = 0.88 + flicker * 0.1
 
 
@@ -90,7 +86,7 @@ func cleanse(home: Vector2) -> void:
 	_creature.modulate.a = 1
 	_creature.scale = Vector2.ONE
 	_dim.self_modulate = Color.WHITE
-	var ring_scale := Art.fit(_ring.texture, RING_SIZE)
+	var ring_scale := Art.PIXEL_SCALE
 	_ring.scale = ring_scale * 0.3
 	_ring.modulate.a = 0
 	_ring.show()
@@ -114,7 +110,6 @@ func cleanse(home: Vector2) -> void:
 	var arc := Vector2((start.x + home.x) / 2, minf(start.y, home.y) - 150)
 	var fly := func(t: float) -> void:
 		position = start.lerp(arc, t).lerp(arc.lerp(home, t), t)
-		scale = Vector2.ONE * (1 - t * 0.6)
 	var flight := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	flight.tween_method(fly, 0.0, 1.0, 0.7 + absf(start.x - home.x) * 0.0007).set_delay(1.08)
 	flight.tween_callback(

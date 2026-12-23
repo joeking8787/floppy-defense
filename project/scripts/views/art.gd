@@ -1,11 +1,14 @@
 class_name Art
-## Small helpers for drawing.
+## Small helpers for drawing. The style is described in docs/pixel-art.md.
+
+## How big each pixel of a picture is on screen.
+const PIXEL := 4
+const PIXEL_SCALE := Vector2.ONE * PIXEL
 
 
-## Scale that fits a picture inside a space without stretching it.
-static func fit(texture: Texture2D, space: Vector2) -> Vector2:
-	var size := texture.get_size()
-	return Vector2.ONE * minf(space.x / size.x, space.y / size.y)
+## Moves a distance onto the pixel grid, so nothing sits between two pixels.
+static func snap(distance: float) -> float:
+	return snappedf(distance, PIXEL)
 
 
 ## A gradient that jumps between the colours, for particles that each pick one.

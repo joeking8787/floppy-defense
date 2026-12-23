@@ -11,6 +11,4 @@ display_name = "Blighted Glimmerbug"
 base_blight = 40
 sec_per_space = 4.0
 sprite_texture = ExtResource("sprite")
-sprite_size = Vector2(90, 98)
 blighted_texture = ExtResource("blighted")
-blighted_shift_y = -7.0

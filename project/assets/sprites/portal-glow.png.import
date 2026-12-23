@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbmn87y0i4qi6"
-path="res://.godot/imported/background.jpg-09a9b3dd577528ecdb77a533b7627836.ctex"
+uid="uid://co7jap7t637iw"
+path="res://.godot/imported/portal-glow.png-18862b575ae6ceb31f77d111367d3cb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/background.jpg"
-dest_files=["res://.godot/imported/background.jpg-09a9b3dd577528ecdb77a533b7627836.ctex"]
+source_file="res://assets/sprites/portal-glow.png"
+dest_files=["res://.godot/imported/portal-glow.png-18862b575ae6ceb31f77d111367d3cb7.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

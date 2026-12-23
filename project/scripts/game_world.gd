@@ -1,14 +1,16 @@
 extends Node2D
 ## Shows the forest paths and handles dragging Familiars. The rules live in Defense.
 
-const TRAY_SLOT := 112.0
-const TRAY_HEIGHT := 132.0
-const TRAY_SCALE := 0.92
+const TRAY_SLOT := 128.0
+const TRAY_HEIGHT := 148.0
 ## How far above the finger a dragged Familiar floats, so it can be seen.
 const DRAG_LIFT := Vector2(0, -46)
 ## How many spaces of the path it takes to curve out of the portal.
 const PORTAL_CURVE := 0.8
 const NO_FINGER := -1
+const PORTAL_FLASH := Color(1.35, 1.3, 1.4)
+## Floppy's frame with both hands in the air.
+const CHEER := 4
 const PLACE_COLORS: Array[Color] = [Color.WHITE, Color("d3f0a0")]
 const WELCOME_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
 
@@ -23,8 +25,7 @@ var _hop: Tween
 
 @onready var _board: Board = $Board
 @onready var _portal: Sprite2D = $Portal
-@onready var _portal_scale := _portal.scale
-@onready var _floppy: Sprite2D = $Floppy
+@onready var _floppy: PixelSprite = $Floppy
 @onready var _floppy_y := _floppy.position.y
 ## Friends land at Floppy's open hand.
 @onready var _home: Vector2 = $Home.position
@@ -93,7 +94,6 @@ func _pick_up(point: Vector2, finger: int) -> void:
 	_held = _familiar_views[familiar]
 	_held.stop_gliding()
 	_held.z_index = 30
-	_held.scale = Vector2.ONE * 1.12
 	_board.show_open_spaces(_defense)
 	_carry(point)
 
@@ -125,7 +125,7 @@ func _let_go(space: Vector2i) -> void:
 
 func _settle(view: FamiliarView) -> void:
 	view.z_index = view.familiar.space.y
-	view.glide_to(_board.center_of(view.familiar.space), 1.0)
+	view.glide_to(_board.center_of(view.familiar.space))
 
 
 func _familiar_under(point: Vector2) -> Defense.Placed:
@@ -145,7 +145,7 @@ func _arrange_tray() -> void:
 	for i in _defense.tray.size():
 		var view := _familiar_views[_defense.tray[i]]
 		if view != _held:
-			view.glide_to(_tray_point(i), TRAY_SCALE)
+			view.glide_to(_tray_point(i))
 	_tray_empty.visible = _defense.tray.is_empty()
 	_tray_panel.size.x = maxf(4, _defense.tray.size()) * TRAY_SLOT + 60
 	_tray_panel.position.x = -_tray_panel.size.x / 2
@@ -166,8 +166,8 @@ func _on_arrived(target: Defense.Corrupted) -> void:
 	if _portal_pulse:
 		_portal_pulse.kill()
 	_portal_pulse = create_tween()
-	_portal_pulse.tween_property(_portal, "scale", _portal_scale * 1.05, 0.16)
-	_portal_pulse.tween_property(_portal, "scale", _portal_scale, 0.16)
+	_portal_pulse.tween_property(_portal, "modulate", PORTAL_FLASH, 0.16)
+	_portal_pulse.tween_property(_portal, "modulate", Color.WHITE, 0.16)
 
 
 func _on_sparkle_sent(familiar: Defense.Placed, target: Defense.Corrupted) -> void:
@@ -178,7 +178,7 @@ func _on_sparkle_sent(familiar: Defense.Placed, target: Defense.Corrupted) -> vo
 	_sounds.sparkle()
 	var sparkle := Sprite2D.new()
 	sparkle.texture = data.sparkle_texture
-	sparkle.scale = Art.fit(data.sparkle_texture, Vector2.ONE * data.sparkle_size)
+	sparkle.scale = Art.PIXEL_SCALE
 	var start := from.position + Vector2(30, -8)
 	sparkle.position = start
 	_effects.add_child(sparkle)
@@ -187,7 +187,6 @@ func _on_sparkle_sent(familiar: Defense.Placed, target: Defense.Corrupted) -> vo
 		if is_instance_valid(to):
 			aim[0] = to.position
 		sparkle.position = start.lerp(aim[0], t) + Vector2(0, -sin(t * PI) * 26)
-		sparkle.rotation = t * 3
 	var tween := create_tween()
 	tween.tween_method(fly, 0.0, 1.0, Catalog.balance.sparkle_flight_sec)
 	tween.tween_callback(
@@ -217,6 +216,7 @@ func _on_reached_home(kind: StringName) -> void:
 	_sounds.welcome()
 	_effects.add_child(Burst.make(_home, WELCOME_COLORS, 10))
 	EventBus.friend_welcomed.emit(kind)
+	_floppy.hold(CHEER, 0.9)
 	if _hop and _hop.is_running():
 		return
 	_hop = create_tween().set_trans(Tween.TRANS_SINE)
