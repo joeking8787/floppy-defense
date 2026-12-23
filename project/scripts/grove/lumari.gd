@@ -36,9 +36,9 @@ func strength() -> float:
 	return power() * kind.target_count / kind.attack_interval
 
 
-## Stardust it makes each second while resting.
-func resting_rate() -> float:
-	return Catalog.balance.resting_rate[rarity] * level
+## The share it adds to the Stardust Floppy scoops up, cheering from a nest.
+func cheer() -> float:
+	return Catalog.balance.cheer_share[rarity] * level
 
 
 func is_fully_grown() -> bool:

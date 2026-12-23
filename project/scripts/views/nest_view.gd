@@ -42,6 +42,6 @@ func show_from(all: Array[Lumari]) -> void:
 			move_child(_view, 1)
 	_rate.visible = here != null
 	if here:
-		_rate.text = "+%s/s" % Hud.amount(here.resting_rate())
+		_rate.text = Hud.percent(here.cheer())
 	if is_last and all.size() > index + 1:
 		_rate.text = "and %d more" % (all.size() - index - 1)

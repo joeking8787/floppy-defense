@@ -9,7 +9,6 @@ const CHOICES: Dictionary[StringName, String] = {
 	&"egg": "Add an egg",
 	&"boss": "Skip to the Dragon",
 	&"fast": "10x speed on or off",
-	&"away": "Pretend 2 hours away",
 	&"names": "Forget all names",
 	&"guard": "Guard mode on or off",
 	&"new": "Start a new game",

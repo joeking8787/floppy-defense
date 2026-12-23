@@ -13,8 +13,10 @@ signal sparkle_landed(dinosaur: Dinosaur)
 signal defeated(dinosaur: Dinosaur)
 signal reached_lantern(dinosaur: Dinosaur)
 signal stardust_dropped(drop: Drop)
-## `caught` is false when it floated home by itself.
+## `caught` is false when it was still on the ground as the wave ended.
 signal stardust_landed(drop: Drop, worth: int, caught: bool)
+## Nobody scooped it up in time.
+signal stardust_faded(drop: Drop)
 signal egg_popped
 signal fire_breathed(dragon: Dinosaur, lumari: Lumari)
 signal word_spoken
@@ -72,6 +74,10 @@ class Tally:
 	var wave := 0
 	var defeated := 0
 	var dropped := 0
+	## What Floppy picked up.
+	var scooped := 0
+	## What the resting Lumari added to that.
+	var cheer := 0
 	var eggs := 0
 	var bonus := 0
 	## False when the Glow Lantern went out: game over.
@@ -244,6 +250,7 @@ func _let_in() -> void:
 func _end(lasted: bool) -> void:
 	running = false
 	tally.lasted = lasted
+	# She had no time left to reach these.
 	for drop in drops:
 		_land(drop, false)
 	drops.clear()
@@ -251,6 +258,9 @@ func _end(lasted: bool) -> void:
 	_arrivals.clear()
 	# The rest run back through the portal.
 	dinosaurs.clear()
+	tally.cheer = roundi(tally.scooped * nook.cheer())
+	if tally.cheer:
+		nook.earn(tally.cheer)
 	if lasted:
 		tally.bonus = balance.lasted_bonus
 		nook.earn(tally.bonus)
@@ -338,20 +348,24 @@ func _add_egg() -> void:
 	egg_popped.emit()
 
 
-# Stardust on the ground
+# Stardust on the ground: it only counts when Floppy scoops it up
 
 
 func _collect(delta: float) -> void:
 	for drop: Drop in drops.duplicate():
 		drop.left -= delta
 		var caught := drop.position.distance_to(hero.position) <= balance.collect_reach and hero.dizzy_left <= 0
-		if caught or drop.left <= 0:
+		if caught:
 			drops.erase(drop)
-			_land(drop, caught)
+			_land(drop, true)
+		elif drop.left <= 0:
+			drops.erase(drop)
+			stardust_faded.emit(drop)
 
 
 func _land(drop: Drop, caught: bool) -> void:
 	var worth := roundi(drop.worth * balance.pick_up_bonus) if caught else drop.worth
+	tally.scooped += worth
 	nook.earn(worth)
 	stardust_landed.emit(drop, worth, caught)
 

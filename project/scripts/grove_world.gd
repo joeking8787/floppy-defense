@@ -79,7 +79,6 @@ func _ready() -> void:
 	_hud.word_pressed.connect(func() -> void: _battle.speak_word())
 	_hud.book_pressed.connect(_open_book)
 	_hud.debug_pressed.connect(_open_debug)
-	EventBus.came_back.connect(_on_came_back)
 	_follow_game()
 	_announce_offline()
 	_open_first_popups.call_deferred()
@@ -98,6 +97,7 @@ func _follow_game() -> void:
 	_battle.reached_lantern.connect(_on_reached_lantern)
 	_battle.stardust_dropped.connect(_on_stardust_dropped)
 	_battle.stardust_landed.connect(_on_stardust_landed)
+	_battle.stardust_faded.connect(_on_stardust_faded)
 	_battle.egg_popped.connect(_on_egg_popped)
 	_battle.fire_breathed.connect(_on_fire_breathed)
 	_battle.word_spoken.connect(_on_word_spoken)
@@ -106,7 +106,6 @@ func _follow_game() -> void:
 
 
 func _process(delta: float) -> void:
-	_nook.step(delta)
 	if not _popup:
 		var slice := minf(delta, Catalog.balance.max_step_sec)
 		for i in _speed:
@@ -115,7 +114,7 @@ func _process(delta: float) -> void:
 	for dinosaur in _dinosaurs:
 		_dinosaurs[dinosaur].position = _point(dinosaur.position())
 	var resting := _nook.resting()
-	resting.sort_custom(func(a: Lumari, b: Lumari) -> bool: return a.resting_rate() > b.resting_rate())
+	resting.sort_custom(func(a: Lumari, b: Lumari) -> bool: return a.cheer() > b.cheer())
 	for nest in _nests:
 		nest.show_from(resting)
 	for stone in _stones:
@@ -301,6 +300,14 @@ func _on_stardust_landed(drop: Battle.Drop, worth: int, caught: bool) -> void:
 		_learned(Lesson.GRAB)
 	_fly_star(view.position, _world.to_local(_hud.to_global(Hud.TOTAL_POINT)), randf_range(0, 0.1) if caught else randf_range(0, 0.4))
 	view.queue_free()
+
+
+func _on_stardust_faded(drop: Battle.Drop) -> void:
+	var view := _drops[drop]
+	_drops.erase(drop)
+	var tween := view.create_tween()
+	tween.tween_property(view, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(view.queue_free)
 
 
 func _on_egg_popped() -> void:
@@ -501,7 +508,7 @@ func _swap(one: Lumari) -> void:
 
 
 func _open_resting() -> void:
-	var pick := PickPopup.new("Resting Lumari", "They make %s +%s a second" % [GameState.name_of("stardust"), Hud.amount(_nook.rate())], _nook.resting())
+	var pick := PickPopup.new("Resting Lumari", "Their cheering adds %s to what Floppy scoops" % Hud.percent(_nook.cheer()), _nook.resting())
 	pick.picked.connect(_open_lumari, CONNECT_DEFERRED)
 	_open(pick)
 
@@ -562,38 +569,12 @@ func _name_kind(kind: EnemyData, question: String, after := Callable()) -> void:
 	_ask_name(question, GameState.kind_name(kind), give, shown, DINO_IDEAS, after)
 
 
-## The first time, she names her base and her treasure. Later on, there may be a gift waiting.
+## The first time, she names her base and her treasure.
 func _open_first_popups() -> void:
 	if _should_ask("nook"):
 		_name_thing("nook", "What is your base called?", NOOK_IDEAS, _open_first_popups)
 	elif _should_ask("stardust"):
 		_name_thing("stardust", "What is your treasure called?", DUST_IDEAS, _open_first_popups)
-	elif GameState.away_gift:
-		_show_away_gift()
-
-
-func _on_came_back(_gift: int) -> void:
-	# In the middle of something else it can wait: the gift stays in the save.
-	if not _popup:
-		_show_away_gift()
-
-
-func _show_away_gift() -> void:
-	var popup := ChoicePopup.new(
-		"Welcome back to %s!" % GameState.name_of("nook"),
-		"While you were away your Lumari made\n%s %s" % [Hud.amount(GameState.away_gift), GameState.name_of("stardust")]
-	)
-	popup.add_picture(Hud.STARDUST, 1, 6)
-	popup.add_answer(
-		"Collect",
-		func() -> void:
-			for i in 8:
-				_fly_star(Vector2(786 + randf_range(-120, 120), 540), _world.to_local(_hud.to_global(Hud.TOTAL_POINT)), i * 0.05)
-			_sounds.play(&"scoop")
-			GameState.collect_away_gift()
-			EventBus.progress_made.emit()
-	)
-	_open(popup)
 
 
 func _open_camp() -> void:
@@ -636,7 +617,6 @@ func _debug(what: StringName) -> void:
 		&"stardust": _nook.earn(1000)
 		&"egg": _nook.eggs.append(0)
 		&"fast": _speed = 1 if _speed > 1 else DEBUG_SPEED
-		&"away": GameState.welcome_back(7200)
 		&"guard":
 			_battle.guard_mode = not _battle.guard_mode
 			_battle.hero.post = _battle.hero.position

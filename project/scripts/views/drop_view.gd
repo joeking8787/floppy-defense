@@ -25,5 +25,5 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if drop.left < LEAVING_SOON_SEC:
+	if drop.left > 0 and drop.left < LEAVING_SOON_SEC:
 		modulate.a = 0.65 + 0.35 * cos(_time * 5)

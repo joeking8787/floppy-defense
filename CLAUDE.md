@@ -10,6 +10,7 @@ Everything else is a default. If something else serves the feature better, do th
 
 - **Familiars** is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
 - The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. The plan is `docs/plans/2026-12-23-floppys-grove.md`.
+- **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
 
@@ -103,7 +104,7 @@ The types live in `project/scripts/resources/`, and the code and `.tres` files a
 
 | Resource | Holds |
 | --- | --- |
-| `BalanceData` | waves, Lantern, eggs and luck, rarities, level and stone prices, Floppy, the Word of TRUTH, earning while away |
+| `BalanceData` | waves, Lantern, eggs and luck, rarities, level and stone prices, Floppy, the Word of TRUTH, cheering from the nests |
 | `FamiliarData` | a kind of Lumari: power, pace, reach, price, look |
 | `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, first wave, look |
 | `SkillData` | something Floppy learns at Sydney's camp |

@@ -18,9 +18,11 @@ func _init(tally: Battle.Tally, is_best: bool) -> void:
 	_page.add_child(grid)
 	var rows: Array[Array] = [
 		["Dinosaurs beaten", tally.defeated],
-		["%s dropped" % GameState.name_of("stardust"), tally.dropped],
+		["%s scooped up" % GameState.name_of("stardust"), tally.scooped],
 		["Eggs", tally.eggs],
 	]
+	if tally.cheer:
+		rows.append(["Cheers from the nests", tally.cheer])
 	if tally.bonus:
 		rows.append(["Kept the Lantern lit", tally.bonus])
 	for row in rows:

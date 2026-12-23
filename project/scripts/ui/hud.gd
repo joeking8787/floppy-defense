@@ -67,6 +67,10 @@ static func amount(number: float) -> String:
 	return spaced if is_equal_approx(number, int(number)) else "%s.%d" % [spaced, int(number * 10) % 10]
 
 
+static func percent(share: float) -> String:
+	return "+%d%%" % roundi(share * 100)
+
+
 func _ready() -> void:
 	_shown_total = GameState.nook.stardust
 
@@ -141,7 +145,7 @@ func _process(delta: float) -> void:
 	var battle := GameState.battle
 	_shown_total = move_toward(_shown_total, nook.stardust, maxf(40, absf(nook.stardust - _shown_total) * 6) * delta)
 	_total.text = amount(roundi(_shown_total))
-	_rate.text = "%s  +%s/s" % [GameState.name_of("stardust"), amount(nook.rate())]
+	_rate.text = GameState.name_of("stardust") + ("  %s cheer" % percent(nook.cheer()) if nook.cheer() else "")
 
 	_wave.text = "Wave %d" % battle.wave
 	_wave_note.text = "%d left" % ceili(battle.time_left) if battle.running else "Dragon!" if battle.is_boss_wave() else "Ready?"

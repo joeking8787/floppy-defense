@@ -186,7 +186,7 @@ func test_rarity_and_level_make_it_stronger() -> void:
 	same(one.power(), 40.0)
 	one.level = 5
 	same(one.power(), 80.0)
-	same(one.resting_rate(), 60.0)
+	same(one.cheer(), 0.6)
 
 
 func test_mariposa_splits_and_gives_both_to_one_alone() -> void:
@@ -325,21 +325,26 @@ func test_guard_mode_goes_out_and_comes_back() -> void:
 # Stardust and eggs
 
 
-func test_stardust_is_worth_more_when_floppy_scoops_it() -> void:
+func test_stardust_only_counts_when_floppy_scoops_it() -> void:
 	for close: bool in [true, false]:
 		var battle := make_battle()
-		var dinosaur := stand(battle, &"stomposaur", Vector2i(3, 2))
-		battle._take_off(dinosaur, 500)
+		battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
 		if close:
 			battle.hero.position = Vector2(3, 2)
-			run(battle, 0.1)
-			# 25 falls as 12 and 13.
-			same(battle.nook.stardust, 18 + 20)
-		else:
-			run(battle, 9)
-			same(battle.nook.stardust, 0)
-			run(battle, 1.1)
-			same(battle.nook.stardust, 25)
+		run(battle, 13.9)
+		# 25 falls as 12 and 13, and is worth half as much again.
+		same(battle.nook.stardust, 18 + 20 if close else 0)
+		same(battle.drops.size(), 0 if close else 2)
+		run(battle, 0.2)
+		same(battle.nook.stardust, 18 + 20 if close else 0)
+		same(battle.drops.size(), 0)
+
+
+func test_stardust_still_fresh_when_the_wave_ends_is_hers() -> void:
+	var battle := make_battle()
+	battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
+	battle._end(false)
+	same(battle.nook.stardust, 25)
 
 
 func test_dropped_stardust_pops_luckier_and_luckier_eggs() -> void:
@@ -423,19 +428,38 @@ func test_two_lumari_swap_places() -> void:
 	same(battle.nook.place(first, 5), false)
 
 
-func test_only_resting_lumari_earn() -> void:
-	var battle := make_battle()
-	guard(battle, &"twinkle", 0, Lumari.Rarity.LEGENDARY)
-	var resting := Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.EPIC)
-	resting.level = 2
-	battle.nook.lumari.append(resting)
-	same(battle.nook.rate(), 10.0)
-	for i in 100:
-		battle.nook.step(0.05)
-	same(battle.nook.stardust, 50)
-	same(battle.nook.made_while_away(3600), 9000)
-	same(battle.nook.made_while_away(1000000), 18000)
-	same(battle.nook.made_while_away(20), 0)
+func test_resting_lumari_cheer_for_what_floppy_scoops() -> void:
+	for close: bool in [true, false]:
+		var battle := make_battle()
+		guard(battle, &"twinkle", 5, Lumari.Rarity.LEGENDARY)
+		var resting := Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.EPIC)
+		resting.level = 2
+		battle.nook.lumari.append(resting)
+		same(battle.nook.cheer(), 0.1)
+		battle._take_off(stand(battle, &"stomposaur", Vector2i(3, 2)), 500)
+		if close:
+			battle.hero.position = Vector2(3, 2)
+		run(battle, 15)
+		battle._end(false)
+		same(battle.tally.cheer, 4 if close else 0)
+		same(battle.nook.stardust, 38 + 4 if close else 0)
+
+
+func test_cheering_has_a_limit() -> void:
+	var nook := Nook.new(Catalog.balance)
+	for i in 9:
+		nook.lumari.append(Lumari.new(Catalog.familiar(&"twinkle"), Lumari.Rarity.LEGENDARY))
+	same(nook.cheer(), 0.5)
+
+
+func test_nothing_is_earned_without_playing() -> void:
+	GameState.start_new_game()
+	GameState.nook.stardust = 7
+	GameState.hatch()
+	run(GameState.battle, 600)
+	SaveManager.save_game()
+	SaveManager.load_game()
+	same(GameState.nook.stardust, 7)
 
 
 # Saving
@@ -494,20 +518,6 @@ func test_saving_in_a_wave_keeps_stardust_on_the_ground() -> void:
 	same(GameState.battle.running, false)
 	same(GameState.battle.wave, 1)
 	same(GameState.defeated[&"stomposaur"], 1)
-
-
-func test_coming_back_later_brings_a_gift_once() -> void:
-	GameState.start_new_game()
-	GameState.hatch()
-	SaveManager.save_game()
-	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
-	saved["saved_at"] = Time.get_unix_time_from_system() - 3600
-	_write_save(JSON.stringify(saved))
-	SaveManager.load_game()
-	same(GameState.away_gift, 1800)
-	GameState.collect_away_gift()
-	same(GameState.nook.stardust, 1800)
-	same(GameState.away_gift, 0)
 
 
 func test_progress_saves_right_away() -> void:

@@ -30,7 +30,7 @@ Dragon-Blight is a dark, rust-like magic left behind by corrupted Red and Black 
 
 **The cure:** ordinary healing magic does not work on it. It is cured with plant magic: glowing moss poultices and purified tree sap draw the violet veins out and bring a Familiar’s light back. Valkyrie Margot, an axolotl healer, is the expert.
 
-**In the game:** corrupted Familiars are dim, flickering and smoky with violet cracks. Defender Familiars’ magic wears the Blight down, and the last hit finishes with a soft green moss-glow that drains the violet veins away and turns the Familiar bright again before it flies home.
+**In the game:** the Blight shows on dinosaurs and Dragons as violet cracks and a frown. The Lumari’s magic wears it down until they crumble into dust.
 
 ## Characters and size rules
 

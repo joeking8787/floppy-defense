@@ -20,8 +20,6 @@ var open_stones := 0
 var promised: Array[StringName] = []
 var random := RandomNumberGenerator.new()
 
-var _part := 0.0
-
 
 func _init(with_balance: BalanceData) -> void:
 	balance = with_balance
@@ -30,14 +28,6 @@ func _init(with_balance: BalanceData) -> void:
 	for kind in Catalog.familiars():
 		if kind.unlock_cost == 0:
 			kinds.append(kind.id)
-
-
-## Resting Lumari glow out a little Stardust all the time.
-func step(delta: float) -> void:
-	_part += rate() * delta
-	if _part >= 1:
-		stardust += floori(_part)
-		_part -= floori(_part)
 
 
 func earn(amount: int) -> void:
@@ -52,18 +42,13 @@ func spend(amount: int) -> bool:
 	return true
 
 
-func rate() -> float:
+## How much the resting ones' cheering adds to the Stardust Floppy scoops up herself. It earns nothing by
+## itself, so everything at Sydney's camp has to be played for.
+func cheer() -> float:
 	var sum := 0.0
 	for one in resting():
-		sum += one.resting_rate()
-	return sum
-
-
-## What the resting ones made while the game was closed.
-func made_while_away(seconds: float) -> int:
-	if seconds < balance.offline_min_sec:
-		return 0
-	return floori(rate() * minf(seconds, balance.offline_cap_sec) * balance.offline_rate_mult)
+		sum += one.cheer()
+	return minf(sum, balance.most_cheer)
 
 
 # Eggs

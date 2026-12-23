@@ -7,7 +7,6 @@ var path := "user://save.json"
 
 # JavaScriptBridge only holds callbacks weakly, so this keeps it alive.
 var _on_visibility: JavaScriptObject
-var _hidden_at := 0.0
 
 
 func _ready() -> void:
@@ -35,7 +34,6 @@ func save_game() -> void:
 		return
 	var saved := GameState.to_save()
 	saved["save_version"] = SAVE_VERSION
-	saved["saved_at"] = Time.get_unix_time_from_system()
 	file.store_string(JSON.stringify(saved))
 
 
@@ -50,10 +48,7 @@ func load_game() -> bool:
 		DirAccess.copy_absolute(path, path + ".unreadable")
 		push_warning("The save could not be read, so a new game was started.")
 		return false
-	var saved := migrate(json.data)
-	GameState.from_save(saved)
-	if saved.has("saved_at"):
-		GameState.welcome_back(Time.get_unix_time_from_system() - float(saved["saved_at"]))
+	GameState.from_save(migrate(json.data))
 	return true
 
 
@@ -66,7 +61,7 @@ func is_usable(saved: Variant) -> bool:
 	for part: String in ["names", "defeated"]:
 		if saved.get(part, {}) is not Dictionary:
 			return false
-	for part: String in ["welcomed", "stardust", "wave", "lesson", "away_gift", "saved_at", "best_wave", "open_stones"]:
+	for part: String in ["welcomed", "stardust", "wave", "lesson", "best_wave", "open_stones"]:
 		if saved.get(part, 0.0) is not float:
 			return false
 	# Each version's own list has to be there, so half a save isn't mistaken for an empty one.
@@ -87,11 +82,7 @@ func migrate(saved: Dictionary) -> Dictionary:
 	return saved
 
 
-## The iPad pauses the game behind other apps, so time away counts from when it was hidden.
+## The iPad may close the game behind other apps without a word, so it saves as soon as it is hidden.
 func _page_shown_or_hidden() -> void:
 	if JavaScriptBridge.eval("document.visibilityState", true) == "hidden":
-		_hidden_at = Time.get_unix_time_from_system()
 		save_game()
-	elif _hidden_at > 0:
-		GameState.welcome_back(Time.get_unix_time_from_system() - _hidden_at)
-		_hidden_at = 0

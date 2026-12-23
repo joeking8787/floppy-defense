@@ -27,7 +27,7 @@ extends Resource
 @export_group("Stardust and eggs")
 ## This much Stardust dropped in a wave pops an egg.
 @export var stardust_per_egg := 150
-@export var drop_sec := 10.0
+@export var drop_sec := 14.0
 @export var pick_up_bonus := 1.5
 ## Biggest single sparkle. Larger drops fall as several.
 @export var drop_size := 15
@@ -42,8 +42,10 @@ extends Resource
 @export var rarity_power: Array[float] = [1.0, 1.5, 2.5, 4.0]
 @export var level_power := 0.25
 @export var level_prices: Array[int] = [40, 100, 250, 600]
-## Stardust each second while resting, by rarity, times level.
-@export var resting_rate: Array[float] = [1.0, 2.0, 5.0, 12.0]
+## A resting one adds this share to the Stardust Floppy scoops up, by rarity, times level.
+@export var cheer_share: Array[float] = [0.01, 0.02, 0.05, 0.12]
+## All of them together never add more.
+@export var most_cheer := 0.5
 @export var starting_stones := 3
 @export var stone_prices: Array[int] = [300, 700, 1500]
 
@@ -67,12 +69,6 @@ extends Resource
 
 @export_group("The Dragon")
 @export var fire_sleep_sec := 4.0
-
-@export_group("While away")
-@export var offline_rate_mult := 0.25
-@export var offline_cap_sec := 7200.0
-## Shorter breaks than this don't get a welcome back.
-@export var offline_min_sec := 60.0
 
 @export_group("Running")
 ## Time for a sparkle to fly to its target.

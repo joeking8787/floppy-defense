@@ -48,8 +48,8 @@ func _init(one: Lumari) -> void:
 
 func refresh() -> void:
 	var nook := GameState.nook
-	_details.text = "Level %d    Power %s\nRests for +%s %s a second" % [
-		lumari.level, Hud.amount(roundi(lumari.strength())), Hud.amount(lumari.resting_rate()), GameState.name_of("stardust")
+	_details.text = "Level %d    Power %s\nResting, it cheers for %s %s" % [
+		lumari.level, Hud.amount(roundi(lumari.strength())), Hud.percent(lumari.cheer()), GameState.name_of("stardust")
 	]
 	var price := nook.level_price(lumari)
 	_level_button.text = "Level up: %s" % Hud.amount(price) if price else "Fully grown!"

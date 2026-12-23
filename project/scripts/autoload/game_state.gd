@@ -21,8 +21,6 @@ var found: Array[String] = []
 var defeated: Dictionary[StringName, int] = {}
 ## The most dinosaurs defeated in one wave.
 var best_wave := 0
-## Made while the game was closed, waiting to be collected.
-var away_gift := 0
 ## True when the player's device asks for less movement.
 var calm := false
 
@@ -39,11 +37,6 @@ func start_new_game() -> void:
 	nook.lumari.append(first)
 	found.append(first.page())
 	nook.eggs.append(Nook.FIRST_LUCK)
-
-
-func step(delta: float) -> void:
-	nook.step(delta)
-	battle.step(delta)
 
 
 func name_of(thing: String) -> String:
@@ -70,18 +63,6 @@ func hatch() -> Lumari:
 	return hatched
 
 
-func welcome_back(seconds: float) -> void:
-	var gift := nook.made_while_away(seconds)
-	if gift > 0:
-		away_gift += gift
-		EventBus.came_back.emit(away_gift)
-
-
-func collect_away_gift() -> void:
-	nook.earn(away_gift)
-	away_gift = 0
-
-
 ## A wave under way isn't stored: it starts again. What it already brought is.
 func to_save() -> Dictionary:
 	var on_the_ground := 0
@@ -103,7 +84,6 @@ func to_save() -> Dictionary:
 		"found": found,
 		"defeated": defeated,
 		"best_wave": best_wave,
-		"away_gift": away_gift,
 	}
 
 
@@ -146,7 +126,6 @@ func from_save(saved: Dictionary) -> void:
 		if Catalog.enemy(id):
 			defeated[StringName(id)] = int(counts[id])
 	best_wave = int(saved.get("best_wave", 0))
-	away_gift = int(saved.get("away_gift", 0))
 
 
 func _start_empty() -> void:
@@ -158,7 +137,6 @@ func _start_empty() -> void:
 	defeated.clear()
 	lesson = 0
 	best_wave = 0
-	away_gift = 0
 	# Counted here, not by the scene, so closing the game a moment later loses nothing.
 	battle.defeated.connect(
 		func(dinosaur: Battle.Dinosaur) -> void:
