@@ -1,27 +1,26 @@
 extends Node
 ## What is true in the game right now. SaveManager stores it.
 
-## Things she can name, with the name each one starts with. Kinds of friend are "kind:<id>".
-const DEFAULT_NAMES: Dictionary[String, String] = {
-	"grove": "Floppy's Grove", "nook": "Cozy Nook", "stardust": "Stardust"
-}
-const NAME_LENGTH := 14
+## Things she can name, with the name each one starts with. Kinds of dinosaur are "kind:<id>".
+const DEFAULT_NAMES: Dictionary[String, String] = {"nook": "Cozy Nook", "stardust": "Stardust"}
+const NAME_LENGTH := 16
+## The most Stardust the friends rescued in the first version of the game are worth.
+const MOST_THANKS := 200
 
-var field: Field
 var nook: Nook
-var shop: Shop
-## Portal-eggs Floppy is carrying, by Familiar id.
-var basket: Array[StringName] = []
-## The rescued friend in Floppy's arms, or null.
-var carried: Friend
-## Friends rescued, ever.
-var welcomed := 0
+var battle: Battle
 ## How far the first-time arrows have got.
 var lesson := 0
 ## Only the names she has changed.
 var names: Dictionary[String, String] = {}
-## Kinds of friend she has met and had the chance to name.
-var met: Array[StringName] = []
+## What has been asked already: "nook", "stardust" and "kind:<id>". Nothing is asked twice.
+var asked: Array[String] = []
+## Pages of the collection book she has filled, see Lumari.page().
+var found: Array[String] = []
+## Dinosaurs defeated, by kind.
+var defeated: Dictionary[StringName, int] = {}
+## The most dinosaurs defeated in one wave.
+var best_wave := 0
 ## Made while the game was closed, waiting to be collected.
 var away_gift := 0
 ## True when the player's device asks for less movement.
@@ -35,13 +34,16 @@ func _ready() -> void:
 
 func start_new_game() -> void:
 	_start_empty()
-	nook.nests[0].friend = Friend.new(Catalog.enemy(Catalog.balance.first_friend))
+	var first := Lumari.new(Catalog.familiar(Catalog.balance.first_familiar))
+	first.stone = 0
+	nook.lumari.append(first)
+	found.append(first.page())
+	nook.eggs.append(Nook.FIRST_LUCK)
 
 
 func step(delta: float) -> void:
-	field.step(delta)
 	nook.step(delta)
-	shop.step(delta)
+	battle.step(delta)
 
 
 func name_of(thing: String) -> String:
@@ -52,17 +54,20 @@ func kind_name(kind: EnemyData) -> String:
 	return names.get("kind:" + kind.id, kind.display_name)
 
 
-func friend_name(friend: Friend) -> String:
-	return friend.own_name if friend.own_name else kind_name(friend.kind)
+func lumari_name(one: Lumari) -> String:
+	return one.own_name if one.own_name else short_name(one.kind)
 
 
-func familiar_name(familiar: Field.Planted) -> String:
-	return familiar.own_name if familiar.own_name else familiar.data.display_name
+## "Princess Joy's Unicorn" doesn't fit on small labels.
+func short_name(kind: FamiliarData) -> String:
+	return kind.display_name.get_slice("'s ", kind.display_name.get_slice_count("'s ") - 1)
 
 
-## Buys and plants need this: the first egg of all hatches sooner.
-func hatch_sec(data: FamiliarData) -> float:
-	return Catalog.balance.first_hatch_sec if field.familiars.is_empty() else data.hatch_sec
+func hatch() -> Lumari:
+	var hatched := nook.hatch()
+	if hatched and hatched.page() not in found:
+		found.append(hatched.page())
+	return hatched
 
 
 func welcome_back(seconds: float) -> void:
@@ -77,117 +82,86 @@ func collect_away_gift() -> void:
 	away_gift = 0
 
 
+## A wave under way isn't stored: it starts again. What it already brought is.
 func to_save() -> Dictionary:
-	var waiting := field.bubbles.map(
-		func(bubble: Field.Bubble) -> Dictionary:
-			return {"friend": bubble.friend.to_save(), "x": bubble.position.x, "y": bubble.position.y}
-	)
-	if carried:
-		waiting.append({"friend": carried.to_save(), "x": 0.0, "y": 0.0})
+	var on_the_ground := 0
+	for drop in battle.drops:
+		on_the_ground += drop.worth
 	return {
-		"welcomed": welcomed,
-		"stardust": nook.stardust,
-		"away_gift": away_gift,
-		"wave": field.wave,
+		"stardust": nook.stardust + on_the_ground,
+		"lumari": nook.lumari.map(func(one: Lumari) -> Dictionary: return one.to_save()),
+		"eggs": nook.eggs,
+		"kinds": nook.kinds,
+		"skills": nook.skills,
+		"promised": nook.promised,
+		"open_stones": nook.open_stones,
+		"wave": battle.wave,
+		"guard_mode": battle.guard_mode,
 		"lesson": lesson,
 		"names": names,
-		"met": met,
-		"basket": basket,
-		"stock": shop.stock,
-		"restock_left": shop.restock_left,
-		"hedges": field.hedges.map(func(space: Vector2i) -> Array: return [space.x, space.y]),
-		"familiars": field.familiars.map(_familiar_to_save),
-		"nests": nook.nests.map(_nest_to_save),
-		"bubbles": waiting,
+		"asked": asked,
+		"found": found,
+		"defeated": defeated,
+		"best_wave": best_wave,
+		"away_gift": away_gift,
 	}
 
 
 ## Reads whatever makes sense and leaves out the rest.
 func from_save(saved: Dictionary) -> void:
 	_start_empty()
-	welcomed = int(saved.get("welcomed", 0))
+	nook.stardust = int(saved.get("stardust", 0))
+	for one: Variant in saved.get("lumari", []):
+		var lumari := Lumari.from_save(one)
+		if lumari:
+			nook.lumari.append(lumari)
+	for luck: float in saved.get("eggs", []):
+		nook.eggs.append(int(luck))
+	for id: String in saved.get("kinds", []):
+		if Catalog.familiar(id) and id not in nook.kinds:
+			nook.kinds.append(StringName(id))
+	for id: String in saved.get("promised", []):
+		if id in nook.kinds:
+			nook.promised.append(StringName(id))
+	for id: String in saved.get("skills", []):
+		if Catalog.skill(id):
+			nook.skills.append(StringName(id))
+	nook.open_stones = clampi(int(saved.get("open_stones", 0)), nook.open_stones, Battle.STONES.size())
+	var taken: Array[int] = []
+	for one in nook.lumari:
+		if one.stone in taken or one.stone >= nook.open_stones:
+			one.stone = Lumari.RESTING
+		elif one.stone >= 0:
+			taken.append(one.stone)
+	battle.wave = maxi(1, int(saved.get("wave", 1)))
+	battle.guard_mode = saved.get("guard_mode") == true
 	lesson = int(saved.get("lesson", 0))
-	nook.stardust = int(saved.get("stardust", nook.stardust))
-	away_gift = int(saved.get("away_gift", 0))
-	field.wave = maxi(1, int(saved.get("wave", 1)))
-	shop.restock_left = float(saved.get("restock_left", shop.restock_left))
 	var saved_names: Dictionary = saved.get("names", {})
 	for thing: String in saved_names:
 		names[thing] = str(saved_names[thing])
-	for id: String in saved.get("met", []):
-		met.append(StringName(id))
-	for id: String in saved.get("basket", []):
-		if Catalog.familiar(id):
-			basket.append(StringName(id))
-	var stock: Dictionary = saved.get("stock", {})
-	for id: String in stock:
-		if Catalog.familiar(id):
-			shop.stock[StringName(id)] = int(stock[id])
-	for space: Array in saved.get("hedges", []):
-		if not field.add_hedge(Vector2i(int(space[0]), int(space[1]))):
-			nook.stardust += Catalog.balance.hedge_price
-	for familiar: Dictionary in saved.get("familiars", []):
-		_familiar_from_save(familiar)
-	var nests: Array = saved.get("nests", [])
-	for i in nests.size():
-		if i >= nook.nests.size():
-			nook.nests.append(Nook.Nest.new())
-		var nest := nook.nests[i]
-		nest.friend = Friend.from_save(nests[i].get("friend"))
-		nest.heap = float(nests[i].get("heap", 0.0))
-		nest.dim = nests[i].get("dim") == true
-	for bubble: Dictionary in saved.get("bubbles", []):
-		var friend := Friend.from_save(bubble.get("friend"))
-		if friend:
-			field.add_bubble(friend, Vector2(float(bubble.get("x", 0)), float(bubble.get("y", 0))))
+	asked.assign(saved.get("asked", []))
+	found.assign(saved.get("found", []))
+	var counts: Dictionary = saved.get("defeated", {})
+	for id: String in counts:
+		if Catalog.enemy(id):
+			defeated[StringName(id)] = int(counts[id])
+	best_wave = int(saved.get("best_wave", 0))
+	away_gift = int(saved.get("away_gift", 0))
 
 
 func _start_empty() -> void:
-	field = Field.new(Catalog.balance)
 	nook = Nook.new(Catalog.balance)
-	shop = Shop.new(Catalog.balance)
-	basket.clear()
+	battle = Battle.new(Catalog.balance, nook)
 	names.clear()
-	met.clear()
-	carried = null
-	welcomed = 0
+	asked.clear()
+	found.clear()
+	defeated.clear()
 	lesson = 0
+	best_wave = 0
 	away_gift = 0
 	# Counted here, not by the scene, so closing the game a moment later loses nothing.
-	field.cleansed.connect(func(_walker: Field.Walker, _bubble: Field.Bubble) -> void: welcomed += 1)
-	field.floated_home.connect(func(bubble: Field.Bubble) -> void: nook.earn(nook.bubble_gift(bubble.friend)))
-	field.wave_finished.connect(
-		func(number: int, safe: bool) -> void:
-			if safe:
-				nook.earn(Catalog.balance.safe_wave_bonus * number)
+	battle.defeated.connect(
+		func(dinosaur: Battle.Dinosaur) -> void:
+			defeated[dinosaur.kind.id] = defeated.get(dinosaur.kind.id, 0) + 1
+			best_wave = maxi(best_wave, battle.tally.defeated)
 	)
-
-
-func _familiar_to_save(familiar: Field.Planted) -> Dictionary:
-	return {
-		"kind": String(familiar.data.id),
-		"col": familiar.space.x,
-		"row": familiar.space.y,
-		"name": familiar.own_name,
-		"hatch_left": familiar.hatch_left,
-		"hatch_sec": familiar.hatch_sec,
-	}
-
-
-## A Familiar whose space can't be used any more goes back in the basket as an egg.
-func _familiar_from_save(saved: Dictionary) -> void:
-	var data := Catalog.familiar(str(saved.get("kind")))
-	if not data:
-		return
-	var space := Vector2i(int(saved.get("col", -1)), int(saved.get("row", -1)))
-	var familiar := field.plant(data, space, float(saved.get("hatch_sec", 0.0)))
-	if not familiar:
-		basket.append(data.id)
-		return
-	familiar.hatch_left = float(saved.get("hatch_left", 0.0))
-	familiar.own_name = str(saved.get("name", ""))
-
-
-func _nest_to_save(nest: Nook.Nest) -> Dictionary:
-	var friend: Variant = nest.friend.to_save() if nest.friend else null
-	return {"friend": friend, "heap": nest.heap, "dim": nest.dim}

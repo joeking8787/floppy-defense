@@ -1,33 +1,59 @@
 class_name Hud
 extends Node2D
-## What is always on screen: Stardust, the wave, what Floppy carries, and a hint.
+## What is always on screen: the wave timer, Stardust, the egg meter, the book, and one big button.
 
-signal hedge_pressed
-signal egg_pressed(id: StringName)
-signal wave_pressed
+signal start_pressed
+signal word_pressed
+signal book_pressed
+signal debug_pressed
 
 const STARDUST := preload("res://assets/sprites/stardust.png")
-const HEDGE := preload("res://assets/sprites/hedge.png")
-const TILE := Vector2(116, 116)
-const CHOSEN := Color(1.0, 1.0, 1.0)
-const NOT_CHOSEN := Color(0.86, 0.82, 0.8)
+const EGG := preload("res://assets/sprites/egg.png")
+const BOOK := preload("res://assets/sprites/book.png")
+const WORD := preload("res://assets/sprites/skill-word.png")
+const TAPS_FOR_DEBUG := 3
+const TAPS_WITHIN_MSEC := 900
+const METER_WIDTH := 200.0
 
-## The egg id or &"hedge" she is about to put down, or empty.
-var chosen: StringName = &""
+## Where Stardust flies to when it is earned.
+const TOTAL_POINT := Vector2(420, 54)
+const EGG_POINT := Vector2(720, 54)
 
 var _total := Label.new()
 var _rate := Label.new()
 var _wave := Label.new()
-var _ready_button: Button
-var _basket := HBoxContainer.new()
+var _wave_note := Label.new()
+var _ring := TimerRing.new()
+var _meter := ColorRect.new()
+var _eggs := Label.new()
+var _start: Button
+var _word: Button
+var _word_label := Label.new()
 var _hint_panel := PanelContainer.new()
 var _hint := Label.new()
-var _hedge_tile: Button
-var _egg_tiles: Dictionary[StringName, Button] = {}
 var _shown_total := 0.0
-var _basket_shown: Array[StringName] = [&"nothing yet"]
 var _note_left := 0.0
 var _hint_text := ""
+var _taps: Array[int] = []
+
+
+## A clock made of 24 little squares that go out one by one.
+class TimerRing:
+	extends Node2D
+	const DOTS := 24
+	const RADIUS := 32.0
+	const DOT := 8.0
+	var share := 1.0:
+		set(value):
+			if ceili(value * DOTS) != ceili(share * DOTS):
+				queue_redraw()
+			share = value
+
+	func _draw() -> void:
+		for i in DOTS:
+			var at := (Vector2.from_angle(i * TAU / DOTS - PI / 2) * RADIUS).snappedf(2)
+			var lit := i >= DOTS - ceili(share * DOTS)
+			draw_rect(Rect2(at - Vector2.ONE * DOT / 2, Vector2.ONE * DOT), Color("e8743f") if lit else Color("dcc298"))
 
 
 ## 1240 becomes "1,240", and 1.5 stays "1.5".
@@ -41,44 +67,67 @@ static func amount(number: float) -> String:
 	return spaced if is_equal_approx(number, int(number)) else "%s.%d" % [spaced, int(number * 10) % 10]
 
 
-static func clock(seconds: float) -> String:
-	var left := ceili(maxf(0, seconds))
-	return "%d:%02d" % [left / 60, left % 60]
-
-
 func _ready() -> void:
 	_shown_total = GameState.nook.stardust
 
-	var purse := _panel(Rect2(420, 10, 340, 100))
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", -12)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	purse.add_child(column)
-	var line := HBoxContainer.new()
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_theme_constant_override("separation", 10)
-	column.add_child(line)
-	line.add_child(PaperPopup.picture(STARDUST, 1))
-	_total.add_theme_font_size_override("font_size", 54)
-	line.add_child(_total)
-	_rate.add_theme_font_size_override("font_size", 26)
-	_rate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_rate)
+	_panel(Rect2(8, 8, 252, 92))
+	_ring.position = Vector2(60, 54)
+	add_child(_ring)
+	_place(_wave, Rect2(104, 14, 150, 48), 44)
+	_place(_wave_note, Rect2(104, 56, 150, 34), 28)
 
-	var wave_panel := _panel(Rect2(12, 10, 270, 64))
-	_wave.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	wave_panel.add_child(_wave)
-	_ready_button = PaperPopup.button("I'm ready!", func() -> void: wave_pressed.emit(), Vector2(190, 64))
-	_ready_button.position = Vector2(898, 10)
-	add_child(_ready_button)
+	_panel(Rect2(268, 8, 330, 92))
+	_place_picture(PaperPopup.picture(STARDUST, 1, 4), Vector2(284, 28))
+	_place(_total, Rect2(346, 10, 240, 54), 54)
+	_place(_rate, Rect2(346, 58, 240, 34), 26)
+	var secret := Button.new()
+	secret.flat = true
+	secret.focus_mode = Control.FOCUS_NONE
+	secret.position = Vector2(268, 8)
+	secret.size = Vector2(330, 92)
+	secret.modulate.a = 0
+	secret.pressed.connect(_count_taps)
+	add_child(secret)
 
-	_basket.position = Vector2(230, 698)
-	_basket.size = Vector2(720, TILE.y)
-	_basket.alignment = BoxContainer.ALIGNMENT_CENTER
-	_basket.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_basket.add_theme_constant_override("separation", 12)
-	add_child(_basket)
+	_panel(Rect2(606, 8, 330, 92))
+	_place_picture(PaperPopup.picture(EGG, 4, 2), Vector2(622, 22))
+	for part: Array in [[Color("3a2438"), Rect2(690, 24, METER_WIDTH + 12, 28)], [Color("dcc298"), Rect2(696, 30, METER_WIDTH, 16)]]:
+		var bar := ColorRect.new()
+		bar.color = part[0]
+		bar.position = part[1].position
+		bar.size = part[1].size
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bar)
+	_meter.color = Color("f5a9d8")
+	_meter.position = Vector2(696, 30)
+	_meter.size = Vector2(0, 16)
+	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_meter)
+	_place(_eggs, Rect2(690, 56, 220, 34), 28)
+
+	var book := PaperPopup.button("", func() -> void: book_pressed.emit(), Vector2(104, 92))
+	book.position = Vector2(1066, 8)
+	add_child(book)
+	_place_picture(PaperPopup.picture(BOOK, 1, 3), Vector2(1079, 18))
+
+	_start = PaperPopup.button("", func() -> void: start_pressed.emit(), Vector2(380, 92))
+	_start.add_theme_font_size_override("font_size", 52)
+	_start.position = Vector2(400, 720)
+	add_child(_start)
+
+	_word = PaperPopup.button("", func() -> void: word_pressed.emit(), Vector2(132, 124))
+	_word.position = Vector2(524, 690)
+	add_child(_word)
+	var icon := PaperPopup.picture(WORD, 1, 3)
+	icon.position = Vector2(18, 12)
+	_word.add_child(icon)
+	_word_label.size = Vector2(132, 124)
+	_word_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_word_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_word_label.theme_type_variation = &"ForestLabel"
+	_word_label.add_theme_font_size_override("font_size", 60)
+	_word_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_word.add_child(_word_label)
 
 	_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -89,25 +138,22 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var nook := GameState.nook
-	_shown_total = move_toward(_shown_total, nook.stardust, maxf(30, absf(nook.stardust - _shown_total) * 6) * delta)
+	var battle := GameState.battle
+	_shown_total = move_toward(_shown_total, nook.stardust, maxf(40, absf(nook.stardust - _shown_total) * 6) * delta)
 	_total.text = amount(roundi(_shown_total))
-	_rate.text = "%s  +%s a second" % [GameState.name_of("stardust"), amount(snappedf(nook.rate(), 0.1))]
+	_rate.text = "%s  +%s/s" % [GameState.name_of("stardust"), amount(nook.rate())]
 
-	var field := GameState.field
-	var waiting := field.is_waiting_for_a_familiar()
-	_wave.text = "Wave %d" % field.wave
-	if field.resting and not waiting:
-		_wave.text += " in %d" % ceili(field.rest_left)
-	_ready_button.visible = field.resting and not waiting
+	_wave.text = "Wave %d" % battle.wave
+	_wave_note.text = "%d left" % ceili(battle.time_left) if battle.running else "Dragon!" if battle.is_boss_wave() else "Ready?"
+	_ring.share = battle.time_left / battle.length() if battle.running else 1.0
+	_meter.size.x = Art.snap(METER_WIDTH * battle.meter()) if battle.running else 0.0
+	_eggs.text = "%d this wave" % battle.tally.eggs if battle.running else "%d to hatch" % nook.eggs.size()
 
-	if GameState.basket != _basket_shown:
-		_fill_basket()
-	_hedge_tile.modulate = CHOSEN if chosen == &"hedge" or not chosen else NOT_CHOSEN
-	_hedge_tile.disabled = nook.stardust < Catalog.balance.hedge_price
-	for id in _egg_tiles:
-		_egg_tiles[id].modulate = CHOSEN if chosen == id or not chosen else NOT_CHOSEN
-	for tile: Button in _basket.get_children():
-		tile.position.y = -10 if chosen and tile.get_meta("holds") == chosen else 0
+	_start.visible = not battle.running
+	_start.text = "Start wave %d" % battle.wave
+	_word.visible = battle.running and battle.knows(&"word_of_truth")
+	_word.disabled = not battle.can_speak_word()
+	_word_label.text = str(ceili(battle.hero.word_left)) if battle.hero.word_left > 0 else ""
 
 	_note_left -= delta
 	if _note_left <= 0:
@@ -122,12 +168,12 @@ func hint(text: String) -> void:
 ## Shows for a moment, over the hint.
 func note(text: String) -> void:
 	_write(text)
-	_note_left = 2.6
+	_note_left = 2.4
 
 
-## Where the hedge button is, for the arrow that points at it.
-func hedge_point() -> Vector2:
-	return _hedge_tile.global_position + Vector2(TILE.x / 2, -10)
+## The top middle of the start button, for an arrow.
+func start_point() -> Vector2:
+	return _start.position + Vector2(_start.size.x / 2, -20)
 
 
 func _write(text: String) -> void:
@@ -136,48 +182,36 @@ func _write(text: String) -> void:
 		return
 	_hint.text = text
 	_hint_panel.reset_size()
-	_hint_panel.position = Vector2(590 - _hint_panel.size.x / 2, 116)
+	_hint_panel.position = Vector2(590 - _hint_panel.size.x / 2, 106)
 
 
-func _panel(area: Rect2) -> PanelContainer:
-	var panel := PanelContainer.new()
+func _count_taps() -> void:
+	var now := Time.get_ticks_msec()
+	_taps.append(now)
+	_taps = _taps.filter(func(at: int) -> bool: return now - at < TAPS_WITHIN_MSEC)
+	if _taps.size() >= TAPS_FOR_DEBUG:
+		_taps.clear()
+		debug_pressed.emit()
+
+
+func _panel(area: Rect2) -> void:
+	var panel := Panel.new()
 	panel.position = area.position
 	panel.size = area.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
-	return panel
 
 
-func _fill_basket() -> void:
-	_basket_shown = GameState.basket.duplicate()
-	for tile in _basket.get_children():
-		_basket.remove_child(tile)
-		tile.queue_free()
-	_egg_tiles.clear()
-	for id in _basket_shown:
-		if id not in _egg_tiles:
-			var data := Catalog.familiar(id)
-			var tile := _tile(id, PaperPopup.picture(data.egg_texture(), 4, 2), "x%d" % _basket_shown.count(id))
-			tile.pressed.connect(func() -> void: egg_pressed.emit(id))
-			_egg_tiles[id] = tile
-	_hedge_tile = _tile(&"hedge", PaperPopup.picture(HEDGE, 1, 2), "Hedge %d" % Catalog.balance.hedge_price)
-	_hedge_tile.pressed.connect(func() -> void: hedge_pressed.emit())
+func _place(label: Label, area: Rect2, font_size: int) -> void:
+	label.position = area.position
+	label.size = area.size
+	label.add_theme_font_size_override("font_size", font_size)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
 
 
-func _tile(holds: StringName, shown: TextureRect, text: String) -> Button:
-	var tile := PaperPopup.button("", func() -> void: pass, TILE)
-	tile.set_meta("holds", holds)
-	var inside := VBoxContainer.new()
-	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	inside.alignment = BoxContainer.ALIGNMENT_CENTER
-	inside.add_theme_constant_override("separation", -2)
-	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(inside)
-	inside.add_child(shown)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 26)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inside.add_child(label)
-	_basket.add_child(tile)
-	return tile
+func _place_picture(shown: TextureRect, at: Vector2) -> void:
+	shown.position = at
+	shown.size = shown.custom_minimum_size
+	add_child(shown)

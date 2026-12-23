@@ -1,41 +1,43 @@
 class_name Nook
 extends RefCounted
-## The Cozy Nook: nests where rescued friends live and make Stardust, and the total she can spend.
+## The Cozy Nook: her Stardust, her Lumari, the eggs in the basket and everything Sydney's camp sells.
 
 signal earned(amount: int)
 
-
-class Nest:
-	var friend: Friend
-	## Stardust waiting to be scooped up.
-	var heap := 0.0
-	## The light went out, so the friend sleeps and makes nothing until Floppy comes by.
-	var dim := false
-
-	func rate() -> float:
-		return friend.rate() if friend and not dim else 0.0
-
+## The luck of an egg is a step in BalanceData.egg_luck, or one of these.
+const FIRST_LUCK := -1
+const BOSS_LUCK := -2
 
 var balance: BalanceData
 var stardust := 0
-var nests: Array[Nest] = []
+var lumari: Array[Lumari] = []
+## Eggs waiting to hatch, each with its luck.
+var eggs: Array[int] = []
+var kinds: Array[StringName] = []
+var skills: Array[StringName] = []
+var open_stones := 0
+## Kinds she has just opened. The next eggs hatch these first, so nobody waits for what they paid for.
+var promised: Array[StringName] = []
+var random := RandomNumberGenerator.new()
+
+var _part := 0.0
 
 
 func _init(with_balance: BalanceData) -> void:
 	balance = with_balance
 	stardust = balance.starting_stardust
-	for i in balance.starting_nests:
-		nests.append(Nest.new())
+	open_stones = balance.starting_stones
+	for kind in Catalog.familiars():
+		if kind.unlock_cost == 0:
+			kinds.append(kind.id)
 
 
+## Resting Lumari glow out a little Stardust all the time.
 func step(delta: float) -> void:
-	for nest in nests:
-		nest.heap += nest.rate() * delta
-
-
-## Stardust made each second by everyone.
-func rate() -> float:
-	return nests.reduce(func(sum: float, nest: Nest) -> float: return sum + nest.rate(), 0.0)
+	_part += rate() * delta
+	if _part >= 1:
+		stardust += floori(_part)
+		_part -= floori(_part)
 
 
 func earn(amount: int) -> void:
@@ -50,60 +52,146 @@ func spend(amount: int) -> bool:
 	return true
 
 
-func scoop(nest: Nest) -> int:
-	var amount := floori(nest.heap)
-	nest.heap -= amount
-	if amount > 0:
-		earn(amount)
-	return amount
+func rate() -> float:
+	var sum := 0.0
+	for one in resting():
+		sum += one.resting_rate()
+	return sum
 
 
-## Settles a friend in a nest. Whoever lived there goes home and leaves a gift, which is returned.
-func settle(friend: Friend, nest: Nest) -> int:
-	var gift := 0
-	if nest.friend:
-		gift = floori(nest.heap) + goodbye_gift(nest.friend)
-		earn(gift)
-	nest.friend = friend
-	nest.heap = 0
-	nest.dim = false
-	return gift
-
-
-func goodbye_gift(friend: Friend) -> int:
-	return ceili(friend.rate() * balance.goodbye_gift_sec)
-
-
-func bubble_gift(friend: Friend) -> int:
-	return ceili(friend.rate() * balance.bubble_gift_sec)
-
-
-## Puts out the light in one nest. Returns null when there is nobody awake.
-func dim_one(random: RandomNumberGenerator) -> Nest:
-	var awake := nests.filter(func(nest: Nest) -> bool: return nest.friend and not nest.dim)
-	if awake.is_empty():
-		return null
-	var nest: Nest = awake[random.randi_range(0, awake.size() - 1)]
-	nest.dim = true
-	return nest
-
-
-## The price of one more nest, or 0 when there is no room.
-func next_nest_price() -> int:
-	var bought := nests.size() - balance.starting_nests
-	return balance.nest_prices[bought] if bought < balance.nest_prices.size() else 0
-
-
-func buy_nest() -> bool:
-	var price := next_nest_price()
-	if price == 0 or not spend(price):
-		return false
-	nests.append(Nest.new())
-	return true
-
-
-## What everyone made while the game was closed.
+## What the resting ones made while the game was closed.
 func made_while_away(seconds: float) -> int:
 	if seconds < balance.offline_min_sec:
 		return 0
 	return floori(rate() * minf(seconds, balance.offline_cap_sec) * balance.offline_rate_mult)
+
+
+# Eggs
+
+
+func hatch() -> Lumari:
+	if eggs.is_empty():
+		return null
+	var luck: int = eggs.pop_front()
+	var kind: StringName = promised.pop_front() if promised else kinds[random.randi_range(0, kinds.size() - 1)]
+	var hatched := Lumari.new(Catalog.familiar(kind), _roll_rarity(luck))
+	lumari.append(hatched)
+	return hatched
+
+
+func chances(luck: int) -> Vector4:
+	if luck == FIRST_LUCK:
+		return balance.first_egg_luck
+	if luck == BOSS_LUCK:
+		return balance.boss_egg_luck
+	return balance.egg_luck[clampi(luck, 0, balance.egg_luck.size() - 1)]
+
+
+func _roll_rarity(luck: int) -> Lumari.Rarity:
+	var odds := chances(luck)
+	var roll := random.randf()
+	for rarity in 4:
+		roll -= odds[rarity]
+		if roll < 0:
+			return rarity as Lumari.Rarity
+	return odds.max_axis_index() as Lumari.Rarity
+
+
+# Who guards what
+
+
+func resting() -> Array[Lumari]:
+	return lumari.filter(func(one: Lumari) -> bool: return one.stone == Lumari.RESTING)
+
+
+func guards() -> Array[Lumari]:
+	return lumari.filter(func(one: Lumari) -> bool: return one.stone != Lumari.RESTING)
+
+
+func guard_of(stone: int) -> Lumari:
+	for one in lumari:
+		if one.stone == stone:
+			return one
+	return null
+
+
+## Puts a Lumari on a stone. Whoever was there takes its old place.
+func place(one: Lumari, stone: int) -> bool:
+	if stone < 0 or stone >= open_stones:
+		return false
+	var other := guard_of(stone)
+	if other:
+		other.stone = one.stone
+	one.stone = stone
+	return true
+
+
+func rest(one: Lumari) -> void:
+	one.stone = Lumari.RESTING
+
+
+func team_strength() -> float:
+	var sum := 0.0
+	for one in guards():
+		sum += one.strength()
+	return sum
+
+
+# Growing
+
+
+## The price of its next level, or 0 when it is fully grown.
+func level_price(one: Lumari) -> int:
+	return 0 if one.is_fully_grown() else balance.level_prices[one.level - 1]
+
+
+func level_up(one: Lumari) -> bool:
+	if one.is_fully_grown() or not spend(level_price(one)):
+		return false
+	one.level += 1
+	return true
+
+
+## Resting ones of the same kind that could join this one.
+func spares(one: Lumari) -> Array[Lumari]:
+	return resting().filter(func(other: Lumari) -> bool: return other != one and other.kind == one.kind)
+
+
+## The spare becomes part of it, for a free level.
+func join(one: Lumari, spare: Lumari) -> bool:
+	if one.is_fully_grown() or spare not in spares(one):
+		return false
+	lumari.erase(spare)
+	one.level += 1
+	return true
+
+
+# Sydney's camp
+
+
+func open_kind(kind: FamiliarData) -> bool:
+	if kind.id in kinds or not spend(kind.unlock_cost):
+		return false
+	kinds.append(kind.id)
+	promised.append(kind.id)
+	return true
+
+
+func learn(skill: SkillData) -> bool:
+	if skill.id in skills or not spend(skill.cost):
+		return false
+	skills.append(skill.id)
+	return true
+
+
+## The price of the next tower stone, or 0 when they are all open.
+func stone_price() -> int:
+	var bought := open_stones - balance.starting_stones
+	return balance.stone_prices[bought] if bought < balance.stone_prices.size() else 0
+
+
+func open_stone() -> bool:
+	if stone_price() == 0 or not spend(stone_price()):
+		return false
+	open_stones += 1
+	return true

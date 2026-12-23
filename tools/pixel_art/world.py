@@ -208,16 +208,6 @@ def star_shrinking():
     return strip(frames)
 
 
-def smoke():
-    frames = []
-    for radius in (3.6, 4.6, 3.4, 1.8):
-        c = Canvas(12, 12)
-        c.fill(c.oval(6, 6, radius, radius * 0.9) | c.oval(6 + radius * 0.5, 6.8, radius * 0.6, radius * 0.6), "c9bfd8")
-        c.fill(c.oval(5.4, 5.2, radius * 0.6, radius * 0.5), WHITE)
-        frames.append(c)
-    return strip(frames)
-
-
 def sparkle(core, edge, ink):
     c = Canvas(13, 13)
     c.art(1, 1, ["     e     ", "     e     ", "    ece    ", "    ece    ", "  eecwcee  ", "eeccwwwccee", "  eecwcee  ", "    ece    ", "    ece    ", "     e     ", "     e     "], {"e": edge, "c": core, "w": WHITE})
@@ -267,7 +257,6 @@ def sheets():
         "portal": portal(),
         "cleanse-ring": ring(),
         "star": star_shrinking(),
-        "smoke": smoke(),
         "glow": soft_disc(32, WHITE),
         "shadow": soft_disc(24, WHITE, 0.36),
         "aura": soft_disc(30, WHITE, 0.45),

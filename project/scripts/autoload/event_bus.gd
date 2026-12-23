@@ -4,5 +4,5 @@ extends Node
 @warning_ignore_start("unused_signal")
 ## Something happened that she would hate to lose, so the game should save now.
 signal progress_made
-## She was away long enough for her friends to make this much Stardust.
+## She was away long enough for her resting Lumari to make this much Stardust.
 signal came_back(gift: int)

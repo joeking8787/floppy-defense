@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var path := "user://save.json"
 
@@ -60,28 +60,29 @@ func load_game() -> bool:
 func is_usable(saved: Variant) -> bool:
 	if saved is not Dictionary or saved.get("save_version") is not float:
 		return false
-	for part: String in ["familiars", "nests", "hedges", "bubbles", "basket", "met"]:
+	for part: String in ["lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars"]:
 		if saved.get(part, []) is not Array:
 			return false
-	for part: String in ["names", "stock"]:
+	for part: String in ["names", "defeated"]:
 		if saved.get(part, {}) is not Dictionary:
 			return false
-	for part: String in ["welcomed", "stardust", "wave", "lesson", "away_gift", "saved_at", "restock_left"]:
+	for part: String in ["welcomed", "stardust", "wave", "lesson", "away_gift", "saved_at", "best_wave", "open_stones"]:
 		if saved.get(part, 0.0) is not float:
 			return false
-	# Each version's own list has to be there, so half a save isn't mistaken for an empty grove.
-	return saved.has("familiars") and (saved["save_version"] < 2 or saved.has("nests"))
+	# Each version's own list has to be there, so half a save isn't mistaken for an empty one.
+	return saved.has("lumari" if saved["save_version"] >= 3 else "familiars")
 
 
 ## Brings an older save up to date, one version at a time.
 func migrate(saved: Dictionary) -> Dictionary:
-	if saved["save_version"] < 2:
-		# The lane game: its Familiars were a free test set for paths that are gone.
-		# She keeps her count of rescued friends and starts a new grove.
+	if saved["save_version"] < 3:
+		# The lane game (1), and a grove that was never published (2). Their Familiars were a free test set for
+		# paths that are gone, so she starts afresh, with a little Stardust for every friend she rescued.
+		var rescued := int(saved.get("welcomed", 0.0))
 		GameState.start_new_game()
 		var fresh: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save()))
-		fresh["welcomed"] = saved.get("welcomed", 0.0)
-		fresh["save_version"] = 2
+		fresh["stardust"] = float(mini(rescued, GameState.MOST_THANKS))
+		fresh["save_version"] = 3.0
 		saved = fresh
 	return saved
 

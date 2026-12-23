@@ -18,8 +18,13 @@ var _fallback := ""
 var _shown: Label
 
 
-func _init(question: String, current: String, ideas := IDEAS) -> void:
-	super(question, 1010)
+## `shown` is a picture of whoever gets the name, or null.
+func _init(question: String, current: String, shown: Control = null, ideas := IDEAS) -> void:
+	super("" if shown else question, 1010)
+	if shown:
+		var top := add_row(24)
+		top.add_child(shown)
+		top.add_child(line(question, 48))
 	_text = current
 	_fallback = current
 	_shown = add_text("", 64)
@@ -31,9 +36,10 @@ func _init(question: String, current: String, ideas := IDEAS) -> void:
 		if letters == ROWS[-1]:
 			row.add_child(button("Undo", _erase, Vector2(170, KEY.y)))
 	var bottom := add_row()
-	bottom.add_child(button("Surprise me", func() -> void: _suggest(ideas), Vector2(270, 84)))
-	bottom.add_child(button("Space", _type.bind(" "), Vector2(270, 84)))
-	bottom.add_child(button("Done", _finish, Vector2(270, 84)))
+	bottom.add_child(button("Skip", _skip, Vector2(170, 84)))
+	bottom.add_child(button("Surprise me", func() -> void: _suggest(ideas), Vector2(260, 84)))
+	bottom.add_child(button("Space", _type.bind(" "), Vector2(200, 84)))
+	bottom.add_child(button("Keep", _finish, Vector2(260, 84)))
 	_refresh()
 
 
@@ -78,6 +84,12 @@ func _suggest(ideas: Array[String]) -> void:
 func _finish() -> void:
 	var name_given := _text.strip_edges()
 	chosen.emit(name_given if name_given else _fallback)
+	close()
+
+
+## Leaves the name as it was.
+func _skip() -> void:
+	chosen.emit(_fallback)
 	close()
 
 

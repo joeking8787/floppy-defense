@@ -18,7 +18,7 @@ def godot(*arguments):
 
 
 def main():
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "dist/familiars").resolve()
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "dist").resolve()
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
 
@@ -47,6 +47,9 @@ def main():
     worker = (ROOT / "web_template/sw.js").read_text()
     worker = worker.replace("__VERSION__", version.hexdigest()[:10]).replace("__FILES__", json.dumps(names, indent=2))
     (out / "sw.js").write_text(worker)
+
+    # The game used to live one folder down. Whoever saved that address is sent here.
+    shutil.copytree(ROOT / "web_template/familiars", out / "familiars")
 
     megabytes = sum(path.stat().st_size for path in out.rglob("*") if path.is_file()) / 1e6
     print(f"Built {out}: {megabytes:.1f} MB, version {version.hexdigest()[:10]}")

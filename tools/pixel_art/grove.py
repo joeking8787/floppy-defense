@@ -14,12 +14,15 @@ LEFT, TOP = 103, 23
 CELL = 32
 FIELD = (72, 38)  # Its top left corner, in the design area
 COLS, ROWS = 8, 6
-ENTRY_ROW, EXIT_ROW = 1, 3
+# The tiles dinosaurs walk, and the tower stones beside them. Keep in step with Battle.PATH and Battle.STONES.
+PATH = [(9.1, 1), (5, 1), (5, 4), (3, 4), (3, 1), (1, 1), (1, 3), (-1.1, 3)]
 
 MEADOW = ["a6d865", "97cc5c", "7fb551"]
 CATERPILLAR = ["dcf2b4", "b2d98c", "85b76c", "5b8f55"]
 CATERPILLAR_EDGE = "3c6240"
 STRAW = ["f6d58c", "d9a75c", "ae7a44", "7b5034"]
+# Before it hatches nobody can tell what is inside
+EGG_TONES = ["ffffff", "ffe3f4", "f5a9d8", "a8568f"]
 EGGS = {
     "common": ["e8ffd0", "a9e58a", "6cc26a", "3f8f57"],
     "rare": ["e2f6ff", "9fd4f8", "62a6e6", "3c6fb8"],
@@ -56,24 +59,37 @@ def ground():
         petal = rng.choice(["fff6fb", "ff9cc4", "ffe27a", "cdb9ff"])
         c.art(x, y, [" p ", "pyp", " p "], {"p": petal, "y": "f7b02f" if petal != "ffe27a" else WHITE})
 
-    # Worn earth where the portal and the Cozy Nook open onto the field, and around the House
+    # The path the dinosaurs take, tile by tile, and worn earth in the Cozy Nook and at Sydney's camp
     earth = np.zeros((height, width), bool)
-    for x1, y1, x2, y2, r in (
-        (fx + fw, fy + ENTRY_ROW * CELL + 16, LEFT + 366, TOP + 100, 12),
-        (LEFT + 52, fy + EXIT_ROW * CELL + 16, fx, fy + EXIT_ROW * CELL + 16, 12),
-        (LEFT + 36, TOP + 60, LEFT + 36, TOP + 214, 26),
-        (fx + fw - 6, TOP + 236, LEFT + 366, TOP + 236, 9),
-        (LEFT + 40, TOP + 236, fx + fw, TOP + 236, 7),
-    ):
+
+    def trail(x1, y1, x2, y2, r):
+        nonlocal earth
         steps = int(math.hypot(x2 - x1, y2 - y1) / 3) + 1
         for i in range(steps + 1):
             t = i / steps
-            wobble = math.sin(i * 1.3) * 1.5
-            earth |= c.oval(x1 + (x2 - x1) * t + wobble, y1 + (y2 - y1) * t, r + wobble, r * 0.86)
-    earth &= ~c.shape((fx, fy), (fx + fw, fy), (fx + fw, fy + fh), (fx, fy + fh))
-    c.fill(grow(earth) & ~rim, GRASS[3])
-    c.fill(earth, "cfa46c")
-    c.fill(earth & np.roll(~earth, 1, 0), "a87a4e")
+            wobble = math.sin(i * 1.3) * 0.8
+            earth |= c.oval(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r + wobble, r + wobble)
+
+    corners = [(fx + (col + 0.5) * CELL, fy + (row + 0.5) * CELL) for col, row in PATH]
+    for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
+        trail(x1, y1, x2, y2, 12.5)
+    trail(LEFT + 38, TOP + 74, LEFT + 38, TOP + 226, 27)
+    trail(fx + fw + 6, TOP + 236, LEFT + 366, TOP + 236, 9)
+    trail(LEFT + 60, TOP + 240, fx + fw, TOP + 238, 7)
+    inside = c.shape((fx - 3, fy - 1), (fx + fw + 3, fy - 1), (fx + fw + 3, fy + fh + 3), (fx - 3, fy + fh + 3))
+    c.fill(grow(grow(earth)) & inside, MEADOW[2])
+    c.fill(grow(earth), "8a6a3e")
+    c.fill(earth, "d6ad74")
+    c.fill(earth & np.roll(~earth, 2, 0), "a87a4e")
+    # Flat stones on every tile of the path, so the tiles can be counted
+    for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
+        for i in range(int(math.hypot(x2 - x1, y2 - y1) / 16) + 1):
+            t = i * 16 / math.hypot(x2 - x1, y2 - y1)
+            x, y = x1 + (x2 - x1) * t + rng.randint(-2, 2), y1 + (y2 - y1) * t + rng.randint(-2, 2)
+            slab = c.oval(x, y, 5.6, 4.4)
+            c.fill(np.roll(slab, 1, 0) & earth, "a87a4e")
+            c.fill(slab & earth, "e6c594")
+            c.fill(c.oval(x - 1, y - 1, 3, 2) & earth, "f3dcb2")
     ey, ex = np.nonzero(earth)
     for _ in range(260):
         i = rng.randrange(len(ex))
@@ -104,19 +120,6 @@ def ground():
         stone = c.oval(LEFT + x, TOP + y, s * 1.3, s)
         c.fill(grow(stone) & ~stone, FOREST_INK)
         c.shade(stone, STONE)
-    return c
-
-
-def hedge():
-    c = Canvas(34, 38)
-    rng = random.Random(4)
-    body = c.shape((3, 12), (31, 12), (31, 35), (3, 35))
-    c.fill(body, LEAVES[2])
-    for x, y, r in ((8, 27, 7), (25, 27, 7), (16.5, 28, 8), (8, 12, 7.5), (25, 12, 7.5), (16.5, 11, 8.5)):
-        leaf_clump(c, x, y, r, rng, LEAVES)
-    for x, y, petal in ((7, 12, "ff9cc4"), (22, 8, WHITE), (26, 20, "ff9cc4"), (13, 23, "ffe27a")):
-        c.art(x, y, [" p ", "pyp", " p "], {"p": petal, "y": "f7b02f" if petal != "ffe27a" else WHITE})
-    c.outline(FOREST_INK)
     return c
 
 
@@ -151,23 +154,6 @@ def nest_front():
     return c
 
 
-def heap():
-    """Stardust piling up: a pinch, a pile and a mountain."""
-    frames = []
-    for count, spread in ((3, 5), (8, 9), (17, 13)):
-        c = Canvas(30, 18)
-        rng = random.Random(count)
-        for i in range(count):
-            row = 0 if i < count * 0.5 else 1 if i < count * 0.85 else 2
-            x = 15 + rng.uniform(-1, 1) * spread * (1 - row * 0.33)
-            y = 14 - row * 3.6 - rng.random()
-            c.part(c.oval(x, y, 2.7, 2.6), ["fffbd0", "ffe27a", "f7b53b"], "b06a22")
-        c.outline("8c4f22")
-        c.dots([(13, 11), (18, 13)], WHITE)
-        frames.append(c)
-    return strip(frames)
-
-
 def stardust():
     c = Canvas(13, 13)
     points = []
@@ -195,50 +181,6 @@ def egg(tones, turn):
     c.outline(tones[3])
     for x, y in (((2, 5), (23, 10)), ((3, 26), (22, 4)))[int(turn * 4) % 2]:
         c.art(x - 1, y - 1, [" w ", "www", " w "], {"w": WHITE})
-    return c
-
-
-def bubble():
-    """Clear in the middle, so the friend inside shows through."""
-    frames = []
-    for grown in (0, 1):
-        c = Canvas(50, 50)
-        rim = c.oval(25, 25, 22 + grown, 22 + grown) & ~c.oval(25, 25, 20 + grown, 20 + grown)
-        c.fill(rim, "b4f0e8")
-        ys, xs = np.nonzero(rim)
-        for x, y in zip(xs, ys):
-            a = math.atan2(y - 25, x - 25)
-            c.dot(x, y, WHITE if -2.9 < a < -1.6 else "ffd3ee" if 0 < a < 1.2 else "fff3b0" if 1.2 <= a < 2.2 else "b4f0e8")
-        c.art(11, 11, ["  ww", " ww ", "ww  ", "w   "], {"w": WHITE})
-        c.dots([(37, 36), (38, 35), (36, 37)], WHITE)
-        frames.append(c)
-    return strip(frames)
-
-
-def lantern(lit):
-    c = Canvas(20, 40)
-    c.part(c.shape((9, 14), (12, 14), (12, 38), (9, 38)), BARK[:3])
-    c.part(c.oval(10.5, 37.5, 5, 2), LEAVES[1:4])
-    c.part(c.shape((4, 5), (10.5, 0), (17, 5)), BARK[:3], INK)
-    glass = c.shape((5, 5), (16, 5), (15, 16), (6, 16))
-    c.part(glass, ["fffbd0", "ffe27a", "f7b53b"] if lit else ["8a86a6", "68648a", "4c4870"], INK)
-    c.line([(5, 16), (15, 16)], BARK[2])
-    c.outline(INK)
-    return c
-
-
-def sign():
-    c = Canvas(34, 34)
-    c.part(c.shape((15, 14), (19, 14), (19, 32), (15, 32)), BARK[1:])
-    board = c.shape((2, 4), (32, 4), (32, 19), (2, 19))
-    c.part(board, ["e3b377", "c98d53", "a0683f"], INK)
-    c.line([(3, 9), (30, 9)], "b57a48")
-    c.line([(3, 14), (30, 14)], "b57a48")
-    # A pencil, because this is where names are changed
-    c.art(10, 6, ["         pp ", "        yppp", "       yyyp ", "      yyyo  ", "     yyyo   ", "    yyyo    ", "   wyyo     ", "   kwo      ", "  kk        "], {"y": "ffe27a", "o": "e59a3c", "p": "ff9cc4", "w": "fff3d9", "k": INK})
-    leaf = c.oval(17, 32, 7, 2.4)
-    c.part(leaf, LEAVES[1:4])
-    c.outline(INK)
     return c
 
 
@@ -320,59 +262,211 @@ def sleepy():
     return c
 
 
-def trail_star():
-    """A light on the ground, showing the way corrupted Familiars will come."""
-    c = Canvas(7, 7)
-    c.art(0, 0, ["   v   ", "  vwv  ", " vwwwv ", "vwwwwwv", " vwwwv ", "  vwv  ", "   v   "], {"v": "a07ae0", "w": "f0e2ff"})
-    return c
-
-
-def spot(edge, fill):
-    """Marks a square of the field while she is choosing where something goes."""
-    c = Canvas(32, 32)
-    for i in range(3, 29):
-        if i < 10 or i > 21:
-            c.dots([(i, 2), (i, 29), (2, i), (29, i)], edge)
-    for y in range(4, 28):
-        for x in range(4, 28):
-            if (x + y) % 4 == 0 and (x - y) % 4 == 0:
-                c.dot(x, y, fill)
-    return c
-
-
-def new_nest():
-    """An empty place in the Cozy Nook where one more nest would fit."""
-    c = Canvas(38, 22)
-    ring = c.oval(19, 12, 17, 8)
-    edge = ring & ~c.oval(19, 12, 15.6, 6.8)
+def spot():
+    """Glows on a tower stone or a nest that can be tapped."""
+    c = Canvas(40, 30)
+    ring = c.oval(20, 15, 19, 14)
+    edge = ring & ~c.oval(20, 15, 17, 12)
     ys, xs = np.nonzero(edge)
     for x, y in zip(xs, ys):
-        if (x // 3 + y // 3) % 2 == 0:
-            c.dot(x, y, "fff3c4")
-    c.part(c.shape((17, 6), (21, 6), (21, 10), (25, 10), (25, 14), (21, 14), (21, 18), (17, 18), (17, 14), (13, 14), (13, 10), (17, 10)), ["fffbd0", "ffe27a", "f7b53b"], "8c4f22")
+        c.dot(x, y, "fffbd0" if int(math.atan2(y - 15, x - 20) * 6 + 20) % 3 else "ffe27a")
     return c
+
+
+def tower_stone(open_now):
+    """A flat standing stone with a glowing star rune for a Lumari to stand on."""
+    c = Canvas(34, 28)
+    tones = ["f2f0ff", "cfcbe6", "9f9abf", "6f6a93"] if open_now else ["b9bca8", "959983", "6f7463", "4f5548"]
+    c.part(c.oval(17, 18, 15.5, 8.6), [tones[2], tones[3]])
+    c.part(c.oval(17, 12.5, 15.5, 8.6), tones, tones[3])
+    if open_now:
+        ring = c.oval(17, 12.5, 11.5, 6) & ~c.oval(17, 12.5, 10, 4.8)
+        c.fill(ring, "8fe8ff")
+        c.art(14, 9, ["  w  ", " www ", "wwwww", " www ", "w   w"], {"w": "8fe8ff"})
+        for x in (6, 14, 22, 28):
+            c.dots([(x, 21), (x, 22)], "8fe8ff")
+    else:
+        for x, y, r in ((7, 9, 4), (26, 15, 4.6), (12, 20, 4)):
+            c.part(c.oval(x, y, r, r * 0.7), LEAVES[1:4])
+        lock = c.shape((12, 11), (22, 11), (22, 18), (12, 18))
+        c.part(c.oval(17, 10, 4, 5) & ~c.oval(17, 10, 2.4, 3.4), GOLD, INK)
+        c.part(lock, GOLD, INK)
+        c.dots([(17, 13), (17, 14), (16, 13)], INK)
+    c.outline("3b3560" if open_now else FOREST_INK)
+    return c
+
+
+def lantern(glow):
+    """The Glow Lantern. `glow` is 2 when bright, 1 when it is getting dim and 0 when it is out."""
+    c = Canvas(40, 58)
+    c.part(c.oval(20, 53, 15, 4.4), STONE, FOREST_INK)
+    c.part(c.shape((14, 44), (26, 44), (29, 53), (11, 53)), BARK[:3], INK)
+    glass = c.shape((9, 17), (31, 17), (28, 43), (12, 43))
+    c.part(glass, [["8a86a6", "68648a", "4c4870"], ["fff0b0", "eebf62", "b98048"], ["ffffff", "fff3a0", "ffcf4a"]][glow], INK)
+    if glow:
+        flame = c.oval(20, 32, 5.4, 7.4) | c.shape((16, 28), (20, 17 + (2 - glow) * 5), (24, 28))
+        c.part(flame, [["ffd98a", "f2a24a"], ["ffffff", "ffef9a", "ffb84a"]][glow - 1])
+    for x1, x2 in ((9, 12), (31, 28), (20, 20)):
+        c.line([(x1, 17), (x2, 43)], BARK[2])
+    c.part(c.shape((5, 18), (20, 5), (35, 18)), ["ffb3c8", "f27f9f", "cf5a82"], INK)
+    c.part(c.shape((8, 41), (32, 41), (32, 45), (8, 45)), GOLD, INK)
+    c.part(c.oval(20, 4.5, 3.6, 3.4) & ~c.oval(20, 4.5, 1.6, 1.5), GOLD, INK)
+    c.outline(INK)
+    return c
+
+
+def basket():
+    c = Canvas(50, 30)
+    bowl = c.oval(25, 14, 22, 14) & c.shape((0, 12), (50, 12), (50, 30), (0, 30))
+    c.part(bowl, STRAW)
+    for y in range(13, 29, 4):
+        for x in range(2 + (y // 4 % 2) * 4, 50, 8):
+            if bowl[min(29, y + 1), min(49, x + 3)]:
+                c.line([(x, y), (x + 3, y)], STRAW[2])
+                c.line([(x, y + 1), (x + 3, y + 1)], STRAW[0])
+    c.part(c.oval(25, 12, 23, 4.6), STRAW, STRAW[3])
+    c.fill(c.oval(25, 11.6, 19, 2.8), STRAW[3])
+    c.outline(INK)
+    return c
+
+
+def basket_front():
+    """The near side of the basket, drawn over the eggs in it."""
+    c = basket()
+    c.pixels[~(c.oval(25, 14, 26, 17) & ~c.oval(25, 9, 20, 6))] = 0
+    c.pixels[:12] = 0
+    return c
+
+
+def book():
+    c = Canvas(26, 24)
+    c.part(c.shape((2, 4), (24, 4), (24, 22), (2, 22)), ["f27f9f", "cf5a82", "a04070"])
+    for x1, x2 in ((4, 12), (14, 22)):
+        c.part(c.shape((x1, 2), (x2, 3), (x2, 19), (x1, 19)), ["fff8e4", "f3dcb8"], "a04070")
+        for y in (13, 15):
+            c.line([(x1 + 1, y), (x2 - 2, y)], "d6b48f")
+    c.art(5, 5, ["  y  ", " yyy ", "yyyyy", " yyy ", "y   y"], {"y": "f7b53b"})
+    c.art(15, 5, ["  bb ", " bbbb", "bbbb ", " b b "], {"b": "5fb8b0"})
+    c.outline(INK)
+    return c
+
+
+def skill_hop():
+    c = Canvas(32, 32)
+    for y, x in ((10, 1), (16, 0), (22, 2)):
+        c.line([(x, y), (x + 6, y)], WHITE)
+    c.part(c.oval(17, 21, 7, 8), ["f9c4b4", "e79c8e", "c67672"])
+    for x in (13, 21):
+        c.part(c.oval(x, 9, 3, 8, 8), ["f9c4b4", "e79c8e", "c67672"], "6e3440")
+        c.part(c.oval(x, 9.5, 1.4, 5.6, 8), CREAM)
+    c.part(c.oval(17, 19, 8.4, 7.4), ["f9c4b4", "e79c8e", "c67672"], "6e3440")
+    c.art(13, 17, ["ee   ee", "ee   ee"], {"e": EYE})
+    c.dots([(13, 17), (18, 17)], WHITE)
+    c.art(16, 20, ["nn"], {"n": "6e3440"})
+    for x in (12, 23):
+        c.part(c.oval(x, 28, 4, 2.4), ["f9c4b4", "e79c8e"], "6e3440")
+    c.outline(INK)
+    return c
+
+
+def skill_word():
+    c = Canvas(32, 32)
+    for i in range(12):
+        a = i / 12 * math.tau
+        inner, outer = 10, 15 if i % 2 == 0 else 13
+        c.line([(round(15.5 + math.cos(a) * inner), round(15.5 + math.sin(a) * inner)), (round(15.5 + math.cos(a) * outer), round(15.5 + math.sin(a) * outer))], "ffe27a")
+    c.part(c.oval(16, 16, 9, 9), [WHITE, "fff6b0", "ffd84f"])
+    heart = c.oval(13.5, 14.5, 3, 2.8) | c.oval(18.5, 14.5, 3, 2.8) | c.shape((10.6, 15.6), (21.4, 15.6), (16, 21.5))
+    c.part(heart, ["ffa8c8", "f0648f"], "b03a68")
+    c.outline("a8662a")
+    return c
+
+
+def star_points(cx, cy, radius):
+    points = []
+    for i in range(10):
+        r = radius if i % 2 == 0 else radius * 0.48
+        a = math.radians(i * 36 - 90)
+        points.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    return points
+
+
+def skill_twins():
+    c = Canvas(34, 32)
+    for x, y, r in ((22, 11.5, 10.5), (11.5, 20.5, 10.8)):
+        c.part(c.shape(*star_points(x, y, r)), ["fff6b0", "ffdc52", "f7b02f"], "7d4322")
+        c.art(int(x) - 3, int(y) - 1, ["e   e", "e   e"], {"e": EYE})
+        c.art(int(x) - 1, int(y) + 2, ["m"], {"m": "8c3f2b"})
+    c.outline("7d4322")
+    return c
+
+
+def gregory():
+    """Only his shape: he is a surprise for later."""
+    c = Canvas(44, 44)
+    shape = c.oval(22, 21, 14, 12.5) | c.oval(10, 10, 5.5, 5.5) | c.oval(34, 10, 5.5, 5.5) | c.oval(22, 44, 20, 14)
+    c.fill(shape, "4c4870")
+    c.fill(c.oval(22, 25, 6.5, 4.6), "5d5985")
+    c.fill(c.oval(22, 23, 2.6, 1.8), "3a3658")
+    c.dots([(16, 18), (16, 19), (27, 18), (27, 19)], "8fe8ff")
+    c.outline("2e2a48")
+    return c
+
+
+def dizzy_star():
+    c = Canvas(11, 11)
+    c.part(c.shape(*star_points(5.5, 6, 5)), ["fffbd0", "ffe27a", "f7b53b"])
+    c.outline("8c4f22")
+    return c
+
+
+def flame():
+    """A puff of dimming fire: violet at the edge, never close to real fire."""
+    frames = []
+    for i in range(4):
+        c = Canvas(22, 22)
+        r = (5, 8, 9.4, 7)[i]
+        c.part(c.oval(11, 11, r, r * 0.92), ["ffd0f0", "d07af0", "8a4ac0"] if i < 3 else ["b9a4d0", "8472a8"])
+        if i < 3:
+            c.part(c.oval(10, 10, r * 0.45, r * 0.4), ["ffffff", "ffe0a0"])
+        frames.append(c)
+    return strip(frames)
+
+
+def dust():
+    """Specks that a dinosaur crumbles into."""
+    frames = []
+    for rows in (["www", "www", "www"], [" w ", "www", " w "], [" w ", "ww "], [" w "]):
+        c = Canvas(3, 3)
+        c.art(0, 0, rows, {"w": WHITE})
+        frames.append(c)
+    return strip(frames)
 
 
 def sheets():
     made = {
         "grove": ground(),
-        "hedge": hedge(),
         "nest": nest(),
         "nest-front": nest_front(),
-        "nest-new": new_nest(),
-        "heap": heap(),
+        "tower-stone": strip([tower_stone(True), tower_stone(False)]),
+        "lantern": strip([lantern(2), lantern(1), lantern(0)]),
+        "basket": basket(),
+        "basket-front": basket_front(),
         "stardust": stardust(),
-        "bubble": bubble(),
-        "lantern": strip([lantern(True), lantern(False)]),
-        "sign": sign(),
+        "book": book(),
         "sydney": strip([sydney(), sydney(), sydney(breath=1), sydney(blink=True)]),
         "house": house(),
         "arrow": arrow(),
         "sleepy": sleepy(),
-        "trail-star": trail_star(),
-        "spot-open": spot("fffbd0", "fff3a8"),
-        "spot-chosen": spot(WHITE, WHITE),
-        "spot-closed": spot("8a6bb0", "8a6bb0"),
+        "spot-open": spot(),
+        "skill-hop": skill_hop(),
+        "skill-word": skill_word(),
+        "skill-twins": skill_twins(),
+        "gregory": gregory(),
+        "dizzy-star": dizzy_star(),
+        "flame": flame(),
+        "dust": dust(),
+        "egg": strip([egg(EGG_TONES, i / 4) for i in range(4)]),
     }
     for rarity, tones in EGGS.items():
         made[f"egg-{rarity}"] = strip([egg(tones, i / 4) for i in range(4)])

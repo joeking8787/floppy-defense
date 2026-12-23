@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pip-raptor.png" id="sprite"]
+
+[resource]
+script = ExtResource("script")
+id = &"pip_raptor"
+display_name = "Pip-Raptor"
+base_blight = 30
+tiles_per_sec = 1.2
+stardust_dropped = 10
+lights_dimmed = 1
+first_wave = 1
+pack_size = 4
+pack_gap_sec = 4.2
+likelihood = 5.0
+sprite_texture = ExtResource("sprite")

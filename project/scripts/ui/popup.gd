@@ -34,7 +34,8 @@ func _init(title: String, width := 700.0) -> void:
 	paper.add_child(margin)
 	_page.add_theme_constant_override("separation", 14)
 	margin.add_child(_page)
-	add_text(title, 52)
+	if title:
+		add_text(title, 52)
 
 
 func close() -> void:
@@ -81,3 +82,25 @@ static func picture(texture: Texture2D, frames: int, pixel := 3) -> TextureRect:
 	shown.size_flags_vertical = SIZE_SHRINK_CENTER
 	shown.mouse_filter = MOUSE_FILTER_IGNORE
 	return shown
+
+
+static func line(text: String, font_size: int) -> Label:
+	var made := Label.new()
+	made.text = text
+	made.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	made.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	made.add_theme_font_size_override("font_size", font_size)
+	made.mouse_filter = MOUSE_FILTER_IGNORE
+	return made
+
+
+## A button with a column inside for a picture and a few words. The column is its first child.
+static func card_button(action: Callable, least: Vector2) -> Button:
+	var card := button("", action, least)
+	var inside := VBoxContainer.new()
+	inside.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	inside.alignment = BoxContainer.ALIGNMENT_CENTER
+	inside.add_theme_constant_override("separation", 0)
+	inside.mouse_filter = MOUSE_FILTER_IGNORE
+	card.add_child(inside)
+	return card

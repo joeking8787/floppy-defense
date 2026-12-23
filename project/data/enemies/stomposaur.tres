@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stomposaur.png" id="sprite"]
+
+[resource]
+script = ExtResource("script")
+id = &"stomposaur"
+display_name = "Stomposaur"
+base_blight = 120
+tiles_per_sec = 0.8
+stardust_dropped = 25
+lights_dimmed = 2
+first_wave = 2
+pack_gap_sec = 3.8
+likelihood = 3.5
+sprite_texture = ExtResource("sprite")

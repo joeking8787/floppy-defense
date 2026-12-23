@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ember.png" id="sprite"]
+
+[resource]
+script = ExtResource("script")
+id = &"ember"
+display_name = "Ember"
+base_blight = 4000
+tiles_per_sec = 0.22
+stardust_dropped = 800
+lights_dimmed = 20
+first_wave = 5
+is_boss = true
+fire_every_sec = 8.0
+flies_at = 14
+sprite_texture = ExtResource("sprite")
