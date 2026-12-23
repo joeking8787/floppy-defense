@@ -8,11 +8,11 @@ const PORTAL_POINT := Vector2(1444, 336)
 const HOUSE_POINT := Vector2(1444, 736)
 const SYDNEY_POINT := Vector2(1320, 824)
 const CAMP_AREA := Rect2(1240, 580, 340, 400)
-const LANTERN_POINT := Vector2(152, 596)
+const LANTERN_POINT := Vector2(152, 608)
 const BASKET_POINT := Vector2(152, 960)
 const BASKET_AREA := Rect2(30, 850, 250, 180)
 const NESTS: Array[Vector2] = [
-	Vector2(80, 256), Vector2(216, 256), Vector2(80, 404), Vector2(216, 404), Vector2(80, 784), Vector2(216, 784)
+	Vector2(80, 236), Vector2(216, 236), Vector2(80, 376), Vector2(216, 376), Vector2(80, 784), Vector2(216, 784)
 ]
 const NEST_AREA := Rect2(-68, -90, 136, 146)
 const STONE_AREA := Rect2(-72, -110, 144, 170)
@@ -20,7 +20,7 @@ const STONE_AREA := Rect2(-72, -110, 144, 170)
 const WALLS: Array[Rect2] = [
 	Rect2(-2.1, -0.6, 1.4, 2.6), Rect2(-2.1, 4.1, 1.4, 2.6), Rect2(-1.8, 2.8, 0.9, 0.7), Rect2(8.1, 3, 2.3, 2.6), Rect2(8.1, -0.6, 2.3, 3)
 ]
-const WORD_RING := preload("res://assets/sprites/cleanse-ring.png")
+const WORD_RING := preload("res://assets/sprites/word-ring.png")
 const FLAME := preload("res://assets/sprites/flame.png")
 const TAP_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const DUST_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
@@ -206,7 +206,6 @@ func _put_on_stone(one: Lumari, index: int) -> void:
 
 func _choose_stone_for(one: Lumari) -> void:
 	_placing = one
-	_hud.note("Tap a glowing stone")
 
 
 # A wave
@@ -408,6 +407,8 @@ func _rise(text: String, from: Vector2) -> void:
 	var words := Art.label(56, 400)
 	words.text = text
 	words.position += from + Vector2(0, -70)
+	# Below the counters, even when Floppy is at the top.
+	words.position.y = maxf(words.position.y, 230)
 	words.z_index = 30
 	_effects.add_child(words)
 	var tween := create_tween().set_parallel()
@@ -650,10 +651,22 @@ func _debug(what: StringName) -> void:
 				_battle.wave = Catalog.balance.waves_per_round * _battle.round_number()
 		&"new":
 			if not _battle.running:
-				GameState.start_new_game()
-				_follow_game()
-				_open_first_popups()
+				_ask_new_game()
 	EventBus.progress_made.emit()
+
+
+func _ask_new_game() -> void:
+	var popup := ChoicePopup.new("Start a new game?", "This forgets every Lumari and all the %s." % GameState.name_of("stardust"))
+	popup.add_answer("Keep playing")
+	popup.add_answer(
+		"Start again",
+		func() -> void:
+			GameState.start_new_game()
+			_follow_game()
+			_open_first_popups()
+			EventBus.progress_made.emit()
+	)
+	_open(popup)
 
 
 # First steps

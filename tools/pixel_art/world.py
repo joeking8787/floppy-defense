@@ -186,16 +186,15 @@ def soft_disc(size, color, squash=1.0):
     return c
 
 
-def ring():
-    """Moss-glow: a wreath of little leaves and light."""
+def word_ring():
+    """The Word of TRUTH: a ring of golden light."""
     c = Canvas(50, 50)
-    for i in range(18):
-        a = i / 18 * math.tau
+    for i in range(24):
+        a = i / 24 * math.tau
+        long = 4.4 if i % 2 else 2.6
         x, y = 25 + math.cos(a) * 19, 25 + math.sin(a) * 19
-        c.shade(c.oval(x, y, 3.6, 2, math.degrees(a) + 60), ["eaff9a", "a8f07a", "5cc05a"])
-        if i % 3 == 0:
-            c.art(round(x) - 1, round(y) - 1, [" w ", "wyw", " w "], {"w": WHITE, "y": "ffe27a"})
-    c.outline("2f8a55")
+        c.shade(c.oval(x, y, long, 1.8, math.degrees(a)), ["fffdf0", "ffe27a", "f5b63a"])
+    c.outline("c47a22")
     return c
 
 
@@ -255,7 +254,7 @@ def sheets():
     return {
         "background": forest(),
         "portal": portal(),
-        "cleanse-ring": ring(),
+        "word-ring": word_ring(),
         "star": star_shrinking(),
         "glow": soft_disc(32, WHITE),
         "shadow": soft_disc(24, WHITE, 0.36),

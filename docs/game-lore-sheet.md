@@ -4,7 +4,7 @@ Dec 23, 2026
 
 This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full Floppy Tales Narrative Continuity Dossier stays the source of truth; where the two differ, the dossier wins.
 
-**Tone rule:** the game is about rescue, not harm. Familiars cleanse the Dragon-Blight and corrupted Familiars come home healed. Dinosaur bosses and Dragons are driven back through the portal and the rift closes. Nobody is hurt, lost or defeated for good.
+**Tone rule:** the game is gentle, never cruel. Floppy and her Lumari defend their home from Blight-maddened dinosaurs and Dragons. A beaten dinosaur crumbles into dust: no blood, no injuries. There can be a game over when the Glow Lantern goes out, but nothing she earned is ever taken away. Lumari are never the enemy.
 
 ## Familiars and portal-eggs
 
@@ -38,7 +38,7 @@ Floppy, Sydney and Mushy are always drawn the same height, side by side as equal
 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
-| Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | Welcomes cleansed Familiars home in the Cozy Nook |
+| Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Glow Lantern lit |
 | Sydney | Green caterpillar-moth scholar with glasses, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop |
 | Mushy | Talking mushroom chef | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
 | Gregory | Polar bear cub, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
@@ -67,10 +67,10 @@ Three Familiars from the books make the first defenders, and Mushy’s spore bom
 
 ## Bosses, Dragons and anti-Dragon tactics
 
-Dragons are the mega bosses and the source of the Blight. Dinosaur bosses are your idea for the game and are not in the dossier yet, so they can be whatever fits the story.
+Dragons are the mega bosses and the source of the Blight. The dinosaurs are your idea for the game and are not in the dossier yet, so they can be whatever fits the story.
 
-- **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon comes through the portal as a rare mega boss, breathes dimming fire at Familiars, and is sent back through when its Blight is cleansed.
-- **Dinosaur bosses:** big, slow bosses that come every few waves, between the everyday corrupted Familiars and the Dragons.
+- **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon comes through the portal on every fifth wave and breathes dimming fire that puts a Lumari to sleep for a little while. The first is called Ember, unless she names it something else.
+- **Dinosaurs:** maddened by the Blight, they march on the Glow Lantern in waves. Pip-Raptors run in packs, Stomposaurs and Shellbacks plod, and Thornback is the big one.
 - **Other boss ideas from the books:** a volcanic golem and frosty shadow-golems.
 
 The three lost anti-Dragon tactics become boss upgrades she can buy:

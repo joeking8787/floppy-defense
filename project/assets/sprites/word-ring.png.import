@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://de86otq615eca"
-path="res://.godot/imported/cleanse-ring.png-3d4a9eb6e101c25ce0503fc437cd0c62.ctex"
+uid="uid://bmd8n3xhftu7o"
+path="res://.godot/imported/word-ring.png-cf766925f1c7ab34205f4060ca5af23f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cleanse-ring.png"
-dest_files=["res://.godot/imported/cleanse-ring.png-3d4a9eb6e101c25ce0503fc437cd0c62.ctex"]
+source_file="res://assets/sprites/word-ring.png"
+dest_files=["res://.godot/imported/word-ring.png-cf766925f1c7ab34205f4060ca5af23f.ctex"]
 
 [params]
 

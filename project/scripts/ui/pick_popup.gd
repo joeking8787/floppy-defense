@@ -43,7 +43,7 @@ func _fill() -> void:
 		var inside := card.get_child(0)
 		inside.add_child(LumariPopup.portrait(one))
 		inside.add_child(line(GameState.lumari_name(one), 30))
-		inside.add_child(line("Level %d  Power %s" % [one.level, Hud.amount(snappedf(one.strength(), 0.1))], 26))
+		inside.add_child(line("Level %d  Power %s" % [one.level, Hud.amount(roundi(one.strength()))], 26))
 		_grid.add_child(card)
 
 

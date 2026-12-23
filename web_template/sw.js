@@ -4,7 +4,7 @@ const FILES = __FILES__;
 
 // github.io is shared with the owner's other apps, so only ever touch our own caches.
 // The first of these is ours; the others belong to earlier versions of the game.
-const PREFIXES = ['floppy-', 'familiars-'];
+const PREFIXES = ['floppy-grove-', 'floppy-defense-', 'familiars-'];
 const CACHE = 'floppy-grove-' + CACHE_VERSION;
 
 self.addEventListener('install', (event) => {

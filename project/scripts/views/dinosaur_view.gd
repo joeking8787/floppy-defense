@@ -12,12 +12,15 @@ const BAR_WIDTH := 64.0
 const CRUMBLE_SEC := 0.9
 ## Feet stand this far below the middle of the tile.
 const FEET := 44.0
+## A bar higher than this would slip under the counters.
+const BAR_TOP := 156.0
 
 var dinosaur: Battle.Dinosaur
 
 var _picture := PixelSprite.new()
 var _bar := Node2D.new()
 var _fill := ColorRect.new()
+var _bar_y := 0.0
 var _squash: Tween
 var _glow_left := 0.0
 
@@ -43,7 +46,7 @@ func _ready() -> void:
 	_picture.step_sec = 0.16 if dinosaur.kind.flies_at else 0.09 / dinosaur.speed + 0.03
 	_picture.position.y = FEET - tall / 2.0 - dinosaur.kind.flies_at * Art.PIXEL
 	add_child(_picture)
-	_bar.position.y = _picture.position.y - tall / 2.0 - 14
+	_bar_y = _picture.position.y - tall / 2.0 - 14
 	add_child(_bar)
 	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
 	_add_bar(Color("241a35"), Rect2(-wide / 2 - 4, -8, wide + 8, 16))
@@ -59,6 +62,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
 	_fill.size.x = maxf(Art.snap(wide * dinosaur.blight / dinosaur.max_blight), Art.PIXEL)
+	_bar.position.y = maxf(_bar_y, BAR_TOP - position.y)
 	_glow_left -= delta
 	_picture.self_modulate = LIT if _glow_left > 0 else COLD if dinosaur.slow_percent > 0 else Color.WHITE
 
@@ -82,6 +86,7 @@ func crumble() -> void:
 	_picture.self_modulate = Color.WHITE
 	var material_now := ShaderMaterial.new()
 	material_now.shader = CRUMBLE
+	material_now.set_shader_parameter("gone", 0.0)
 	_picture.material = material_now
 	var tween := create_tween()
 	if not GameState.calm:
