@@ -22,7 +22,7 @@ async function start() {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    backgroundColor: '#5b7d56',
+    backgroundColor: '#5f7a58',
     scale: { mode: Phaser.Scale.NONE, ...screenSize() },
     input: { activePointers: 2 },
     audio: { noAudio: true },
@@ -38,12 +38,8 @@ async function start() {
   window.addEventListener('orientationchange', () => setTimeout(resize, 300));
   if (new URLSearchParams(location.search).has('test')) window.floppyDefense = game;
 
-  keepOffline(() => {
-    const scene = game.scene.getScene('game');
-    const say = () => scene.say('Ready to play offline');
-    if (scene.toast) say();
-    else game.events.once('poststep', say);
-  });
+  // The scene shows this once it is on screen, whichever is ready first.
+  keepOffline(() => game.registry.set('offlineReady', true));
 }
 
 start();
