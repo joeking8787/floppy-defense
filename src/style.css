@@ -1,0 +1,36 @@
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #5b7d56;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game canvas {
+  display: block;
+}
+
+#turn {
+  display: none;
+  position: fixed;
+  inset: 0;
+  place-content: center;
+  padding: 2rem;
+  background: #5b7d56;
+  color: #fbf1da;
+  font: 700 2rem/1.4 Mali, sans-serif;
+  text-align: center;
+}
+
+@media (orientation: portrait) {
+  #turn {
+    display: grid;
+  }
+}

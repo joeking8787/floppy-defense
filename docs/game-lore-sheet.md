@@ -1,0 +1,86 @@
+# Floppy Tales: game lore sheet
+
+Dec 23, 2026
+
+This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full Floppy Tales Narrative Continuity Dossier stays the source of truth; where the two differ, the dossier wins.
+
+**Tone rule:** the game is about rescue, not harm. Familiars cleanse the Dragon-Blight and corrupted Familiars come home healed. Dinosaur bosses and Dragons are driven back through the portal and the rift closes. Nobody is hurt, lost or defeated for good.
+
+## Familiars and portal-eggs
+
+Familiars are magical friends from another dimension who choose their partner; they are never pets or owned. At Garland Academy they are called Familiars, and among themselves they are the Lumari, the Light-Binders.
+
+- **Oath-Partners:** a Familiar and a woodland friend choose each other and share a bond for life.
+- **How they talk:** most speak in light pulses, chimes and feelings. Only rare, ancient ones, like Princess Joy’s Unicorn, speak out loud.
+- **What they do:** magic flows through a Familiar first, which makes it gentle and safe to use. That is why no one in Verdantis uses wands.
+- **Growing up:** as their partner grows, a Familiar grows bigger, brighter and stronger.
+- **Portal-eggs:** Familiar Houses look after portal-eggs. They have no shell; each one is a tiny glowing doorway to the Familiars’ home. An egg hatches only when it feels a friend whose heart matches.
+
+**In the game:** the shop is a Familiar House selling portal-eggs, with rarer eggs glowing more brightly. Tapping an egg hatches its Familiar with a burst of light. Upgrading a Familiar is it growing with its bond.
+
+## Dragon-Blight
+
+Dragon-Blight is a dark, rust-like magic left behind by corrupted Red and Black Dragons. It makes things cold, brittle and dim, and it can be drawn out and healed.
+
+| Where | How it looks |
+| --- | --- |
+| On the ground and plants | Creeping black frost and charcoal-grey veins; leaves turn brittle |
+| On a creature | Branching charcoal and violet cracks, like embers, across fur or feathers, glowing dully |
+| On a Familiar | Its light dims and flickers like a candle about to go out, with smoky edges |
+
+**The cure:** ordinary healing magic does not work on it. It is cured with plant magic: glowing moss poultices and purified tree sap draw the violet veins out and bring a Familiar’s light back. Valkyrie Margot, an axolotl healer, is the expert.
+
+**In the game:** corrupted Familiars are dim, flickering and smoky with violet cracks. Defender Familiars’ magic wears the Blight down, and the last hit finishes with a soft green moss-glow that drains the violet veins away and turns the Familiar bright again before it flies home.
+
+## Characters and size rules
+
+Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper.
+
+| Character | Who they are | At a kid’s level | Familiar | Suggested game role |
+| --- | --- | --- | --- | --- |
+| Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | Welcomes cleansed Familiars home in the Cozy Nook |
+| Sydney | Green caterpillar-moth scholar with glasses, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop |
+| Mushy | Talking mushroom chef | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
+| Gregory | Polar bear cub, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
+| Cakey and Cakey | Two living rainbow cakes in chef hats, from another dimension | Big Cakey bossy and grand, Little Cakey squeaky and speedy | None | Pop out of the hamper to cheer, maybe a small treat bonus |
+| Headmistress Olivia | Lioness sorceress, Floppy’s aunt, head of Garland Academy | Warm, wise teacher | Not named | Tutorial voice |
+| Valkyrie Margot | Axolotl healer | Cures Dragon-Blight with moss and sap | Not named | Could tend the Cozy Nook as the healer |
+
+Floppy’s Word of TRUTH (“You have no power over what is true. BE GONE!”) clears shadow-smoke in the books, which would make a lovely once-a-wave power later on.
+
+## Named Familiars and gear
+
+Three Familiars from the books make the first defenders, and Mushy’s spore bombs make the first gear. Wands stay out, because in Verdantis wands are old and unsafe.
+
+| Familiar | Partner | In the books and art | Game role |
+| --- | --- | --- | --- |
+| Twinkle | Floppy | A smiling golden star Familiar | Common: steady star sparkles at one target |
+| Mariposa | Sydney | A rainbow-winged butterfly whose wing dust bends light into prisms and dazzles shadows | Rare: prism dust that splits and hits two targets |
+| Grizzla | Gregory | A frost-sprite with crystal fur, strong enough to help hold up falling stone | Epic: frost that slows corrupted Familiars and wears down Blight |
+| Princess Joy’s Unicorn | Princess Joy | A rare, ancient Familiar that can speak out loud | Legendary, if you’d like it in the game |
+
+| Gear | From the books | Game role |
+| --- | --- | --- |
+| Peppermint spore bomb | Mushy throws these to clear away fear and gloom | Tap a spot: a minty puff wears Blight off everything nearby, then recharges |
+| Pepper spore bomb | Mushy uses these to melt ice | A later gear: thaws a frozen path or a stuck nest |
+| Emergency tarts | Mushy and Cakey and Cakey bake them to cheer everyone up | A later treat: a short burst of faster sparkles |
+
+## Bosses, Dragons and anti-Dragon tactics
+
+Dragons are the mega bosses and the source of the Blight. Dinosaur bosses are your idea for the game and are not in the dossier yet, so they can be whatever fits the story.
+
+- **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon comes through the portal as a rare mega boss, breathes dimming fire at Familiars, and is sent back through when its Blight is cleansed.
+- **Dinosaur bosses:** big, slow bosses that come every few waves, between the everyday corrupted Familiars and the Dragons.
+- **Other boss ideas from the books:** a volcanic golem and frosty shadow-golems.
+
+The three lost anti-Dragon tactics become boss upgrades she can buy:
+
+| Tactic | In the books | Game upgrade |
+| --- | --- | --- |
+| Tuning-fork spears | They hum at just the right note to fizzle Dragon fire before it starts | A Tuning-Fork Chime stops a boss’s fire breath for a few seconds |
+| Slip-stones | Slippery stones and grease-spore oil make a charging beast lose its footing | Slip-stones on a path make a boss skid back one space |
+| Mirror wards | Polished quartz shields bounce Dragon fire harmlessly up into the sky | A Mirror Ward stops dimming fire from reaching the Familiars behind it |
+
+## Kept out of the game
+
+Some story material from the books stays in the books, because the game doesn't need it. The list lives in the owner's own copy of this sheet and is left out here because this repository is public.
