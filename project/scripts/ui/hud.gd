@@ -1,34 +1,28 @@
 class_name Hud
 extends Node2D
-## What is always on screen: the wave timer, Stardust, the egg meter, the book, and one big button.
+## What is always on screen in a battle: the Lantern's lights, Stardust, the wave, the way to the Academy and the Book.
 
-signal start_pressed
 signal word_pressed
 signal book_pressed
 signal academy_pressed
 signal debug_pressed
 
 const STARDUST := preload("res://assets/sprites/stardust.png")
-const EGG := preload("res://assets/sprites/egg.png")
+const LANTERN := preload("res://assets/sprites/lantern.png")
 const BOOK := preload("res://assets/sprites/book.png")
 const GATE := preload("res://assets/sprites/academy/small-gate.png")
 const WORD := preload("res://assets/sprites/skill-word.png")
 const TAPS_FOR_DEBUG := 3
 const TAPS_WITHIN_MSEC := 900
-const METER_WIDTH := 200.0
 
 ## Where Stardust flies to when it is earned.
-const TOTAL_POINT := Vector2(420, 54)
-const EGG_POINT := Vector2(720, 54)
+const TOTAL_POINT := Vector2(306, 54)
 
 var _total := Label.new()
-var _rate := Label.new()
+var _treasure := Label.new()
+var _lights := Label.new()
 var _wave := Label.new()
 var _wave_note := Label.new()
-var _ring := TimerRing.new()
-var _meter := ColorRect.new()
-var _eggs := Label.new()
-var _start: Button
 var _gate: Button
 var _word: Button
 var _word_label := Label.new()
@@ -71,23 +65,24 @@ static func amount(number: float) -> String:
 	return spaced if is_equal_approx(number, int(number)) else "%s.%d" % [spaced, int(number * 10) % 10]
 
 
-static func percent(share: float) -> String:
-	return "+%d%%" % roundi(share * 100)
-
 
 func _ready() -> void:
-	_shown_total = GameState.nook.stardust
+	_shown_total = GameState.battle.stardust
 
 	_panel(Rect2(8, 8, 252, 92))
-	_ring.position = Vector2(60, 54)
-	add_child(_ring)
-	_place(_wave, Rect2(104, 14, 150, 48), 44)
-	_place(_wave_note, Rect2(104, 56, 150, 34), 28)
+	var lantern := PaperPopup.picture(LANTERN, 3, 1)
+	lantern.custom_minimum_size = Vector2(60, 76)
+	lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_place_picture(lantern, Vector2(24, 16))
+	_place(_lights, Rect2(96, 14, 150, 54), 54)
+	var lights_note := Label.new()
+	lights_note.text = "lights"
+	_place(lights_note, Rect2(96, 58, 150, 34), 26)
 
 	_panel(Rect2(268, 8, 330, 92))
 	_place_picture(PaperPopup.picture(STARDUST, 1, 4), Vector2(284, 28))
-	_place(_total, Rect2(346, 10, 240, 54), 54)
-	_place(_rate, Rect2(346, 58, 240, 34), 26)
+	_place(_total, Rect2(346, 14, 240, 54), 54)
+	_place(_treasure, Rect2(346, 58, 240, 34), 26)
 	var secret := Button.new()
 	secret.flat = true
 	secret.focus_mode = Control.FOCUS_NONE
@@ -98,20 +93,8 @@ func _ready() -> void:
 	add_child(secret)
 
 	_panel(Rect2(606, 8, 330, 92))
-	_place_picture(PaperPopup.picture(EGG, 4, 2), Vector2(622, 22))
-	for part: Array in [[Color("3a2438"), Rect2(690, 24, METER_WIDTH + 12, 28)], [Color("dcc298"), Rect2(696, 30, METER_WIDTH, 16)]]:
-		var bar := ColorRect.new()
-		bar.color = part[0]
-		bar.position = part[1].position
-		bar.size = part[1].size
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(bar)
-	_meter.color = Color("f5a9d8")
-	_meter.position = Vector2(696, 30)
-	_meter.size = Vector2(0, 16)
-	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_meter)
-	_place(_eggs, Rect2(690, 56, 220, 34), 28)
+	_place(_wave, Rect2(630, 14, 290, 54), 48)
+	_place(_wave_note, Rect2(630, 58, 290, 34), 26)
 
 	_gate = PaperPopup.button("", func() -> void: academy_pressed.emit(), Vector2(114, 92))
 	_gate.position = Vector2(944, 8)
@@ -124,11 +107,6 @@ func _ready() -> void:
 	book.position = Vector2(1066, 8)
 	add_child(book)
 	_place_picture(PaperPopup.picture(BOOK, 1, 3), Vector2(1079, 18))
-
-	_start = PaperPopup.button("", func() -> void: start_pressed.emit(), Vector2(380, 92))
-	_start.add_theme_font_size_override("font_size", 52)
-	_start.position = Vector2(400, 720)
-	add_child(_start)
 
 	_word = PaperPopup.button("", func() -> void: word_pressed.emit(), Vector2(132, 124))
 	_word.position = Vector2(524, 690)
@@ -155,23 +133,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var nook := GameState.nook
 	var battle := GameState.battle
-	_shown_total = move_toward(_shown_total, nook.stardust, maxf(40, absf(nook.stardust - _shown_total) * 6) * delta)
+	_shown_total = move_toward(_shown_total, battle.stardust, maxf(40, absf(battle.stardust - _shown_total) * 6) * delta)
 	_total.text = amount(roundi(_shown_total))
-	_rate.text = GameState.name_of("stardust") + ("  %s cheer" % percent(nook.cheer()) if nook.cheer() else "")
-
-	_wave.text = "Wave %d" % battle.wave
-	_wave_note.text = "%d left" % ceili(battle.time_left) if battle.running else "Dragon!" if battle.is_boss_wave() else "Ready?"
-	_ring.share = battle.time_left / battle.length() if battle.running else 1.0
-	_meter.size.x = Art.snap(METER_WIDTH * battle.meter()) if battle.running else 0.0
-	_eggs.text = "%d this wave" % battle.tally.eggs if battle.running else "%d to hatch" % nook.eggs.size()
-
-	_start.visible = not battle.running
-	_gate.disabled = battle.running
-	_gate.modulate.a = 0.5 if battle.running else 1.0
-	_start.text = "Start wave %d" % battle.wave
-	_word.visible = battle.running and battle.knows(&"word_of_truth")
+	_treasure.text = GameState.name_of("stardust")
+	_lights.text = "%d" % battle.lights
+	_wave.text = "Wave %d of %d" % [battle.wave, battle.map.waves.size()] if battle.wave else "Get ready!"
+	_wave_note.text = battle.map.display_name
+	_gate.disabled = not battle.is_calm()
+	_gate.modulate.a = 0.5 if _gate.disabled else 1.0
+	_word.visible = battle.knows(&"word_of_truth")
 	_word.disabled = not battle.can_speak_word()
 	_word_label.text = str(ceili(battle.hero.word_left)) if battle.hero.word_left > 0 else ""
 
@@ -220,11 +191,6 @@ func show_card(shown: Control, text: String) -> void:
 	_card_tween = create_tween()
 	_card_tween.tween_interval(3)
 	_card_tween.tween_callback(_card.hide)
-
-
-## The top middle of the start button, for an arrow.
-func start_point() -> Vector2:
-	return _start.position + Vector2(_start.size.x / 2, -20)
 
 
 func _count_taps() -> void:

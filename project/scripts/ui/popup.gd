@@ -104,3 +104,19 @@ static func card_button(action: Callable, least: Vector2) -> Button:
 	inside.mouse_filter = MOUSE_FILTER_IGNORE
 	card.add_child(inside)
 	return card
+
+
+static func framed(inside: Control, color: Color, margin := 12) -> PanelContainer:
+	var frame := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = color.lightened(0.55)
+	box.border_color = color.darkened(0.15)
+	box.set_border_width_all(6)
+	box.set_content_margin_all(margin)
+	box.anti_aliasing = false
+	frame.add_theme_stylebox_override("panel", box)
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.size_flags_vertical = SIZE_SHRINK_CENTER
+	frame.size_flags_horizontal = SIZE_SHRINK_CENTER
+	frame.add_child(inside)
+	return frame

@@ -15,6 +15,7 @@ import buildings  # noqa: E402
 import characters  # noqa: E402
 import dinosaurs  # noqa: E402
 import grove  # noqa: E402
+import lumari  # noqa: E402
 import tiles  # noqa: E402
 import world  # noqa: E402
 from canvas import Canvas  # noqa: E402
@@ -36,7 +37,7 @@ def icon():
 def main():
     sprites = ROOT / "project/assets/sprites"
     (sprites / "academy").mkdir(exist_ok=True)
-    drawn = characters.sheets() | dinosaurs.sheets() | world.sheets() | grove.sheets() | tiles.sheets() | buildings.sheets() | academy.sheets()
+    drawn = characters.sheets() | lumari.sheets() | dinosaurs.sheets() | world.sheets() | grove.sheets() | tiles.sheets() | buildings.sheets() | academy.sheets()
     for name, canvas in drawn.items():
         canvas.image(READY_SIZED.get(name, 1)).save(sprites / f"{name}.png")
     square = icon()

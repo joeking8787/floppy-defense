@@ -5,13 +5,13 @@ extends PaperPopup
 signal chosen(what: StringName)
 
 const CHOICES: Dictionary[StringName, String] = {
-	&"stardust": "Add 1,000 Stardust",
-	&"egg": "Add an egg",
-	&"boss": "Skip to the Dragon",
-	&"fast": "10x speed on or off",
+	&"stardust": "Add 500 Stardust",
+	&"fast": "4x speed on or off",
+	&"kinds": "Open every kind of Lumari",
+	&"skills": "Learn every skill",
 	&"weather": "Call weather",
 	&"names": "Forget all names",
-	&"guard": "Guard mode on or off",
+	&"map": "Start the map again",
 	&"new": "Start a new game",
 }
 const ACADEMY_CHOICES: Dictionary[StringName, String] = {

@@ -6,22 +6,32 @@ const DEFAULT_NAMES: Dictionary[String, String] = {"nook": "Cozy Nook", "stardus
 const NAME_LENGTH := 16
 ## What the grove sends to the Academy.
 const PEBBLE := &"dino_pebble"
-## The most Stardust the friends rescued in the first version of the game are worth.
-const MOST_THANKS := 200
 
-var nook: Nook
+## The battle she is in, or about to start.
 var battle: Battle
 var academy: Academy
+## Lumari she hatched before the battle maps. They live in the Book.
+var friends: Array[Lumari] = []
+## Kinds she can put on a tower stone.
+var kinds: Array[StringName] = []
+## What Floppy has learned.
+var skills: Array[StringName] = []
+## The most stars she has won on each map.
+var map_stars: Dictionary[StringName, int] = {}
+## Bricks her older game was worth, until she has been told, or -1. See OlderSaves.
+var moved_bricks := -1
+## What the last battle she won paid.
+var won_bricks := 0
 ## Walk at the Academy with a joystick instead of by tapping.
 var joystick := false
 ## How far the first-time arrows have got.
 var lesson := 0
 ## Only the names she has changed.
 var names: Dictionary[String, String] = {}
-## What has been asked or told already: "nook", "stardust", "kind:<id>", "stars",
-## "academy" and the ids of buildings. Nothing comes up twice.
+## What has been asked or told already: "stardust", "kind:<id>", "stars", "academy" and the ids of buildings.
+## Nothing comes up twice.
 var asked: Array[String] = []
-## Pages of the collection book she has filled, see Lumari.page() and Lumari.shimmer_page().
+## Pages of the Lumari Book she has filled, see Lumari.glow_page() and Lumari.shimmer_page().
 var found: Array[String] = []
 ## Dinosaurs defeated, by kind.
 var defeated: Dictionary[StringName, int] = {}
@@ -37,12 +47,52 @@ func _ready() -> void:
 
 
 func start_new_game() -> void:
-	_start_empty()
-	var first := Lumari.new(Catalog.familiar(Catalog.balance.first_familiar))
-	first.stone = 0
-	nook.lumari.append(first)
-	_file(first)
-	nook.add_egg(Nook.FIRST_LUCK)
+	academy = Academy.new(Catalog.academy)
+	friends.clear()
+	kinds.clear()
+	skills.clear()
+	map_stars.clear()
+	names.clear()
+	asked.clear()
+	found.clear()
+	defeated.clear()
+	moved_bricks = -1
+	lesson = 0
+	best_wave = 0
+	for kind in Catalog.familiars():
+		if kind.starts_open:
+			kinds.append(kind.id)
+	start_battle(Catalog.battle_maps()[0])
+
+
+func start_battle(map: BattleMapData) -> void:
+	battle = Battle.new(Catalog.balance, map, skills)
+	# Counted here, not by the scene, so closing the game a moment later loses nothing.
+	battle.defeated.connect(
+		func(dinosaur: Battle.Dinosaur) -> void:
+			defeated[dinosaur.kind.id] = defeated.get(dinosaur.kind.id, 0) + 1
+			best_wave = maxi(best_wave, battle.beaten_in_wave)
+	)
+	battle.pebble_found.connect(func() -> void: academy.add(PEBBLE))
+	battle.tower_hatched.connect(func(tower: Tower) -> void: _file(Lumari.glow_page(tower.kind, tower.glow)))
+	battle.star_caught.connect(
+		func(_star: Weather.Star, tower: Tower) -> void:
+			if tower:
+				_file(Lumari.shimmer_page(tower.kind, tower.shimmer))
+	)
+	battle.ended.connect(
+		func(won: bool) -> void:
+			if won:
+				won_bricks = _worth_of_win()
+				academy.bricks += won_bricks
+				map_stars[battle.map.id] = maxi(map_stars.get(battle.map.id, 0), battle.stars())
+	)
+
+
+## Bricks for each star she didn't have yet, or a little for winning again.
+func _worth_of_win() -> int:
+	var new_stars := battle.stars() - int(map_stars.get(battle.map.id, 0))
+	return new_stars * Catalog.balance.bricks_per_star if new_stars > 0 else Catalog.balance.bricks_for_win
 
 
 func name_of(thing: String) -> String:
@@ -57,49 +107,19 @@ func kind_name(kind: EnemyData) -> String:
 	return names.get("kind:" + kind.id, kind.display_name)
 
 
-func lumari_name(one: Lumari) -> String:
-	return one.own_name if one.own_name else short_name(one.kind)
-
-
-## "Princess Joy's Unicorn" doesn't fit on small labels.
-func short_name(kind: FamiliarData) -> String:
-	return kind.display_name.get_slice("'s ", kind.display_name.get_slice_count("'s ") - 1)
-
-
-func hatch() -> Lumari:
-	var hatched := nook.hatch()
-	if hatched:
-		_file(hatched)
-	return hatched
-
-
-## "Starlit Rare Twinkle"
-func full_name(one: Lumari) -> String:
-	var words := "%s %s" % [one.rarity_name(), short_name(one.kind)]
-	return "%s %s" % [one.shimmer.shimmer_name, words] if one.shimmer else words
-
-
-## A wave under way isn't stored: it starts again. What it already brought is.
 func to_save() -> Dictionary:
-	var on_the_ground := 0
-	var pebbles := 0
-	for drop in battle.drops:
-		on_the_ground += drop.worth
-		pebbles += int(drop.is_pebble)
+	var pebbles := battle.drops.filter(func(drop: Battle.Drop) -> bool: return drop.is_pebble).size()
 	var academy_saved := academy.to_save()
 	if pebbles:
 		academy_saved["basket"] = academy.basket.duplicate()
 		academy_saved["basket"][PEBBLE] = academy.count(PEBBLE) + pebbles
 	return {
-		"stardust": nook.stardust + on_the_ground,
-		"lumari": nook.lumari.map(func(one: Lumari) -> Dictionary: return one.to_save()),
-		"eggs": nook.eggs.map(func(egg: Nook.Egg) -> Dictionary: return egg.to_save()),
-		"kinds": nook.kinds,
-		"skills": nook.skills,
-		"promised": nook.promised,
-		"open_stones": nook.open_stones,
-		"wave": battle.wave,
-		"guard_mode": battle.guard_mode,
+		"friends": friends.map(func(one: Lumari) -> Dictionary: return one.to_save()),
+		"kinds": kinds,
+		"skills": skills,
+		"map_stars": map_stars,
+		"battle": battle.to_save(),
+		"moved_bricks": moved_bricks,
 		"lesson": lesson,
 		"names": names,
 		"asked": asked,
@@ -113,33 +133,22 @@ func to_save() -> Dictionary:
 
 ## Reads whatever makes sense and leaves out the rest.
 func from_save(saved: Dictionary) -> void:
-	_start_empty()
-	nook.stardust = int(saved.get("stardust", 0))
-	for one: Variant in saved.get("lumari", []):
-		var lumari := Lumari.from_save(one)
-		if lumari:
-			nook.lumari.append(lumari)
-	for egg: Variant in saved.get("eggs", []):
-		if egg is Dictionary:
-			nook.add_egg(int(egg.get("luck", 0)), Catalog.shimmer(str(egg.get("shimmer", ""))))
+	start_new_game()
+	for one: Variant in saved.get("friends", []):
+		var friend := Lumari.from_save(one)
+		if friend:
+			friends.append(friend)
 	for id: String in saved.get("kinds", []):
-		if Catalog.familiar(id) and id not in nook.kinds:
-			nook.kinds.append(StringName(id))
-	for id: String in saved.get("promised", []):
-		if id in nook.kinds:
-			nook.promised.append(StringName(id))
+		if Catalog.familiar(id) and id not in kinds:
+			kinds.append(StringName(id))
 	for id: String in saved.get("skills", []):
-		if Catalog.skill(id):
-			nook.skills.append(StringName(id))
-	nook.open_stones = clampi(int(saved.get("open_stones", 0)), nook.open_stones, Battle.STONES.size())
-	var taken: Array[int] = []
-	for one in nook.lumari:
-		if one.stone in taken or one.stone >= nook.open_stones:
-			one.stone = Lumari.RESTING
-		elif one.stone >= 0:
-			taken.append(one.stone)
-	battle.wave = maxi(1, int(saved.get("wave", 1)))
-	battle.guard_mode = saved.get("guard_mode") == true
+		if Catalog.skill(id) and id not in skills:
+			skills.append(StringName(id))
+	var stars: Dictionary = saved.get("map_stars", {})
+	for id: String in stars:
+		if Catalog.battle_map(id):
+			map_stars[StringName(id)] = clampi(int(stars[id]), 0, 3)
+	moved_bricks = int(saved.get("moved_bricks", -1))
 	lesson = int(saved.get("lesson", 0))
 	var saved_names: Dictionary = saved.get("names", {})
 	for thing: String in saved_names:
@@ -153,34 +162,14 @@ func from_save(saved: Dictionary) -> void:
 	best_wave = int(saved.get("best_wave", 0))
 	academy.from_save(saved.get("academy", {}))
 	joystick = saved.get("joystick") == true
+	var begun: Dictionary = saved.get("battle", {})
+	var map := Catalog.battle_map(str(begun.get("map")))
+	if map:
+		start_battle(map)
+		battle.load_from(begun)
 
 
-## Fills this Lumari's pages in the collection book.
-func _file(one: Lumari) -> void:
-	for page: String in [one.page(), one.shimmer_page()]:
-		if page and page not in found:
-			found.append(page)
-
-
-func _start_empty() -> void:
-	nook = Nook.new(Catalog.balance)
-	battle = Battle.new(Catalog.balance, nook)
-	academy = Academy.new(Catalog.academy)
-	names.clear()
-	asked.clear()
-	found.clear()
-	defeated.clear()
-	lesson = 0
-	best_wave = 0
-	# Counted here, not by the scene, so closing the game a moment later loses nothing.
-	battle.defeated.connect(
-		func(dinosaur: Battle.Dinosaur) -> void:
-			defeated[dinosaur.kind.id] = defeated.get(dinosaur.kind.id, 0) + 1
-			best_wave = maxi(best_wave, battle.tally.defeated)
-	)
-	battle.pebble_found.connect(func() -> void: academy.add(PEBBLE))
-	battle.star_caught.connect(
-		func(_star: Weather.Star, lucky: Lumari) -> void:
-			if lucky:
-				_file(lucky)
-	)
+## Fills a page of the Lumari Book.
+func _file(page: String) -> void:
+	if page not in found:
+		found.append(page)

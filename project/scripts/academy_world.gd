@@ -343,9 +343,10 @@ func _advice() -> String:
 
 
 func _open_portal(spot: Academy.Spot) -> void:
-	var shown := PaperPopup.picture(GameState.nook.lumari[0].kind.sprite_texture, 4, 5) if GameState.nook.lumari else Control.new()
-	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Go to the grove and look for Dino Pebbles?")
-	panel.add_action("Go to wave %d!" % GameState.battle.wave, func() -> void: grove_pressed.emit())
+	var shown := PaperPopup.picture(TWINKLE, 4, 5)
+	var battle := GameState.battle
+	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Defend %s and look for Dino Pebbles?" % battle.map.display_name)
+	panel.add_action("Back to the battle!" if battle.wave else "Go!", func() -> void: grove_pressed.emit())
 	_open_panel(panel)
 
 

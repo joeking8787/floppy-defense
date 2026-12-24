@@ -9,8 +9,10 @@ signal star_fell(star: Star)
 ## Nobody reached it in time.
 signal star_faded(star: Star)
 
-## Stars land on grass this close to a stone.
-const NEAR_STONE := 1.5
+## Stars land on grass this far from a stone.
+const BESIDE_STONE := 1.5
+## And at least this far from the path, the other stones and each other.
+const CLEAR := 0.9
 ## Weather called from the test panel comes this soon.
 const CALLED_SEC := 2.0
 
@@ -39,16 +41,20 @@ var _left := 0.0
 var _to_fall := 0
 var _next_star_in := 0.0
 var _called: WeatherData
+var _curve: Curve2D
+var _stones: PackedVector2Array
 
 
-func _init(balance: BalanceData, random: RandomNumberGenerator) -> void:
+func _init(balance: BalanceData, random: RandomNumberGenerator, curve: Curve2D, stones: PackedVector2Array) -> void:
 	_balance = balance
 	_random = random
+	_curve = curve
+	_stones = stones
 
 
 ## Decides at the start of a wave whether weather will come, which one and when.
-func plan(wave: int, is_boss_wave: bool) -> void:
-	_next = _pick(wave, is_boss_wave)
+func plan(wave: int, has_boss: bool) -> void:
+	_next = _pick(wave, has_boss)
 	_starts_in = _random.randf_range(_balance.weather_start_min, _balance.weather_start_max)
 	if _called:
 		_next = _called
@@ -75,7 +81,7 @@ func start(new_kind: WeatherData) -> void:
 	came.emit(kind)
 
 
-func step(delta: float, floppy: Vector2, open_stones: int) -> void:
+func step(delta: float, floppy: Vector2) -> void:
 	if _next:
 		_starts_in -= delta
 		if _starts_in <= 0:
@@ -95,7 +101,7 @@ func step(delta: float, floppy: Vector2, open_stones: int) -> void:
 	if _to_fall > 0 and _next_star_in <= 0:
 		_to_fall -= 1
 		_next_star_in += _balance.star_spread_sec
-		_drop_star(floppy, open_stones)
+		_drop_star(floppy)
 	if _left <= 0:
 		kind = null
 		cleared.emit()
@@ -112,8 +118,8 @@ func stop() -> void:
 		cleared.emit()
 
 
-func _pick(wave: int, is_boss_wave: bool) -> WeatherData:
-	if wave < _balance.weather_first_wave or is_boss_wave:
+func _pick(wave: int, has_boss: bool) -> WeatherData:
+	if wave < _balance.weather_first_wave or has_boss:
 		return null
 	if wave == _balance.weather_first_wave:
 		return Catalog.weather(_balance.first_weather)
@@ -126,8 +132,8 @@ func _pick(wave: int, is_boss_wave: bool) -> WeatherData:
 	return all[_random.rand_weighted(weights)]
 
 
-func _drop_star(floppy: Vector2, open_stones: int) -> void:
-	var places := _landing_places(floppy, open_stones)
+func _drop_star(floppy: Vector2) -> void:
+	var places := _landing_places(floppy)
 	if places.is_empty():
 		return
 	var star := Star.new()
@@ -139,17 +145,17 @@ func _drop_star(floppy: Vector2, open_stones: int) -> void:
 	star_fell.emit(star)
 
 
-## Grass beside an open stone, out of Floppy's reach, so she has to run for it.
-func _landing_places(floppy: Vector2, open_stones: int) -> Array[Vector2]:
-	var stones := Battle.STONES.slice(0, open_stones)
+## Grass beside a stone, out of Floppy's reach, so she has to run for it.
+func _landing_places(floppy: Vector2) -> Array[Vector2]:
 	var places: Array[Vector2] = []
-	for x in Battle.COLS:
-		for y in Battle.ROWS:
-			var tile := Vector2i(x, y)
-			if tile in Battle.PATH or tile in Battle.STONES or floppy.distance_to(tile) <= _balance.collect_reach:
+	for stone in _stones:
+		for i in 12:
+			var place := stone + Vector2.from_angle(TAU * i / 12) * BESIDE_STONE
+			if place.y < Hero.TOP or not Hero.SCREEN.has_point(place) or floppy.distance_to(place) <= _balance.collect_reach:
 				continue
-			if stars.any(func(star: Star) -> bool: return star.position == Vector2(tile)):
+			if _curve.get_closest_point(place).distance_to(place) < CLEAR:
 				continue
-			if stones.any(func(stone: Vector2i) -> bool: return stone.distance_to(tile) <= NEAR_STONE):
-				places.append(Vector2(tile))
+			var crowded := func(other: Vector2) -> bool: return other.distance_to(place) < CLEAR
+			if not Array(_stones).any(crowded) and not stars.any(func(star: Star) -> bool: return star.position.distance_to(place) < CLEAR):
+				places.append(place)
 	return places

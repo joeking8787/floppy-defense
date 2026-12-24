@@ -1,42 +1,46 @@
 class_name Hero
 extends Walker
-## Floppy in the grove. Battle does her fighting. The middle of tile (2, 1) is the point (2, 1).
+## Floppy in a battle. Battle does her fighting.
 
-## Everywhere she can go, in half tiles.
-const AREA := Rect2i(-4, -1, 25, 15)
 const CELL := 0.5
+## She keeps this close to the path and the stones, so she never walks off into the trees.
+const ROAM := 2.2
+## The counters are above this.
+const TOP := 2.0
+const SCREEN := Rect2(0, 0, 18, 12.5)
 
-var dizzy_left := 0.0
-## Can't be bumped again yet.
-var steady_left := 0.0
 var cooldown := 0.0
 var word_left := 0.0
-## Guard mode: she keeps this spot and comes back to it.
-var post := Vector2.INF
+var grip: Grip
 
 
-func _init() -> void:
-	position = Vector2(1, 4.2)
-	_grid = make_grid(AREA, CELL)
-
-
-## Marks a patch she has to walk around.
-func block(patch: Rect2) -> void:
-	for x in range(AREA.position.x, AREA.end.x):
-		for y in range(AREA.position.y, AREA.end.y):
-			if patch.has_point(Vector2(x, y) * CELL):
+func _init(balance: BalanceData, curve: Curve2D, stones: PackedVector2Array) -> void:
+	grip = Grip.new(1, balance.hero_puff)
+	_grid = make_grid(Rect2i(0, 0, int(SCREEN.size.x / CELL) + 1, int(SCREEN.size.y / CELL) + 1), CELL)
+	for x in _grid.region.size.x:
+		for y in _grid.region.size.y:
+			var point := Vector2(x, y) * CELL
+			var is_near := curve.get_closest_point(point).distance_to(point) < ROAM
+			for stone in stones:
+				is_near = is_near or stone.distance_to(point) < ROAM
+				if Rect2(stone - Vector2(0.5, 0.4), Vector2(1, 0.8)).has_point(point):
+					_grid.set_point_solid(Vector2i(x, y))
+			if not is_near or point.y < TOP:
 				_grid.set_point_solid(Vector2i(x, y))
+	position = curve.sample_baked(curve.get_baked_length() - 3)
+
+
+func is_dizzy() -> bool:
+	return grip.dizzy_left > 0
 
 
 func is_running() -> bool:
-	return super() and dizzy_left <= 0
+	return super() and not is_dizzy()
 
 
 func step(delta: float, speed: float) -> void:
-	steady_left = maxf(0, steady_left - delta)
 	cooldown = maxf(0, cooldown - delta)
 	word_left = maxf(0, word_left - delta)
-	if dizzy_left > 0:
-		dizzy_left = maxf(0, dizzy_left - delta)
-		return
-	advance(speed * delta)
+	if not is_dizzy():
+		advance(speed * delta)
+	grip.at = position

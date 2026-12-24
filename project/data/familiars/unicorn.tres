@@ -1,19 +1,25 @@
-[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FamiliarData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/unicorn.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sunbeam-lumari.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/unicorn.png" id="friend"]
 [ext_resource type="Texture2D" path="res://assets/sprites/unicorn-sparkle.png" id="sparkle"]
 
 [resource]
 script = ExtResource("script")
 id = &"unicorn"
-display_name = "Princess Joy's Unicorn"
-unlock_cost = 3500
-about = "Reaches the whole path!"
-power = 150
-attack_interval = 2.0
+display_name = "Sunbeam Lumari"
+number = 4
+starts_open = false
+about = "A slow burst of light that touches everyone in it."
+tier_prices = Array[int]([130, 190, 270])
+power = 30
+attack_interval = 2.4
 target_count = 1
-reach = 0.0
+reach = 2.4
+burst_reach = 1.2
+goes_through_shells = true
 sprite_texture = ExtResource("sprite")
+friend_texture = ExtResource("friend")
 sparkle_texture = ExtResource("sparkle")
 sparkle_colors = Array[Color]([Color(1.0, 0.9529, 0.7686, 1), Color(0.9686, 0.7373, 0.8314, 1), Color(0.7765, 0.698, 0.9412, 1)])

@@ -8,6 +8,5 @@ script = ExtResource("script")
 id = &"twinkle_twins"
 display_name = "Twinkle Twins"
 about = "A second star helper"
-cost = 1200
 icon = ExtResource("icon")
 icon_frames = 1

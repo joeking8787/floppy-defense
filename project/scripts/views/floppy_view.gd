@@ -4,6 +4,7 @@ extends Node2D
 
 const PICTURE := preload("res://assets/sprites/floppy.png")
 const TWINKLE := preload("res://assets/sprites/twinkle.png")
+const SPARKLE := preload("res://assets/sprites/twinkle-sparkle.png")
 const SHADOW := preload("res://assets/sprites/shadow.png")
 const DIZZY := preload("res://assets/sprites/dizzy-star.png")
 const CHEER := 4
@@ -23,6 +24,7 @@ var _stars: Array[Node2D] = []
 var _dizzy: Array[Sprite2D] = []
 var _bounced := 0
 var _carried: Node2D
+var _puff := PuffBar.new()
 
 
 func _ready() -> void:
@@ -40,12 +42,16 @@ func _ready() -> void:
 		star.z_index = 1
 		_body.add_child(star)
 		_dizzy.append(star)
+	_puff.position.y = -262
+	_puff.z_index = 1
+	add_child(_puff)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	var hero := walker as Hero
-	var is_dizzy := hero != null and hero.dizzy_left > 0
+	var is_dizzy := hero != null and hero.is_dizzy()
+	_puff.grip = hero.grip if hero else null
 	if walker.is_running():
 		_hop += delta
 		var ahead := walker.goal().x - walker.position.x if walker.goal() != walker.position else walker.heading.x

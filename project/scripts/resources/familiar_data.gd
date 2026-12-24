@@ -1,25 +1,42 @@
 class_name FamiliarData
 extends Resource
-## One kind of Lumari. Distances are in tiles, times in seconds.
+## One kind of Lumari that can stand on a tower stone. Distances are in tiles, times in seconds.
 
 @export var id: StringName
 @export var display_name := ""
-## What Sydney asks to open this kind. 0 means it is there from the start.
-@export var unlock_cost := 0
-## Blight taken off by each sparkle, before rarity and level.
+## The order in lists.
+@export var number := 1
+## Hers from the start.
+@export var starts_open := false
+## What it does, in her words.
+@export var about := ""
+
+@export_group("Tower")
+## Stardust for each tier, paid on top of the one before.
+@export var tier_prices: Array[int] = [60, 90, 140]
+## Blight taken off by each sparkle, before tier, glow and shimmer.
 @export var power := 10
 @export var attack_interval := 1.0
 ## Sparkles sent each time, shared between this many of the nearest. One alone takes them all.
 @export var target_count := 1
-## How far around its stone it can reach. 0 covers the whole path.
-@export var reach := 2.0
+## How far around its stone it can reach.
+@export var reach := 2.5
+## Its sparkle bursts and touches everyone this close to where it lands. 0 is no burst.
+@export var burst_reach := 0.0
+@export var reaches_flyers := false
+## Hard shells don't halve its power.
+@export var goes_through_shells := false
 @export_range(0.0, 1.0) var slow_percent := 0.0
 @export var slow_duration := 0.0
-## What it does, in her words.
-@export var about := ""
+## How many dinosaurs it steps onto the path to hold. 0 stays on its stone.
+@export var holds := 0
+## How long it can hold before it needs a nap. See EnemyData.tires.
+@export var puff := 0.0
 
 @export_group("Look")
 ## 4 frames side by side, see PixelSprite.
 @export var sprite_texture: Texture2D
+## How the friends she hatched before the battle maps look in the Lumari Book.
+@export var friend_texture: Texture2D
 @export var sparkle_texture: Texture2D
 @export var sparkle_colors: Array[Color] = [Color.WHITE]
