@@ -420,6 +420,34 @@ def dizzy_star():
     return c
 
 
+def wishing_star():
+    """White, so the shimmer shader can colour its edge. It twinkles by stretching its points."""
+    frames = []
+    for long, short in ((15.5, 7), (14, 8.5), (12.5, 10), (14, 8.5)):
+        c = Canvas(34, 34)
+        points = []
+        for i in range(16):
+            r = (long, 5.4, short, 5.4)[i % 4]
+            a = math.radians(i * 22.5 - 90)
+            points.append((17 + math.cos(a) * r, 17 + math.sin(a) * r))
+        c.part(c.shape(*points), [WHITE, "fff9d6", "ffe9a8"], bias=0.3)
+        c.outline("8c6a42")
+        frames.append(c)
+    return strip(frames)
+
+
+def snowflake():
+    c = Canvas(7, 7)
+    c.art(0, 0, ["   w   ", " w w w ", "  www  ", "wwwwwww", "  www  ", " w w w ", "   w   "], {"w": WHITE})
+    return c
+
+
+def prism_drop():
+    c = Canvas(3, 6)
+    c.art(0, 0, [" w ", " w ", "www", "www", "www", " w "], {"w": WHITE})
+    return c
+
+
 def flame():
     """A puff of dimming fire: violet at the edge, never close to real fire."""
     frames = []
@@ -466,6 +494,9 @@ def sheets():
         "dizzy-star": dizzy_star(),
         "flame": flame(),
         "dust": dust(),
+        "wishing-star": wishing_star(),
+        "snowflake": snowflake(),
+        "prism-drop": prism_drop(),
         "egg": strip([egg(EGG_TONES, i / 4) for i in range(4)]),
     }
     for rarity, tones in EGGS.items():

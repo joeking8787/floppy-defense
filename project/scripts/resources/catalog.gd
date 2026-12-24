@@ -5,6 +5,7 @@ static var balance: BalanceData = preload("res://data/balance.tres")
 static var _familiars := _load_folder("res://data/familiars")
 static var _enemies := _load_folder("res://data/enemies")
 static var _skills := _load_folder("res://data/skills")
+static var _weathers := _load_folder("res://data/weather")
 
 
 ## Returns null for an id the game doesn't know.
@@ -18,6 +19,26 @@ static func enemy(id: StringName) -> EnemyData:
 
 static func skill(id: StringName) -> SkillData:
 	return _skills.get(id)
+
+
+static func weather(id: StringName) -> WeatherData:
+	return _weathers.get(id)
+
+
+## The weather that gives this shimmer.
+static func shimmer(shimmer_id: StringName) -> WeatherData:
+	for one in weathers():
+		if one.shimmer_id == shimmer_id:
+			return one
+	return null
+
+
+## Most common first.
+static func weathers() -> Array[WeatherData]:
+	var all: Array[WeatherData] = []
+	all.assign(_weathers.values())
+	all.sort_custom(func(a: WeatherData, b: WeatherData) -> bool: return a.likelihood > b.likelihood)
+	return all
 
 
 ## Cheapest first.

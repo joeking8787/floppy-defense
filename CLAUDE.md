@@ -9,7 +9,7 @@ Everything else is a default. If something else serves the feature better, do th
 ## Where things stand
 
 - **Familiars** is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
-- The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. The plan is `docs/plans/2026-12-23-floppys-grove.md`.
+- The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. In some waves Glow Weather drops wishing stars that give Lumari a lasting shimmer. The plans are `docs/plans/2026-12-23-floppys-grove.md` and `docs/plans/2026-12-24-glow-weather.md`.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
@@ -59,6 +59,7 @@ tools/install_godot.sh ~/godot && export PATH=~/godot:$PATH            # Linux, 
 godot --headless --path project --import                               # first, on a fresh clone
 godot --headless --path project --script res://tools/check_project.gd  # project check: does every file load?
 godot --headless --path project res://tests/tests.tscn                 # rules and saving
+godot --headless --path project res://tests/balance.tscn -- good       # how hard is the Dragon? also: clumsy, still
 python3 tools/build_web.py                                             # finished game in dist/
 python3 tools/make_pixel_art.py                                        # redraws the pictures and icons
 ```
@@ -71,7 +72,7 @@ python3 tools/make_pixel_art.py                                        # redraws
 docs/                game-lore-sheet.md, pixel-art.md, plans/, screenshots/
 project/             Godot root (res://)
   assets/            sprites/, fonts/, audio/
-  data/              balance.tres, theme.tres, familiars/, enemies/, skills/ (later: buildings/, quests/)
+  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/ (later: buildings/, quests/)
   scenes/
   scripts/           autoload/, resources/ (data types), grove/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
@@ -104,10 +105,11 @@ The types live in `project/scripts/resources/`, and the code and `.tres` files a
 
 | Resource | Holds |
 | --- | --- |
-| `BalanceData` | waves, Lantern, eggs and luck, rarities, level and stone prices, Floppy, the Word of TRUTH, cheering from the nests |
+| `BalanceData` | waves, Lantern, eggs and luck, rarities, level and stone prices, Floppy, the Word of TRUTH, cheering from the nests, when weather comes |
 | `FamiliarData` | a kind of Lumari: power, pace, reach, price, look |
 | `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, first wave, look |
 | `SkillData` | something Floppy learns at Sydney's camp |
+| `WeatherData` | a Glow Weather: how often, its sky, and the shimmer it gives (`shimmer_id` is what saves store) |
 | `BuildingData` (Phase 2) | `id`, `display_name`, `footprint_size`, `build_cost`, `production_bonus`, `unlock_condition`, `sprite_texture` |
 
 An `id` is stored in saves, so never rename one without a migration.

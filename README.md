@@ -16,13 +16,13 @@ python3 tools/build_web.py                                       # finished game
 
 Every push to `main` is tested and published to GitHub Pages, which needs **Settings > Pages > Source** set to **GitHub Actions**.
 
-For testing, tap the Stardust total three times quickly: it opens a panel that adds Stardust and eggs, skips to the Dragon and speeds up time.
+For testing, tap the Stardust total three times quickly: it opens a panel that adds Stardust and eggs, calls Glow Weather, skips to the Dragon and speeds up time.
 
 ## Find your way around
 
 | Where | What |
 | --- | --- |
-| `project/data/` | Every number in the game: pacing in `balance.tres`, one file for each Lumari, dinosaur and skill |
+| `project/data/` | Every number in the game: pacing in `balance.tres`, one file for each Lumari, dinosaur, skill and weather |
 | `project/scripts/grove/` | The rules, with no drawing in them |
 | `project/scenes/`, `project/scripts/views/`, `project/scripts/ui/` | What is on screen |
 | `project/scripts/autoload/` | Signals, game state and saving |

@@ -32,6 +32,15 @@ Dragon-Blight is a dark, rust-like magic left behind by corrupted Red and Black 
 
 **In the game:** the Blight shows on dinosaurs and Dragons as violet cracks and a frown. The Lumari’s magic wears it down until they crumble into dust.
 
+## Glow Weather and shimmers
+New for the game, not from the books. Now and then a gentle weather sweeps the grove and wishing stars fall beside the tower stones. When Floppy catches one, its light jumps to a Lumari, who keeps the shimmer for good.
+
+| Weather | Sky | Shimmer |
+| --- | --- | --- |
+| Starfall | Warm gold, slow falling stars | Starlit, a gold glint |
+| Frostglow | Pale blue, drifting snowflakes | Frostlit, an icy rim |
+| Prism Rain | Soft rainbow | Prism, a rainbow outline |
+
 ## Characters and size rules
 
 Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper.

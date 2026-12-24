@@ -14,6 +14,8 @@ const FILES: Dictionary[StringName, AudioStream] = {
 	&"horn": preload("res://assets/audio/horn.wav"),
 	&"roar": preload("res://assets/audio/roar.wav"),
 	&"word": preload("res://assets/audio/word.wav"),
+	&"weather": preload("res://assets/audio/weather.wav"),
+	&"shimmer": preload("res://assets/audio/shimmer.wav"),
 	&"over": preload("res://assets/audio/over.wav"),
 }
 const VOLUME: Dictionary[StringName, float] = {&"sparkle": -12.0, &"scoop": -8.0, &"crumble": -5.0, &"cheer": -3.0, &"welcome": -5.0}

@@ -8,11 +8,21 @@ signal earned(amount: int)
 const FIRST_LUCK := -1
 const BOSS_LUCK := -2
 
+
+## Waiting to hatch.
+class Egg:
+	var luck := 0
+	## What it will hatch with, or null. Nobody knows until it opens.
+	var shimmer: WeatherData
+
+	func to_save() -> Dictionary:
+		return {"luck": luck, "shimmer": String(shimmer.shimmer_id) if shimmer else ""}
+
+
 var balance: BalanceData
 var stardust := 0
 var lumari: Array[Lumari] = []
-## Eggs waiting to hatch, each with its luck.
-var eggs: Array[int] = []
+var eggs: Array[Egg] = []
 var kinds: Array[StringName] = []
 var skills: Array[StringName] = []
 var open_stones := 0
@@ -54,12 +64,20 @@ func cheer() -> float:
 # Eggs
 
 
+func add_egg(luck: int, shimmer: WeatherData = null) -> void:
+	var egg := Egg.new()
+	egg.luck = luck
+	egg.shimmer = shimmer
+	eggs.append(egg)
+
+
 func hatch() -> Lumari:
 	if eggs.is_empty():
 		return null
-	var luck: int = eggs.pop_front()
+	var egg: Egg = eggs.pop_front()
 	var kind: StringName = promised.pop_front() if promised else kinds[random.randi_range(0, kinds.size() - 1)]
-	var hatched := Lumari.new(Catalog.familiar(kind), _roll_rarity(luck))
+	var hatched := Lumari.new(Catalog.familiar(kind), _roll_rarity(egg.luck))
+	hatched.shimmer = egg.shimmer
 	lumari.append(hatched)
 	return hatched
 
@@ -142,11 +160,12 @@ func spares(one: Lumari) -> Array[Lumari]:
 	return resting().filter(func(other: Lumari) -> bool: return other != one and other.kind == one.kind)
 
 
-## The spare becomes part of it, for a free level.
+## The spare becomes part of it, for a free level. Its shimmer passes over when that is the stronger one.
 func join(one: Lumari, spare: Lumari) -> bool:
 	if one.is_fully_grown() or spare not in spares(one):
 		return false
 	lumari.erase(spare)
+	one.take(spare.shimmer)
 	one.level += 1
 	return true
 

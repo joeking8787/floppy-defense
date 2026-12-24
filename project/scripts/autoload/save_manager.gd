@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 var path := "user://save.json"
 
@@ -77,8 +77,15 @@ func migrate(saved: Dictionary) -> Dictionary:
 		GameState.start_new_game()
 		var fresh: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save()))
 		fresh["stardust"] = float(mini(rescued, GameState.MOST_THANKS))
-		fresh["save_version"] = 3.0
+		fresh["save_version"] = float(SAVE_VERSION)
 		saved = fresh
+	if saved["save_version"] < 4:
+		# Before Glow Weather an egg was only its luck, and no Lumari had a shimmer.
+		saved["eggs"] = saved.get("eggs", []).map(func(luck: Variant) -> Dictionary: return {"luck": luck, "shimmer": ""})
+		for one: Variant in saved["lumari"]:
+			if one is Dictionary:
+				one["shimmer"] = ""
+		saved["save_version"] = 4.0
 	return saved
 
 

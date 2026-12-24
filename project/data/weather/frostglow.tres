@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/weather_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/snowflake.png" id="mote"]
+
+[resource]
+script = ExtResource("script")
+id = &"frostglow"
+display_name = "Frostglow"
+likelihood = 3.0
+shimmer_id = &"frostlit"
+shimmer_name = "Frostlit"
+shimmer_power = 1.5
+slow_percent = 0.25
+slow_duration = 1.5
+shimmer_about = "Half as strong again, and it slows dinosaurs."
+sky_tints = Array[Color]([Color(0.7059, 0.8471, 1, 1)])
+mote_texture = ExtResource("mote")
+mote_frames = 1
+mote_colors = Array[Color]([Color(1, 1, 1, 1), Color(0.8471, 0.949, 1, 1)])
+mote_speed = 50.0
+rim_colors = Array[Color]([Color(0.5608, 0.8627, 1, 1), Color(0.7843, 0.949, 1, 1), Color(1, 1, 1, 1), Color(0.7843, 0.949, 1, 1), Color(0.5608, 0.8627, 1, 1), Color(0.3725, 0.7216, 0.9608, 1)])
+body_tint = Color(0.6588, 0.8627, 1, 0.4)
