@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/face-floppy.webp" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/skill-word.webp" id="skill"]
+
+[resource]
+script = ExtResource("script")
+id = &"floppy"
+display_name = "Floppy"
+number = 1
+puff = 100.0
+tiles_per_sec = 5.0
+reach = 3.2
+power = 9.0
+every_sec = 0.6
+pull = 1.0
+steps_up = false
+skill = 0
+skill_name = "Word of TRUTH"
+skill_reach = 2.8
+skill_power = 40.0
+skill_daze_sec = 1.2
+skill_wait_sec = 14.0
+portrait = ExtResource("portrait")
+skill_icon = ExtResource("skill")
+color = Color(1, 0.62, 0.72, 1)

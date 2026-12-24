@@ -84,12 +84,18 @@ func _process(delta: float) -> void:
 	_shown_bricks = move_toward(_shown_bricks, academy.bricks, maxf(24, absf(academy.bricks - _shown_bricks) * 4) * delta)
 	_bricks.text = Hud.amount(roundi(_shown_bricks))
 	_stars.text = "%d/%d" % [academy.stars, academy.next_level_at()] if academy.next_level_at() else str(academy.stars)
+	# Smaller when she carries many kinds, so they all fit.
+	var is_crowded := academy.basket.size() > 4
 	for item in _items:
 		var has := academy.count(item)
 		_items[item].text = "x%d" % has
 		_items[item].visible = has > 0
 		var parent := _items[item].get_parent()
-		parent.get_child(_items[item].get_index() - 1).visible = has > 0
+		var icon: Control = parent.get_child(_items[item].get_index() - 1)
+		icon.visible = has > 0
+		icon.custom_minimum_size = Vector2.ONE * (30 if is_crowded else 48)
+		_items[item].custom_minimum_size.x = 28 if is_crowded else 64
+		_items[item].add_theme_font_size_override("font_size", 24 if is_crowded else 38)
 	_nothing.visible = academy.basket.is_empty()
 	_joystick.visible = GameState.joystick
 

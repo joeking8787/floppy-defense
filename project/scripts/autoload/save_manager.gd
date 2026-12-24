@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 var path := "user://save.json"
 
@@ -55,10 +55,10 @@ func load_game() -> bool:
 func is_usable(saved: Variant) -> bool:
 	if saved is not Dictionary or saved.get("save_version") is not float:
 		return false
-	for part: String in ["friends", "lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars"]:
+	for part: String in ["friends", "lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars", "rescued"]:
 		if saved.get(part, []) is not Array:
 			return false
-	for part: String in ["names", "defeated", "academy", "map_stars", "battle"]:
+	for part: String in ["names", "defeated", "academy", "map_stars", "battle", "expedition"]:
 		if saved.get(part, {}) is not Dictionary:
 			return false
 	for part: String in ["welcomed", "stardust", "wave", "lesson", "best_wave", "open_stones"]:

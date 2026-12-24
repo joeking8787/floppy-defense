@@ -10,6 +10,16 @@ const PEBBLE := &"dino_pebble"
 ## The battle she is in, or about to start.
 var battle: Battle
 var academy: Academy
+## The Expedition she is on, or null.
+var expedition: Expedition
+## Families who live at the Academy now.
+var rescued: Array[StringName] = []
+## What the last Expedition she finished paid.
+var expedition_bricks := 0
+## Dinosaurs on Expeditions bump softly.
+var gentle := true
+## Friends use their skills by themselves.
+var helps_themselves := true
 ## Lumari she hatched before the battle maps. They live in the Book.
 var friends: Array[Lumari] = []
 ## Kinds she can put on a tower stone.
@@ -49,6 +59,10 @@ func _ready() -> void:
 func start_new_game() -> void:
 	academy = Academy.new(Catalog.academy)
 	academy.built.connect(_on_built)
+	expedition = null
+	rescued.clear()
+	gentle = true
+	helps_themselves = true
 	friends.clear()
 	kinds.clear()
 	skills.clear()
@@ -89,6 +103,33 @@ func start_battle(map: BattleMapData) -> void:
 				academy.bricks += won_bricks
 				map_stars[battle.map.id] = maxi(map_stars.get(battle.map.id, 0), battle.stars())
 	)
+
+
+func start_expedition(map: ExpeditionData) -> void:
+	expedition = Expedition.new(Catalog.balance, map, Catalog.heroes())
+	expedition.is_gentle = gentle
+	expedition.helps_themselves = helps_themselves
+	# Paid here and right away, so closing the game a moment later loses nothing.
+	expedition.beaten.connect(func(beast: Expedition.Beast) -> void: defeated[beast.kind.id] = defeated.get(beast.kind.id, 0) + 1)
+	expedition.pebble_found.connect(func(_beast: Expedition.Beast) -> void: academy.add(PEBBLE))
+	expedition.crate_opened.connect(func(crate: Expedition.Stop) -> void: academy.add(map.crates[crate.index], map.crate_count))
+	expedition.ended.connect(
+		func() -> void:
+			expedition_bricks = map.again_bricks if map.family in rescued else map.first_bricks
+			academy.bricks += expedition_bricks
+			if map.family not in rescued:
+				rescued.append(map.family)
+			academy.has_rescued = true
+	)
+
+
+## An Expedition she can go back to.
+func is_on_expedition() -> bool:
+	return expedition != null and not expedition.is_over
+
+
+func family_name(map: ExpeditionData) -> String:
+	return names.get("family:" + map.family, map.family_name)
 
 
 ## Bricks for each star she didn't have yet, or a little for winning again.
@@ -153,6 +194,10 @@ func to_save() -> Dictionary:
 		"defeated": defeated,
 		"best_wave": best_wave,
 		"academy": academy_saved,
+		"expedition": expedition.to_save() if is_on_expedition() else {},
+		"rescued": rescued,
+		"gentle": gentle,
+		"helps_themselves": helps_themselves,
 		"joystick": joystick,
 	}
 
@@ -186,7 +231,18 @@ func from_save(saved: Dictionary) -> void:
 		if Catalog.enemy(id):
 			defeated[StringName(id)] = int(counts[id])
 	best_wave = int(saved.get("best_wave", 0))
+	for map in Catalog.expeditions():
+		if String(map.family) in saved.get("rescued", []):
+			rescued.append(map.family)
+	gentle = saved["gentle"] if saved.get("gentle") is bool else true
+	helps_themselves = saved["helps_themselves"] if saved.get("helps_themselves") is bool else true
+	academy.has_rescued = not rescued.is_empty()
 	academy.from_save(saved.get("academy", {}))
+	var journey: Dictionary = saved.get("expedition", {})
+	var where := Catalog.expedition(StringName(str(journey.get("map"))))
+	if where:
+		start_expedition(where)
+		expedition.load_from(journey)
 	joystick = saved.get("joystick") == true
 	var begun: Dictionary = saved.get("battle", {})
 	var map := Catalog.battle_map(str(begun.get("map")))

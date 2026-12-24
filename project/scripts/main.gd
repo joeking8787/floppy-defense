@@ -1,8 +1,9 @@
 extends Node2D
-## Switches between the title, the grove and the Academy. Its camera keeps the 1180 x 820 design area centred.
+## Switches between the title, the grove, the Academy and Expeditions. Its camera keeps the 1180 x 820 design area centred.
 
 const GROVE := preload("res://scenes/grove_world.tscn")
 const ACADEMY := preload("res://scenes/academy_world.tscn")
+const EXPEDITION := preload("res://scenes/expedition_world.tscn")
 const FADE_SEC := 0.3
 
 var _world: Node2D
@@ -33,6 +34,14 @@ func _show_grove() -> void:
 func _show_academy() -> void:
 	var world := ACADEMY.instantiate()
 	world.grove_pressed.connect(_cross_to.bind(_show_grove))
+	world.expedition_pressed.connect(_cross_to.bind(_show_expedition))
+	_show_world(world)
+
+
+func _show_expedition() -> void:
+	var world := EXPEDITION.instantiate()
+	world.academy_pressed.connect(_cross_to.bind(_show_academy))
+	world.again_pressed.connect(_cross_to.bind(_show_expedition))
 	_show_world(world)
 
 

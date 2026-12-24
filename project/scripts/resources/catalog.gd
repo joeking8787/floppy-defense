@@ -6,6 +6,8 @@ static var _familiars := _load_folder("res://data/familiars")
 static var _enemies := _load_folder("res://data/enemies")
 static var _skills := _load_folder("res://data/skills")
 static var _weathers := _load_folder("res://data/weather")
+static var _heroes := _load_folder("res://data/heroes")
+static var _expeditions := _load_folder("res://data/expeditions")
 static var _battle_maps := _load_folder("res://data/maps")
 
 static var academy: AcademyData = preload("res://data/academy/academy.tres")
@@ -58,6 +60,26 @@ static func battle_maps() -> Array[BattleMapData]:
 	var all: Array[BattleMapData] = []
 	all.assign(_battle_maps.values())
 	all.sort_custom(func(a: BattleMapData, b: BattleMapData) -> bool: return a.number < b.number)
+	return all
+
+
+## Floppy first.
+static func heroes() -> Array[HeroData]:
+	var all: Array[HeroData] = []
+	all.assign(_heroes.values())
+	all.sort_custom(func(a: HeroData, b: HeroData) -> bool: return a.number < b.number)
+	return all
+
+
+static func expedition(id: StringName) -> ExpeditionData:
+	return _expeditions.get(id)
+
+
+## In the order she plays them.
+static func expeditions() -> Array[ExpeditionData]:
+	var all: Array[ExpeditionData] = []
+	all.assign(_expeditions.values())
+	all.sort_custom(func(a: ExpeditionData, b: ExpeditionData) -> bool: return a.number < b.number)
 	return all
 
 
