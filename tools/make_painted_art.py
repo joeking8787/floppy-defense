@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
@@ -24,6 +24,15 @@ FINE = 2
 TILE = 64
 INK = (74, 52, 38, 255)
 PAD = 2
+# The ink line round everyone who is alive, so they stand out from the ground. In pixels of their picture.
+PERSON_LINE = 6
+WALKER_LINE = 7
+# A softer map behind them: how much colour is left, how far it goes towards PALE, and how much fine detail goes.
+# Keep the colours in step with scenes/soft.gdshaderinc, for scenery that isn't one picture.
+COLOR_LEFT = 0.8
+PALE = (238, 236, 214)
+PALER = 0.13
+BLUR = 0.4
 
 # In the order FloppyView numbers them: a row for each way she faces, then her poses.
 FLOPPY = [
@@ -99,6 +108,36 @@ def over(canvas: Image.Image, picture: Image.Image, left: float, top: float) -> 
     canvas.alpha_composite(layer)
 
 
+def outlined(picture: Image.Image, line: float) -> Image.Image:
+    """The picture with a dark line around it, and that much larger on every side."""
+    room = round(line)
+    made = Image.new("RGBA", (picture.width + 2 * room, picture.height + 2 * room))
+    made.paste(picture, (room, room))
+    # Faint glows and soft fur tips get no line of their own.
+    solid = ((np.asarray(made.getchannel("A"), np.float32) / 255 - 0.4) / 0.4).clip(0, 1)
+    wide_open = np.pad(solid, room)
+    ink = np.zeros_like(solid)
+    for y in range(-room, room + 1):
+        for x in range(-room, room + 1):
+            share = min(1.0, line + 0.5 - float(np.hypot(x, y)))
+            if share > 0:
+                there = wide_open[room + y:room + y + solid.shape[0], room + x:room + x + solid.shape[1]]
+                np.maximum(ink, there * share, out=ink)
+    under = np.empty((*solid.shape, 4), np.uint8)
+    under[..., :3] = INK[:3]
+    under[..., 3] = (ink * 255).round()
+    behind = Image.fromarray(under, "RGBA")
+    behind.alpha_composite(made)
+    return behind
+
+
+def soft(picture: Image.Image, blur: float) -> Image.Image:
+    """A calmer ground, so whoever stands on it is seen first. `blur` is in pixels."""
+    picture = ImageEnhance.Color(picture.convert("RGB")).enhance(COLOR_LEFT)
+    picture = Image.blend(picture, picture.filter(ImageFilter.GaussianBlur(blur)), BLUR)
+    return Image.blend(picture, Image.new("RGB", picture.size, PALE), PALER)
+
+
 def middle(picture: Image.Image) -> float:
     """Where the body is from left to right. The dress is steadier than the feet, ears and hands."""
     solid = np.asarray(picture.getchannel("A")) > 128
@@ -121,20 +160,20 @@ def centered(pictures: list[Image.Image]) -> Image.Image:
     return standing(pictures, [picture.width / 2 for picture in pictures])
 
 
-def floppy(columns=6, cell=(380, 384), shrink=0.6) -> Image.Image:
+def floppy(columns=6, cell=(394, 398), shrink=0.6) -> Image.Image:
     made = Image.new("RGBA", (columns * cell[0], -(-len(FLOPPY) // columns) * cell[1]))
     for i, name in enumerate(FLOPPY):
         picture = load(f"floppy/{name}")
         center = middle(picture) * shrink
-        picture = resized(picture, picture.width * shrink, picture.height * shrink)
-        left = round(cell[0] / 2 - center)
+        picture = outlined(resized(picture, picture.width * shrink, picture.height * shrink), WALKER_LINE)
+        left = round(cell[0] / 2 - center) - WALKER_LINE
         top = cell[1] - 4 - picture.height
         assert left >= 2 and top >= 2 and left + picture.width <= cell[0] - 2, f"{name} doesn't fit its cell"
         made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
     return made
 
 
-def hero(name: str, columns=6, cell=(400, 392), tall=383) -> Image.Image:
+def hero(name: str, columns=6, cell=(414, 406), tall=383) -> Image.Image:
     """The same frames as Floppy. The walking sheet and the Academy's poses were painted at different sizes."""
     stand = load(f"academy/people/{name}-stand")
     wave = load(f"academy/people/{name}-wave")
@@ -144,7 +183,8 @@ def hero(name: str, columns=6, cell=(400, 392), tall=383) -> Image.Image:
     made = Image.new("RGBA", (columns * cell[0], 2 * cell[1]))
     for i, (picture, shrink) in enumerate(poses):
         picture = resized(picture, picture.width * shrink, picture.height * shrink)
-        left = round(cell[0] / 2 - middle(picture))
+        left = round(cell[0] / 2 - middle(picture)) - WALKER_LINE
+        picture = outlined(picture, WALKER_LINE)
         top = cell[1] - 4 - picture.height
         assert left >= 1 and top >= 1 and left + picture.width <= cell[0] - 1, f"{name} {i} doesn't fit its cell"
         made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
@@ -401,7 +441,7 @@ def recipes() -> dict:
         "small/crate": lambda: open_and_shut("expedition/crate-shut", "expedition/crate-open", 190 * SMALL),
         "ui/face-floppy": lambda: face("floppy/front-stand", 0.62),
         "ui/face-gregory": lambda: face("academy/people/gregory-stand", 0.52),
-        "twinkle": lambda: load("twinkle"),
+        "twinkle": lambda: outlined(load("twinkle"), WALKER_LINE),
         "title": lambda: wide(load("title"), 2048).convert("RGB"),
         "academy/scaffold": lambda: wide(load("academy/buildings/scaffolding"), 594 * BIG),
         "ui/item-glow-gear": lambda: square(glow_gear(), 64 * FINE),
@@ -444,13 +484,13 @@ def recipes() -> dict:
         def person(name=name, height=height):
             shrink = height * SMALL / load(f"academy/people/{name}-stand").height
             poses = [load(f"academy/people/{name}-{pose}") for pose in ("stand", "blink", "wave")]
-            return standing([resized(pose, pose.width * shrink, pose.height * shrink) for pose in poses])
+            return standing([outlined(resized(pose, pose.width * shrink, pose.height * shrink), PERSON_LINE) for pose in poses])
         all_of_them[f"small/{name}"] = person
     for name, height in CAKEYS.items():
         def cakey(name=name, height=height):
             shrink = height * SMALL / load(f"academy/people/{name}-stand").height
             poses = [load(f"academy/people/{name}-{pose}") for pose in ("lift", "tap")]
-            return standing([resized(pose, pose.width * shrink, pose.height * shrink) for pose in poses])
+            return standing([outlined(resized(pose, pose.width * shrink, pose.height * shrink), PERSON_LINE) for pose in poses])
         all_of_them[f"small/{name}"] = cakey
     for name, painting in ITEMS.items():
         all_of_them[f"ui/item-{name}"] = lambda painting=painting: square(load(f"academy/items/{painting}"), 64 * FINE)

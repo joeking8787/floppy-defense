@@ -571,7 +571,7 @@ func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
 ## Twinkle carries the parcel away over the fountain.
 func _fly_parcel() -> void:
 	var flight := Node2D.new()
-	flight.add_child(Art.painting(TWINKLE, 100))
+	flight.add_child(Art.painting(TWINKLE, 109))
 	var parcel := Art.sprite(PARCEL)
 	parcel.position.y = 76
 	flight.add_child(parcel)

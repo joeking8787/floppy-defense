@@ -10,6 +10,7 @@ const TILE := 128.0
 ## Everyone stands as tall here as in a battle, and pictures from the Academy are made smaller to match.
 const FRIEND_SCALE := GroveWorld.FLOPPY_SCALE
 const TREE_SCALE := 0.86
+const SOFT := preload("res://scenes/soft.gdshader")
 const HIDEOUT := preload("res://assets/painted/academy/hideout.webp")
 const TREES: Array[Texture2D] = [
 	preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-pine.webp"),
@@ -44,6 +45,8 @@ var _heroes: Dictionary[Expedition.Member, FloppyView] = {}
 var _rings: Dictionary[Expedition.Member, Node2D] = {}
 var _beasts: Dictionary[Expedition.Beast, BeastView] = {}
 var _stops: Dictionary[Expedition.Stop, StopView] = {}
+## The same for all scenery, so it is still drawn in one go.
+var _soft := ShaderMaterial.new()
 var _hideout := Art.sprite(HIDEOUT, 2)
 var _popup: PaperPopup
 var _is_ending := false
@@ -78,8 +81,9 @@ class FootRing:
 
 func _ready() -> void:
 	_expedition = GameState.expedition
+	_soft.shader = SOFT
 	var map := _expedition.map
-	var ground := GroundView.make(map.ground(), TILE / GroundView.TILE)
+	var ground := GroundView.make(map.ground(), TILE / GroundView.TILE, true)
 	ground.scale = Vector2.ONE * TILE / GroundView.TILE
 	_flat.add_child(ground)
 	_place_things(map)
@@ -200,6 +204,7 @@ func _add_thing(texture: Texture2D, x: int, y: int, share: float, flipped: bool)
 	var thing := Art.sprite(texture)
 	thing.scale *= share
 	thing.flip_h = flipped
+	thing.material = _soft
 	thing.offset.y = -texture.get_height() / 2.0
 	thing.position = Vector2(x + 0.5, y + 0.9) * TILE
 	_things.add_child(thing)

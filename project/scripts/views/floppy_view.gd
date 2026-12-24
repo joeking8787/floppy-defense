@@ -21,9 +21,9 @@ const STRIDE: Array[int] = [1, 0, 2, 0]
 const STEP_SEC := 0.12
 const STEP_HEIGHT := 7.0
 ## How tall a frame is in the world, and how far below her feet it goes on.
-const HEIGHT := 245.0
-const BELOW_FEET := 2.5
-const TWINKLE_HEIGHT := 88.0
+const HEIGHT := 254.0
+const BELOW_FEET := 7.0
+const TWINKLE_HEIGHT := 96.0
 const CHEER_SEC := 0.9
 const CHEER_HEIGHT := 26.0
 const ORBIT := Vector2(104, 40)
@@ -52,6 +52,7 @@ var _puff := PuffBar.new()
 func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
 	shadow.modulate = Art.SHADE
+	shadow.scale *= 1.2
 	add_child(shadow)
 	add_child(_body)
 	_picture.position.y = _feet

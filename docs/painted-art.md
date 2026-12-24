@@ -4,7 +4,7 @@ The owner chose painted storybook art for the whole game on 2026-12-24, and ever
 
 ## The look
 
-Soft watercolour with fine brown ink lines, warm light, gentle faces. Seen square on, like a storybook stage, never at an angle. No words, frames or shadows in the picture: the game draws shadows, sparkles and glows itself. Names, looks and heights come from `docs/game-lore-sheet.md`.
+Soft watercolour with fine brown ink lines, warm light, gentle faces. Seen square on, like a storybook stage, never at an angle. No words, frames, outlines or shadows in the picture: the game adds those, and draws sparkles and glows itself. Names, looks and heights come from `docs/game-lore-sheet.md`.
 
 The scenery and poses are made with an AI picture tool from the owner's own character designs, then cut out here. Say so wherever the game credits its art.
 
@@ -31,6 +31,17 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 - Dinosaurs have nine poses, in this order: stand, blink, roar, three steps, lean, bump, dizzy. They face the viewer's left. `EnemyData.POSES` counts them.
 - Each Lumari has a picture for each tier (`tier_textures`) with three poses: stand, blink, glow.
 - Glows, shadows, dust, sparkles and the shimmers' light are drawn by `tools/make_battle_art.py`, not painted. The portal's and the eggs' spirals turn in `scenes/swirl.gdshader`.
+
+## Standing out from the ground
+
+The owner chose this on 2026-12-24, because characters blended into the maps. The plan is `docs/plans/2026-12-25-stand-out.md`.
+
+- **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none.
+- **Battle maps are softened** as they are packed (`soft`): a little less colour, paler, less fine detail. Put every new map through it.
+- **An Expedition's ground and scenery** get the same from `scenes/ground.gdshader` (`calm`) and `scenes/soft.gdshader`. What she uses keeps its full colour: lanterns, crates, the hideout.
+- **The Academy's scenery keeps its colours**, because exploring it is the point.
+
+To check a new character or map, turn a screenshot grey and blur it a little. You should still find everyone.
 
 ## Panels and buttons
 
