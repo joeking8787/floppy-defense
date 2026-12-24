@@ -1,4 +1,4 @@
-# Familiars
+# Floppy Tales: Garland Academy
 
 An offline hero-defense game for iPad in pixel art, set in the world of the Floppy Tales storybook. Built in Godot 4 and published at `/floppy-defense/`.
 

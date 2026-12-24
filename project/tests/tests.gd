@@ -731,6 +731,11 @@ func test_progress_saves_right_away() -> void:
 	same(FileAccess.file_exists(SaveManager.path), true)
 
 
+## Saves on iPads sit in the folder of the game's first title, so a new title must not move them.
+func test_a_new_title_keeps_the_save_folder() -> void:
+	same(OS.get_user_data_dir().ends_with("/godot/app_userdata/Familiars"), true)
+
+
 ## The first shape a save ever had, from the lane game. Never change this text: it stands for saves already on iPads.
 func test_a_version_1_save_starts_afresh_with_a_thank_you() -> void:
 	_write_save('{"save_version":1,"welcomed":3,"familiars":[{"kind":"grizzla","col":4,"row":2},{"kind":"twinkle"}]}')
