@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AcademyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/academy_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+walk_speed = 7.0
+student_speed = 2.4
+door_reach = 1.1
+leave_reach = 2.2
+order_slots = 3
+order_bricks = 10
+order_stars = 1
+two_things_chance = 0.35
+first_from = &"mushy"
+first_needs = Dictionary[StringName, int]({&"glow_moss": 2})
+build_sec = 10.0
+queue_slots = 3

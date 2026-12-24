@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/recipe_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"moss_muffin"
+building = &"cafe"
+needs = Dictionary[StringName, int]({&"glow_moss": 2})
+makes = &"moss_muffin"
+seconds = 20.0

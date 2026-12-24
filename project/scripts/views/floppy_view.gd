@@ -12,6 +12,9 @@ const HOP_HEIGHT := 24.0
 const ORBIT := Vector2(104, 40)
 const ORBIT_SEC := 2.6
 
+## Who she is right now: the hero of the grove, or a walker at the Academy.
+var walker: Walker
+
 var _time := 0.0
 var _hop := 0.0
 var _body := Node2D.new()
@@ -19,6 +22,7 @@ var _picture := PixelSprite.new()
 var _stars: Array[Node2D] = []
 var _dizzy: Array[Sprite2D] = []
 var _bounced := 0
+var _carried: Node2D
 
 
 func _ready() -> void:
@@ -40,20 +44,30 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	var hero := GameState.battle.hero
-	if hero.is_running():
+	var hero := walker as Hero
+	var is_dizzy := hero != null and hero.dizzy_left > 0
+	if walker.is_running():
 		_hop += delta
-		var ahead := hero.goal().x - hero.position.x
+		var ahead := walker.goal().x - walker.position.x if walker.goal() != walker.position else walker.heading.x
 		if absf(ahead) > 0.1:
 			_picture.flip_h = ahead < 0
+			if _carried:
+				_carried.scale.x = -1 if ahead < 0 else 1
 	else:
 		_hop = 0
 	_body.position.y = 0.0 if GameState.calm else Art.snap(-absf(sin(_hop / HOP_SEC * PI)) * HOP_HEIGHT)
 	_circle()
 	for i in _dizzy.size():
-		_dizzy[i].visible = hero.dizzy_left > 0
+		_dizzy[i].visible = is_dizzy
 		_dizzy[i].position = Vector2.from_angle(_time * 5 + i * TAU / 3) * Vector2(64, 20) + Vector2(0, -216)
-	_picture.self_modulate = Color(0.8, 0.78, 0.95) if hero.dizzy_left > 0 else Color.WHITE
+	_picture.self_modulate = Color(0.8, 0.78, 0.95) if is_dizzy else Color.WHITE
+
+
+## Something she wears on her back. It changes sides as she turns.
+func carry(thing: Node2D) -> void:
+	_carried = thing
+	_body.add_child(thing)
+	_body.move_child(thing, 0)
 
 
 func cheer() -> void:

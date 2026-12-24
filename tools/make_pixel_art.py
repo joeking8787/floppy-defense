@@ -10,9 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools/pixel_art"))
 
+import academy  # noqa: E402
+import buildings  # noqa: E402
 import characters  # noqa: E402
 import dinosaurs  # noqa: E402
 import grove  # noqa: E402
+import tiles  # noqa: E402
 import world  # noqa: E402
 from canvas import Canvas  # noqa: E402
 
@@ -32,7 +35,9 @@ def icon():
 
 def main():
     sprites = ROOT / "project/assets/sprites"
-    for name, canvas in (characters.sheets() | dinosaurs.sheets() | world.sheets() | grove.sheets()).items():
+    (sprites / "academy").mkdir(exist_ok=True)
+    drawn = characters.sheets() | dinosaurs.sheets() | world.sheets() | grove.sheets() | tiles.sheets() | buildings.sheets() | academy.sheets()
+    for name, canvas in drawn.items():
         canvas.image(READY_SIZED.get(name, 1)).save(sprites / f"{name}.png")
     square = icon()
     icons = ROOT / "web_template/icons"

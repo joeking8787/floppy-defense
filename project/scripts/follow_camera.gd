@@ -1,0 +1,39 @@
+class_name FollowCamera
+extends Camera2D
+## Glides after a point and stops at the edges of the world. Everything here is in the camera's parent.
+
+const CATCH_UP := 7.0
+
+## Never shows anything outside this.
+var bounds := Rect2()
+var target := Vector2.ZERO
+## Space on the right that a panel covers, so what matters stays in the rest.
+var covered := 0.0
+
+var _covered_now := 0.0
+
+
+func _process(delta: float) -> void:
+	var share := 1 - exp(-CATCH_UP * delta)
+	_covered_now = lerpf(_covered_now, covered, share)
+	position = position.lerp(_wanted(), share)
+
+
+## Goes straight there.
+func jump() -> void:
+	_covered_now = covered
+	position = _wanted()
+	reset_smoothing()
+
+
+func _wanted() -> Vector2:
+	var half := get_viewport_rect().size / zoom / (get_parent() as Node2D).global_scale / 2
+	var area := bounds.grow_side(SIDE_RIGHT, _covered_now)
+	var middle := area.get_center()
+	var at := target + Vector2(_covered_now / 2, 0)
+	# A screen larger than the world shows its middle.
+	if area.size.x > half.x * 2:
+		middle.x = clampf(at.x, area.position.x + half.x, area.end.x - half.x)
+	if area.size.y > half.y * 2:
+		middle.y = clampf(at.y, area.position.y + half.y, area.end.y - half.y)
+	return middle

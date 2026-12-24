@@ -21,6 +21,8 @@ func _init(tally: Battle.Tally, is_best: bool) -> void:
 		["%s scooped up" % GameState.name_of("stardust"), tally.scooped],
 		["Eggs", tally.eggs],
 	]
+	if tally.pebbles:
+		rows.append(["Dino Pebbles for the Academy", tally.pebbles])
 	if tally.cheer:
 		rows.append(["Cheers from the nests", tally.cheer])
 	if tally.bonus:

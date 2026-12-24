@@ -1,6 +1,6 @@
 class_name Sounds
 extends Node
-## Plays the grove's sound effects, one player for each file.
+## Plays the game's sound effects, one player for each file.
 
 const FILES: Dictionary[StringName, AudioStream] = {
 	&"place": preload("res://assets/audio/place.wav"),
@@ -16,6 +16,8 @@ const FILES: Dictionary[StringName, AudioStream] = {
 	&"word": preload("res://assets/audio/word.wav"),
 	&"weather": preload("res://assets/audio/weather.wav"),
 	&"shimmer": preload("res://assets/audio/shimmer.wav"),
+	&"sent": preload("res://assets/audio/sent.wav"),
+	&"built": preload("res://assets/audio/built.wav"),
 	&"over": preload("res://assets/audio/over.wav"),
 }
 const VOLUME: Dictionary[StringName, float] = {&"sparkle": -12.0, &"scoop": -8.0, &"crumble": -5.0, &"cheer": -3.0, &"welcome": -5.0}

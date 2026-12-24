@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/item-star-sap.png" id="academy-item-star-sap"]
+
+[resource]
+script = ExtResource("script")
+id = &"star_sap"
+display_name = "Star Sap"
+icon = ExtResource("academy-item-star-sap")
+least_wanted = 1
+most_wanted = 2
+wanted_after = 0
+bricks = 10
+likelihood = 0.8

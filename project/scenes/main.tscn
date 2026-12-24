@@ -17,3 +17,13 @@ texture = ExtResource("3")
 script = ExtResource("2")
 
 [node name="TitleScreen" parent="." instance=ExtResource("4")]
+
+[node name="Curtain" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Shade" type="ColorRect" parent="Curtain"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.13, 0.11, 0.2, 1)

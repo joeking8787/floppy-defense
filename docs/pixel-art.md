@@ -9,6 +9,8 @@ Every picture in the Godot game is pixel art. The storybook paintings and [the l
 - Familiars are 28 to 38 pixels wide. Floppy is 48x60; Sydney matches her height, Mushy will too, and Gregory will be taller. The Dragon is the biggest thing on screen.
 - Draw at the final size. Never shrink a painting to make a sprite, and don't mix pixel sizes in the same scene. The one exception: a Lumari from level 3 is drawn a third bigger, so growing up shows.
 
+- The Academy uses the same sizes as the grove. Its map is 96 x 54 tiles of 16 pixels, and buildings face the camera.
+
 ## The look
 
 - Light comes from the top left. Shapes get 3 or 4 flat tones, with no gradients or blur. Soft light is a checkerboard.
@@ -25,9 +27,13 @@ A character is one strip: rest, halfway, moved, blink. `PixelSprite` plays it. E
 
 Move things by whole art pixels when they bob (`Art.snap`), and don't rotate them.
 
+Strips for the Academy (`sprites/academy/`): a building is cracked, scaffold, built. A garden bed or tree is empty, sprout, half grown, ripe. Fences, walls and hedges have 8 frames, adding up their neighbours: 1 left, 2 right, 4 below. To swap a building's picture, keep the frame size and the bottom edge where they are, or change `foot` in its data file.
+
+The ground is a set of sheets with soft edges (`tools/pixel_art/tiles.py`). A column is which of a tile's four corners belong to that ground, and a row only varies the texture. `ground_view.gd` lays them, so change the two together.
+
 ## Changing or adding a picture
 
-The pictures in `project/assets/sprites/` are drawn by `python3 tools/make_pixel_art.py` (needs Pillow and NumPy). The drawings and colours are in `tools/pixel_art/`: `characters.py`, `dinosaurs.py`, `grove.py` and `world.py`. The same script makes the app icons.
+The pictures in `project/assets/sprites/` are drawn by `python3 tools/make_pixel_art.py` (needs Pillow and NumPy). The drawings and colours are in `tools/pixel_art/`: `characters.py`, `dinosaurs.py`, `grove.py`, `world.py`, and for the Academy `tiles.py`, `buildings.py` and `academy.py`. The same script makes the app icons.
 
 To paint one by hand instead, save a PNG of the same size over the old one and take its line out of `sheets()`, so the script doesn't replace it.
 

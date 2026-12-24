@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/dorm-red.png" id="academy-dorm-red"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bubble-hammer.png" id="academy-bubble-hammer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/student-fox.png" id="academy-student-fox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/student-mouse.png" id="academy-student-mouse"]
+
+[resource]
+script = ExtResource("script")
+id = &"dorm_1"
+display_name = "Student Dorm"
+job = 6
+about = "Two students are waiting to move in"
+foot = Vector2(89.5, 23)
+footprint = Rect2i(85, 18, 9, 5)
+door = Vector2(90.6, 24)
+sprite_texture = ExtResource("academy-dorm-red")
+frames = 3
+bubble = ExtResource("academy-bubble-hammer")
+build_cost = 20
+students = Array[Texture2D]([ExtResource("academy-student-fox"), ExtResource("academy-student-mouse")])

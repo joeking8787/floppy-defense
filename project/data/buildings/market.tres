@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/stall-red.png" id="academy-stall-red"]
+
+[resource]
+script = ExtResource("script")
+id = &"market"
+display_name = "Market"
+job = 0
+about = "The stalls will open again one day"
+foot = Vector2(37.6, 50.6)
+footprint = Rect2i(35, 49, 5, 1)
+door = Vector2(37.6, 51.6)
+sprite_texture = ExtResource("academy-stall-red")
+frames = 3

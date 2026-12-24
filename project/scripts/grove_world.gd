@@ -2,6 +2,8 @@ extends Node2D
 ## Floppy's Grove on screen: turns taps into orders and shows what the rules say happened.
 ## The rules live in Battle, Hero and Nook. Points here are in the World node, where a tile is 128 wide.
 
+signal academy_pressed
+
 const TILE := 128.0
 const FIELD_CORNER := Vector2(288, 152)
 const PORTAL_POINT := Vector2(1444, 336)
@@ -85,6 +87,11 @@ func _ready() -> void:
 	_hud.word_pressed.connect(func() -> void: _battle.speak_word())
 	_hud.book_pressed.connect(_open_book)
 	_hud.debug_pressed.connect(_open_debug)
+	_hud.academy_pressed.connect(
+		func() -> void:
+			if not _popup and not _battle.running and not _waiting_for_card:
+				academy_pressed.emit()
+	)
 	_follow_game()
 	_announce_offline()
 	_open_first_popups.call_deferred()
@@ -94,6 +101,7 @@ func _ready() -> void:
 func _follow_game() -> void:
 	_battle = GameState.battle
 	_nook = GameState.nook
+	_floppy.walker = _battle.hero
 	for wall in WALLS:
 		_battle.hero.block(wall)
 	_battle.dinosaur_arrived.connect(_on_dinosaur_arrived)
@@ -305,6 +313,12 @@ func _on_stardust_dropped(drop: Battle.Drop) -> void:
 func _on_stardust_landed(drop: Battle.Drop, worth: int, caught: bool) -> void:
 	var view := _drops[drop]
 	_drops.erase(drop)
+	if drop.is_pebble:
+		_sounds.play(&"egg")
+		_rise("Dino Pebble!", view.position)
+		_effects.add_child(Burst.make(view.position, DUST_COLORS, 12))
+		view.queue_free()
+		return
 	if caught:
 		_sounds.play(&"scoop")
 		_rise("+%d" % worth, view.position)

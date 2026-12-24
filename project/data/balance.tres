@@ -22,6 +22,7 @@ stardust_per_egg = 150
 drop_sec = 14.0
 pick_up_bonus = 1.5
 drop_size = 15
+pebble_chance = 0.2
 egg_luck = Array[Vector4]([Vector4(0.75, 0.22, 0.03, 0), Vector4(0.55, 0.35, 0.09, 0.01), Vector4(0.4, 0.4, 0.16, 0.04)])
 eggs_per_luck = 2
 first_egg_luck = Vector4(0, 1, 0, 0)

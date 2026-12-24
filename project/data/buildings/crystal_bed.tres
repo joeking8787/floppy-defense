@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bed-crystal.png" id="academy-bed-crystal"]
+
+[resource]
+script = ExtResource("script")
+id = &"crystal_bed"
+display_name = "Crystal bed"
+job = 0
+about = "Something sparkly will grow here one day"
+foot = Vector2(44.5, 28)
+footprint = Rect2i(42, 26, 5, 2)
+door = Vector2(44.5, 28.9)
+sprite_texture = ExtResource("academy-bed-crystal")
+frames = 1

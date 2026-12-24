@@ -31,6 +31,8 @@ extends Resource
 @export var pick_up_bonus := 1.5
 ## Biggest single sparkle. Larger drops fall as several.
 @export var drop_size := 15
+## How often a dinosaur leaves a Dino Pebble for the Academy.
+@export var pebble_chance := 0.2
 ## Chances of Common, Rare, Epic and Legendary for each kind of luck. Eggs in one wave move along the list.
 @export var egg_luck: Array[Vector4] = []
 ## Eggs in a wave before the next step of luck.

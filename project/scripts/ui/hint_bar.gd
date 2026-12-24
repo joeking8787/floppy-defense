@@ -1,0 +1,47 @@
+class_name HintBar
+extends PanelContainer
+## A strip of paper with a few words: a hint that stays, and notes that cover it for a moment.
+
+const NOTE_SEC := 2.4
+const TOP := 106.0
+
+## Where its middle is.
+var middle := 590.0
+## The hint waits while something else is talking. Notes still show.
+var is_quiet := false
+
+var _words := Label.new()
+var _hint := ""
+var _note_left := 0.0
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_words)
+	hide()
+
+
+func _process(delta: float) -> void:
+	_note_left -= delta
+	if _note_left <= 0:
+		_write("" if is_quiet else _hint)
+	position = Vector2(middle - size.x / 2, TOP)
+
+
+## Stays until it changes. Empty takes it away.
+func hint(text: String) -> void:
+	_hint = text
+
+
+## Shows for a moment, over the hint.
+func note(text: String) -> void:
+	_write(text)
+	_note_left = NOTE_SEC
+
+
+func _write(text: String) -> void:
+	visible = not text.is_empty()
+	if _words.text != text:
+		_words.text = text
+		reset_size()

@@ -1,15 +1,60 @@
 extends Node2D
-## Switches between the title and the game. Its camera keeps the 1180 x 820 design area centred.
+## Switches between the title, the grove and the Academy. Its camera keeps the 1180 x 820 design area centred.
 
 const GROVE := preload("res://scenes/grove_world.tscn")
+const ACADEMY := preload("res://scenes/academy_world.tscn")
+const FADE_SEC := 0.3
+
+var _world: Node2D
 
 @onready var _title: Node2D = $TitleScreen
+@onready var _camera: Camera2D = $Camera
+@onready var _curtain: ColorRect = $Curtain/Shade
 
 
 func _ready() -> void:
-	_title.play_pressed.connect(
-		func() -> void:
-			var world := GROVE.instantiate()
-			add_child(world)
-			move_child(world, _title.get_index())
-	)
+	_title.play_pressed.connect(_show_grove)
+	_title.academy_pressed.connect(_show_academy)
+
+
+## The Academy's timers run while she plays, wherever she is.
+func _process(delta: float) -> void:
+	if _world:
+		GameState.academy.step(minf(delta, Catalog.balance.max_step_sec))
+
+
+func _show_grove() -> void:
+	var world := GROVE.instantiate()
+	world.academy_pressed.connect(_cross_to.bind(_show_academy))
+	_show_world(world)
+	_camera.make_current()
+
+
+func _show_academy() -> void:
+	var world := ACADEMY.instantiate()
+	world.grove_pressed.connect(_cross_to.bind(_show_grove))
+	_show_world(world)
+
+
+func _show_world(world: Node2D) -> void:
+	if _world:
+		_world.queue_free()
+	_world = world
+	add_child(world)
+	# Behind the title while that fades.
+	move_child(world, 2)
+
+
+## Darkens the screen while one world makes way for the other.
+func _cross_to(show_next: Callable) -> void:
+	if _curtain.visible:
+		return
+	EventBus.progress_made.emit()
+	_curtain.modulate.a = 0
+	_curtain.show()
+	var tween := create_tween()
+	tween.tween_property(_curtain, "modulate:a", 1.0, FADE_SEC)
+	tween.tween_callback(show_next)
+	tween.tween_interval(0.1)
+	tween.tween_property(_curtain, "modulate:a", 0.0, FADE_SEC)
+	tween.tween_callback(_curtain.hide)
