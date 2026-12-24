@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/face-gregory.webp" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/skill-stomp.webp" id="skill"]
+[ext_resource type="Texture2D" path="res://assets/painted/gregory.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"gregory"
+display_name = "Gregory"
+number = 2
+puff = 190.0
+tiles_per_sec = 4.2
+reach = 1.6
+power = 12.0
+every_sec = 0.9
+pull = 0.45
+steps_up = true
+skill = 1
+skill_name = "Frost Stomp"
+skill_reach = 2.8
+skill_power = 20.0
+skill_daze_sec = 3.0
+skill_wait_sec = 16.0
+picture = ExtResource("picture")
+picture_height = 276.0
+portrait = ExtResource("portrait")
+skill_icon = ExtResource("skill")
+color = Color(0.45, 0.72, 0.95, 1)

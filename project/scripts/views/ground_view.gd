@@ -19,10 +19,13 @@ const HIGH: Array[String] = ["%^", "^"]
 const BEYOND := 1600.0
 
 var _map: MapData
+var _fine := 1.0
 
 
-static func make(map: MapData) -> GroundView:
+## `fine` is how much larger than the Academy's it will be drawn, so the brush strokes stay the same size.
+static func make(map: MapData, fine := 1.0) -> GroundView:
 	var view := GroundView.new()
+	view._fine = fine
 	view._map = map
 	return view
 
@@ -36,6 +39,7 @@ func _ready() -> void:
 	paint.set_shader_parameter(&"high", _where(HIGH, Image.FORMAT_RG8))
 	paint.set_shader_parameter(&"size", _map.size() * TILE)
 	paint.set_shader_parameter(&"flow", 0.0 if GameState.calm else 1.0)
+	paint.set_shader_parameter(&"fine", _fine)
 	material = paint
 
 

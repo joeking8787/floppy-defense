@@ -28,6 +28,15 @@ const POSES := 9
 ## Between two of the same group.
 @export var spacing_sec := 0.8
 
+@export_group("Expeditions")
+## 0 means it doesn't come on Expeditions.
+@export var expedition_blight := 0
+@export var chase_speed := 2.0
+## Puff a bump takes, how long the circle shows before it, and how far the circle reaches.
+@export var bump := 10.0
+@export var warn_sec := 1.2
+@export var circle := 1.0
+
 @export_group("Look")
 @export var sprite_texture: Texture2D
 ## How far above the ground it flies, in the World node's units. Whoever flies can't be held.

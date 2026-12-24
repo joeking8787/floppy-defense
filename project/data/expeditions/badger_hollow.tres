@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ExpeditionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/expedition_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-mum.webp" id="mum"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-dad.webp" id="dad"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-child.webp" id="child"]
+
+[resource]
+script = ExtResource("script")
+id = &"badger_hollow"
+display_name = "Badger Hollow"
+number = 1
+rows = PackedStringArray(
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTT.....TTTT.....TTTT.....TTTT.....TTTT.....TTTT.....TTTT..T",
+"T............b...............................................T",
+"T........b.............C..TT.......~~~~.......TT.............T",
+"T.....b..........o.........T...L...~~~~................o.....T",
+"T..........L.................:::::p.........b......L.........T",
+"T.......::::::..........b...:::::p:s.............:::::p......T",
+"T......::::.:p::........s.:::.....p::.o.....p..::::.:p:s..H..T",
+"T..S::::......p::......p.:::.....b.:::.....p.k:::.....p:.....T",
+"T::::::.........:::.....p:...o.......::.....p::........::s::.T",
+"T:::....o......TT::::L:::.............:::L:::..o........p:::.T",
+"T..............T...:::::.~~~~......TT..:::::.C...b....b..p...T",
+"T..................b.:...~~~~............:...................T",
+"TTTT......TTTTTT......TTTTT......TTTTT.......TTTTT......TTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+)
+family = &"badgers"
+family_name = "Badger"
+members = Array[Texture2D]([ExtResource("mum"), ExtResource("dad"), ExtResource("child")])
+home = Vector2(44, 34.5)
+first_bricks = 30
+again_bricks = 10
+crates = Array[StringName]([&"stomp_stone", &"thorn_timber"])
+crate_count = 2

@@ -1,6 +1,7 @@
 class_name FloppyView
 extends Node2D
-## Floppy, walking the way she is going, with Twinkle circling her. The rules say where she is.
+## A hero walking the way they are going: Floppy with Twinkle circling her, or a friend whose picture has the same
+## frames. The rules say where they are.
 
 const PICTURE := preload("res://assets/painted/floppy.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
@@ -30,6 +31,9 @@ const ORBIT_SEC := 2.6
 
 ## Who she is right now: the hero of the grove, or a walker at the Academy.
 var walker: Walker
+## Sitting down dizzy on an Expedition. In a battle her grip says so.
+var is_dizzy_now := false
+var has_twinkle := true
 
 var _time := 0.0
 var _walked := 0.0
@@ -40,6 +44,7 @@ var _picture := Art.painting(PICTURE, HEIGHT, COLUMNS, ROWS)
 var _stars: Array[Node2D] = []
 var _dizzy: Array[Sprite2D] = []
 var _bounced := 0
+var _feet := BELOW_FEET - HEIGHT / 2
 var _carried: Node2D
 var _puff := PuffBar.new()
 
@@ -49,7 +54,7 @@ func _ready() -> void:
 	shadow.modulate = Art.SHADE
 	add_child(shadow)
 	add_child(_body)
-	_picture.position.y = BELOW_FEET - HEIGHT / 2
+	_picture.position.y = _feet
 	_body.add_child(_picture)
 	for i in 3:
 		var star := Art.sprite(DIZZY)
@@ -64,7 +69,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var hero := walker as Hero
-	var is_dizzy := hero != null and hero.is_dizzy()
+	var is_dizzy := is_dizzy_now or (hero != null and hero.is_dizzy())
 	_puff.grip = hero.grip if hero else null
 	_cheering = maxf(0, _cheering - delta)
 	_walked = _walked + delta if walker.is_running() else 0.0
@@ -76,6 +81,16 @@ func _process(delta: float) -> void:
 		_dizzy[i].visible = is_dizzy
 		_dizzy[i].position = Vector2.from_angle(_time * 5 + i * TAU / 3) * Vector2(64, 20) + Vector2(0, -216)
 	_picture.self_modulate = Color(0.8, 0.78, 0.95) if is_dizzy else Color.WHITE
+
+
+## Someone else with the same frames. `tall` is the height of a frame in the world.
+static func make_friend(picture: Texture2D, tall: float) -> FloppyView:
+	var view := FloppyView.new()
+	view.has_twinkle = false
+	view._picture.texture = picture
+	view._picture.scale = Vector2.ONE * tall * ROWS / picture.get_height()
+	view._feet = BELOW_FEET - tall / 2
+	return view
 
 
 func _turn(heading: Vector2) -> void:
@@ -131,6 +146,8 @@ func _wear() -> void:
 
 ## Where the next star pop comes from.
 func pop() -> Vector2:
+	if not has_twinkle:
+		return position + Vector2(0, -130) * scale
 	_bounced = (_bounced + 1) % _stars.size()
 	var star := _stars[_bounced]
 	var tween := create_tween()
@@ -140,6 +157,8 @@ func pop() -> Vector2:
 
 
 func _circle() -> void:
+	if not has_twinkle:
+		return
 	var wanted := 2 if GameState.battle.knows(&"twinkle_twins") else 1
 	while _stars.size() < wanted:
 		var holder := Node2D.new()

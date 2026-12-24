@@ -4,6 +4,7 @@ extends Node2D
 ## The rules live in Academy. Points here are in the World node, where a tile is 64 wide.
 
 signal grove_pressed
+signal expedition_pressed
 
 const TILE := 64.0
 ## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
@@ -90,6 +91,9 @@ func _ready() -> void:
 		_views.append(view)
 		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT:
 			_move_in(spot)
+	for map in Catalog.expeditions():
+		if map.family in GameState.rescued:
+			_welcome_family(map)
 	_floppy.walker = _academy.walker
 	_floppy.position = _academy.walker.position * TILE
 	_floppy.carry(BackBasket.new())
@@ -459,9 +463,19 @@ func _short_name(data: BuildingData) -> String:
 func _open_portal(spot: Academy.Spot) -> void:
 	var shown := PaperPopup.picture(TWINKLE, 1, 3)
 	var battle := GameState.battle
-	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Defend %s and look for Dino Pebbles?" % battle.map.display_name)
-	panel.add_action("Back to the battle!" if battle.wave else "Go!", func() -> void: grove_pressed.emit())
+	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Where shall we go?")
+	panel.add_line("%s: defend the Glow Lantern and look for Dino Pebbles." % battle.map.display_name)
+	panel.add_button("Back to the battle!" if battle.wave else "Defend", func() -> void: grove_pressed.emit())
+	var map: ExpeditionData = GameState.expedition.map if GameState.is_on_expedition() else Catalog.expeditions()[0]
+	panel.add_line("%s: %s" % [map.display_name, "play it again for more building materials." if map.family in GameState.rescued else "a family is hiding there. Lead them home!"])
+	panel.add_button("Back to the Expedition!" if GameState.is_on_expedition() else "Go again" if map.family in GameState.rescued else "Rescue a family", _set_out)
 	_open_panel(panel)
+
+
+func _set_out() -> void:
+	if not GameState.is_on_expedition():
+		GameState.start_expedition(Catalog.expeditions()[0])
+	expedition_pressed.emit()
 
 
 # What the rules say happened
@@ -531,6 +545,11 @@ func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 		_things.add_child(student)
 		moved.append(student)
 	return moved
+
+
+func _welcome_family(map: ExpeditionData) -> void:
+	for i in map.members.size():
+		_things.add_child(StudentView.make(map.members[i], map.home, i))
 
 
 # Effects

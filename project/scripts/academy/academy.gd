@@ -59,6 +59,8 @@ var sent := 0
 var basket: Dictionary[StringName, int] = {}
 ## Decorations she has paid for that stand nowhere now.
 var spare: Dictionary[StringName, int] = {}
+## A family has come home, so friends ask for what Expeditions bring.
+var has_rescued := false
 var random := RandomNumberGenerator.new()
 
 
@@ -260,7 +262,7 @@ func _some_needs() -> Dictionary[StringName, int]:
 
 
 func _is_wanted(item: ItemData) -> bool:
-	return item.wanted_after <= sent and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
+	return item.wanted_after <= sent and (has_rescued or not item.from_expeditions) and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
 
 
 func _order(from: StringName, needs: Dictionary[StringName, int]) -> Order:

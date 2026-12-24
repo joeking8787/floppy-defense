@@ -10,12 +10,14 @@ Everything else is a default. If something else serves the feature better, do th
 
 - **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
 - The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Glow Lantern are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
+- **Expeditions** are the second kind of battle: Floppy and Gregory walk through Badger Hollow as a squad, light five lanterns and bring a family home to the Academy. The way in is the Portal Circle. The rules are in `scripts/expedition/expedition.gd` and the plan is `docs/plans/2026-12-25-expeditions.md`. Clover Path will become the first Siege.
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
 - Prism Lumari can be invited at the Observatory once Clover Path is won. Built but not met yet: Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**: a map to walk, garden beds, Mushy's Café, orders, five buildings to rebuild, six garden plots to decorate, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Stars from orders raise the Academy to level 3, which opens more buildings. Once rebuilt, the Workshop adds Stardust and the Greenhouse adds a light to every new battle. The design and what is left are in `docs/plans/2026-12-24-academy.md`.
 - **All the art is painted storybook pictures**, which the owner chose on 2026-12-24. The pixel art is gone from the game.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
+- **`ROADMAP.md` lists every feature and how mature it is.** The owner asked for it: update it in the same pull request as the work.
 - Update this section when any of that changes.
 
 ## Must hold
@@ -52,6 +54,7 @@ Save longer plans as `docs/plans/YYYY-MM-DD-<topic>.md`.
 - [ ] It plays from start to finish, and the project check and tests below pass.
 - [ ] Progress is still there after closing and reopening, and an older save still loads.
 - [ ] The exported build runs in a browser at iPad size with the network off. Say so if you couldn't test this.
+- [ ] `ROADMAP.md` says what changed and how mature it is now.
 - [ ] The pull request has 3 to 6 iPad steps covering touch, saving and offline. Never claim a real iPad test: only the owner can do one.
 
 ## Commands
@@ -64,6 +67,7 @@ godot --headless --path project --import                               # first, 
 godot --headless --path project --script res://tools/check_project.gd  # project check: does every file load?
 godot --headless --path project res://tests/tests.tscn                 # rules and saving
 godot --headless --path project res://tests/balance.tscn -- good       # how hard is each map? also: clumsy, still
+godot --headless --path project res://tests/expedition_balance.tscn     # the same for Expeditions
 python3 tools/build_web.py                                             # finished game in dist/
 python3 tools/make_painted_art.py                                      # packs the paintings in art/ for the game
 python3 tools/make_battle_art.py                                       # packs the battle's paintings, and draws its lights and the Home Screen icon

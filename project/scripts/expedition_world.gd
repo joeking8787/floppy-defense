@@ -1,0 +1,495 @@
+class_name ExpeditionWorld
+extends Node2D
+## An Expedition on screen: turns taps into orders and shows what the rules say happened.
+## The rules live in Expedition. Points here are in the World node, where a tile is 128 wide.
+
+signal academy_pressed
+signal again_pressed
+
+const TILE := 128.0
+## Everyone stands as tall here as in a battle, and pictures from the Academy are made smaller to match.
+const FRIEND_SCALE := GroveWorld.FLOPPY_SCALE
+const TREE_SCALE := 0.86
+const HIDEOUT := preload("res://assets/painted/academy/hideout.webp")
+const TREES: Array[Texture2D] = [
+	preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-pine.webp"),
+	preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-small.webp"),
+	preload("res://assets/painted/small/tree-blossom.webp"), preload("res://assets/painted/small/tree-pine.webp"),
+]
+const STONES: Array[Texture2D] = [
+	preload("res://assets/painted/small/rock.webp"), preload("res://assets/painted/small/stump.webp"),
+	preload("res://assets/painted/small/log.webp"),
+]
+const BUSHES: Array[Texture2D] = [preload("res://assets/painted/small/bush.webp"), preload("res://assets/painted/small/bush-flower.webp")]
+const PLANTS: Array[Texture2D] = [
+	preload("res://assets/painted/small/ferns.webp"), preload("res://assets/painted/small/tall-grass.webp"),
+	preload("res://assets/painted/small/glowcaps.webp"),
+]
+## One grass tile in this many has a plant she can walk over.
+const PLANT_EVERY := 9
+## Rows of trees above the map.
+const SKY_ROWS := 3
+## The heroes stand a little below the middle, because the hint covers the top.
+const LOOK_UP := Vector2(0, -240)
+const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
+const ICE: Array[Color] = [Color("a8dcff"), Color.WHITE]
+const DUST: Array[Color] = [Color("e6d3b3"), Color("c4a884")]
+const ARROW_MARGIN := Rect2(90, 220, 180, 400)
+const NEARLY_SEEN := 110.0
+const FAMILY_IDEAS: Array[String] = ["Bramble", "Clover", "Acorn", "Hazel", "Fern", "Thistle", "Willow", "Barley"]
+const SEEN := "expedition"
+
+var _expedition: Expedition
+var _heroes: Dictionary[Expedition.Member, FloppyView] = {}
+var _rings: Dictionary[Expedition.Member, Node2D] = {}
+var _beasts: Dictionary[Expedition.Beast, BeastView] = {}
+var _stops: Dictionary[Expedition.Stop, StopView] = {}
+var _hideout := Art.sprite(HIDEOUT, 2)
+var _popup: PaperPopup
+var _is_ending := false
+## She has moved, so the first hint can go.
+var _has_moved := false
+
+@onready var _world: Node2D = $World
+@onready var _flat: Node2D = $World/Flat
+@onready var _things: Node2D = $World/Things
+@onready var _effects: Node2D = $World/Effects
+@onready var _arrow: Sprite2D = $World/Arrow
+@onready var _camera: FollowCamera = $World/Camera
+@onready var _hud: ExpeditionHud = $Hud
+@onready var _sounds: Sounds = $Sounds
+
+
+## A coloured ring under someone's feet, brighter for the one who goes alone.
+class FootRing:
+	extends Node2D
+	var color := Color.WHITE
+	var is_chosen := false:
+		set(value):
+			if value != is_chosen:
+				is_chosen = value
+				queue_redraw()
+
+	func _draw() -> void:
+		draw_set_transform(Vector2(0, -4), 0, Vector2(1, 0.42))
+		draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color("3a2a34", 0.45), 11, true)
+		draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color(color, 1.0 if is_chosen else 0.8), 10 if is_chosen else 6, true)
+
+
+func _ready() -> void:
+	_expedition = GameState.expedition
+	var map := _expedition.map
+	var ground := GroundView.make(map.ground(), TILE / GroundView.TILE)
+	ground.scale = Vector2.ONE * TILE / GroundView.TILE
+	_flat.add_child(ground)
+	_place_things(map)
+	for lantern in _expedition.lanterns:
+		_add_stop(lantern, false)
+	for crate in _expedition.crates:
+		_add_stop(crate, true)
+	for beast in _expedition.beasts:
+		var view := BeastView.of(beast)
+		view.position = beast.walker.position * TILE
+		_beasts[beast] = view
+		_things.add_child(view)
+	for hero in _expedition.heroes:
+		_add_hero(hero)
+	# Higher than the map, so what stands at its top isn't under the hint.
+	_camera.bounds = Rect2(Vector2.ZERO, map.size() * TILE).grow_side(SIDE_TOP, SKY_ROWS * TILE)
+	_camera.target = _middle() + LOOK_UP
+	_camera.make_current()
+	_camera.jump()
+	_hud.menu_pressed.connect(_open_menu)
+	_hud.hero_pressed.connect(func(hero: Expedition.Member) -> void: _hud.chosen = null if _hud.chosen == hero or hero.is_dizzy else hero)
+	_hud.skill_pressed.connect(func(hero: Expedition.Member) -> void: _expedition.use(hero))
+	_expedition.dinosaur_woke.connect(_on_woke)
+	_expedition.sparkle_sent.connect(_on_sparkle_sent)
+	_expedition.warned.connect(func(beast: Expedition.Beast) -> void: _flat.add_child(WarnCircle.make(beast, TILE)))
+	_expedition.bumped.connect(_on_bumped)
+	_expedition.beaten.connect(_on_beaten)
+	_expedition.pebble_found.connect(_on_pebble_found)
+	_expedition.skill_used.connect(_on_skill_used)
+	_expedition.hero_dizzy.connect(_on_hero_dizzy)
+	_expedition.hero_up.connect(func(hero: Expedition.Member) -> void: _heroes[hero].cheer())
+	_expedition.lantern_lit.connect(_on_lantern_lit)
+	_expedition.crate_opened.connect(_on_crate_opened)
+	_expedition.started_again.connect(_on_started_again)
+	_expedition.ended.connect(_on_ended)
+	_hud.announce(map.display_name)
+
+
+func _process(delta: float) -> void:
+	if not _popup:
+		_expedition.step(minf(delta, Catalog.balance.max_step_sec))
+	for hero in _heroes:
+		var view := _heroes[hero]
+		view.position = hero.walker.position * TILE
+		view.is_dizzy_now = hero.is_dizzy
+		_rings[hero].position = view.position
+		_rings[hero].is_chosen = _hud.chosen == hero
+	for beast in _beasts:
+		_beasts[beast].position = beast.walker.position * TILE
+	if _hud.chosen and _hud.chosen.is_dizzy:
+		_hud.chosen = null
+	_hideout.frame = 1 if _expedition.is_hideout_open() else 0
+	_camera.target = _middle() + LOOK_UP
+	_teach()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch and touch.pressed and not _popup and not _is_ending:
+		_tap(_world.get_global_transform_with_canvas().affine_inverse() * touch.position)
+
+
+# Orders
+
+
+func _tap(point: Vector2) -> void:
+	_has_moved = true
+	var front: Expedition.Beast
+	for beast in _beasts:
+		if _beasts[beast].area().has_point(point) and (not front or _beasts[beast].position.y > _beasts[front].position.y):
+			front = beast
+	if front and not _hud.chosen:
+		_expedition.help_with(front)
+		_beasts[front].squash()
+		_effects.add_child(Burst.make(point, DUST, 6))
+		return
+	_expedition.go(point / TILE, _hud.chosen)
+	_effects.add_child(Burst.make(point, GOLD, 5))
+
+
+## Where the camera looks: between those who can walk.
+func _middle() -> Vector2:
+	var up := _expedition.standing()
+	if up.is_empty():
+		up = _expedition.heroes
+	var sum := Vector2.ZERO
+	for hero in up:
+		sum += hero.walker.position
+	return sum / up.size() * TILE
+
+
+# The map
+
+
+func _place_things(map: ExpeditionData) -> void:
+	for y in map.size().y:
+		for x in map.size().x:
+			# The same mix every time, but no rows of twins.
+			var pick := (x * 7 + y * 13) % 30
+			match map.rows[y][x]:
+				"T": _add_thing(TREES[pick % TREES.size()], x, y, TREE_SCALE * (0.92 + 0.05 * (pick % 4)), pick % 5 < 2)
+				"o": _add_thing(STONES[pick % STONES.size()], x, y, 0.8, false)
+				"b": _add_thing(BUSHES[pick % BUSHES.size()], x, y, 0.8, pick % 2 == 0)
+				".":
+					if (x * 31 + y * 17) % PLANT_EVERY == 0:
+						_add_thing(PLANTS[pick % PLANTS.size()], x, y, 0.62, pick % 2 == 0)
+	for y in range(-SKY_ROWS, 0):
+		for x in map.size().x:
+			var pick := posmod(x * 7 + y * 13, 30)
+			_add_thing(TREES[pick % TREES.size()], x, y, TREE_SCALE, pick % 5 < 2)
+	_hideout.scale *= FRIEND_SCALE
+	_hideout.offset.y = -HIDEOUT.get_height() / 2.0
+	_hideout.position = (map.hideout() + Vector2(0, 0.6)) * TILE
+	_things.add_child(_hideout)
+
+
+func _add_thing(texture: Texture2D, x: int, y: int, share: float, flipped: bool) -> void:
+	var thing := Art.sprite(texture)
+	thing.scale *= share
+	thing.flip_h = flipped
+	thing.offset.y = -texture.get_height() / 2.0
+	thing.position = Vector2(x + 0.5, y + 0.9) * TILE
+	_things.add_child(thing)
+
+
+func _add_stop(stop: Expedition.Stop, is_crate: bool) -> void:
+	var view := StopView.make(stop, is_crate)
+	view.position = stop.at * TILE
+	_stops[stop] = view
+	_things.add_child(view)
+
+
+func _add_hero(hero: Expedition.Member) -> void:
+	var view := FloppyView.make_friend(hero.data.picture, hero.data.picture_height) if hero.data.picture else FloppyView.new()
+	view.walker = hero.walker
+	view.scale = Vector2.ONE * FRIEND_SCALE
+	view.position = hero.walker.position * TILE
+	_heroes[hero] = view
+	_things.add_child(view)
+	var ring := FootRing.new()
+	ring.color = hero.data.color
+	_rings[hero] = ring
+	_flat.add_child(ring)
+
+
+# What the rules say happened
+
+
+func _on_woke(beast: Expedition.Beast) -> void:
+	_sounds.play(&"horn")
+	var view := _beasts[beast]
+	_rise("!", view.position + Vector2(0, -150), Color("ffd27a"), 200)
+
+
+func _on_sparkle_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
+	_sounds.play(&"sparkle")
+	var view := _beasts[beast]
+	var from := _heroes[hero].pop()
+	var is_floppy := hero.data.picture == null
+	var sparkle := Art.sprite(FloppyView.SPARKLE)
+	sparkle.modulate = Color.WHITE if is_floppy else Color("bfe4ff")
+	_effects.add_child(sparkle)
+	var aim := [view.position + view.middle()]
+	var fly := func(t: float) -> void:
+		if is_instance_valid(view):
+			aim[0] = view.position + view.middle()
+		sparkle.position = from.lerp(aim[0], t) + Vector2(0, -sin(t * PI) * 24)
+	fly.call(0.0)
+	var tween := sparkle.create_tween()
+	tween.tween_method(fly, 0.0, 1.0, Catalog.balance.sparkle_flight_sec)
+	tween.tween_callback(
+		func() -> void:
+			_effects.add_child(Burst.make(sparkle.position, GOLD if is_floppy else ICE, 4))
+			if is_instance_valid(view) and beast in _beasts:
+				view.squash()
+			sparkle.queue_free()
+	)
+
+
+func _on_bumped(beast: Expedition.Beast) -> void:
+	_beasts[beast].bump()
+	_sounds.play(&"place")
+	_effects.add_child(Burst.make(beast.aim * TILE, DUST, 12))
+
+
+func _on_beaten(beast: Expedition.Beast) -> void:
+	var view := _beasts[beast]
+	_beasts.erase(beast)
+	view.crumble()
+	_sounds.play(&"crumble")
+
+
+func _on_pebble_found(beast: Expedition.Beast) -> void:
+	_sounds.play(&"egg")
+	_rise("Dino Pebble!", beast.walker.position * TILE + Vector2(0, -60))
+
+
+func _on_skill_used(hero: Expedition.Member) -> void:
+	var view := _heroes[hero]
+	view.cheer()
+	var is_word := hero.data.skill == HeroData.Skill.WORD
+	_sounds.play(&"word" if is_word else &"weather")
+	_rise("BE GONE!" if is_word else "STOMP!", view.position + Vector2(0, -170), Color.WHITE if is_word else ICE[0])
+	_grow_ring(view.position, hero.data.skill_reach, Color.WHITE if is_word else ICE[0])
+	_effects.add_child(Burst.make(view.position + Vector2(0, -60), GOLD if is_word else ICE, 30))
+
+
+func _on_hero_dizzy(hero: Expedition.Member) -> void:
+	_sounds.play(&"dim")
+	_hud.hints.note("%s is dizzy! They'll get up when it is calm" % hero.data.display_name)
+
+
+func _on_lantern_lit(lantern: Expedition.Stop) -> void:
+	_sounds.play(&"welcome")
+	_stops[lantern].hop()
+	_effects.add_child(Burst.make(lantern.at * TILE + Vector2(0, -130), GOLD, 34))
+	for hero in _expedition.standing():
+		_heroes[hero].cheer()
+	_hud.announce("The hideout is open!" if _expedition.is_hideout_open() else "Lantern lit!")
+	EventBus.progress_made.emit()
+
+
+func _on_crate_opened(crate: Expedition.Stop) -> void:
+	_sounds.play(&"egg")
+	_stops[crate].hop()
+	var map := _expedition.map
+	var item := Catalog.item(map.crates[crate.index])
+	var at := crate.at * TILE
+	_rise("+%d %s" % [map.crate_count, item.in_words(map.crate_count)], at + Vector2(0, -150))
+	_effects.add_child(Burst.make(at + Vector2(0, -60), GOLD, 24))
+	for i in map.crate_count:
+		var shown := Art.sprite(item.icon)
+		shown.scale *= 2
+		shown.position = at + Vector2(-40 + 80 * i, -60)
+		_effects.add_child(shown)
+		var tween := shown.create_tween()
+		tween.tween_property(shown, "position:y", at.y - 190, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		tween.tween_interval(0.7)
+		tween.tween_property(shown, "modulate:a", 0.0, 0.3)
+		tween.tween_callback(shown.queue_free)
+	EventBus.progress_made.emit()
+
+
+func _on_started_again() -> void:
+	_sounds.play(&"over")
+	_hud.chosen = null
+	_hud.announce("Let's try again!", Color("ffd9a0"))
+	_hud.hints.note("Everyone is rested. Beaten dinosaurs stay beaten")
+	_camera.target = _middle() + LOOK_UP
+	_camera.jump()
+
+
+# The end
+
+
+func _on_ended() -> void:
+	_is_ending = true
+	EventBus.progress_made.emit()
+	_sounds.play(&"built")
+	for hero in _heroes:
+		hero.walker.stop()
+		_heroes[hero].cheer()
+	var map := _expedition.map
+	var door := (map.hideout() + Vector2(0, 0.75)) * TILE
+	_effects.add_child(Burst.make(door, GOLD, 40))
+	for i in map.members.size():
+		var one := Person.make(map.members[i])
+		one._size *= FRIEND_SCALE
+		one.position = door
+		one.modulate.a = 0
+		_things.add_child(one)
+		var tween := one.create_tween()
+		tween.tween_interval(0.35 * i)
+		tween.tween_property(one, "modulate:a", 1.0, 0.2)
+		tween.parallel().tween_property(one, "position", door + Vector2((i - 1) * 118, 74 + 16 * (i % 2)), 0.6)
+		tween.tween_callback(one.wave.bind(4.0))
+	await get_tree().create_timer(2.8).timeout
+	_sounds.play(&"cheer")
+	if "family:" + map.family in GameState.asked:
+		_show_result()
+	else:
+		_name_family()
+
+
+func _family_picture() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 4)
+	for member in _expedition.map.members:
+		var shown := PaperPopup.picture(member, Person.FRAMES, 3)
+		shown.size_flags_vertical = Control.SIZE_SHRINK_END
+		row.add_child(shown)
+	return row
+
+
+func _name_family() -> void:
+	var thing := "family:" + _expedition.map.family
+	var popup := NamePopup.new("What is their family name?", GameState.family_name(_expedition.map), _family_picture(), FAMILY_IDEAS)
+	popup.chosen.connect(func(given: String) -> void: GameState.names[thing] = given)
+	popup.closed.connect(
+		func() -> void:
+			GameState.asked.append(thing)
+			EventBus.progress_made.emit()
+			_show_result.call_deferred()
+	)
+	_open(popup)
+
+
+func _show_result() -> void:
+	var map := _expedition.map
+	var popup := ChoicePopup.new("You did it!", "The %s family is safe,\nand they live at the Academy now." % GameState.family_name(map))
+	popup.add_row().add_child(_family_picture())
+	popup.add_text("+%d Bricks for the Academy!" % GameState.expedition_bricks, 42)
+	popup.add_answer("Go home", func() -> void: academy_pressed.emit())
+	popup.add_answer(
+		"Play again",
+		func() -> void:
+			GameState.start_expedition(map)
+			again_pressed.emit()
+	)
+	_open(popup)
+
+
+# Popups, hints and effects
+
+
+func _open(popup: PaperPopup) -> void:
+	_popup = popup
+	popup.closed.connect(
+		func() -> void:
+			if _popup == popup:
+				_popup = null
+	)
+	_hud.page.add_child(popup)
+
+
+func _open_menu() -> void:
+	if _popup or _is_ending:
+		return
+	var menu := ExpeditionMenu.new()
+	menu.home_pressed.connect(func() -> void: academy_pressed.emit())
+	menu.closed.connect(
+		func() -> void:
+			_expedition.is_gentle = GameState.gentle
+			_expedition.helps_themselves = GameState.helps_themselves
+			EventBus.progress_made.emit()
+	)
+	_open(menu)
+
+
+func _teach() -> void:
+	var text := ""
+	var busy := _expedition.is_busy()
+	if _expedition.beasts.any(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.WARN) and SEEN not in GameState.asked:
+		text = "Tap outside the circle to step away!"
+	elif busy:
+		text = "" if SEEN in GameState.asked else "They help by themselves. Tap a dinosaur to choose it"
+	elif _expedition.is_hideout_open():
+		text = "The way is lit! Walk up to the little door"
+	elif not _has_moved and _expedition.lit() == 0:
+		text = "Tap the ground. Everyone walks there together"
+	elif _expedition.lit() < 2:
+		text = "Stand by the lantern to light the way home"
+	if _expedition.lit() >= 2 and SEEN not in GameState.asked:
+		GameState.asked.append(SEEN)
+	_hud.hints.hint("" if _popup or _is_ending else text)
+	_arrow.visible = not busy and not _popup and not _is_ending
+	if _arrow.visible:
+		_point_at(_expedition.next_goal() * TILE + Vector2(0, -250))
+
+
+## At the edge of the screen the arrow turns towards what she can't see yet.
+func _point_at(at: Vector2) -> void:
+	var to_screen := _world.get_global_transform_with_canvas()
+	var room := Rect2(ARROW_MARGIN.position, get_viewport_rect().size - ARROW_MARGIN.size)
+	var seen := to_screen * at
+	var held := seen.clamp(room.position, room.end)
+	var off := seen - held
+	var turn := 0.0
+	if off.length() < NEARLY_SEEN:
+		pass
+	elif absf(off.x) > absf(off.y):
+		turn = -PI / 2 if off.x > 0 else PI / 2
+	elif off.y < 0:
+		turn = PI
+	_arrow.rotation = turn
+	var bounce := 0.0 if GameState.calm else absf(sin(Time.get_ticks_msec() / 260.0)) * -28
+	_arrow.position = to_screen.affine_inverse() * held + Vector2(0, bounce).rotated(turn)
+
+
+func _grow_ring(at: Vector2, reach: float, color: Color) -> void:
+	var ring := Art.sprite(GroveWorld.WORD_RING)
+	ring.position = at
+	ring.modulate = color
+	ring.scale = Vector2.ONE * 0.2
+	_effects.add_child(ring)
+	var full := reach * TILE * 2 / GroveWorld.WORD_RING.get_width() / GroveWorld.RING_FILLS
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "scale", Vector2(full, full), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(ring.queue_free)
+
+
+func _rise(text: String, from: Vector2, color := Color.WHITE, width := 900.0) -> void:
+	var words := Art.label(72, width)
+	words.add_theme_color_override("font_color", color)
+	words.text = text
+	words.position += from
+	_effects.add_child(words)
+	var tween := words.create_tween().set_parallel()
+	tween.tween_property(words, "position:y", words.position.y - 70, 0.9)
+	tween.tween_property(words, "modulate:a", 0.0, 0.3).set_delay(0.6)
+	tween.chain().tween_callback(words.queue_free)

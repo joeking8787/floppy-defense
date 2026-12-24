@@ -87,6 +87,25 @@ extends Resource
 @export_group("The Dragon")
 @export var fire_sleep_sec := 4.0
 
+@export_group("Expeditions")
+## How close a hero wakes a dinosaur, and everyone in its group.
+@export var wake_reach := 5.0
+## The least time between a dinosaur's bumps.
+@export var bump_rest_sec := 1.4
+## Only this many get ready to bump at once.
+@export var most_bumping := 2
+## How much of a bump is felt on the gentle setting.
+@export var gentle_share := 0.6
+## The share of their puff heroes get back each second while nobody chases them.
+@export var calm_breath := 0.1
+## The share a dizzy hero gets up with.
+@export var get_up_share := 0.4
+@export var lantern_reach := 2.2
+@export var lantern_sec := 4.0
+## The share of everyone's puff a lit lantern gives back.
+@export var lantern_puff := 0.5
+@export var crate_reach := 1.6
+
 @export_group("Running")
 ## Time for a sparkle to fly to its target.
 @export var sparkle_flight_sec := 0.22

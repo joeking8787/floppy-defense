@@ -841,11 +841,12 @@ func test_orders_ask_for_what_she_can_get() -> void:
 			same(data.wanted_after == 0 and order.needs[item] >= data.least_wanted and order.needs[item] <= data.most_wanted, true)
 	same([academy.bricks, academy.sent], [0, 0])
 	academy.sent = 10
-	# Nobody asks for a Glow Gear before Sydney can make one.
+	# Nobody asks for a Glow Gear before Sydney can make one, or for what only Expeditions bring.
 	for i in 300:
 		academy.swap(2)
-		same(academy.orders[2].needs.has(&"glow_gear"), false)
+		same(academy.orders[2].needs.has(&"glow_gear") or academy.orders[2].needs.has(&"stomp_stone"), false)
 	academy.spot(&"library").stage = Academy.Stage.BUILT
+	academy.has_rescued = true
 	var asked := {}
 	for i in 300:
 		academy.swap(2)
@@ -1055,7 +1056,7 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 7.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 8.0)
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
 
@@ -1094,6 +1095,267 @@ func test_an_unreadable_save_starts_a_new_game_and_is_kept() -> void:
 		same(SaveManager.load_game(), false)
 		same([GameState.battle.wave, GameState.battle.stardust], [0, 200])
 		same(FileAccess.get_file_as_string(SaveManager.path + ".unreadable"), text)
+
+# Expeditions
+
+
+## Both heroes and every dinosaur, with luck that is the same each time.
+func make_expedition(dinosaurs := true) -> Expedition:
+	var balance: BalanceData = Catalog.balance.duplicate()
+	balance.pebble_chance = 0
+	var expedition := Expedition.new(balance, Catalog.expedition(&"badger_hollow"), Catalog.heroes())
+	expedition.random.seed = 7
+	expedition.helps_themselves = false
+	if not dinosaurs:
+		expedition.beasts.clear()
+	return expedition
+
+
+## One awake dinosaur beside the heroes.
+func meet(expedition: Expedition, kind: StringName, away := Vector2(1, 0)) -> Expedition.Beast:
+	expedition._add_beast(Catalog.enemy(kind), expedition.heroes[0].walker.position + away)
+	var beast: Expedition.Beast = expedition.beasts.back()
+	beast.mood = Expedition.Mood.CHASE
+	return beast
+
+
+func pass_time(expedition: Expedition, seconds: float) -> void:
+	for i in roundi(seconds / STEP):
+		expedition.step(STEP)
+
+
+func test_every_expedition_is_complete_and_can_be_walked() -> void:
+	same(Catalog.heroes().map(func(hero: HeroData) -> StringName: return hero.id), [&"floppy", &"gregory"])
+	for hero in Catalog.heroes():
+		same(hero.portrait != null and hero.skill_icon != null and hero.puff > 0 and hero.reach > 0, true)
+	for map in Catalog.expeditions():
+		var width := map.rows[0].length()
+		same(Array(map.rows).all(func(row: String) -> bool: return row.length() == width), true)
+		same([map.places("S").size(), map.places("H").size(), map.crates.size()], [1, 1, map.places("C").size()])
+		same(map.members.is_empty() or map.family_name.is_empty(), false)
+		for item in map.crates:
+			same(Catalog.item(item) != null, true)
+		var expedition := Expedition.new(Catalog.balance, map, Catalog.heroes())
+		var walker := expedition.heroes[0].walker
+		same(walker.can_reach(expedition.door()), true)
+		for stop: Expedition.Stop in expedition.lanterns + expedition.crates:
+			same(walker.can_reach(expedition._beside(stop.at, walker.position, 0)), true)
+		for beast in expedition.beasts:
+			same([beast.kind.expedition_blight > 0, beast.kind.warn_sec > 0, beast.kind.circle > 0], [true, true, true])
+			same(walker.can_reach(beast.home), true)
+		# The family can stroll about the Academy.
+		var visitor := GameState.academy.make_walker()
+		visitor.position = Catalog.map.start
+		for i in map.members.size():
+			same(visitor.can_reach(map.home + Vector2(-2.2 + 4.2 * i, 0.7)), true)
+
+
+func test_a_tap_moves_everyone_and_a_chosen_hero_goes_alone() -> void:
+	var expedition := make_expedition(false)
+	var gregory := expedition.heroes[1]
+	expedition.go(Vector2(7.5, 9.5))
+	pass_time(expedition, 3)
+	same(expedition.heroes.all(func(hero: Expedition.Member) -> bool: return hero.walker.position.distance_to(Vector2(7.5, 9.5)) < 2), true)
+	var stayed := gregory.walker.position
+	expedition.go(Vector2(4.5, 9.5), expedition.heroes[0])
+	pass_time(expedition, 2)
+	same([expedition.heroes[0].walker.position, gregory.walker.position], [Vector2(4.5, 9.5), stayed])
+
+
+func test_heroes_help_while_they_walk() -> void:
+	var expedition := make_expedition(false)
+	var beast := meet(expedition, &"stomposaur", Vector2(2, 0))
+	expedition.go(Vector2(8.5, 9.5), expedition.heroes[0])
+	expedition.step(STEP)
+	same([expedition.heroes[0].walker.is_running(), beast.blight < beast.kind.expedition_blight], [true, true])
+
+
+func test_a_bump_only_reaches_who_is_still_in_the_circle() -> void:
+	var expedition := make_expedition(false)
+	var beast := meet(expedition, &"stomposaur")
+	var floppy := expedition.heroes[0]
+	var gregory := expedition.heroes[1]
+	gregory.walker.position = floppy.walker.position + Vector2(0, 0.4)
+	beast.mood = Expedition.Mood.WARN
+	beast.aim = floppy.walker.position
+	floppy.walker.position += Vector2(3, 0)
+	expedition._bump(beast)
+	same([floppy.puff, gregory.puff], [100.0, 190.0 - 22 * 0.6])
+	expedition.is_gentle = false
+	expedition._bump(beast)
+	same(gregory.puff, 190.0 - 22 * 0.6 - 22)
+
+
+func test_only_two_get_ready_to_bump() -> void:
+	var expedition := make_expedition(false)
+	for i in 6:
+		meet(expedition, &"shellback", Vector2.from_angle(i) * 1.2)
+	var most := 0
+	for i in 200:
+		expedition.step(STEP)
+		most = maxi(most, expedition.beasts.filter(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.WARN).size())
+	same(most, 2)
+
+
+func test_a_group_wakes_together_and_turns_back_far_from_home() -> void:
+	var expedition := make_expedition()
+	pass_time(expedition, 1)
+	same(expedition.is_busy(), false)
+	var group := expedition.beasts.filter(func(beast: Expedition.Beast) -> bool: return beast.group == 0)
+	expedition.heroes[0].walker.position = group[0].home - Vector2(4, 0)
+	expedition.step(STEP)
+	same(group.all(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.CHASE), true)
+	same(expedition.beasts.any(func(beast: Expedition.Beast) -> bool: return beast.group > 0 and beast.mood != Expedition.Mood.REST), false)
+	var far: Expedition.Beast = expedition.beasts.back()
+	far.walker.position = far.home - Vector2(Expedition.GIVES_UP + 1, 0)
+	far.mood = Expedition.Mood.CHASE
+	expedition._chase(far, STEP)
+	same([far.mood, far.walker.goal()], [Expedition.Mood.REST, far.home])
+
+
+func test_both_skills_do_what_they_say_and_wait() -> void:
+	var expedition := make_expedition(false)
+	var beast := meet(expedition, &"shellback", Vector2(1.5, 0))
+	var from := beast.walker.position
+	same(expedition.use(expedition.heroes[0]), true)
+	same([beast.blight, beast.mood, beast.walker.position.x > from.x + 1], [280.0, Expedition.Mood.DAZED, true])
+	same(expedition.use(expedition.heroes[0]), false)
+	beast.walker.position = expedition.heroes[1].walker.position + Vector2(1, 0)
+	same(expedition.use(expedition.heroes[1]), true)
+	same([beast.blight, beast.left], [260.0, 3.0])
+	expedition.beasts.clear()
+	pass_time(expedition, 14.1)
+	same([expedition.can_use(expedition.heroes[0]), expedition.can_use(expedition.heroes[1])], [true, false])
+
+
+func test_a_lantern_gives_puff_back_and_is_where_they_start_again() -> void:
+	var expedition := make_expedition()
+	var floppy := expedition.heroes[0]
+	expedition.beasts = expedition.beasts.filter(func(beast: Expedition.Beast) -> bool: return beast.group > 0)
+	var others := expedition.beasts.size()
+	floppy.walker.position = expedition.lanterns[0].at + Vector2(1, 0)
+	expedition.heroes[1].is_dizzy = false
+	floppy.puff = 10
+	expedition.lanterns[0].progress = 0.999
+	expedition.step(STEP)
+	same([expedition.lit(), floppy.puff >= 60.0], [1, true])
+	expedition.beasts[0].blight = 1
+	for hero in expedition.heroes:
+		hero.walker.position = Vector2(15.5, 9.5)
+		hero.is_dizzy = true
+	expedition.beasts[0].mood = Expedition.Mood.CHASE
+	expedition.step(STEP)
+	same([expedition.times_started_again, expedition.beasts.size(), expedition.beasts[0].share()], [1, others, 1.0])
+	same(expedition.heroes.all(func(hero: Expedition.Member) -> bool: return hero.share() == 1 and hero.walker.position.distance_to(expedition.lanterns[0].at) < 2), true)
+
+
+func test_a_dizzy_hero_gets_up_once_it_is_calm() -> void:
+	var expedition := make_expedition(false)
+	var beast := meet(expedition, &"shellback", Vector2(8, 0))
+	expedition.heroes[0].is_dizzy = true
+	expedition.step(STEP)
+	same(expedition.heroes[0].is_dizzy, true)
+	expedition.beasts.erase(beast)
+	expedition.step(STEP)
+	same([expedition.heroes[0].is_dizzy, expedition.heroes[0].puff], [false, 40.0])
+
+
+func test_the_hideout_opens_when_every_lantern_is_lit() -> void:
+	var expedition := make_expedition(false)
+	expedition.heroes[0].walker.position = expedition.door()
+	expedition.step(STEP)
+	same(expedition.is_over, false)
+	for lantern in expedition.lanterns:
+		lantern.done = true
+	expedition.step(STEP)
+	same(expedition.is_over, true)
+
+
+func test_a_family_comes_home_once_and_a_replay_pays_less() -> void:
+	GameState.start_new_game()
+	var map := Catalog.expedition(&"badger_hollow")
+	for pays: int in [map.first_bricks, map.again_bricks]:
+		var before := GameState.academy.bricks
+		GameState.start_expedition(map)
+		var expedition := GameState.expedition
+		expedition.beasts.clear()
+		expedition.heroes[0].walker.position = expedition._beside(expedition.crates[0].at, Vector2.ZERO, 0)
+		expedition.step(STEP)
+		for lantern in expedition.lanterns:
+			lantern.done = true
+		expedition.heroes[0].walker.position = expedition.door()
+		expedition.step(STEP)
+		same(GameState.academy.bricks - before, pays)
+	same([GameState.rescued, GameState.academy.count(map.crates[0]), GameState.is_on_expedition()], [[&"badgers"] as Array[StringName], 4, false])
+
+
+func test_friends_ask_for_materials_after_a_rescue() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.sent = 20
+	same(academy._is_wanted(Catalog.item(&"stomp_stone")), false)
+	academy.has_rescued = true
+	same(academy._is_wanted(Catalog.item(&"stomp_stone")), true)
+
+
+func test_an_expedition_goes_on_from_its_last_lantern_after_saving() -> void:
+	GameState.start_new_game()
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	var expedition := GameState.expedition
+	expedition.lanterns[0].done = true
+	expedition._last_lantern = 0
+	expedition.crates[1].done = true
+	expedition.beasts.remove_at(0)
+	var left := expedition.beasts.map(func(beast: Expedition.Beast) -> int: return beast.index)
+	GameState.gentle = false
+	GameState.rescued.append(&"badgers")
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	var back := GameState.expedition
+	same([back.lit(), back.crates[0].done, back.crates[1].done, back.is_gentle], [1, false, true, false])
+	same(back.beasts.map(func(beast: Expedition.Beast) -> int: return beast.index), left)
+	same(back.heroes[0].walker.position.distance_to(back.lanterns[0].at) < 2, true)
+	same([GameState.rescued, GameState.academy.has_rescued], [[&"badgers"] as Array[StringName], true])
+	GameState.start_new_game()
+	same([GameState.expedition, GameState.gentle], [null, true])
+
+
+func test_a_muddled_expedition_is_tidied() -> void:
+	_write_save('{"save_version":8,"friends":[],"expedition":{"map":"badger_hollow","lanterns":"x","last":9,"crates":[7,"a"],"beaten":{}},"rescued":["who",3],"gentle":"no"}')
+	same(SaveManager.load_game(), true)
+	same([GameState.expedition.lit(), GameState.rescued.size(), GameState.gentle], [0, 0, true])
+	_write_save('{"save_version":8,"friends":[],"expedition":{"map":"nowhere"}}')
+	same([SaveManager.load_game(), GameState.expedition], [true, null])
+
+
+func test_pretend_players_always_bring_the_family_home() -> void:
+	var player: GDScript = load("res://tests/expedition_balance.gd")
+	var one: Node = player.new()
+	for map in Catalog.expeditions():
+		for number in 3:
+			var expedition := Expedition.new(Catalog.balance, map, Catalog.heroes())
+			expedition.random.seed = number
+			var random := RandomNumberGenerator.new()
+			random.seed = number
+			one._play(expedition, "slow", random)
+			same([expedition.is_over, expedition.seconds < 240], [true, true])
+	one.free()
+
+
+## From the build with garden plots, before Expeditions. Never change this text: it stands for saves already on iPads.
+func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
+	_write_save(
+		'{"academy":{"basket":{"dino_pebble":2,"glow_gear":1},"bricks":41,"orders":[],"places":{"dorm_1":{"decoration":"","left":0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"plot_1":{"decoration":"lamp","left":0,"planted":false,"queue":[],"ready":[],"stage":2}},"sent":9,"spare":{"flowers":1},"stars":12},"asked":["academy","dorm_1"],'
+		+ '"battle":{"beaten":4,"glows":[0,-1,-1,-1,-1,-1],"lights":18,"map":"clover_path","retried":false,"scooped":0,"stardust":77,'
+		+ '"towers":[],"wave":2},"best_wave":9,"defeated":{"pip_raptor":30},"found":["twinkle:0"],"friends":[],"joystick":true,"kinds":["twinkle","unicorn"],'
+		+ '"lesson":5,"map_stars":{"clover_path":3},"moved_bricks":-1,"names":{"dorm_1":"Acorn House"},"save_version":7,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	same([academy.bricks, academy.stars, academy.count(&"glow_gear"), academy.spot(&"plot_1").decoration, academy.spare[&"flowers"]], [41, 12, 1, &"lamp", 1])
+	same([GameState.kinds, GameState.map_stars[&"clover_path"], GameState.battle.wave], [[&"twinkle", &"unicorn"] as Array[StringName], 3, 2])
+	same([GameState.expedition, GameState.rescued.size(), GameState.gentle, GameState.helps_themselves], [null, 0, true, true])
 
 
 func _write_save(text: String) -> void:

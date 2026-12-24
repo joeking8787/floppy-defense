@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/item-thorn-timber.webp" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"thorn_timber"
+display_name = "Thorn Timber"
+many_name = "Thorn Timbers"
+icon = ExtResource("icon")
+least_wanted = 1
+most_wanted = 2
+wanted_after = 3
+from_expeditions = true
+bricks = 16
+likelihood = 0.5

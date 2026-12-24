@@ -37,7 +37,7 @@ FRIENDS = {
 FRIEND = 130
 # By how lucky they are. Nobody knows yet when it is pearl.
 EGGS = {"egg": "pearl", "egg-common": "leaf", "egg-rare": "sky", "egg-epic": "violet", "egg-legendary": "gold"}
-SKILLS = {"hop": "leap", "twins": "twin-stars", "word": "sun-heart"}
+SKILLS = {"hop": "leap", "twins": "twin-stars", "word": "sun-heart", "stomp": "frost-stomp"}
 LANTERN = 256
 
 

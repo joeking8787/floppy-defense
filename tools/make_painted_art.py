@@ -33,7 +33,8 @@ FLOPPY = [
     "cheer", "sleepy",
 ]
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
-PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194}
+PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194,
+          "badger-mum": 226, "badger-dad": 234, "badger-child": 160}
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
 REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570}
@@ -56,7 +57,12 @@ THINGS = {
 ITEMS = {
     "academy-star": "star-badge", "brick": "brick", "dino-pebble": "pebble", "glow-moss": "moss",
     "moss-muffin": "muffin", "parcel": "parcel", "star-sap": "sap", "star": "star",
+    "stomp-stone": "stomp-stone", "thorn-timber": "thorn-timber",
 }
+# What stands about on an Expedition: how wide it is, in the same units as at the Academy.
+WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
+# Heroes who walk, with their frames in the order of FloppyView. The first and the cheer come from the Academy's poses.
+WALKING = ["front-left", "front-right", "side-stand", "side-left", "side-right", "back-stand", "back-left", "back-right"]
 ICONS = ["book", "gate", "gear", "tick"]
 # What floats over a door: the picture inside the bubble.
 BUBBLES = {
@@ -126,6 +132,36 @@ def floppy(columns=6, cell=(380, 384), shrink=0.6) -> Image.Image:
         assert left >= 2 and top >= 2 and left + picture.width <= cell[0] - 2, f"{name} doesn't fit its cell"
         made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
     return made
+
+
+def hero(name: str, columns=6, cell=(400, 392), tall=383) -> Image.Image:
+    """The same frames as Floppy. The walking sheet and the Academy's poses were painted at different sizes."""
+    stand = load(f"academy/people/{name}-stand")
+    wave = load(f"academy/people/{name}-wave")
+    walks = [load(f"{name}/{pose}") for pose in [*WALKING, "dizzy"]]
+    big, small = tall / stand.height, tall / walks[2].height
+    poses = [(stand, big), *((walk, small) for walk in walks[:-1]), (wave, big), (walks[-1], small)]
+    made = Image.new("RGBA", (columns * cell[0], 2 * cell[1]))
+    for i, (picture, shrink) in enumerate(poses):
+        picture = resized(picture, picture.width * shrink, picture.height * shrink)
+        left = round(cell[0] / 2 - middle(picture))
+        top = cell[1] - 4 - picture.height
+        assert left >= 1 and top >= 1 and left + picture.width <= cell[0] - 1, f"{name} {i} doesn't fit its cell"
+        made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
+    return made
+
+
+def open_and_shut(shut: str, opened: str, width: float) -> Image.Image:
+    """Two frames at one scale: shut, then open."""
+    pictures = [load(shut), load(opened)]
+    shrink = width / pictures[0].width
+    return centered([resized(picture, picture.width * shrink, picture.height * shrink) for picture in pictures])
+
+
+def face(name: str, share: float) -> Image.Image:
+    """From the ears down to the shoulders, for a button."""
+    picture = load(name)
+    return square(picture.crop((0, 0, picture.width, round(picture.height * share))), 96 * FINE)
 
 
 # Joining two pieces of a painting where they look most alike
@@ -360,6 +396,11 @@ def recipes() -> dict:
     """Every picture the game loads, and how to make it."""
     all_of_them = {
         "floppy": floppy,
+        "gregory": lambda: hero("gregory"),
+        "academy/hideout": lambda: open_and_shut("expedition/hideout-shut", "expedition/hideout-open", 640 * BIG),
+        "small/crate": lambda: open_and_shut("expedition/crate-shut", "expedition/crate-open", 190 * SMALL),
+        "ui/face-floppy": lambda: face("floppy/front-stand", 0.62),
+        "ui/face-gregory": lambda: face("academy/people/gregory-stand", 0.52),
         "twinkle": lambda: load("twinkle"),
         "title": lambda: wide(load("title"), 2048).convert("RGB"),
         "academy/scaffold": lambda: wide(load("academy/buildings/scaffolding"), 594 * BIG),
@@ -397,6 +438,8 @@ def recipes() -> dict:
         all_of_them[f"small/{name}"] = lambda painting=painting, width=width: wide(load(f"academy/things/{painting}"), width * SMALL)
     for name, width in WIDE_THINGS.items():
         all_of_them[f"academy/{name}"] = lambda name=name, width=width: wide(load(f"academy/things/{name}"), width * BIG)
+    for name, width in WOODLAND.items():
+        all_of_them[f"small/{name}"] = lambda name=name, width=width: wide(load(f"expedition/things/{name}"), width * SMALL)
     for name, height in PEOPLE.items():
         def person(name=name, height=height):
             shrink = height * SMALL / load(f"academy/people/{name}-stand").height

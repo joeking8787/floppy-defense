@@ -44,6 +44,12 @@ In the packed sheet all frames are one size, stand on the same line, and are cen
 
 Everyone else at the Academy has three poses, stand, blink and wave, and `Person` plays them. Movement comes from the code: small hops, a slight breath, a gentle sway. The Calm setting turns those off.
 
+## Expeditions
+
+- The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
+- `tools/make_painted_art.py` makes a hero's walking sheet with the same frames as Floppy (`hero`). The walks come from `art/gregory/` and `art/sydney/`, the standing and cheering poses from `art/academy/people/`.
+- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and brambles in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
+
 ## Letters
 
 Two fonts, chosen by the owner on 2026-12-24, both under the SIL Open Font License and in `project/assets/fonts/`. **Clara** Bold is for titles: the `Title` and `ForestTitle` styles in `data/theme.tres`. **Jost** Medium is for everything else, with its line height trimmed to fit the panels. Neither has hearts or stars, so draw those as pictures.

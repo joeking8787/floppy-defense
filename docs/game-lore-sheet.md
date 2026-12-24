@@ -68,6 +68,14 @@ The Dragon cracked Garland Academy, and Headmistress Olivia asks Floppy to help 
 - **Things she carries:** Glow Moss, Star Sap, Moss Muffins, Glow Gear, and Dino Pebbles, which only beaten dinosaurs leave behind.
 - Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
 
+## Expeditions
+
+Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory light the lanterns so that they can find the way, and they come to live at the Academy.
+
+- **Works now:** Badger Hollow, where a badger mum, dad and child hide in a hollow stump. She gives them their family name.
+- **The badgers are a suggestion,** and so are the hedgehogs and owls painted for later. The owner may choose other families from the books.
+- Dinosaurs come through **Blight portals**, dark stone with violet cracks, which are not the Academy's own friendly portals.
+
 ## Named Familiars and gear
 
 The Familiars from the books follow their own hero into battle and grow with them for good. They never stand on a tower stone. Mushy’s spore bombs make the first gear. Wands stay out, because in Verdantis wands are old and unsafe.

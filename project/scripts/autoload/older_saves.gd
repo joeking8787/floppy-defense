@@ -43,6 +43,13 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		saved["academy"] = saved.get("academy", {})
 		saved["academy"]["spare"] = {}
 		saved["save_version"] = 7.0
+	if saved["save_version"] < 8:
+		# Before Expeditions no family had come home, and dinosaurs are gentle until she says otherwise.
+		saved["expedition"] = {}
+		saved["rescued"] = []
+		saved["gentle"] = true
+		saved["helps_themselves"] = true
+		saved["save_version"] = 8.0
 	return saved
 
 
