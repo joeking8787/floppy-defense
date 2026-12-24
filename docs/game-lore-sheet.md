@@ -16,7 +16,7 @@ Familiars are magical friends from another dimension who choose their partner; t
 - **Growing up:** as their partner grows, a Familiar grows bigger, brighter and stronger.
 - **Portal-eggs:** Familiar Houses look after portal-eggs. They have no shell; each one is a tiny glowing doorway to the Familiars’ home. An egg hatches only when it feels a friend whose heart matches.
 
-**In the game:** the shop is a Familiar House selling portal-eggs, with rarer eggs glowing more brightly. Tapping an egg hatches its Familiar with a burst of light. Upgrading a Familiar is it growing with its bond.
+**In the game:** a tap on a tower stone opens a portal-egg, and a Lumari steps out to help for one battle. Some come with a brighter glow, Common to Legendary. Stardust helps it grow. When the battle ends it goes home.
 
 ## Dragon-Blight
 
@@ -33,7 +33,7 @@ Dragon-Blight is a dark, rust-like magic left behind by corrupted Red and Black 
 **In the game:** the Blight shows on dinosaurs and Dragons as violet cracks and a frown. The Lumari’s magic wears it down until they crumble into dust.
 
 ## Glow Weather and shimmers
-New for the game, not from the books. Now and then a gentle weather sweeps the grove and wishing stars fall beside the tower stones. When Floppy catches one, its light jumps to a Lumari, who keeps the shimmer for good.
+New for the game, not from the books. Now and then a gentle weather sweeps the battle and wishing stars fall beside the tower stones. When Floppy catches one, its light jumps to a Lumari on a tower stone, who shimmers for the rest of the battle. The Lumari Book remembers it.
 
 | Weather | Sky | Shimmer |
 | --- | --- | --- |
@@ -63,19 +63,28 @@ The Dragon cracked Garland Academy, and Headmistress Olivia asks Floppy to help 
 
 - **Works now:** Academy Hall (Olivia), the fountain plaza with the Order Board (Gregory), two Glow Moss beds, the Star Sap tree, Mushy's Café, the Portal Circle, and a Student Dorm she rebuilds and names.
 - **Cracked for now:** Sydney's Workshop and Library, Bio-Arcana Greenhouse, Star Observatory, a second dorm, Moonwheat Mill, Lumari Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, a cottage, and the west bridge.
-- **Things she carries:** Glow Moss, Star Sap, Moss Muffins, and Dino Pebbles, which only dinosaurs in the grove leave behind.
+- **Things she carries:** Glow Moss, Star Sap, Moss Muffins, and Dino Pebbles, which only beaten dinosaurs leave behind.
 - Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
 
 ## Named Familiars and gear
 
-Three Familiars from the books make the first defenders, and Mushy’s spore bombs make the first gear. Wands stay out, because in Verdantis wands are old and unsafe.
+The Familiars from the books follow their own hero into battle and grow with them for good. They never stand on a tower stone. Mushy’s spore bombs make the first gear. Wands stay out, because in Verdantis wands are old and unsafe.
 
 | Familiar | Partner | In the books and art | Game role |
 | --- | --- | --- | --- |
-| Twinkle | Floppy | A smiling golden star Familiar | Common: steady star sparkles at one target |
-| Mariposa | Sydney | A rainbow-winged butterfly whose wing dust bends light into prisms and dazzles shadows | Rare: prism dust that splits and hits two targets |
-| Grizzla | Gregory | A frost-sprite with crystal fur, strong enough to help hold up falling stone | Epic: frost that slows corrupted Familiars and wears down Blight |
-| Princess Joy’s Unicorn | Princess Joy | A rare, ancient Familiar that can speak out loud | Legendary, if you’d like it in the game |
+| Twinkle | Floppy | A smiling golden star Familiar | Follows Floppy and sends star sparkles at whoever is close |
+| Mariposa | Sydney | A rainbow-winged butterfly whose wing dust bends light into prisms and dazzles shadows | Later: follows Sydney |
+| Grizzla | Gregory | A frost-sprite with crystal fur, strong enough to help hold up falling stone | Later: follows Gregory |
+| Princess Joy’s Unicorn | Princess Joy | A rare, ancient Familiar that can speak out loud | Later: follows Princess Joy |
+
+The Lumari on tower stones have no names and a plainer look of their own. They are new for the game, not from the books.
+
+| Kind | What it does |
+| --- | --- |
+| Star Lumari | Quick stars at one dinosaur |
+| Prism Lumari | Dust for two at once, even through hard shells |
+| Frost Lumari | Steps onto the path to hold two and slow them |
+| Sunbeam Lumari | A slow burst of light that touches everyone in it |
 
 | Gear | From the books | Game role |
 | --- | --- | --- |
@@ -87,7 +96,7 @@ Three Familiars from the books make the first defenders, and Mushy’s spore bom
 
 Dragons are the mega bosses and the source of the Blight. The dinosaurs are your idea for the game and are not in the dossier yet, so they can be whatever fits the story.
 
-- **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon comes through the portal on every fifth wave and breathes dimming fire that puts a Lumari to sleep for a little while. The first is called Ember, unless she names it something else.
+- **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon guards the last map of each region and breathes dimming fire that puts a Lumari to sleep for a little while. The first is called Ember, unless she names it something else.
 - **Dinosaurs:** maddened by the Blight, they march on the Glow Lantern in waves. Pip-Raptors run in packs, Stomposaurs and Shellbacks plod, and Thornback is the big one.
 - **Other boss ideas from the books:** a volcanic golem and frosty shadow-golems.
 

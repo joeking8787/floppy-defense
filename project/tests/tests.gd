@@ -606,7 +606,7 @@ func test_dinosaurs_sometimes_leave_a_pebble() -> void:
 		battle.drops.clear()
 		battle._defeat(battle.arrive(Catalog.enemy(&"pip_raptor")))
 		pebbles += battle.drops.filter(func(drop: Battle.Drop) -> bool: return drop.is_pebble).size()
-	same(pebbles > 160 and pebbles < 240, true)
+	same(pebbles > 70 and pebbles < 130, true)
 
 
 func test_a_pebble_goes_to_the_academy_and_pays_no_stardust() -> void:

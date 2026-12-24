@@ -15,6 +15,8 @@ script = ExtResource("1")
 scale = Vector2(0.5, 0.5)
 
 [node name="Ground" type="Sprite2D" parent="World"]
+texture_repeat = 3
+region_enabled = true
 position = Vector2(1180, 820)
 scale = Vector2(2, 2)
 

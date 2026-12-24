@@ -9,7 +9,9 @@ One battle map from start to finish, in the style of the approved game loop: htt
 3. Tap the bubble at the portal to call the wave. It shows who is next. From wave 2 its ring drains for 15 seconds, and calling before it is empty pays up to 30 Stardust.
 4. Send Floppy onto the path, where she holds one dinosaur until her puff runs out.
 5. Grow a tower to tier 2 and 3, or send it home for 70% of what it cost, at any moment.
-6. Win up to three stars for the lights left in the Lantern, and Bricks for the Academy. If the Lantern goes out, try the same wave again.
+6. Win up to three stars for the lights left in the Lantern, and Bricks for the Academy. If the Lantern goes out, try the same wave again, with at least 10 lights and 60 more Stardust each time. A win after that is worth one star.
+
+A star she didn't have on this map pays 10 Bricks, and winning again pays 5.
 
 ## What is touched
 
@@ -27,3 +29,13 @@ Every Lumari becomes a friend in the Book with its name, glow and shimmer, and w
 - The Dragon, Shellbacks and Thornbacks arrive with maps 2 and 3 in step 2, with the map screen, hero XP and Mushy's and the Cakeys' help. Their rules are already here and tested.
 - A new player only has Star Lumari until step 3 sells the others for Bricks. A new player can't learn Floppy's skills until step 2.
 - Painted pictures. The ground and the four tower Lumari are placeholders.
+
+## How hard it is
+
+From `balance.tscn`, 20 battles each, every glow Common, with only Star Lumari:
+
+| Pretend player | Won | Stars | Lights left | Minutes |
+| --- | --- | --- | --- | --- |
+| Builds, grows and moves Floppy well | 100% | 3 | 20 | 5.9 |
+| Slow, taps beside things, only 4 towers | 100% | 3 in 65%, 2 in 35% | 17 | 6.3 |
+| Never moves Floppy or grows anything, 3 towers | 0% | | | stuck on wave 3 |

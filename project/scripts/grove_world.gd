@@ -13,6 +13,7 @@ const PATH_SNAP := 0.6
 ## The portal stands a little behind the start of the path, and the Lantern on its end.
 const PORTAL_OFFSET := Vector2(60, -56)
 const LANTERN_OFFSET := Vector2(0, -28)
+const EDGE := 200
 const WORD_RING := preload("res://assets/sprites/word-ring.png")
 const FLAME := preload("res://assets/sprites/flame.png")
 const TAP_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
@@ -83,6 +84,8 @@ func _follow_battle() -> void:
 	_battle = GameState.battle
 	var map := _battle.map
 	_ground.texture = map.ground
+	# Mirrored past its edges, for an iPad that is taller than the design.
+	_ground.region_rect = Rect2(Vector2.ZERO, map.ground.get_size()).grow(EDGE)
 	_portal.position = _point(_battle.curve.sample_baked(0)) + PORTAL_OFFSET
 	_lantern.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + LANTERN_OFFSET
 	_floppy.walker = _battle.hero
@@ -154,6 +157,9 @@ func _on_screen(point: Vector2) -> Vector2:
 
 
 func _tap(point: Vector2) -> void:
+	# A tap where the bubble is about to be was meant for the bubble.
+	if Rect2(_bubble.position - WaveBubble.SIZE / 2, WaveBubble.SIZE).has_point(_on_screen(point)):
+		return
 	for stone in _stones:
 		if STONE_AREA.has_point(point - stone.position):
 			_open_stone(stone)
