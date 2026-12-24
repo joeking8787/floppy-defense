@@ -33,7 +33,7 @@ FLOPPY = [
     "cheer", "sleepy",
 ]
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
-PEOPLE = {"olivia": 272, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194}
+PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194}
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
 REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570}

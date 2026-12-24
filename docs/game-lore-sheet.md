@@ -43,16 +43,18 @@ New for the game, not from the books. Now and then a gentle weather sweeps the b
 
 ## Characters and size rules
 
-Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper.
+Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper. Olivia is a grown-up, taller than all the students.
+
+Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, Sydney and the other girls wear the pinafore.
 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
 | Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Glow Lantern lit |
 | Sydney | Green caterpillar-moth scholar with glasses, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop |
 | Mushy | Talking mushroom chef | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
-| Gregory | Polar bear cub, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
+| Gregory | Polar bear cub with round glasses and a large fur coat, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
 | Cakey and Cakey | Two living rainbow cakes in chef hats, from another dimension | Big Cakey bossy and grand, Little Cakey squeaky and speedy | None | Pop out of the hamper to cheer, maybe a small treat bonus |
-| Headmistress Olivia | Lioness sorceress, Floppy’s aunt, head of Garland Academy | Warm, wise teacher | Not named | Tutorial voice |
+| Headmistress Olivia | Regal grown-up bunny sorceress in a purple cloak, no glasses, Floppy’s aunt, head of Garland Academy | Warm, wise teacher | Not named | Tutorial voice |
 | Valkyrie Margot | Axolotl healer | Cures Dragon-Blight with moss and sap | Not named | Could tend the Cozy Nook as the healer |
 
 Floppy’s Word of TRUTH (“You have no power over what is true. BE GONE!”) clears shadow-smoke in the books, which would make a lovely once-a-wave power later on.
