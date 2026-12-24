@@ -42,6 +42,8 @@ var _stones: Array[StoneView] = []
 var _nests: Array[NestView] = []
 var _dinosaurs: Dictionary[Battle.Dinosaur, DinosaurView] = {}
 var _drops: Dictionary[Battle.Drop, DropView] = {}
+var _wishes: Dictionary[Weather.Star, WishingStarView] = {}
+var _sky := SkyView.new()
 ## The Lumari she is choosing a stone for.
 var _placing: Lumari
 var _popup: Control
@@ -51,6 +53,8 @@ var _to_name: Array[EnemyData] = []
 var _waiting_for_card := false
 var _speed := 1
 var _best_before := 0
+## How often weather was called from the test panel.
+var _weather_calls := 0
 
 @onready var _world: Node2D = $World
 @onready var _things: Node2D = $World/Things
@@ -75,6 +79,8 @@ func _ready() -> void:
 		nest.position = NESTS[i]
 		_nests.append(nest)
 		_things.add_child(nest)
+	_sky.z_index = 8
+	add_child(_sky)
 	_hud.start_pressed.connect(_start_wave)
 	_hud.word_pressed.connect(func() -> void: _battle.speak_word())
 	_hud.book_pressed.connect(_open_book)
@@ -103,6 +109,11 @@ func _follow_game() -> void:
 	_battle.word_spoken.connect(_on_word_spoken)
 	_battle.bumped.connect(_on_bumped)
 	_battle.wave_ended.connect(_on_wave_ended)
+	_battle.star_caught.connect(_on_star_caught)
+	_battle.weather.came.connect(_on_weather_came)
+	_battle.weather.cleared.connect(_sky.clear)
+	_battle.weather.star_fell.connect(_on_star_fell)
+	_battle.weather.star_faded.connect(_on_star_faded)
 
 
 func _process(delta: float) -> void:
@@ -369,6 +380,53 @@ func _on_bumped() -> void:
 	_hud.note("Whoa, dizzy!")
 
 
+func _on_weather_came(weather: WeatherData) -> void:
+	_sounds.play(&"weather")
+	_sky.show_weather(weather)
+	_hud.announce("%s!" % weather.display_name, weather.rim_colors[1].lightened(0.3))
+
+
+func _on_star_fell(star: Weather.Star) -> void:
+	var view := WishingStarView.make(star)
+	view.position = _point(star.position)
+	_wishes[star] = view
+	_things.add_child(view)
+
+
+func _on_star_faded(star: Weather.Star) -> void:
+	var view := _wishes[star]
+	_wishes.erase(star)
+	view.set_process(false)
+	var tween := view.create_tween()
+	tween.tween_property(view, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(view.queue_free)
+
+
+func _on_star_caught(star: Weather.Star, lumari: Lumari) -> void:
+	var from := _wishes[star].position + WishingStarView.REST
+	_wishes[star].queue_free()
+	_wishes.erase(star)
+	if _should_ask("stars"):
+		GameState.asked.append("stars")
+	_floppy.cheer()
+	_effects.add_child(Burst.make(from, star.kind.rim_colors, 24))
+	if not lumari:
+		var worth := Catalog.balance.star_burst_stardust
+		_sounds.play(&"scoop")
+		_rise("+%d" % worth, from)
+		for i in 5:
+			_fly_star(from, _world.to_local(_hud.to_global(Hud.TOTAL_POINT)), i * 0.06)
+		return
+	_sounds.play(&"shimmer")
+	var stone := _stones[lumari.stone]
+	var to := stone.position + Vector2(0, -80)
+	_beam(from, to, star.kind.rim_colors)
+	stone.guard_view().flash()
+	_effects.add_child(Burst.make(to, star.kind.rim_colors, 30))
+	_hud.show_card(LumariPopup.portrait(lumari, 2), "%s is %s!" % [GameState.lumari_name(lumari), star.kind.shimmer_name])
+	EventBus.progress_made.emit()
+
+
 func _on_wave_ended(tally: Battle.Tally) -> void:
 	for dinosaur in _dinosaurs:
 		_dinosaurs[dinosaur].run_home()
@@ -397,6 +455,24 @@ func _after_wave() -> void:
 
 
 # Effects
+
+
+## A line of light from one point to another, made of little squares.
+func _beam(from: Vector2, to: Vector2, colors: Array[Color]) -> void:
+	var beam := Node2D.new()
+	_effects.add_child(beam)
+	var count := ceili(from.distance_to(to) / 12)
+	for i in count + 1:
+		var dot := ColorRect.new()
+		dot.color = colors[i % colors.size()]
+		dot.size = Vector2.ONE * Art.PIXEL * (4 if i % 2 else 3)
+		dot.position = from.lerp(to, float(i) / maxi(1, count)).snappedf(Art.PIXEL) - dot.size / 2
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		beam.add_child(dot)
+	var tween := beam.create_tween()
+	tween.tween_interval(0.3)
+	tween.tween_property(beam, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(beam.queue_free)
 
 
 func _fly_star(from: Vector2, to: Vector2, wait: float) -> void:
@@ -440,8 +516,10 @@ func _show_hatched(one: Lumari) -> void:
 	_popup = null
 	_sounds.play(&"cheer")
 	_learned(Lesson.HATCH)
-	var article := "an" if one.rarity == Lumari.Rarity.EPIC else "a"
-	var question := "It's %s %s %s!" % [article, one.rarity_name(), GameState.short_name(one.kind)]
+	if one.shimmer:
+		_sounds.play(&"shimmer")
+	var full := GameState.full_name(one)
+	var question := "It's %s %s!" % ["an" if full.begins_with("E") else "a", full]
 	var after := func() -> void:
 		for stone in _nook.open_stones:
 			if not _nook.guard_of(stone):
@@ -615,7 +693,8 @@ func _open_debug() -> void:
 func _debug(what: StringName) -> void:
 	match what:
 		&"stardust": _nook.earn(1000)
-		&"egg": _nook.eggs.append(0)
+		&"egg": _nook.add_egg(0)
+		&"weather": _call_weather()
 		&"fast": _speed = 1 if _speed > 1 else DEBUG_SPEED
 		&"guard":
 			_battle.guard_mode = not _battle.guard_mode
@@ -633,6 +712,18 @@ func _debug(what: StringName) -> void:
 			if not _battle.running:
 				_ask_new_game()
 	EventBus.progress_made.emit()
+
+
+## The next of the weathers each time: right away in a wave, or early in the one that comes next.
+func _call_weather() -> void:
+	var all := Catalog.weathers()
+	var wanted := all[_weather_calls % all.size()]
+	_weather_calls += 1
+	if _battle.running:
+		_battle.weather.start(wanted)
+	else:
+		_battle.weather.call_for_next_wave(wanted)
+		_hud.note("%s comes in the next wave" % wanted.display_name)
 
 
 func _ask_new_game() -> void:
@@ -662,7 +753,12 @@ func _learned(lesson: Lesson) -> void:
 func _teach() -> void:
 	var at := Vector2.INF
 	var text := ""
-	if _battle.running:
+	if _wishes and _should_ask("stars"):
+		for star in _wishes:
+			at = _wishes[star].position + Vector2(0, -110)
+			break
+		text = "Sydney: Wishing stars! Run Floppy to catch them."
+	elif _battle.running:
 		match GameState.lesson:
 			Lesson.RUN:
 				for dinosaur in _dinosaurs:

@@ -1,10 +1,11 @@
 class_name BookPopup
 extends PaperPopup
-## The collection book: every Lumari at every rarity, the dinosaurs she has beaten, and her names.
+## The collection book: every Lumari at every rarity and with every shimmer, the dinosaurs she has beaten, and her names.
 
 signal rename(question: String, thing: String)
 
 const HIDDEN := Color(0.16, 0.12, 0.2, 0.75)
+const UNKNOWN := Color("b8a890")
 const PLACES: Dictionary[String, String] = {"nook": "Your base", "stardust": "Your treasure"}
 const TABS: Array[String] = ["Lumari", "Dinosaurs", "Names"]
 
@@ -41,24 +42,49 @@ func show_tab(tab: int) -> void:
 
 func _show_lumari() -> void:
 	var kinds := Catalog.familiars()
-	_body.add_child(line("%d of %d found" % [GameState.found.size(), kinds.size() * 4], 34))
+	_body.add_child(line("%d of %d found" % [GameState.found.size(), kinds.size() * (4 + Catalog.weathers().size())], 34))
 	var grid := _grid(4)
 	for rarity in 4:
 		for kind in kinds:
 			var page := Lumari.new(kind, rarity as Lumari.Rarity)
 			var known := page.page() in GameState.found
 			var cell := HBoxContainer.new()
-			cell.custom_minimum_size = Vector2(244, 116)
+			cell.custom_minimum_size = Vector2(244, 88)
 			cell.add_theme_constant_override("separation", 10)
 			var shown := picture(kind.sprite_texture, 4, 2)
-			shown.custom_minimum_size = Vector2(80, 80)
+			shown.custom_minimum_size = Vector2(68, 68)
 			shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			shown.modulate = Color.WHITE if known else HIDDEN
-			cell.add_child(LumariPopup.framed(shown, page.color() if known else Color("b8a890")))
+			cell.add_child(LumariPopup.framed(shown, page.color() if known else UNKNOWN, 4))
 			var words := line("%s\n%s" % [page.rarity_name(), GameState.short_name(kind) if known else "?"], 26)
 			words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			cell.add_child(words)
 			grid.add_child(cell)
+	for kind in kinds:
+		grid.add_child(_shimmer_row(kind))
+
+
+## One small frame for each shimmer this kind can have.
+func _shimmer_row(kind: FamiliarData) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for weather in Catalog.weathers():
+		var one := Lumari.new(kind)
+		one.shimmer = weather
+		var known := one.shimmer_page() in GameState.found
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		var shown := picture(kind.sprite_texture, 4, 2)
+		shown.custom_minimum_size = Vector2(56, 60)
+		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if known:
+			shown.material = Shimmer.material(weather)
+		else:
+			shown.modulate = HIDDEN
+		cell.add_child(LumariPopup.framed(shown, weather.rim_colors[0] if known else UNKNOWN, 4))
+		cell.add_child(line(weather.shimmer_name, 24))
+		row.add_child(cell)
+	return row
 
 
 func _show_dinosaurs() -> void:

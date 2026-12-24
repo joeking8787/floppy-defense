@@ -21,6 +21,8 @@ signal egg_popped
 signal fire_breathed(dragon: Dinosaur, lumari: Lumari)
 signal word_spoken
 signal bumped
+## `lumari` is null when no Lumari on a stone could use its shimmer, and it burst into Stardust.
+signal star_caught(star: Weather.Star, lumari: Lumari)
 signal wave_ended(tally: Tally)
 
 const COLS := 8
@@ -80,6 +82,10 @@ class Tally:
 	var cheer := 0
 	var eggs := 0
 	var bonus := 0
+	var stars := 0
+	var stars_caught := 0
+	## Who got a new shimmer from a star.
+	var shimmering: Array[Lumari] = []
 	## False when the Glow Lantern went out: game over.
 	var lasted := false
 	var boss_beaten := false
@@ -97,6 +103,7 @@ var dinosaurs: Array[Dinosaur] = []
 var drops: Array[Drop] = []
 var tally := Tally.new()
 var random := RandomNumberGenerator.new()
+var weather: Weather
 
 ## The wave being fought, or the next one between waves.
 var wave := 1
@@ -115,6 +122,8 @@ func _init(with_balance: BalanceData, with_nook: Nook) -> void:
 	balance = with_balance
 	nook = with_nook
 	lights = balance.lantern_lights
+	weather = Weather.new(balance, random)
+	weather.star_fell.connect(_count_star)
 	for stone in STONES:
 		hero.block(Rect2(Vector2(stone) - Vector2(0.4, 0.4), Vector2(0.8, 0.8)))
 
@@ -132,6 +141,8 @@ func step(delta: float) -> void:
 	_send_sparkles(delta)
 	_land_sparkles(delta)
 	_collect(delta)
+	weather.step(delta, hero.position, nook.open_stones)
+	_catch_stars()
 	if lights <= 0:
 		_end(false)
 	elif time_left <= EPSILON:
@@ -172,6 +183,7 @@ func start_wave() -> void:
 	tally = Tally.new()
 	tally.wave = wave
 	_arrivals = plan_wave()
+	weather.plan(wave, is_boss_wave())
 	for one in nook.lumari:
 		one.cooldown = 0
 		one.asleep_left = 0
@@ -254,6 +266,7 @@ func _end(lasted: bool) -> void:
 	for drop in drops:
 		_land(drop, false)
 	drops.clear()
+	weather.stop()
 	_sparkles.clear()
 	_arrivals.clear()
 	# The rest run back through the portal.
@@ -319,9 +332,7 @@ func _defeat(dinosaur: Dinosaur) -> void:
 	_fill_meter(worth)
 	if dinosaur.kind.is_boss:
 		tally.boss_beaten = true
-		nook.eggs.append(Nook.BOSS_LUCK)
-		tally.eggs += 1
-		egg_popped.emit()
+		_pop_egg(Nook.BOSS_LUCK)
 		time_left = minf(time_left, balance.after_boss_sec)
 		_arrivals.clear()
 
@@ -343,7 +354,13 @@ func _fill_meter(worth: int) -> void:
 
 ## Each egg in the same wave can be luckier than the one before.
 func _add_egg() -> void:
-	nook.eggs.append(mini(tally.eggs / balance.eggs_per_luck, balance.egg_luck.size() - 1))
+	_pop_egg(mini(tally.eggs / balance.eggs_per_luck, balance.egg_luck.size() - 1))
+
+
+## Popping during weather, it may keep a little of that glow.
+func _pop_egg(luck: int) -> void:
+	var glows := weather.kind != null and random.randf() < balance.shimmer_egg_chance
+	nook.add_egg(luck, weather.kind if glows else null)
 	tally.eggs += 1
 	egg_popped.emit()
 
@@ -368,6 +385,47 @@ func _land(drop: Drop, caught: bool) -> void:
 	tally.scooped += worth
 	nook.earn(worth)
 	stardust_landed.emit(drop, worth, caught)
+
+
+# Wishing stars
+
+
+func _count_star(_star: Weather.Star) -> void:
+	tally.stars += 1
+
+
+func _catch_stars() -> void:
+	if hero.dizzy_left > 0:
+		return
+	for star: Weather.Star in weather.stars.duplicate():
+		if star.has_landed() and star.position.distance_to(hero.position) <= balance.collect_reach:
+			weather.stars.erase(star)
+			_catch(star)
+
+
+func _catch(star: Weather.Star) -> void:
+	tally.stars_caught += 1
+	var lucky := _closest_for(star)
+	if lucky:
+		lucky.take(star.kind)
+		if lucky not in tally.shimmering:
+			tally.shimmering.append(lucky)
+	else:
+		tally.scooped += balance.star_burst_stardust
+		nook.earn(balance.star_burst_stardust)
+	star_caught.emit(star, lucky)
+
+
+## The Lumari on the nearest stone that this star would make stronger, or null.
+func _closest_for(star: Weather.Star) -> Lumari:
+	var closest: Lumari
+	var least := INF
+	for one in nook.guards():
+		var far := star.position.distance_to(STONES[one.stone])
+		if one.can_take(star.kind) and far < least:
+			closest = one
+			least = far
+	return closest
 
 
 # Fighting
@@ -463,6 +521,9 @@ func _send(one: Lumari, dinosaur: Dinosaur, power: float) -> void:
 	if one:
 		sparkle.slow_percent = one.kind.slow_percent
 		sparkle.slow_duration = one.kind.slow_duration
+		if one.shimmer and one.shimmer.slow_percent > sparkle.slow_percent:
+			sparkle.slow_percent = one.shimmer.slow_percent
+			sparkle.slow_duration = one.shimmer.slow_duration
 	sparkle.left = balance.sparkle_flight_sec
 	_sparkles.append(sparkle)
 	sparkle_sent.emit(one, dinosaur)
@@ -473,7 +534,8 @@ func _land_sparkles(delta: float) -> void:
 		sparkle.left -= delta
 		if sparkle.left > EPSILON or sparkle.dinosaur not in dinosaurs:
 			continue
-		if sparkle.slow_percent > 0:
+		# A light frost never undoes a heavier one.
+		if sparkle.slow_percent > 0 and sparkle.slow_percent >= sparkle.dinosaur.slow_percent:
 			sparkle.dinosaur.slow_percent = sparkle.slow_percent
 			sparkle.dinosaur.slow_left = sparkle.slow_duration
 		_take_off(sparkle.dinosaur, sparkle.power)

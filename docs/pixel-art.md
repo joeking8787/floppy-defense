@@ -16,6 +16,7 @@ Every picture in the Godot game is pixel art. The storybook paintings and [the l
 - Eyes are 2x3 with a white glint, set wide and low, with pink cheeks.
 - The Dragon-Blight shows as violet cracks and a small frown. A beaten dinosaur comes apart one art pixel at a time (`crumble.gdshader`) and blows away as dust.
 - A rarity is a colour behind the Lumari: green, blue, violet, gold.
+- A shimmer is `shimmer.gdshader`: it recolours the outline the Lumari already has (gold, icy or rainbow) and tints the rest, so no kind needs new pictures. Glow Weather lays coloured bands over the grove with `sky.gdshader`.
 - Characters are our own. Cozy farm games are the mood, not a source of sprites.
 
 ## Frames

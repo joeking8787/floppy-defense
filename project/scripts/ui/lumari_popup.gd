@@ -23,10 +23,12 @@ func _init(one: Lumari) -> void:
 	var words := VBoxContainer.new()
 	words.size_flags_vertical = SIZE_SHRINK_CENTER
 	top.add_child(words)
-	var rarity := line("%s %s" % [one.rarity_name(), GameState.short_name(one.kind)], 40)
+	var rarity := line(GameState.full_name(one), 40)
 	rarity.add_theme_color_override("font_color", one.color().darkened(0.4))
 	words.add_child(rarity)
 	words.add_child(line(one.kind.about, 32))
+	if one.shimmer:
+		words.add_child(line("%s: %s" % [one.shimmer.shimmer_name, one.shimmer.shimmer_about], 32))
 	_details = line("", 34)
 	words.add_child(_details)
 
@@ -58,18 +60,20 @@ func refresh() -> void:
 	_join_button.disabled = nook.spares(lumari).is_empty()
 
 
-## A Lumari in front of its rarity colour.
+## A Lumari in front of its rarity colour, with its shimmer.
 static func portrait(one: Lumari, pixel := 3) -> PanelContainer:
-	return framed(picture(one.kind.sprite_texture, 4, pixel), one.color())
+	var shown := picture(one.kind.sprite_texture, 4, pixel)
+	shown.material = Shimmer.material(one.shimmer)
+	return framed(shown, one.color())
 
 
-static func framed(inside: Control, color: Color) -> PanelContainer:
+static func framed(inside: Control, color: Color, margin := 12) -> PanelContainer:
 	var frame := PanelContainer.new()
 	var box := StyleBoxFlat.new()
 	box.bg_color = color.lightened(0.55)
 	box.border_color = color.darkened(0.15)
 	box.set_border_width_all(6)
-	box.set_content_margin_all(12)
+	box.set_content_margin_all(margin)
 	box.anti_aliasing = false
 	frame.add_theme_stylebox_override("panel", box)
 	frame.mouse_filter = MOUSE_FILTER_IGNORE

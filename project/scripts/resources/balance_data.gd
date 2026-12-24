@@ -49,6 +49,26 @@ extends Resource
 @export var starting_stones := 3
 @export var stone_prices: Array[int] = [300, 700, 1500]
 
+@export_group("Glow Weather")
+## Never before this wave, and always on it.
+@export var weather_first_wave := 2
+@export var first_weather: StringName
+## On every later wave without a boss.
+@export var weather_chance := 0.5
+## How far into the wave it comes.
+@export var weather_start_min := 15.0
+@export var weather_start_max := 30.0
+@export var weather_sec := 20.0
+@export var stars_per_weather := 4
+@export var star_spread_sec := 4.0
+@export var star_fall_sec := 1.2
+## How long a star waits for Floppy once it has landed.
+@export var star_sec := 7.0
+## What a star is worth when no Lumari on a stone can use its shimmer.
+@export var star_burst_stardust := 50
+## For an egg that pops during weather.
+@export var shimmer_egg_chance := 0.25
+
 @export_group("Floppy")
 @export var hero_speed := 3.4
 @export var hero_reach := 2.0

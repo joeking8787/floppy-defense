@@ -31,6 +31,10 @@ var _word: Button
 var _word_label := Label.new()
 var _hint_panel := PanelContainer.new()
 var _hint := Label.new()
+var _banner := Art.label(120, 1180)
+var _banner_tween: Tween
+var _card := PanelContainer.new()
+var _card_tween: Tween
 var _shown_total := 0.0
 var _note_left := 0.0
 var _hint_text := ""
@@ -139,6 +143,13 @@ func _ready() -> void:
 	add_child(_hint_panel)
 	_hint_panel.hide()
 
+	_banner.position = Vector2(0, 250)
+	_banner.hide()
+	add_child(_banner)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.hide()
+	add_child(_card)
+
 
 func _process(delta: float) -> void:
 	var nook := GameState.nook
@@ -173,6 +184,42 @@ func hint(text: String) -> void:
 func note(text: String) -> void:
 	_write(text)
 	_note_left = 2.4
+
+
+## A big word across the grove for a moment.
+func announce(text: String, color: Color) -> void:
+	_banner.text = text
+	_banner.add_theme_color_override("font_color", color)
+	_banner.modulate.a = 0
+	_banner.show()
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.25)
+	_banner_tween.tween_interval(1.8)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
+	_banner_tween.tween_callback(_banner.hide)
+
+
+## A small card with someone's picture. The wave goes on behind it.
+func show_card(shown: Control, text: String) -> void:
+	for part in _card.get_children():
+		_card.remove_child(part)
+		part.queue_free()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(shown)
+	row.add_child(PaperPopup.line(text, 40))
+	_card.add_child(row)
+	_card.show()
+	_card.reset_size()
+	_card.position = Vector2(1172, 812) - _card.size
+	if _card_tween:
+		_card_tween.kill()
+	_card_tween = create_tween()
+	_card_tween.tween_interval(3)
+	_card_tween.tween_callback(_card.hide)
 
 
 ## The top middle of the start button, for an arrow.
