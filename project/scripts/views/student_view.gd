@@ -31,7 +31,7 @@ static func make(texture: Texture2D, home: Vector2, number: int) -> StudentView:
 	view._home = home
 	view._next = number
 	view._rest_left = 3 + number * 2.5
-	view.walker.position = home + Vector2(-1.2 + 1.6 * number, 0.4)
+	view.walker.position = home + Vector2(-2.2 + 4.2 * number, 0.7)
 	view._picture.texture = texture
 	return view
 

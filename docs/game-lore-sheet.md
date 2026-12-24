@@ -57,6 +57,15 @@ Floppy, Sydney and Mushy are always drawn the same height, side by side as equal
 
 Floppy’s Word of TRUTH (“You have no power over what is true. BE GONE!”) clears shadow-smoke in the books, which would make a lovely once-a-wave power later on.
 
+## Garland Academy, the place she rebuilds
+
+The Dragon cracked Garland Academy, and Headmistress Olivia asks Floppy to help rebuild it. The map follows [the concept art](art/academy-map-numbered.jpg).
+
+- **Works now:** Academy Hall (Olivia), the fountain plaza with the Order Board (Gregory), two Glow Moss beds, the Star Sap tree, Mushy's Café, the Portal Circle, and a Student Dorm she rebuilds and names.
+- **Cracked for now:** Sydney's Workshop and Library, Bio-Arcana Greenhouse, Star Observatory, a second dorm, Moonwheat Mill, Lumari Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, a cottage, and the west bridge.
+- **Things she carries:** Glow Moss, Star Sap, Moss Muffins, and Dino Pebbles, which only dinosaurs in the grove leave behind.
+- Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
+
 ## Named Familiars and gear
 
 Three Familiars from the books make the first defenders, and Mushy’s spore bombs make the first gear. Wands stay out, because in Verdantis wands are old and unsafe.

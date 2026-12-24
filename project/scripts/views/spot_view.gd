@@ -57,7 +57,7 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 		things.add_child(_sign)
 		if data.job != BuildingData.Job.LATER:
 			for i in CAKEYS.size():
-				var builder := _person(CAKEYS[i], data.foot + Vector2(-2.4 + 3.2 * i, 0.5), 3)
+				var builder := _person(CAKEYS[i], data.foot + Vector2(-3.2 + 6.4 * i, 0.5), 3)
 				builder.loop = [0, 1, 1, 2]
 				builder.blinks = false
 				things.add_child(builder)

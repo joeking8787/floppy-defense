@@ -27,7 +27,7 @@ func jump() -> void:
 
 
 func _wanted() -> Vector2:
-	var half := get_viewport_rect().size / zoom / 2
+	var half := get_viewport_rect().size / zoom / (get_parent() as Node2D).global_scale / 2
 	var area := bounds.grow_side(SIDE_RIGHT, _covered_now)
 	var middle := area.get_center()
 	var at := target + Vector2(_covered_now / 2, 0)

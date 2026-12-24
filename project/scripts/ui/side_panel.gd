@@ -15,8 +15,8 @@ var _page := VBoxContainer.new()
 func _init(for_spot: Academy.Spot, title: String) -> void:
 	spot = for_spot
 	position = AREA.position
-	custom_minimum_size = AREA.size
-	size = AREA.size
+	# As tall as what is in it.
+	custom_minimum_size.x = AREA.size.x
 	_page.add_theme_constant_override("separation", 10)
 	add_child(_page)
 	var top := HBoxContainer.new()

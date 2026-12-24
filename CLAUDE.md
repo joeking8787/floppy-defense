@@ -10,7 +10,8 @@ Everything else is a default. If something else serves the feature better, do th
 
 - **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
 - The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. In some waves Glow Weather drops wishing stars that give Lumari a lasting shimmer. The plans are `docs/plans/2026-12-23-floppys-grove.md` and `docs/plans/2026-12-24-glow-weather.md`.
-- **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves. The owner asked for this.
+- Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the grove. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
+- **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
 
@@ -27,7 +28,7 @@ Everything else is a default. If something else serves the feature better, do th
 ## Roadmap
 
 - **Phase 1 (now), hero defense:** Floppy's Grove as above. Next in line: a save backup in Settings, Gregory as a second hero, Mushy's peppermint spore bomb, more Lumari and Dragons.
-- **Phase 2, sanctuary:** build and decorate the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
+- **Phase 2, sanctuary (begun with the Academy):** build and decorate the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
 Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
@@ -69,12 +70,12 @@ python3 tools/make_pixel_art.py                                        # redraws
 ## Layout
 
 ```text
-docs/                game-lore-sheet.md, pixel-art.md, plans/, screenshots/
+docs/                game-lore-sheet.md, pixel-art.md, art/ (the owner's concept art), plans/, screenshots/
 project/             Godot root (res://)
   assets/            sprites/, fonts/, audio/
-  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/ (later: buildings/, quests/)
+  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
   scenes/
-  scripts/           autoload/, resources/ (data types), grove/ (rules), views/ (drawing), ui/ (counters and cards)
+  scripts/           autoload/, resources/ (data types), grove/ and academy/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
 tools/               build_web.py, install_godot.sh, make_pixel_art.py, make_sounds.py, pixel_art/
 web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
@@ -110,7 +111,9 @@ The types live in `project/scripts/resources/`, and the code and `.tres` files a
 | `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, first wave, look |
 | `SkillData` | something Floppy learns at Sydney's camp |
 | `WeatherData` | a Glow Weather: how often, its sky, and the shimmer it gives (`shimmer_id` is what saves store) |
-| `BuildingData` (Phase 2) | `id`, `display_name`, `footprint_size`, `build_cost`, `production_bonus`, `unlock_condition`, `sprite_texture` |
+| `BuildingData` | a place at the Academy: where it stands, its door, what happens there (`job`), its pictures, its cost |
+| `ItemData`, `RecipeData` | what she carries and how often friends ask for it; what a building makes |
+| `AcademyData`, `MapData` | walking, orders and queues; the map as letters, one for each tile |
 
 An `id` is stored in saves, so never rename one without a migration.
 

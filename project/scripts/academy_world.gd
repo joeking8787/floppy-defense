@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 		else:
 			walker.advance(distance)
 	_floppy.position = walker.position * TILE
-	_camera.target = _floppy.position + Vector2(0, -80)
+	_camera.target = _floppy.position + Vector2(0, -140)
 	_arrive()
 	_look_around()
 	_teach()
@@ -334,7 +334,7 @@ func _open_hall(spot: Academy.Spot) -> void:
 func _advice() -> String:
 	var dorm := _academy.spot(FIRST_DORM)
 	if _academy.can_rebuild(dorm):
-		return "You have enough Bricks to rebuild the dorm. It's just east of here!"
+		return "You have enough Bricks to rebuild the dorm. It's past the Hall, by the trees!"
 	if dorm.stage == Academy.Stage.CRACKED:
 		return "Friends pay with Bricks. Send %s, and we can rebuild the dorm!" % ("one more order" if _academy.sent else "your first order")
 	if _academy.count(GameState.PEBBLE) == 0:
@@ -344,8 +344,7 @@ func _advice() -> String:
 
 func _open_portal(spot: Academy.Spot) -> void:
 	var shown := PaperPopup.picture(GameState.nook.lumari[0].kind.sprite_texture, 4, 5) if GameState.nook.lumari else Control.new()
-	var words := "Go to the %s and look for Dino Pebbles?" % GameState.name_of("nook")
-	var panel := TalkPanel.new(spot, "Portal Circle", shown, words)
+	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Go to the grove and look for Dino Pebbles?")
 	panel.add_action("Go to wave %d!" % GameState.battle.wave, func() -> void: grove_pressed.emit())
 	_open_panel(panel)
 
