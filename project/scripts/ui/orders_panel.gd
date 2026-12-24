@@ -5,20 +5,20 @@ extends SidePanel
 signal send_pressed(slot: int)
 signal swap_pressed(slot: int)
 
-const BRICK := preload("res://assets/sprites/academy/item-brick.png")
-const STAR := preload("res://assets/sprites/academy/item-academy-star.png")
-const SWAP := preload("res://assets/sprites/academy/small-swap.png")
-## Everyone who asks: their name, their picture and how many frames it has.
+const BRICK := preload("res://assets/painted/ui/item-brick.webp")
+const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
+const SWAP := preload("res://assets/painted/ui/icon-swap.webp")
+## Everyone who asks: their name and their picture.
 const FACES: Dictionary[StringName, Array] = {
-	&"olivia": ["Olivia", preload("res://assets/sprites/academy/olivia.png")],
-	&"sydney": ["Sydney", preload("res://assets/sprites/sydney.png")],
-	&"mushy": ["Mushy", preload("res://assets/sprites/academy/mushy.png")],
-	&"gregory": ["Gregory", preload("res://assets/sprites/academy/gregory-bear.png")],
-	&"fox": ["A student", preload("res://assets/sprites/academy/student-fox.png")],
-	&"mouse": ["A student", preload("res://assets/sprites/academy/student-mouse.png")],
+	&"olivia": ["Olivia", preload("res://assets/painted/small/olivia.webp")],
+	&"sydney": ["Sydney", preload("res://assets/painted/small/sydney.webp")],
+	&"mushy": ["Mushy", preload("res://assets/painted/small/mushy.webp")],
+	&"gregory": ["Gregory", preload("res://assets/painted/small/gregory.webp")],
+	&"fox": ["A student", preload("res://assets/painted/small/fox.webp")],
+	&"mouse": ["A student", preload("res://assets/painted/small/mouse.webp")],
 }
 const ENOUGH := Color("3f7d3a")
-const FACE_HEIGHT := 36
+const FACE_SHARE := 0.62
 
 var _cards := VBoxContainer.new()
 var _needs: Array[Dictionary] = []
@@ -76,10 +76,11 @@ func _add_card(slot: int) -> void:
 	who.alignment = BoxContainer.ALIGNMENT_CENTER
 	who.add_theme_constant_override("separation", 0)
 	row.add_child(who)
-	var face := PaperPopup.picture(FACES[order.from][1], 4, 3)
+	var face := PaperPopup.picture(FACES[order.from][1], Person.FRAMES, 2.3)
 	var part: AtlasTexture = face.texture
-	part.region.size.y = FACE_HEIGHT
-	face.custom_minimum_size = part.region.size * 3
+	# From the hat or ears down to the shoulders.
+	face.custom_minimum_size.y *= FACE_SHARE
+	part.region.size.y *= FACE_SHARE
 	who.add_child(face)
 	who.add_child(PaperPopup.line(FACES[order.from][0], 28))
 

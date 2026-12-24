@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy: Claude Code brief
 
-A 2D sprite RPG, cozy sanctuary builder and hero-defense game for iPad, drawn in pixel art and set in a gentle kawaii woodland storybook world.
+A 2D sprite RPG, cozy sanctuary builder and hero-defense game for iPad, moving from pixel art to painted storybook art, set in a gentle kawaii woodland storybook world.
 Built in Godot 4 (GDScript) and exported as an offline web app (PWA) on GitHub Pages. The player is about 8 years old.
 
 **How to read this file.** "Must hold" rules protect the player, their save or the iPad build: ask before breaking one.
@@ -13,6 +13,7 @@ Everything else is a default. If something else serves the feature better, do th
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
 - Built but not met yet: Prism, Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
+- **The art is becoming painted storybook pictures**, which the owner chose on 2026-12-24. Floppy, Twinkle, the title screen, the whole Academy, and all panels, buttons and icons are painted. The battle is still pixel art until its paintings are in.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
@@ -21,7 +22,7 @@ Everything else is a default. If something else serves the feature better, do th
 
 1. **Gentle, never cruel.** Floppy and her Lumari beat dinosaurs, which crumble into dust. No blood, injuries, gore or wands. There can be a game over, but she keeps everything she earned and tries the same wave again.
 2. **Kind words in code too.** Say `beat`, `blight`, `power`, `crumble`, not `kill`, `damage`, `health`, `death`: names leak into the UI.
-3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/pixel-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. Ask before inventing canon.
+3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/painted-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. Ask before inventing canon.
 4. **This repository is public.** Never commit the full story dossier, or story material the owner has kept out of the game.
 5. **Works with no internet** after the first visit. No CDNs, network fonts, analytics or runtime network calls.
 6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save. Saves sit in the folder of the first title (`custom_user_dir_name` in `project.godot`), so never change that either.
@@ -64,7 +65,8 @@ godot --headless --path project --script res://tools/check_project.gd  # project
 godot --headless --path project res://tests/tests.tscn                 # rules and saving
 godot --headless --path project res://tests/balance.tscn -- good       # how hard is each map? also: clumsy, still
 python3 tools/build_web.py                                             # finished game in dist/
-python3 tools/make_pixel_art.py                                        # redraws the pictures and icons
+python3 tools/make_painted_art.py                                      # packs the paintings in art/ for the game
+python3 tools/make_pixel_art.py                                        # redraws the remaining pixel pictures and icons
 ```
 
 `godot --headless --quit` is **not** enough: it exits 0 even with a parse error, and never opens files the main scene doesn't use.
@@ -72,26 +74,29 @@ python3 tools/make_pixel_art.py                                        # redraws
 ## Layout
 
 ```text
-docs/                game-lore-sheet.md, pixel-art.md, art/ (the owner's concept art), plans/, screenshots/
+art/                 the paintings, cut out, at full size
+docs/                game-lore-sheet.md, painted-art.md, pixel-art.md, art/ (the owner's concept art), plans/, screenshots/
 project/             Godot root (res://)
-  assets/            sprites/, maps/ (a ground picture each), fonts/, audio/
+  assets/            painted/, sprites/ (pixel art), maps/ (a ground picture each), fonts/, audio/
   data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, maps/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
   scenes/
   scripts/           autoload/, resources/ (data types), grove/ and academy/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
-tools/               build_web.py, install_godot.sh, make_pixel_art.py, make_sounds.py, pixel_art/
+tools/               build_web.py, install_godot.sh, make_painted_art.py, make_pixel_art.py, make_sounds.py, pixel_art/
 web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
 ```
 
 Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip-raptor.png`); autoload and class names are `PascalCase`. Names are case-sensitive once exported.
 
-## Pixel art
+## Art
 
-Everything on screen in the Godot game is pixel art. Read `docs/pixel-art.md` before drawing or placing anything. In short:
+New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one. In short:
 
-- One art pixel is 4 logical pixels in play, on 16x16 tiles. Draw at the final size; never shrink a painting into a sprite.
-- Texture filtering is Nearest, set once in project settings. Move things by whole art pixels (`Art.snap`) and don't rotate them.
-- `tools/make_pixel_art.py` draws every sprite and icon from `tools/pixel_art/`. Change the drawing there, not the PNG, or the next run overwrites it. The style page explains how to hand-paint one instead.
+- Cut-outs live in `art/`. `tools/make_painted_art.py` packs them into `project/assets/painted/`; change the painting, not the packed picture.
+- Show a painting with `Art.sprite`. Its folder says how big it is in the world.
+- Characters are sheets of poses standing on one line. The code adds the hops and sways.
+
+What is still pixel art follows `docs/pixel-art.md`: Nearest filtering (set on the battle scene; the project default is smooth), whole art pixels (`Art.snap`), no rotation, drawn by `tools/pixel_art/`. Replace it, don't extend it.
 
 ## Architecture
 

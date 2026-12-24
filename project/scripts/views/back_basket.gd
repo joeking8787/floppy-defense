@@ -2,10 +2,10 @@ class_name BackBasket
 extends Node2D
 ## The basket on Floppy's back, with what she carries peeking out.
 
-const BASKET := preload("res://assets/sprites/academy/back-basket.png")
+const BASKET := preload("res://assets/painted/small/back-basket.webp")
 const MOST_SHOWN := 6
 ## Over the shoulder she isn't facing, measured from her feet.
-const BACK := Vector2(-64, -72)
+const BACK := Vector2(-44, -78)
 
 var _items: Array[Sprite2D] = []
 
@@ -13,8 +13,9 @@ var _items: Array[Sprite2D] = []
 func _ready() -> void:
 	for i in MOST_SHOWN:
 		var item := Art.sprite(BASKET)
+		item.scale *= 0.55
 		# Two rows of three, the back row higher up.
-		item.position = Vector2(-44 + 44 * (i % 3), -52 - 36 * (1 - i / 3)) + BACK
+		item.position = Vector2(-20 + 20 * (i % 3), -10 - 14 * (1 - i / 3)) + BACK
 		add_child(item)
 		_items.append(item)
 	var basket := Art.sprite(BASKET)

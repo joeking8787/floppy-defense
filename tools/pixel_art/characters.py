@@ -249,7 +249,6 @@ def sheets():
         return strip([draw(**still), draw(**still), draw(**move), draw(**still, blink=True)])
 
     return {
-        "floppy": strip([floppy(), floppy(), floppy(breath=1), floppy(blink=True), floppy(cheer=True)]),
         "twinkle": four(twinkle, {}, {"squash": 1}),
         "mariposa": strip([mariposa(), mariposa(0.5), mariposa(1), mariposa(0, blink=True)]),
         "grizzla": four(grizzla, {}, {"squash": 1}),

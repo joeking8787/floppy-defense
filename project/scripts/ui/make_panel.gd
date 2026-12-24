@@ -4,7 +4,6 @@ extends SidePanel
 
 signal make_pressed(recipe: RecipeData)
 
-const ARROW := preload("res://assets/sprites/arrow.png")
 const EMPTY := Color(0.25, 0.18, 0.16, 0.12)
 
 var _needs: Dictionary[StringName, Label] = {}
@@ -20,8 +19,8 @@ func _init(for_spot: Academy.Spot) -> void:
 	_recipe = Catalog.recipes(for_spot.data.id)[0]
 	var makes := Catalog.item(_recipe.makes)
 	var top := add_row(16)
-	top.add_child(PaperPopup.picture(for_spot.data.keeper_texture, 4, 3))
-	top.add_child(PaperPopup.picture(makes.icon, 1, 6))
+	top.add_child(PaperPopup.picture(for_spot.data.keeper_texture, Person.FRAMES, 3))
+	top.add_child(PaperPopup.picture(makes.icon, 1, 5))
 	add_words(makes.display_name, 42)
 	var row := add_row()
 	for item in _recipe.needs:
@@ -30,13 +29,13 @@ func _init(for_spot: Academy.Spot) -> void:
 	var queue := add_row(14)
 	for i in Catalog.academy.queue_slots:
 		var slot := Panel.new()
-		slot.custom_minimum_size = Vector2(104, 104)
+		slot.custom_minimum_size = Vector2(92, 92)
 		var box := StyleBoxFlat.new()
 		box.bg_color = EMPTY
 		box.anti_aliasing = false
 		slot.add_theme_stylebox_override("panel", box)
 		var shown := PaperPopup.picture(makes.icon, 1, 4)
-		shown.position = Vector2(20, 20)
+		shown.position = Vector2(14, 14)
 		shown.size = shown.custom_minimum_size
 		slot.add_child(shown)
 		queue.add_child(slot)

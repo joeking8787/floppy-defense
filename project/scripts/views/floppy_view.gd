@@ -1,15 +1,30 @@
 class_name FloppyView
 extends Node2D
-## Floppy, hopping along with Twinkle circling her. The rules say where she is.
+## Floppy, walking the way she is going, with Twinkle circling her. The rules say where she is.
 
-const PICTURE := preload("res://assets/sprites/floppy.png")
-const TWINKLE := preload("res://assets/sprites/twinkle.png")
+const PICTURE := preload("res://assets/painted/floppy.webp")
+const TWINKLE := preload("res://assets/painted/twinkle.webp")
 const SPARKLE := preload("res://assets/sprites/twinkle-sparkle.png")
 const SHADOW := preload("res://assets/sprites/shadow.png")
 const DIZZY := preload("res://assets/sprites/dizzy-star.png")
-const CHEER := 4
-const HOP_SEC := 0.26
-const HOP_HEIGHT := 24.0
+const COLUMNS := 6
+const ROWS := 2
+## The first frame of each way she can face: standing, then a step with either foot. The side faces right.
+const FRONT := 0
+const SIDE := 3
+const BACK := 6
+const CHEER := 9
+const TIRED := 10
+## Feet together between the steps, so both sides swing.
+const STRIDE: Array[int] = [1, 0, 2, 0]
+const STEP_SEC := 0.12
+const STEP_HEIGHT := 7.0
+## How tall a frame is in the world, and how far below her feet it goes on.
+const HEIGHT := 245.0
+const BELOW_FEET := 2.5
+const TWINKLE_HEIGHT := 88.0
+const CHEER_SEC := 0.9
+const CHEER_HEIGHT := 26.0
 const ORBIT := Vector2(104, 40)
 const ORBIT_SEC := 2.6
 
@@ -17,9 +32,11 @@ const ORBIT_SEC := 2.6
 var walker: Walker
 
 var _time := 0.0
-var _hop := 0.0
+var _walked := 0.0
+var _facing := FRONT
+var _cheering := 0.0
 var _body := Node2D.new()
-var _picture := PixelSprite.new()
+var _picture := Art.painting(PICTURE, HEIGHT, COLUMNS, ROWS)
 var _stars: Array[Node2D] = []
 var _dizzy: Array[Sprite2D] = []
 var _bounced := 0
@@ -32,10 +49,7 @@ func _ready() -> void:
 	shadow.modulate = Color(0.17, 0.2, 0.25, 0.35)
 	add_child(shadow)
 	add_child(_body)
-	_picture.texture = PICTURE
-	_picture.hframes = 5
-	_picture.scale = Art.PIXEL_SCALE
-	_picture.position = Vector2(0, -108)
+	_picture.position.y = BELOW_FEET - HEIGHT / 2
 	_body.add_child(_picture)
 	for i in 3:
 		var star := Art.sprite(DIZZY)
@@ -52,16 +66,11 @@ func _process(delta: float) -> void:
 	var hero := walker as Hero
 	var is_dizzy := hero != null and hero.is_dizzy()
 	_puff.grip = hero.grip if hero else null
+	_cheering = maxf(0, _cheering - delta)
+	_walked = _walked + delta if walker.is_running() else 0.0
 	if walker.is_running():
-		_hop += delta
-		var ahead := walker.goal().x - walker.position.x if walker.goal() != walker.position else walker.heading.x
-		if absf(ahead) > 0.1:
-			_picture.flip_h = ahead < 0
-			if _carried:
-				_carried.scale.x = -1 if ahead < 0 else 1
-	else:
-		_hop = 0
-	_body.position.y = 0.0 if GameState.calm else Art.snap(-absf(sin(_hop / HOP_SEC * PI)) * HOP_HEIGHT)
+		_turn(walker.heading)
+	_pose(is_dizzy)
 	_circle()
 	for i in _dizzy.size():
 		_dizzy[i].visible = is_dizzy
@@ -69,15 +78,55 @@ func _process(delta: float) -> void:
 	_picture.self_modulate = Color(0.8, 0.78, 0.95) if is_dizzy else Color.WHITE
 
 
+func _turn(heading: Vector2) -> void:
+	var turned := _facing
+	if absf(heading.x) >= absf(heading.y):
+		turned = SIDE
+		_picture.flip_h = heading.x < 0
+	elif not heading.is_zero_approx():
+		turned = BACK if heading.y < 0 else FRONT
+		_picture.flip_h = false
+	_facing = turned
+	_wear()
+
+
+func _pose(is_dizzy: bool) -> void:
+	var up := 0.0
+	var stretch := 1.0 + 0.008 * sin(_time * 3)
+	if is_dizzy:
+		_picture.frame = TIRED
+	elif _cheering > 0:
+		_picture.frame = CHEER
+		up = absf(sin(_cheering / CHEER_SEC * TAU)) * CHEER_HEIGHT
+	elif walker.is_running():
+		var steps := _walked / STEP_SEC
+		_picture.frame = _facing + STRIDE[int(steps) % STRIDE.size()]
+		up = absf(sin(steps * PI / 2)) * STEP_HEIGHT
+		stretch = 1.0
+	else:
+		_picture.frame = _facing
+	_body.position.y = 0.0 if GameState.calm else -up
+	_body.scale = Vector2.ONE if GameState.calm else Vector2(2 - stretch, stretch)
+
+
 ## Something she wears on her back. It changes sides as she turns.
 func carry(thing: Node2D) -> void:
 	_carried = thing
 	_body.add_child(thing)
-	_body.move_child(thing, 0)
+	_wear()
 
 
 func cheer() -> void:
-	_picture.hold(CHEER, 0.9)
+	_cheering = CHEER_SEC
+
+
+func _wear() -> void:
+	if not _carried:
+		return
+	_carried.scale.x = -1 if _picture.flip_h else 1
+	# In the middle of her back when that is the side we see.
+	_carried.position.x = -BackBasket.BACK.x if _facing == BACK else 0.0
+	_body.move_child(_carried, _picture.get_index() + 1 if _facing == BACK else 0)
 
 
 ## Where the next star pop comes from.
@@ -94,16 +143,13 @@ func _circle() -> void:
 	var wanted := 2 if GameState.battle.knows(&"twinkle_twins") else 1
 	while _stars.size() < wanted:
 		var holder := Node2D.new()
-		var star := PixelSprite.new()
-		star.texture = TWINKLE
-		star.hframes = 4
-		star.scale = Art.PIXEL_SCALE
-		holder.add_child(star)
+		holder.add_child(Art.painting(TWINKLE, TWINKLE_HEIGHT))
 		add_child(holder)
 		_stars.append(holder)
 	for i in _stars.size():
 		var turn := _time / ORBIT_SEC * TAU + i * PI
 		_stars[i].position = Vector2(cos(turn), sin(turn)) * ORBIT + Vector2(0, -96)
+		_stars[i].rotation = 0.0 if GameState.calm else 0.12 * sin(_time * 2.4 + i)
 		# Behind her on the far side.
 		_stars[i].show_behind_parent = false
 		move_child(_stars[i], 1 if sin(turn) < 0 else get_child_count() - 1)

@@ -1,57 +1,63 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/title_screen.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/floppy.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/twinkle.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/painted/floppy.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/painted/twinkle.webp" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/welcome.wav" id="4"]
-[ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/views/background.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/painted/title.webp" id="6"]
 
 [node name="TitleScreen" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Floppy" type="Sprite2D" parent="."]
-position = Vector2(290, 520)
-scale = Vector2(6, 6)
-texture = ExtResource("2")
-hframes = 5
+[node name="Picture" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(590, 410)
+texture = ExtResource("6")
 script = ExtResource("5")
+smallest = 0.0
+
+[node name="Floppy" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(270, 590)
+texture = ExtResource("2")
+hframes = 6
+vframes = 2
 
 [node name="Twinkle" type="Sprite2D" parent="."]
-position = Vector2(850, 470)
-scale = Vector2(6, 6)
+texture_filter = 4
+position = Vector2(890, 520)
 texture = ExtResource("3")
-hframes = 4
-script = ExtResource("5")
 
 [node name="Series" type="Label" parent="."]
 offset_left = 90.0
-offset_top = 50.0
+offset_top = 8.0
 offset_right = 1090.0
-offset_bottom = 130.0
+offset_bottom = 72.0
 theme_type_variation = &"ForestLabel"
 theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 80
+theme_override_font_sizes/font_size = 60
 text = "Floppy Tales"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Name" type="Label" parent="."]
 offset_left = 90.0
-offset_top = 110.0
+offset_top = 56.0
 offset_right = 1090.0
-offset_bottom = 250.0
+offset_bottom = 186.0
 theme_type_variation = &"ForestLabel"
 theme_override_constants/outline_size = 26
-theme_override_font_sizes/font_size = 140
+theme_override_font_sizes/font_size = 122
 text = "Garland Academy"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Line" type="Label" parent="."]
 offset_left = 190.0
-offset_top = 246.0
+offset_top = 672.0
 offset_right = 990.0
-offset_bottom = 296.0
+offset_bottom = 722.0
 theme_type_variation = &"ForestLabel"
 theme_override_font_sizes/font_size = 42
 text = "Keep the Glow Lantern lit!"

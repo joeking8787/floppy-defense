@@ -6,7 +6,7 @@ signal again_pressed
 signal retry_pressed
 signal academy_pressed
 
-const STAR := preload("res://assets/sprites/stardust.png")
+const STAR := preload("res://assets/painted/ui/item-star.webp")
 const NOT_WON := Color(0.3, 0.22, 0.32, 0.35)
 
 var _stars: Array[TextureRect] = []

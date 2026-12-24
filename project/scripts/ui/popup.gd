@@ -69,14 +69,15 @@ static func button(text: String, action: Callable, least := Vector2(200, 76)) ->
 	return made
 
 
-## The first frame of a strip, at the size it has in the grove.
-static func picture(texture: Texture2D, frames: int, pixel := 3) -> TextureRect:
+## The first frame of a strip. `pixel` is its size: 4 is as big as out in the world.
+static func picture(texture: Texture2D, frames: int, pixel := 3.0) -> TextureRect:
 	var part := AtlasTexture.new()
 	part.atlas = texture
 	part.region = Rect2(0, 0, texture.get_width() / float(frames), texture.get_height())
 	var shown := TextureRect.new()
 	shown.texture = part
-	shown.custom_minimum_size = part.region.size * pixel
+	shown.custom_minimum_size = Art.size(texture, frames) / Art.PIXEL * pixel
+	shown.texture_filter = Art.filter(texture)
 	shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shown.size_flags_horizontal = SIZE_SHRINK_CENTER
 	shown.size_flags_vertical = SIZE_SHRINK_CENTER

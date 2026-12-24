@@ -1,42 +1,40 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/jersey-10.woff2" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/panel.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/button.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/button-down.png" id="4"]
+[ext_resource type="FontFile" path="res://assets/fonts/patrick-hand.woff2" id="1"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/panel.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/button.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/button-down.webp" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/painted_box.gd" id="5"]
 
-[sub_resource type="StyleBoxTexture" id="paper"]
+[sub_resource type="StyleBox" id="paper"]
+script = ExtResource("5")
 content_margin_left = 28.0
-content_margin_top = 8.0
+content_margin_top = 16.0
 content_margin_right = 28.0
-content_margin_bottom = 8.0
+content_margin_bottom = 18.0
 texture = ExtResource("2")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
+corner = 70.0
+shown_corner = 28.0
 
-[sub_resource type="StyleBoxTexture" id="button"]
+[sub_resource type="StyleBox" id="button"]
+script = ExtResource("5")
 content_margin_left = 28.0
 content_margin_top = 8.0
 content_margin_right = 28.0
 content_margin_bottom = 8.0
 texture = ExtResource("3")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
+corner = 83.0
+shown_corner = 48.0
 
-[sub_resource type="StyleBoxTexture" id="button_down"]
+[sub_resource type="StyleBox" id="button_down"]
+script = ExtResource("5")
 content_margin_left = 28.0
 content_margin_top = 8.0
 content_margin_right = 28.0
 content_margin_bottom = 8.0
 texture = ExtResource("4")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
+corner = 83.0
+shown_corner = 48.0
 
 [sub_resource type="StyleBoxEmpty" id="none"]
 
@@ -50,7 +48,7 @@ Button/colors/font_hover_pressed_color = Color(0.247, 0.184, 0.165, 1)
 Button/colors/font_pressed_color = Color(0.247, 0.184, 0.165, 1)
 Button/colors/font_disabled_color = Color(0.247, 0.184, 0.165, 0.5)
 Button/font_sizes/font_size = 36
-Button/styles/disabled = SubResource("paper")
+Button/styles/disabled = SubResource("button_down")
 Button/styles/focus = SubResource("none")
 Button/styles/hover = SubResource("button")
 Button/styles/normal = SubResource("button")
