@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/recipe_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"glow_gear"
+building = &"library"
+needs = Dictionary[StringName, int]({&"dino_pebble": 1, &"star_sap": 1})
+makes = &"glow_gear"
+seconds = 40.0

@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(page)
 	_bricks = _counter(Rect2(8, 8, 240, 92), BRICK)
 	_stars = _counter(Rect2(256, 8, 212, 92), STAR)
+	_stars.add_theme_font_size_override("font_size", 44)
 	_shown_bricks = GameState.academy.bricks
 	var secret := PaperPopup.button("", _count_taps, Vector2(240, 92))
 	secret.position = Vector2(8, 8)
@@ -82,7 +83,7 @@ func _process(delta: float) -> void:
 	var academy := GameState.academy
 	_shown_bricks = move_toward(_shown_bricks, academy.bricks, maxf(24, absf(academy.bricks - _shown_bricks) * 4) * delta)
 	_bricks.text = Hud.amount(roundi(_shown_bricks))
-	_stars.text = str(academy.stars)
+	_stars.text = "%d/%d" % [academy.stars, academy.next_level_at()] if academy.next_level_at() else str(academy.stars)
 	for item in _items:
 		var has := academy.count(item)
 		_items[item].text = "x%d" % has

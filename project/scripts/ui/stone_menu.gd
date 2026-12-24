@@ -108,14 +108,14 @@ func _show_tower(battle: Battle) -> void:
 	_page.add_child(row)
 	var price := _tower.grow_price()
 	var grow := PaperPopup.card_button(func() -> void: _choose(grow_pressed), Vector2(196, 96))
-	grow.get_child(0).add_child(PaperPopup.line("Grow" if price else "Fully grown!", 34))
+	grow.get_child(0).add_child(PaperPopup.line("Grow" if price else "Fully grown!", 26))
 	if price:
 		grow.get_child(0).add_child(_price(price))
 	grow.disabled = price == 0 or battle.stardust < price
 	grow.modulate.a = 0.6 if grow.disabled and price else 1.0
 	row.add_child(grow)
 	var home := PaperPopup.card_button(func() -> void: _choose(home_pressed), Vector2(196, 96))
-	home.get_child(0).add_child(PaperPopup.line("Send home", 34))
+	home.get_child(0).add_child(PaperPopup.line("Send home", 26))
 	home.get_child(0).add_child(_price(_tower.refund(), "+"))
 	row.add_child(home)
 

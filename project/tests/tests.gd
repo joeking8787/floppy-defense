@@ -749,6 +749,85 @@ func test_what_comes_later_cannot_be_rebuilt_yet() -> void:
 	same([academy.rebuild(academy.spot(&"mill")), academy.bricks], [false, 999])
 
 
+func test_academy_stars_bring_levels_that_open_buildings() -> void:
+	var academy := make_academy()
+	academy.bricks = 999
+	same([academy.level(), academy.next_level_at(), academy.next_to_rebuild().data.id], [1, 5, &"dorm_1"])
+	same([academy.rebuild(academy.spot(&"greenhouse")), academy.rebuild(academy.spot(&"observatory"))], [false, true])
+	academy.stars = 5
+	same([academy.level(), academy.next_level_at(), academy.rebuild(academy.spot(&"greenhouse"))], [2, 15, true])
+	same(academy.rebuild(academy.spot(&"dorm_2")), false)
+	academy.stars = 40
+	same([academy.level(), academy.next_level_at(), academy.rebuild(academy.spot(&"dorm_2"))], [3, 0, true])
+
+
+func test_the_greenhouse_grows_once_it_stands() -> void:
+	var academy := make_academy()
+	var house := academy.spot(&"greenhouse")
+	same(academy.plant(house), false)
+	house.stage = Academy.Stage.BUILT
+	same(academy.plant(house), true)
+	wait_for(academy, 30.1)
+	same([academy.collect(house), academy.count(&"glow_moss")], [true, 4])
+
+
+func test_sydney_makes_a_glow_gear() -> void:
+	var academy := make_academy()
+	var shop := academy.spot(&"library")
+	var gear := Catalog.recipe(&"glow_gear")
+	academy.add(&"dino_pebble")
+	academy.add(&"star_sap")
+	same(academy.make(shop, gear), false)
+	shop.stage = Academy.Stage.BUILT
+	same([academy.make(shop, gear), academy.count(&"dino_pebble")], [true, 0])
+	wait_for(academy, 40.1)
+	same([academy.collect(shop), academy.count(&"glow_gear")], [true, 1])
+
+
+func test_a_decoration_is_paid_for_once() -> void:
+	var academy := make_academy()
+	var here := academy.spot(&"plot_1")
+	var there := academy.spot(&"plot_2")
+	var lamp := Catalog.decoration(&"lamp")
+	same(academy.decorate(here, lamp), false)
+	academy.bricks = lamp.cost + Catalog.decoration(&"flowers").cost
+	same([academy.decorate(here, lamp), academy.decorate(here, lamp)], [true, false])
+	same([academy.decorate(here, Catalog.decoration(&"flowers")), academy.bricks, academy.spare], [true, 0, {&"lamp": 1}])
+	same([academy.decorate(there, lamp), there.decoration, academy.spare.size()], [true, &"lamp", 0])
+	academy.clear_plot(there)
+	same([there.decoration, academy.spare], [&"", {&"lamp": 1}])
+	same(academy.decorate(academy.spot(&"cafe"), lamp), false)
+
+
+func test_buildings_help_in_every_battle() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	for id: StringName in [&"library", &"greenhouse"]:
+		academy.spot(id).stage = Academy.Stage.SCAFFOLD
+	# The battle that waits for its first wave gets it as soon as they stand.
+	academy.finish_timers()
+	same([GameState.battle.stardust, GameState.battle.lights, GameState.battle.most_lights], [250, 21, 21])
+	SaveManager.save_game()
+	SaveManager.load_game()
+	same([GameState.battle.stardust, GameState.battle.lights, GameState.battle.most_lights], [250, 21, 21])
+	GameState.battle.call_wave()
+	GameState.battle.retry()
+	same(GameState.battle.lights, 21)
+	GameState.start_battle(GameState.battle.map)
+	same([GameState.battle.stardust, GameState.battle.lights], [250, 21])
+
+
+func test_a_new_kind_is_invited_after_winning_its_map() -> void:
+	GameState.start_new_game()
+	var prism := Catalog.familiar(&"mariposa")
+	GameState.academy.bricks = 40
+	same(GameState.invite(prism), false)
+	GameState.map_stars[&"clover_path"] = 1
+	same([GameState.invite(prism), GameState.academy.bricks, GameState.invite(prism)], [true, 10, false])
+	same(GameState.kinds, [&"twinkle", &"mariposa"] as Array[StringName])
+	same(GameState.kinds_to_meet().size(), 2)
+
+
 func test_orders_ask_for_what_she_can_get() -> void:
 	var academy := make_academy()
 	academy.random.seed = 3
@@ -762,6 +841,11 @@ func test_orders_ask_for_what_she_can_get() -> void:
 			same(data.wanted_after == 0 and order.needs[item] >= data.least_wanted and order.needs[item] <= data.most_wanted, true)
 	same([academy.bricks, academy.sent], [0, 0])
 	academy.sent = 10
+	# Nobody asks for a Glow Gear before Sydney can make one.
+	for i in 300:
+		academy.swap(2)
+		same(academy.orders[2].needs.has(&"glow_gear"), false)
+	academy.spot(&"library").stage = Academy.Stage.BUILT
 	var asked := {}
 	for i in 300:
 		academy.swap(2)
@@ -778,6 +862,8 @@ func test_academy_timers_wait_while_the_game_is_closed() -> void:
 	academy.bricks = 25
 	academy.stars = 4
 	academy.rebuild(academy.spot(&"dorm_1"))
+	academy.spot(&"plot_3").decoration = &"lamp"
+	academy.spare[&"table"] = 2
 	wait_for(academy, 5)
 	var wanted: Array = academy.orders.map(func(order: Academy.Order) -> Dictionary: return order.needs)
 	GameState.names["dorm_1"] = "Acorn House"
@@ -791,6 +877,7 @@ func test_academy_timers_wait_while_the_game_is_closed() -> void:
 	same(is_equal_approx(snappedf(academy.spot(&"cafe").left, 0.1), 15), true)
 	same(is_equal_approx(snappedf(academy.spot(&"dorm_1").left, 0.1), 5), true)
 	same([academy.bricks, academy.stars, academy.count(&"glow_moss")], [5, 4, 3])
+	same([academy.spot(&"plot_3").decoration, academy.spare], [&"lamp", {&"table": 2}])
 	same(academy.orders.map(func(order: Academy.Order) -> Dictionary: return order.needs), wanted)
 	same([GameState.place_name(academy.spot(&"dorm_1").data), GameState.joystick], ["Acorn House", true])
 	wait_for(academy, 26)
@@ -968,9 +1055,26 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 6.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 7.0)
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
+
+
+func test_a_version_6_save_keeps_its_battle_and_opens_more_buildings() -> void:
+	_write_save(
+		'{"academy":{"basket":{"glow_moss":3},"bricks":70,"places":{"dorm_1":{"left":0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"library":{"left":0,"planted":false,"queue":[],"ready":[],"stage":0}},"sent":7,"stars":8},"asked":["academy","dorm_1"],'
+		+ '"battle":{"beaten":4,"glows":[0,-1,-1,-1,-1,-1],"lights":18,"map":"clover_path","retried":false,"scooped":0,"stardust":77,'
+		+ '"towers":[{"kind":"twinkle","shimmer":"","spent":60,"stone":0,"tier":1}],"wave":2},"best_wave":9,"defeated":{},"found":[],'
+		+ '"friends":[],"joystick":false,"kinds":["twinkle"],"lesson":3,"map_stars":{"clover_path":2},"moved_bricks":-1,'
+		+ '"names":{"dorm_1":"Acorn House"},"save_version":6,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	same([academy.bricks, academy.stars, academy.level(), academy.spare.size(), academy.count(&"glow_moss")], [70, 8, 2, 0, 3])
+	same([academy.spot(&"dorm_1").stage, GameState.place_name(academy.spot(&"dorm_1").data)], [Academy.Stage.BUILT, "Acorn House"])
+	same([GameState.battle.wave, GameState.battle.stardust, GameState.battle.lights, GameState.battle.towers.size()], [2, 77, 18, 1])
+	same(academy.rebuild(academy.spot(&"library")), true)
 
 
 func test_what_no_longer_fits_is_left_out() -> void:

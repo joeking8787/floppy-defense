@@ -72,7 +72,7 @@ func _add_card(slot: int) -> void:
 	card.add_child(row)
 
 	var who := VBoxContainer.new()
-	who.custom_minimum_size.x = 156
+	who.custom_minimum_size.x = 136
 	who.alignment = BoxContainer.ALIGNMENT_CENTER
 	who.add_theme_constant_override("separation", 0)
 	row.add_child(who)
@@ -91,7 +91,7 @@ func _add_card(slot: int) -> void:
 	var wanted := _line_in(middle)
 	var needs := {}
 	for item in order.needs:
-		needs[item] = SidePanel.add_need(wanted, Catalog.item(item))
+		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 32, 2.5)
 	_needs.append(needs)
 	var pays := _line_in(middle)
 	for part_paid: Array in [[BRICK, order.bricks], [STAR, order.stars]]:

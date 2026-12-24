@@ -34,7 +34,8 @@ def main():
 
     shutil.copytree(ROOT / "web_template/icons", out / "icons")
     shutil.copy(ROOT / "web_template/manifest.webmanifest", out)
-    shutil.copy(ROOT / "project/assets/fonts/patrick-hand-license.txt", out)
+    for license in (ROOT / "project/assets/fonts").glob("*-license.txt"):
+        shutil.copy(license, out)
 
     files = sorted(path for path in out.rglob("*") if path.is_file())
     version = hashlib.sha256()

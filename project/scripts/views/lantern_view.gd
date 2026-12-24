@@ -8,7 +8,7 @@ const SHADOW := preload("res://assets/painted/battle/shadow.webp")
 const FRAMES := 3
 ## Where its light is, seen from where it stands.
 const FLAME := Vector2(0, -168)
-const PER_ROW := 10
+const ROWS := 2
 const LIGHT := 5.0
 const GAP := 15.0
 const TOP := 16.0
@@ -32,7 +32,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var lights := GameState.battle.lights
-	var most := Catalog.balance.lantern_lights
+	var most := GameState.battle.most_lights
 	_picture.loop[0] = 2 if lights == 0 else 1 if lights <= most * 0.4 else 0
 	var breath := 0.0 if GameState.calm else sin(Time.get_ticks_msec() / 500.0) * 0.06
 	_halo.modulate = Color(1, 0.88, 0.45, 0.0 if lights == 0 else 0.2 + 0.4 * lights / most + breath)
@@ -48,10 +48,11 @@ func shake() -> void:
 
 
 func _draw() -> void:
-	var most := Catalog.balance.lantern_lights
-	var size := Vector2(PER_ROW, ceilf(float(most) / PER_ROW)) * GAP
+	var most := GameState.battle.most_lights
+	var per_row := ceili(float(most) / ROWS)
+	var size := Vector2(per_row, ROWS) * GAP
 	var area := Rect2(Vector2(-size.x / 2, TOP), size)
 	LittleBar.draw_rounded(self, area.grow(5), Color("4a3426"), 14)
 	for i in most:
-		var at := area.position + (Vector2(i % PER_ROW, i / PER_ROW) + Vector2(0.5, 0.5)) * GAP
+		var at := area.position + (Vector2(i % per_row, i / per_row) + Vector2(0.5, 0.5)) * GAP
 		draw_circle(at, LIGHT, Color("ffe27a") if i < _shown else Color("7d6555"), true, -1, true)

@@ -1,19 +1,26 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/library.webp" id="academy-library"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/library.webp" id="library"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-gear.webp" id="bubble-gear"]
 [ext_resource type="Texture2D" path="res://assets/painted/small/sydney.webp" id="sydney"]
 
 [resource]
 script = ExtResource("script")
 id = &"library"
 display_name = "Sydney's Workshop and Library"
-job = 0
-about = "Sydney will make Glow Gear here one day"
+job = 5
+about = "Sydney will make Glow Gears here"
 foot = Vector2(82.5, 40.3)
 footprint = Rect2i(73, 33, 20, 7)
 door = Vector2(86.4, 41.6)
-sprite_texture = ExtResource("academy-library")
-frames = 1
+sprite_texture = ExtResource("library")
+frames = 2
+bubble = ExtResource("bubble-gear")
 keeper_texture = ExtResource("sydney")
 keeper_at = Vector2(84, 41.7)
+keeper_name = "Sydney"
+build_cost = 60
+level = 2
+news = "Bring Sydney a Dino Pebble and some Star Sap for a Glow Gear.\nAnd every battle now starts with 50 more Stardust!"
+battle_stardust = 50

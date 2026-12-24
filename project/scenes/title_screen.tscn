@@ -30,7 +30,7 @@ offset_left = 90.0
 offset_top = 8.0
 offset_right = 1090.0
 offset_bottom = 72.0
-theme_type_variation = &"ForestLabel"
+theme_type_variation = &"ForestTitle"
 theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 60
 text = "Floppy Tales"
@@ -42,7 +42,7 @@ offset_left = 90.0
 offset_top = 56.0
 offset_right = 1090.0
 offset_bottom = 186.0
-theme_type_variation = &"ForestLabel"
+theme_type_variation = &"ForestTitle"
 theme_override_constants/outline_size = 26
 theme_override_font_sizes/font_size = 122
 text = "Garland Academy"
@@ -55,23 +55,23 @@ offset_top = 672.0
 offset_right = 990.0
 offset_bottom = 722.0
 theme_type_variation = &"ForestLabel"
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 36
 text = "Keep the Glow Lantern lit!"
 horizontal_alignment = 1
 
 [node name="Play" type="Button" parent="."]
-offset_left = 425.0
+offset_left = 390.0
 offset_top = 400.0
-offset_right = 755.0
+offset_right = 790.0
 offset_bottom = 510.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 56
 text = "The Battle"
 
 [node name="Academy" type="Button" parent="."]
-offset_left = 425.0
+offset_left = 390.0
 offset_top = 534.0
-offset_right = 755.0
+offset_right = 790.0
 offset_bottom = 644.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 56

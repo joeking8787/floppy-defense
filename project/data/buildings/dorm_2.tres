@@ -1,16 +1,24 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/dorm-2.webp" id="academy-dorm-blue"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/dorm.webp" id="dorm"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-heart.webp" id="bubble-heart"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/fox.webp" id="fox"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/mouse.webp" id="mouse"]
 
 [resource]
 script = ExtResource("script")
 id = &"dorm_2"
 display_name = "Second Dorm"
-job = 0
-about = "More students will live here one day"
+job = 6
+about = "Two more students are waiting to move in"
 foot = Vector2(82.5, 52)
 footprint = Rect2i(78, 47, 9, 5)
 door = Vector2(83.6, 52.9)
-sprite_texture = ExtResource("academy-dorm-blue")
-frames = 1
+sprite_texture = ExtResource("dorm")
+frames = 2
+bubble = ExtResource("bubble-heart")
+build_cost = 80
+level = 3
+students = Array[Texture2D]([ExtResource("fox"), ExtResource("mouse")])
+student_furs = Array[Color]([Color(0.93, 0.95, 1, 1), Color(0.72, 0.56, 0.44, 1)])

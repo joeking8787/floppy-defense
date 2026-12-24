@@ -48,6 +48,7 @@ func _ready() -> void:
 
 func start_new_game() -> void:
 	academy = Academy.new(Catalog.academy)
+	academy.built.connect(_on_built)
 	friends.clear()
 	kinds.clear()
 	skills.clear()
@@ -67,6 +68,7 @@ func start_new_game() -> void:
 
 func start_battle(map: BattleMapData) -> void:
 	battle = Battle.new(Catalog.balance, map, skills)
+	battle.add_head_start(academy.battle_stardust(), academy.battle_lights())
 	# Counted here, not by the scene, so closing the game a moment later loses nothing.
 	battle.defeated.connect(
 		func(dinosaur: Battle.Dinosaur) -> void:
@@ -93,6 +95,30 @@ func start_battle(map: BattleMapData) -> void:
 func _worth_of_win() -> int:
 	var new_stars := battle.stars() - int(map_stars.get(battle.map.id, 0))
 	return new_stars * Catalog.balance.bricks_per_star if new_stars > 0 else Catalog.balance.bricks_for_win
+
+
+## A battle that waits for its first wave gets what the new building gives right away.
+func _on_built(place: Academy.Spot) -> void:
+	if battle.wave == 0 and not battle.is_over:
+		battle.add_head_start(place.data.battle_stardust, place.data.battle_lights)
+
+
+## Kinds of Lumari the Observatory knows about, hers or not. A kind whose map doesn't exist yet stays a secret.
+func kinds_to_meet() -> Array[FamiliarData]:
+	return Catalog.familiars().filter(func(kind: FamiliarData) -> bool: return kind.id in kinds or Catalog.battle_map(kind.opens_after) != null)
+
+
+func can_invite(kind: FamiliarData) -> bool:
+	return kind.id not in kinds and map_stars.has(kind.opens_after) and academy.bricks >= kind.invite_price
+
+
+## From now on this kind can hatch on tower stones.
+func invite(kind: FamiliarData) -> bool:
+	if not can_invite(kind):
+		return false
+	academy.bricks -= kind.invite_price
+	kinds.append(kind.id)
+	return true
 
 
 func name_of(thing: String) -> String:

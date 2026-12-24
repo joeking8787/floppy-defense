@@ -11,8 +11,8 @@ Everything else is a default. If something else serves the feature better, do th
 - **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
 - The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Glow Lantern are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
-- Built but not met yet: Prism, Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
-- Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
+- Prism Lumari can be invited at the Observatory once Clover Path is won. Built but not met yet: Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
+- Beside it is **Garland Academy**: a map to walk, garden beds, Mushy's Café, orders, five buildings to rebuild, six garden plots to decorate, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Stars from orders raise the Academy to level 3, which opens more buildings. Once rebuilt, the Workshop adds Stardust and the Greenhouse adds a light to every new battle. The design and what is left are in `docs/plans/2026-12-24-academy.md`.
 - **All the art is painted storybook pictures**, which the owner chose on 2026-12-24. The pixel art is gone from the game.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
@@ -95,7 +95,8 @@ New pictures are painted storybook art. Read `docs/painted-art.md` before adding
 - Cut-outs live in `art/`. `tools/make_painted_art.py` and `tools/make_battle_art.py` pack them into `project/assets/painted/`; change the painting, not the packed picture.
 - Show a painting with `Art.sprite`. Its folder says how big it is in the world.
 - Characters are sheets of poses standing on one line. The code adds the hops and sways.
-- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. The owner chose this.
+- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. At the Academy Floppy stands 10 to 12%, so she sees more of the map. The owner chose both.
+- Letters are **Clara** for titles and **Jost** for everything else, chosen by the owner. The styles are in `data/theme.tres`.
 
 ## Architecture
 
@@ -118,7 +119,8 @@ The types live in `project/scripts/resources/`, and the code and `.tres` files a
 | `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, lights it dims, hard shell, how it tires a holder, look |
 | `SkillData` | something Floppy learns |
 | `WeatherData` | a Glow Weather: how often, its sky, and the shimmer it gives (`shimmer_id` is what saves store) |
-| `BuildingData` | a place at the Academy: where it stands, its door, what happens there (`job`), its pictures, its cost |
+| `BuildingData` | a place at the Academy: where it stands, its door, what happens there (`job`), its pictures, its cost and Academy level, what it adds to a battle |
+| `DecorationData` | something for a garden plot: its picture and price |
 | `ItemData`, `RecipeData` | what she carries and how often friends ask for it; what a building makes |
 | `AcademyData`, `MapData` | walking, orders and queues; the map as letters, one for each tile |
 

@@ -17,7 +17,7 @@ The scenery and poses are made with an AI picture tool from the owner's own char
 
 Smooth filtering is the project's default.
 
-A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
+A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. The Academy is drawn at 0.38, which makes her 11% of the screen's height; the owner asked for 10 to 12%, more than in battle. Bubbles there are drawn larger than life (`AcademyWorld.LARGER`), so a finger can still hit them. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
 
 There is no size limit, so pack pictures at the size they need to look good. A full-screen painting takes about 1.3 MB and a character's sheet about 0.5 MB.
 
@@ -46,4 +46,4 @@ Everyone else at the Academy has three poses, stand, blink and wave, and `Person
 
 ## Letters
 
-Patrick Hand (SIL Open Font License), in `project/assets/fonts/`, with its line height trimmed to fit the panels. It has no hearts or stars, so draw those as pictures.
+Two fonts, chosen by the owner on 2026-12-24, both under the SIL Open Font License and in `project/assets/fonts/`. **Clara** Bold is for titles: the `Title` and `ForestTitle` styles in `data/theme.tres`. **Jost** Medium is for everything else, with its line height trimmed to fit the panels. Neither has hearts or stars, so draw those as pictures.

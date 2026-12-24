@@ -2,6 +2,7 @@ class_name StudentView
 extends Node2D
 ## A student who strolls between the dorm, the Hall, the café and the library, and has something on their mind.
 
+const FUR := preload("res://scenes/fur.gdshader")
 const SHADOW := preload("res://assets/painted/battle/shadow.webp")
 const STOPS: Array[StringName] = [&"hall", &"cafe", &"library"]
 const THOUGHTS: Array[Texture2D] = [
@@ -26,13 +27,18 @@ var _bubble := Art.sprite(THOUGHTS[0])
 var _greeting_left := 0.0
 
 
-static func make(texture: Texture2D, home: Vector2, number: int) -> StudentView:
+static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WHITE) -> StudentView:
 	var view := StudentView.new()
 	view._home = home
 	view._next = number
 	view._rest_left = 3 + number * 2.5
 	view.walker.position = home + Vector2(-2.2 + 4.2 * number, 0.7)
 	view._picture = Person.make(texture)
+	if fur != Color.WHITE:
+		var painted := ShaderMaterial.new()
+		painted.shader = FUR
+		painted.set_shader_parameter("fur", fur)
+		view._picture.material = painted
 	return view
 
 
@@ -41,7 +47,8 @@ func _ready() -> void:
 	shadow.modulate = Art.SHADE
 	add_child(shadow)
 	add_child(_picture)
-	_bubble.position.y = -Art.size(_picture.texture).y - 80
+	_bubble.scale *= AcademyWorld.LARGER
+	_bubble.position.y = -Art.size(_picture.texture).y - 126
 	_bubble.z_index = 6
 	add_child(_bubble)
 	position = walker.position * TILE

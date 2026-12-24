@@ -77,12 +77,12 @@ func _ready() -> void:
 	_place(_lights, Rect2(98, 17, 150, 44), 44)
 	var lights_note := Label.new()
 	lights_note.text = "lights"
-	_place(lights_note, Rect2(98, 52, 150, 32), 24)
+	_place(lights_note, Rect2(98, 50, 150, 32), 22)
 
 	_panel(Rect2(268, 8, 330, 92))
 	_place_picture(PaperPopup.picture(STARDUST, 1, 3), Vector2(292, 30))
 	_place(_total, Rect2(350, 17, 230, 44), 44)
-	_place(_treasure, Rect2(350, 52, 230, 32), 24)
+	_place(_treasure, Rect2(350, 50, 230, 32), 22)
 	var secret := Button.new()
 	secret.flat = true
 	secret.focus_mode = Control.FOCUS_NONE
@@ -94,7 +94,7 @@ func _ready() -> void:
 
 	_panel(Rect2(606, 8, 330, 92))
 	_place(_wave, Rect2(634, 17, 284, 44), 42)
-	_place(_wave_note, Rect2(634, 52, 284, 32), 24)
+	_place(_wave_note, Rect2(634, 50, 284, 32), 22)
 
 	_gate = PaperPopup.button("", func() -> void: academy_pressed.emit(), Vector2(114, 92))
 	_gate.position = Vector2(944, 8)
@@ -125,6 +125,7 @@ func _ready() -> void:
 	add_child(_hints)
 
 	_banner.position = Vector2(0, 250)
+	_banner.theme_type_variation = &"ForestTitle"
 	_banner.hide()
 	add_child(_banner)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE

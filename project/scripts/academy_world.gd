@@ -6,6 +6,8 @@ extends Node2D
 signal grove_pressed
 
 const TILE := 64.0
+## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
+const LARGER := 1.7
 ## Seconds a finger has to stay down before Floppy follows it.
 const HOLD_SEC := 0.22
 const FOLLOW_EVERY_SEC := 0.12
@@ -17,6 +19,9 @@ const FIRST_DORM := &"dorm_1"
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const LEAF: Array[Color] = [Color("9be08a"), Color("d8ffd0"), Color.WHITE]
 const DORM_IDEAS: Array[String] = ["Acorn House", "Bunny Burrow", "Star Cottage", "Clover Lodge", "Maple House", "Moonbeam Inn", "Honey Den"]
+## How much room a building's picture has on a panel, and on a popup.
+const PORTRAIT := Vector2(420, 300)
+const SMALL_PORTRAIT := Vector2(200, 150)
 const OLIVIA := preload("res://assets/painted/small/olivia.webp")
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
@@ -90,6 +95,7 @@ func _ready() -> void:
 	_floppy.carry(BackBasket.new())
 	_things.add_child(_floppy)
 
+	_arrow.scale *= LARGER
 	_camera.bounds = Rect2(Vector2.ZERO, Catalog.map.size() * TILE)
 	_camera.target = _floppy.position
 	_camera.make_current()
@@ -127,7 +133,7 @@ func _process(delta: float) -> void:
 	_arrive()
 	_look_around()
 	_teach()
-	_name_new_homes()
+	_tell_news()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -241,6 +247,9 @@ func _look_around() -> void:
 
 
 func _use(spot: Academy.Spot) -> void:
+	if spot.stage != Academy.Stage.BUILT and spot.data.job != BuildingData.Job.LATER:
+		_open_cracked(spot)
+		return
 	match spot.data.job:
 		BuildingData.Job.LATER: _tell_later(spot)
 		BuildingData.Job.GROW: _tend(spot)
@@ -249,6 +258,8 @@ func _use(spot: Academy.Spot) -> void:
 		BuildingData.Job.HOME: _open_home(spot)
 		BuildingData.Job.HALL: _open_hall(spot)
 		BuildingData.Job.PORTAL: _open_portal(spot)
+		BuildingData.Job.BOOK: _open_observatory(spot)
+		BuildingData.Job.PLOT: _open_plot(spot)
 
 
 func _tell_later(spot: Academy.Spot) -> void:
@@ -314,20 +325,97 @@ func _open_make(spot: Academy.Spot) -> void:
 	_open_panel(panel)
 
 
-func _open_home(spot: Academy.Spot) -> void:
+func _open_cracked(spot: Academy.Spot) -> void:
 	var data := spot.data
-	var shown := SidePanel.frame_of(data.sprite_texture, data.frames, Academy.Stage.BUILT, 2)
-	if spot.stage == Academy.Stage.CRACKED:
-		var ask := TalkPanel.new(spot, data.display_name, shown, data.about)
+	if spot.stage == Academy.Stage.SCAFFOLD:
+		_hud.hints.note("Cakey and Cakey are building! %d left" % ceili(spot.left))
+	elif not _academy.is_open(spot):
+		_sounds.play(&"place")
+		_hud.hints.note("%s opens at Academy level %d" % [data.display_name, data.level])
+	else:
+		var ask := TalkPanel.new(spot, data.display_name, _portrait(data, 0, PORTRAIT), data.about)
 		ask.add_price(data.build_cost)
 		ask.add_action("Rebuild it!", _rebuild.bind(spot), _academy.can_rebuild.bind(spot))
 		_open_panel(ask)
-	elif spot.stage == Academy.Stage.SCAFFOLD:
-		_hud.hints.note("Cakey and Cakey are building! %d left" % ceili(spot.left))
-	else:
-		var home := TalkPanel.new(spot, GameState.place_name(data), shown, "%d students live here" % data.students.size())
-		home.add_action("Change name", _name_home.bind(spot))
-		_open_panel(home)
+
+
+func _open_home(spot: Academy.Spot) -> void:
+	var data := spot.data
+	var home := TalkPanel.new(spot, GameState.place_name(data), _portrait(data, 1, PORTRAIT), "%d students live here" % data.students.size())
+	home.add_action("Change name", _name_home.bind(spot))
+	_open_panel(home)
+
+
+## A building, cracked (0) or built (1), as large as fits.
+func _portrait(data: BuildingData, frame: int, room: Vector2) -> TextureRect:
+	var size := Art.size(data.sprite_texture, data.frames)
+	var shown := SidePanel.frame_of(data.sprite_texture, data.frames, frame, 1)
+	shown.custom_minimum_size = size * minf(room.x / size.x, room.y / size.y)
+	return shown
+
+
+func _open_observatory(spot: Academy.Spot) -> void:
+	var panel := ObservatoryPanel.new(spot)
+	panel.book_pressed.connect(_open_book)
+	panel.invite_pressed.connect(
+		func(kind: FamiliarData) -> void:
+			if GameState.invite(kind):
+				_welcome(kind)
+	)
+	_open_panel(panel)
+
+
+func _welcome(kind: FamiliarData) -> void:
+	_sounds.play(&"welcome")
+	_floppy.cheer()
+	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -160), GOLD, 40))
+	var popup := ChoicePopup.new("A new Lumari!")
+	popup.add_picture(kind.tier_textures[0], FamiliarData.POSES, 7)
+	popup.add_text("%s can hatch on your\ntower stones from now on." % kind.display_name, 38)
+	popup.add_answer("Welcome!")
+	_open_popup(popup)
+	EventBus.progress_made.emit()
+
+
+func _open_book(tab := 0) -> void:
+	var book := BookPopup.new(tab)
+	book.rename.connect(
+		func(question: String, thing: String) -> void:
+			var kind := Catalog.enemy(thing.trim_prefix("kind:"))
+			var shown: TextureRect = PaperPopup.picture(kind.sprite_texture, EnemyData.POSES, 1.8 if kind.is_boss else 4.0) if kind else null
+			var ideas := GroveWorld.DINO_IDEAS if kind else GroveWorld.NOOK_IDEAS if thing == "nook" else GroveWorld.DUST_IDEAS
+			book.close()
+			var popup := NamePopup.new(question, GameState.kind_name(kind) if kind else GameState.name_of(thing), shown, ideas)
+			popup.chosen.connect(
+				func(given: String) -> void:
+					GameState.names[thing] = given
+					if thing not in GameState.asked:
+						GameState.asked.append(thing)
+					EventBus.progress_made.emit()
+			)
+			_open_popup(popup)
+			popup.closed.connect(_open_book.bind(2 if kind else 3), CONNECT_DEFERRED)
+	)
+	_open_popup(book)
+
+
+func _open_plot(spot: Academy.Spot) -> void:
+	var panel := PlotPanel.new(spot)
+	panel.picked.connect(
+		func(what: DecorationData) -> void:
+			if _academy.decorate(spot, what):
+				_sounds.play(&"built")
+				_view(spot).hop()
+				_effects.add_child(Burst.make(_view(spot).position + Vector2(0, -90), LEAF, 20))
+				EventBus.progress_made.emit()
+	)
+	panel.cleared.connect(
+		func() -> void:
+			_academy.clear_plot(spot)
+			_sounds.play(&"place")
+			EventBus.progress_made.emit()
+	)
+	_open_panel(panel)
 
 
 func _rebuild(spot: Academy.Spot) -> void:
@@ -336,7 +424,12 @@ func _rebuild(spot: Academy.Spot) -> void:
 
 
 func _open_hall(spot: Academy.Spot) -> void:
-	_open_panel(TalkPanel.new(spot, "Headmistress Olivia", PaperPopup.picture(OLIVIA, Person.FRAMES, 4), _advice()))
+	var panel := TalkPanel.new(spot, "Headmistress Olivia", PaperPopup.picture(OLIVIA, Person.FRAMES, 4), _advice())
+	var level := "Academy level %d" % _academy.level()
+	if _academy.next_level_at():
+		level += "\n%d more Academy stars bring level %d" % [_academy.next_level_at() - _academy.stars, _academy.level() + 1]
+	panel.add_line(level)
+	_open_panel(panel)
 
 
 ## What Olivia says when Floppy asks what to do.
@@ -346,9 +439,21 @@ func _advice() -> String:
 		return "You have enough Bricks to rebuild the dorm. It's past the Hall, by the trees!"
 	if dorm.stage == Academy.Stage.CRACKED:
 		return "Friends pay with Bricks. Send %s, and we can rebuild the dorm!" % ("one more order" if _academy.sent else "your first order")
-	if _academy.count(GameState.PEBBLE) == 0:
+	if _academy.count(GameState.PEBBLE) == 0 and _academy.sent < 4:
 		return "Dinosaurs sometimes drop a Dino Pebble. Step into the Portal Circle to look for some!"
+	var next := _academy.next_to_rebuild()
+	if next and _academy.can_rebuild(next):
+		return "You have enough Bricks to rebuild the %s!" % _short_name(next.data)
+	if next:
+		return "Next we could rebuild the %s. That takes %d Bricks." % [_short_name(next.data), next.data.build_cost]
+	if _academy.next_level_at():
+		return "Every order you send brings Academy stars. More of them open more buildings!"
 	return "The Academy looks lovelier every day. You have sent %d orders!" % _academy.sent
+
+
+## Without the "Sydney's", so it reads well after "the".
+func _short_name(data: BuildingData) -> String:
+	return data.display_name.trim_prefix("Sydney's ")
 
 
 func _open_portal(spot: Academy.Spot) -> void:
@@ -378,8 +483,8 @@ func _on_collected(spot: Academy.Spot, item: ItemData, count: int) -> void:
 		from = spot.data.door * TILE + Vector2(0, -260)
 	_effects.add_child(Burst.make(from, GOLD, 16))
 	for i in count:
-		_pop_into_basket(item.icon, from + Vector2(40 * i, 0), i * 0.12)
-	_rise("+%d %s" % [count, item.display_name], from + Vector2(0, -120))
+		_pop_into_basket(item.icon, from + Vector2(70 * i, 0), i * 0.12)
+	_rise("+%d %s" % [count, item.in_words(count)], from + Vector2(0, -120))
 	EventBus.progress_made.emit()
 
 
@@ -421,7 +526,8 @@ func _on_built(spot: Academy.Spot) -> void:
 func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 	var moved: Array[StudentView] = []
 	for i in spot.data.students.size():
-		var student := StudentView.make(spot.data.students[i], spot.data.door, i)
+		var fur := spot.data.student_furs[i] if i < spot.data.student_furs.size() else Color.WHITE
+		var student := StudentView.make(spot.data.students[i], spot.data.door, i, fur)
 		_things.add_child(student)
 		moved.append(student)
 	return moved
@@ -432,6 +538,7 @@ func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 
 func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
 	var item := Art.sprite(icon)
+	item.scale *= LARGER
 	item.position = from
 	_effects.add_child(item)
 	var fly := func(t: float) -> void:
@@ -461,6 +568,7 @@ func _fly_parcel() -> void:
 
 func _rain_brick(number: int) -> void:
 	var brick := Art.sprite(OrdersPanel.BRICK)
+	brick.scale *= LARGER
 	var to := _floppy.position + Vector2(randf_range(-190, 190), randf_range(-60, 60))
 	brick.position = to + Vector2(0, -620)
 	brick.modulate.a = 0
@@ -475,7 +583,7 @@ func _rain_brick(number: int) -> void:
 
 
 func _rise(text: String, from: Vector2) -> void:
-	var words := Art.label(56, 700)
+	var words := Art.label(96, 1200)
 	words.text = text
 	words.position += from
 	_effects.add_child(words)
@@ -516,19 +624,62 @@ func _greet() -> void:
 	_open_popup(popup)
 
 
-## A dorm may have been finished while she was in the grove, so this keeps an eye out.
-func _name_new_homes() -> void:
+## A level or a building may have come while she was in a battle, so this keeps an eye out.
+func _tell_news() -> void:
 	if _popup or "academy" not in GameState.asked:
 		return
+	var level := _academy.level()
+	if level > 1 and "level:%d" % level not in GameState.asked:
+		_tell_level(level)
+		return
 	for spot in _academy.spots:
-		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT and String(spot.data.id) not in GameState.asked:
+		if spot.stage != Academy.Stage.BUILT or String(spot.data.id) in GameState.asked:
+			continue
+		if spot.data.job == BuildingData.Job.HOME:
 			_name_home(spot)
 			return
+		if spot.data.news:
+			_tell_built(spot)
+			return
+
+
+func _tell_level(level: int) -> void:
+	var opens: Array[String] = []
+	for spot in _academy.spots:
+		if spot.data.level > 1 and _academy.is_open(spot):
+			opens.append(spot.data.display_name)
+	_sounds.play(&"built")
+	_floppy.cheer()
+	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -160), GOLD, 60))
+	var popup := ChoicePopup.new("Academy level %d!" % level)
+	popup.add_picture(AcademyHud.STAR, 1, 9)
+	if opens:
+		popup.add_text("You can rebuild now:\n" + "\n".join(opens), 38)
+	if not _academy.next_level_at():
+		popup.add_text("That is the highest level for now. Thank you, Floppy!", 34)
+	popup.add_answer("Hooray!")
+	popup.closed.connect(_remember.bind("level:%d" % level))
+	_open_popup(popup)
+
+
+func _tell_built(spot: Academy.Spot) -> void:
+	_sounds.play(&"welcome")
+	var popup := ChoicePopup.new(spot.data.display_name)
+	popup.add_row().add_child(_portrait(spot.data, 1, PORTRAIT))
+	popup.add_text(spot.data.news)
+	popup.add_answer("Lovely!")
+	popup.closed.connect(_remember.bind(String(spot.data.id)))
+	_open_popup(popup)
+
+
+func _remember(told: String) -> void:
+	GameState.asked.append(told)
+	EventBus.progress_made.emit()
 
 
 func _name_home(spot: Academy.Spot) -> void:
 	var id := String(spot.data.id)
-	var shown := SidePanel.frame_of(spot.data.sprite_texture, spot.data.frames, Academy.Stage.BUILT, 1)
+	var shown := _portrait(spot.data, 1, SMALL_PORTRAIT)
 	var popup := NamePopup.new("What is this dorm called?", GameState.place_name(spot.data), shown, DORM_IDEAS)
 	popup.chosen.connect(
 		func(given: String) -> void:
@@ -567,6 +718,8 @@ func _debug(what: StringName) -> void:
 			for spot in _academy.spots:
 				GameState.names.erase(String(spot.data.id))
 				GameState.asked.erase(String(spot.data.id))
+			for level in range(2, _academy.data.level_stars.size() + 1):
+				GameState.asked.erase("level:%d" % level)
 	EventBus.progress_made.emit()
 
 
@@ -597,7 +750,7 @@ func _teach() -> void:
 	# At the door its bubble says enough.
 	_arrow.visible = to != null and not _popup and not _panel and _academy.spot_at(_academy.walker.position) != to
 	if to and _arrow.visible:
-		_point_at(_view(to).top() + Vector2(0, -160 if _view(to).bubble.visible else 0))
+		_point_at(_view(to).top() + Vector2(0, -260 if _view(to).bubble.visible else 0))
 
 
 ## At the edge of the screen the arrow turns towards what she can't see yet.

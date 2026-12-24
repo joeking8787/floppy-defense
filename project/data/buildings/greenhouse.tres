@@ -1,16 +1,25 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/greenhouse.webp" id="academy-greenhouse"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/greenhouse.webp" id="greenhouse"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-seed.webp" id="bubble-seed"]
 
 [resource]
 script = ExtResource("script")
 id = &"greenhouse"
 display_name = "Bio-Arcana Greenhouse"
-job = 0
-about = "Glow Moss will grow in here one day"
+job = 4
+about = "Two pots of Glow Moss, and moss to keep the Glow Lantern bright"
 foot = Vector2(31.5, 28)
 footprint = Rect2i(25, 23, 13, 5)
 door = Vector2(31.5, 28.9)
-sprite_texture = ExtResource("academy-greenhouse")
-frames = 1
+sprite_texture = ExtResource("greenhouse")
+frames = 2
+bubble = ExtResource("bubble-seed")
+build_cost = 60
+level = 2
+news = "Glow Moss grows in here now. And with moss around it,\nyour Glow Lantern has 1 extra light in every battle!"
+grows = &"glow_moss"
+grow_sec = 30.0
+harvest = 4
+battle_lights = 1
