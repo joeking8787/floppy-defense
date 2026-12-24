@@ -367,8 +367,8 @@ func _welcome(kind: FamiliarData) -> void:
 	_floppy.cheer()
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -160), GOLD, 40))
 	var popup := ChoicePopup.new("A new Lumari!")
-	popup.add_picture(kind.sprite_texture, 4, 6)
-	popup.add_text("%ss can hatch on your\ntower stones from now on." % kind.display_name, 38)
+	popup.add_picture(kind.tier_textures[0], FamiliarData.POSES, 7)
+	popup.add_text("%s can hatch on your\ntower stones from now on." % kind.display_name, 38)
 	popup.add_answer("Welcome!")
 	_open_popup(popup)
 	EventBus.progress_made.emit()
@@ -379,7 +379,7 @@ func _open_book(tab := 0) -> void:
 	book.rename.connect(
 		func(question: String, thing: String) -> void:
 			var kind := Catalog.enemy(thing.trim_prefix("kind:"))
-			var shown: TextureRect = PaperPopup.picture(kind.sprite_texture, 4, 1 if kind.is_boss else 2) if kind else null
+			var shown: TextureRect = PaperPopup.picture(kind.sprite_texture, EnemyData.POSES, 1.8 if kind.is_boss else 4.0) if kind else null
 			var ideas := GroveWorld.DINO_IDEAS if kind else GroveWorld.NOOK_IDEAS if thing == "nook" else GroveWorld.DUST_IDEAS
 			book.close()
 			var popup := NamePopup.new(question, GameState.kind_name(kind) if kind else GameState.name_of(thing), shown, ideas)

@@ -1,15 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/grove_world.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="4"]
+[ext_resource type="Shader" path="res://scenes/swirl.gdshader" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/views/sounds.gd" id="6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/portal.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/sprites/portal-glow.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle-big/portal.webp" id="11"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/glow.webp" id="12"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/arrow.webp" id="17"]
 
+[sub_resource type="ShaderMaterial" id="swirl"]
+shader = ExtResource("4")
+shader_parameter/middle = Vector2(0.5, 0.46)
+shader_parameter/reach = Vector2(0.31, 0.37)
+shader_parameter/pace = 0.8
+
 [node name="GroveWorld" type="Node2D"]
-texture_filter = 1
 script = ExtResource("1")
 
 [node name="World" type="Node2D" parent="."]
@@ -19,24 +24,18 @@ scale = Vector2(0.5, 0.5)
 texture_repeat = 3
 region_enabled = true
 position = Vector2(1180, 820)
-scale = Vector2(2, 2)
 
 [node name="Portal" type="Node2D" parent="World"]
-position = Vector2(2192, 404)
 
 [node name="Glow" type="Sprite2D" parent="World/Portal"]
-modulate = Color(1, 1, 1, 0.55)
-scale = Vector2(4, 4)
+modulate = Color(0.8, 0.65, 1, 0.6)
+position = Vector2(0, -10)
+scale = Vector2(2.2, 2.6)
 texture = ExtResource("12")
 
 [node name="Ring" type="Sprite2D" parent="World/Portal"]
-scale = Vector2(4, 4)
+material = SubResource("swirl")
 texture = ExtResource("11")
-hframes = 6
-script = ExtResource("4")
-loop = Array[int]([0, 1, 2, 3, 4, 5])
-step_sec = 0.16
-blinks = false
 
 [node name="Things" type="Node2D" parent="World"]
 y_sort_enabled = true
@@ -47,12 +46,10 @@ z_index = 5
 [node name="Arrow" type="Sprite2D" parent="World"]
 visible = false
 z_index = 40
-texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("17")
 
 [node name="Hud" type="Node2D" parent="."]
-texture_filter = 4
 z_index = 30
 script = ExtResource("5")
 

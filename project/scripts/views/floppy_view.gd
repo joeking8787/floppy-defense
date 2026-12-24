@@ -4,9 +4,9 @@ extends Node2D
 
 const PICTURE := preload("res://assets/painted/floppy.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
-const SPARKLE := preload("res://assets/sprites/twinkle-sparkle.png")
-const SHADOW := preload("res://assets/sprites/shadow.png")
-const DIZZY := preload("res://assets/sprites/dizzy-star.png")
+const SPARKLE := preload("res://assets/painted/battle/sparkle-star.webp")
+const SHADOW := preload("res://assets/painted/battle/shadow.webp")
+const DIZZY := preload("res://assets/painted/battle/dizzy-star.webp")
 const COLUMNS := 6
 const ROWS := 2
 ## The first frame of each way she can face: standing, then a step with either foot. The side faces right.
@@ -46,7 +46,7 @@ var _puff := PuffBar.new()
 
 func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
-	shadow.modulate = Color(0.17, 0.2, 0.25, 0.35)
+	shadow.modulate = Art.SHADE
 	add_child(shadow)
 	add_child(_body)
 	_picture.position.y = BELOW_FEET - HEIGHT / 2
@@ -136,7 +136,7 @@ func pop() -> Vector2:
 	var tween := create_tween()
 	tween.tween_property(star, "scale", Vector2(1.25, 1.25), 0.07)
 	tween.tween_property(star, "scale", Vector2.ONE, 0.1)
-	return position + star.position
+	return position + star.position * scale
 
 
 func _circle() -> void:

@@ -6,6 +6,7 @@ signal closed
 
 const AREA := Rect2(572, 108, 600, 704)
 const COLUMN := 520.0
+const LONG_TITLE := 24
 
 var spot: Academy.Spot
 
@@ -20,7 +21,8 @@ func _init(for_spot: Academy.Spot, title: String) -> void:
 	_page.add_theme_constant_override("separation", 10)
 	add_child(_page)
 	var top := HBoxContainer.new()
-	var words := PaperPopup.line(title, 46)
+	# A long one is smaller, to stay on one line.
+	var words := PaperPopup.line(title, 46 if title.length() < LONG_TITLE else 37)
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
 	top.add_child(words)

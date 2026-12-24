@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="FamiliarData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/sunbeam-lumari.png" id="sprite"]
-[ext_resource type="Texture2D" path="res://assets/sprites/unicorn.png" id="friend"]
-[ext_resource type="Texture2D" path="res://assets/sprites/unicorn-sparkle.png" id="sparkle"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sunbeam-lumari-1.webp" id="tier_1"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sunbeam-lumari-2.webp" id="tier_2"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sunbeam-lumari-3.webp" id="tier_3"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/unicorn.webp" id="friend"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sparkle-sun.webp" id="sparkle"]
 
 [resource]
 script = ExtResource("script")
@@ -19,7 +21,7 @@ target_count = 1
 reach = 2.4
 burst_reach = 1.2
 goes_through_shells = true
-sprite_texture = ExtResource("sprite")
+tier_textures = Array[Texture2D]([ExtResource("tier_1"), ExtResource("tier_2"), ExtResource("tier_3")])
 friend_texture = ExtResource("friend")
 sparkle_texture = ExtResource("sparkle")
 sparkle_colors = Array[Color]([Color(1.0, 0.9529, 0.7686, 1), Color(0.9686, 0.7373, 0.8314, 1), Color(0.7765, 0.698, 0.9412, 1)])

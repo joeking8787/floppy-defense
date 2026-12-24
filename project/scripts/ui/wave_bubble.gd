@@ -27,7 +27,7 @@ func _ready() -> void:
 	_row.position = Vector2(8, 38)
 	_row.size = Vector2(SIZE.x - 16, 70)
 	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 6)
+	_row.add_theme_constant_override("separation", 3)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_button.add_child(_row)
 	# Hangs on the corner, so it never covers who is coming.
@@ -63,11 +63,12 @@ func _show_next() -> void:
 		_row.remove_child(part)
 		part.queue_free()
 	var next := battle.next_wave()
+	var is_full := next.size() >= MOST_KINDS
 	for kind: EnemyData in next.keys().slice(0, MOST_KINDS):
-		var shown := PaperPopup.picture(kind.sprite_texture, 4, 1)
-		shown.custom_minimum_size = Vector2(54, 60)
+		var shown := PaperPopup.picture(kind.sprite_texture, EnemyData.POSES, 1)
+		shown.custom_minimum_size = Vector2(32 if is_full else 44, 60)
 		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_row.add_child(shown)
-		_row.add_child(PaperPopup.line("x%d" % next[kind], 28))
+		_row.add_child(PaperPopup.line("x%d" % next[kind], 22 if is_full else 28))
 
 

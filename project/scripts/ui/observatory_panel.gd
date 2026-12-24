@@ -17,7 +17,7 @@ func _init(for_spot: Academy.Spot) -> void:
 
 func _add_kind(kind: FamiliarData) -> void:
 	var row := add_row(18)
-	row.add_child(PaperPopup.framed(PaperPopup.picture(kind.sprite_texture, 4, 3), Color("f0cf7a"), 6))
+	row.add_child(PaperPopup.framed(PaperPopup.picture(kind.tier_textures[0], FamiliarData.POSES, 2.6), Color("f0cf7a"), 6))
 	var words := VBoxContainer.new()
 	words.custom_minimum_size.x = 300
 	words.add_theme_constant_override("separation", 0)

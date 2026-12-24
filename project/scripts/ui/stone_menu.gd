@@ -9,8 +9,9 @@ signal grow_pressed
 signal home_pressed
 
 const STARDUST := preload("res://assets/painted/ui/item-star.webp")
-## From the middle of the stone to the edge of the card.
-const GAP := 58.0
+## From the middle of the stone to the edge of the card, below it and above whoever stands on it.
+const GAP := 40.0
+const GAP_ABOVE := 100.0
 const TOP := 106.0
 
 var _tower: Tower
@@ -41,7 +42,7 @@ func _ready() -> void:
 	_paper.reset_size()
 	var wanted := _stone + Vector2(-_paper.size.x / 2, GAP)
 	if wanted.y + _paper.size.y > PaperPopup.DESIGN_SIZE.y - 8:
-		wanted.y = _stone.y - GAP - 30 - _paper.size.y
+		wanted.y = _stone.y - GAP_ABOVE - _paper.size.y
 	wanted.x = clampf(wanted.x, 8, PaperPopup.DESIGN_SIZE.x - _paper.size.x - 8)
 	wanted.y = maxf(wanted.y, TOP)
 	_paper.position = wanted - position
@@ -73,8 +74,8 @@ func _show_kinds(battle: Battle, kinds: Array[FamiliarData]) -> void:
 	for kind in kinds:
 		var card := PaperPopup.card_button(_pick.bind(kind), Vector2(196, 196))
 		var inside := card.get_child(0)
-		inside.add_child(PaperPopup.picture(kind.sprite_texture, 4, 3))
-		inside.add_child(PaperPopup.line(kind.display_name, 28))
+		inside.add_child(PaperPopup.picture(kind.tier_textures[0], FamiliarData.POSES, 2.6))
+		inside.add_child(PaperPopup.line(kind.display_name, 26))
 		inside.add_child(_price(kind.tier_prices[0]))
 		card.disabled = battle.stardust < kind.tier_prices[0]
 		card.modulate.a = 0.6 if card.disabled else 1.0
@@ -88,7 +89,7 @@ func _show_tower(battle: Battle) -> void:
 	top.add_theme_constant_override("separation", 16)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	_page.add_child(top)
-	var shown := PaperPopup.picture(_tower.kind.sprite_texture, 4, 3)
+	var shown := PaperPopup.picture(_tower.kind.tier_textures[_tower.tier - 1], FamiliarData.POSES, 2.6)
 	shown.material = Shimmer.material(_tower.shimmer)
 	top.add_child(PaperPopup.framed(shown, _tower.color(), 6))
 	var words := VBoxContainer.new()

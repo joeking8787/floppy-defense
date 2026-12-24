@@ -8,7 +8,7 @@ static var _materials: Dictionary[StringName, ShaderMaterial] = {}
 
 
 ## The same material for everyone with this shimmer. Null for no shimmer.
-static func material(weather: WeatherData, frames := 4) -> ShaderMaterial:
+static func material(weather: WeatherData, frames := FamiliarData.POSES) -> ShaderMaterial:
 	if not weather:
 		return null
 	var key := StringName("%s:%d" % [weather.id, frames])

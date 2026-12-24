@@ -3,7 +3,7 @@ extends Node2D
 ## A student who strolls between the dorm, the Hall, the café and the library, and has something on their mind.
 
 const FUR := preload("res://scenes/fur.gdshader")
-const SHADOW := preload("res://assets/sprites/shadow.png")
+const SHADOW := preload("res://assets/painted/battle/shadow.webp")
 const STOPS: Array[StringName] = [&"hall", &"cafe", &"library"]
 const THOUGHTS: Array[Texture2D] = [
 	preload("res://assets/painted/ui/bubble-heart.webp"),
@@ -44,7 +44,7 @@ static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WH
 
 func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
-	shadow.modulate = Color(0.17, 0.2, 0.25, 0.35)
+	shadow.modulate = Art.SHADE
 	add_child(shadow)
 	add_child(_picture)
 	_bubble.position.y = -Art.size(_picture.texture).y - 80

@@ -1,31 +1,41 @@
 class_name LanternView
 extends Node2D
-## The Glow Lantern, with one small light for each it has left.
+## The Glow Lantern, and under it one small light for each it has left. Its position is where it stands.
 
-const LANTERN := preload("res://assets/sprites/lantern.png")
-const GLOW := preload("res://assets/sprites/glow.png")
+const LANTERN := preload("res://assets/painted/battle/lantern.webp")
+const GLOW := preload("res://assets/painted/battle/glow.webp")
+const SHADOW := preload("res://assets/painted/battle/shadow.webp")
+const FRAMES := 3
+## Where its light is, seen from where it stands.
+const FLAME := Vector2(0, -168)
 const ROWS := 2
-const LIGHT := 8.0
-const GAP := 12.0
+const LIGHT := 5.0
+const GAP := 15.0
+const TOP := 16.0
 
-var _picture := Art.sprite(LANTERN, 3)
+var _picture := PosedSprite.new()
 var _halo := Art.sprite(GLOW)
 var _shown := -1
 
 
 func _ready() -> void:
-	_halo.position.y = 8
-	_halo.scale *= 1.8
-	add_child(_halo)
+	var shadow := Art.sprite(SHADOW)
+	shadow.modulate = Art.SHADE
+	shadow.position.y = -6
+	add_child(shadow)
+	_picture.wear(LANTERN, FRAMES)
 	add_child(_picture)
+	_halo.position = FLAME
+	_halo.scale *= 2.4
+	add_child(_halo)
 
 
 func _process(_delta: float) -> void:
 	var lights := GameState.battle.lights
 	var most := GameState.battle.most_lights
-	_picture.frame = 2 if lights == 0 else 1 if lights <= most * 0.4 else 0
+	_picture.loop[0] = 2 if lights == 0 else 1 if lights <= most * 0.4 else 0
 	var breath := 0.0 if GameState.calm else sin(Time.get_ticks_msec() / 500.0) * 0.06
-	_halo.modulate = Color(1, 0.88, 0.45, 0.0 if lights == 0 else 0.15 + 0.35 * lights / most + breath)
+	_halo.modulate = Color(1, 0.88, 0.45, 0.0 if lights == 0 else 0.2 + 0.4 * lights / most + breath)
 	if lights != _shown:
 		_shown = lights
 		queue_redraw()
@@ -40,8 +50,9 @@ func shake() -> void:
 func _draw() -> void:
 	var most := GameState.battle.most_lights
 	var per_row := ceili(float(most) / ROWS)
-	var corner := Vector2(-per_row * GAP / 2 - 4, -156)
-	draw_rect(Rect2(corner - Vector2(4, 4), Vector2(per_row * GAP + 12, ROWS * GAP + 12)), Color("3a2438"))
+	var size := Vector2(per_row, ROWS) * GAP
+	var area := Rect2(Vector2(-size.x / 2, TOP), size)
+	LittleBar.draw_rounded(self, area.grow(5), Color("4a3426"), 14)
 	for i in most:
-		var at := corner + Vector2(i % per_row, i / per_row) * GAP + Vector2(4, 4)
-		draw_rect(Rect2(at, Vector2(LIGHT, LIGHT)), Color("ffe27a") if i < _shown else Color("6a5570"))
+		var at := area.position + (Vector2(i % per_row, i / per_row) + Vector2(0.5, 0.5)) * GAP
+		draw_circle(at, LIGHT, Color("ffe27a") if i < _shown else Color("7d6555"), true, -1, true)

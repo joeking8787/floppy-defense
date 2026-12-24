@@ -98,13 +98,14 @@ func test_every_data_file_is_complete() -> void:
 	same(Catalog.enemies().size(), 5)
 	same(Catalog.skills().size(), 3)
 	for data in Catalog.familiars():
-		same(data.sprite_texture != null and data.friend_texture != null and data.sparkle_texture != null and not data.about.is_empty(), true)
-		same(data.sprite_texture.get_width() % 4, 0)
+		same(data.tier_textures.size() == data.tier_prices.size() and data.friend_texture != null and data.sparkle_texture != null and not data.about.is_empty(), true)
+		for picture: Texture2D in data.tier_textures + ([data.friend_texture] as Array[Texture2D]):
+			same(picture.get_width() % FamiliarData.POSES, 0)
 		same(data.tier_prices.size(), Catalog.balance.tier_power.size())
 	same(Catalog.familiars().filter(func(one: FamiliarData) -> bool: return one.starts_open).size(), 1)
 	for data in Catalog.enemies():
 		same(data.sprite_texture != null and data.spacing_sec > 0, true)
-		same(data.sprite_texture.get_width() % 4, 0)
+		same(data.sprite_texture.get_width() % EnemyData.POSES, 0)
 	for data in Catalog.skills():
 		same(data.icon != null, true)
 	same(Catalog.weathers().map(func(one: WeatherData) -> StringName: return one.id), [&"starfall", &"frostglow", &"prism_rain"])

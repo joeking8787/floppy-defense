@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 	for i in _slots.size():
 		_slots[i].visible = i < spot.queue.size()
 		_slots[i].modulate.a = 1.0 if i == 0 else 0.6
-	_bar.size.x = Art.snap(340 * (1 - spot.left / spot.queue[0].seconds)) if spot.queue else 0.0
+	_bar.size.x = 340 * (1 - spot.left / spot.queue[0].seconds) if spot.queue else 0.0
 	if spot.queue:
 		_left.text = "Ready in %d" % ceili(spot.left)
 	elif academy.has_all(_recipe.needs):

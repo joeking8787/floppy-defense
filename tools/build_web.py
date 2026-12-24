@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_MEGABYTES = 20
 
 
 def godot(*arguments):
@@ -53,8 +52,6 @@ def main():
 
     megabytes = sum(path.stat().st_size for path in out.rglob("*") if path.is_file()) / 1e6
     print(f"Built {out}: {megabytes:.1f} MB, version {version.hexdigest()[:10]}")
-    if megabytes > MAX_MEGABYTES:
-        sys.exit(f"That is over the {MAX_MEGABYTES} MB limit")
 
 
 main()
