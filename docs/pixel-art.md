@@ -1,5 +1,7 @@
 # Pixel art style
 
+**The game is moving to painted storybook art: see `docs/painted-art.md`.** This page describes the pixel pictures that haven't been replaced yet. Don't add new ones.
+
 Every picture in the Godot game is pixel art. The storybook paintings and [the lore sheet](game-lore-sheet.md) still decide who the characters are, what they wear and how tall they are; this page decides how they are drawn. Descriptions of pencil or paper elsewhere no longer apply to the game.
 
 ## The grid
@@ -38,5 +40,3 @@ The pictures in `project/assets/sprites/` are drawn by `python3 tools/make_pixel
 A battle map's ground is one picture in `project/assets/maps/`, 1458 x 820, and no script draws it. The screen shows the middle 1180 to 1458 of it. The path in the map's data file must follow the painted one.
 
 To paint one by hand instead, save a PNG of the same size over the old one and take its line out of `sheets()`, so the script doesn't replace it.
-
-The letters are Jersey 10 (SIL Open Font License).

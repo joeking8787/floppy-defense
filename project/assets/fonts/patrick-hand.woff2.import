@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://c1yite3yhsc5d"
-path="res://.godot/imported/jersey-10.woff2-5872dab83ef2d6db23f7c708eda9c00a.fontdata"
+uid="uid://cwbjotf6ktkf5"
+path="res://.godot/imported/patrick-hand.woff2-c33e883ebf3aea7185f65fa037701e95.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/jersey-10.woff2"
-dest_files=["res://.godot/imported/jersey-10.woff2-5872dab83ef2d6db23f7c708eda9c00a.fontdata"]
+source_file="res://assets/fonts/patrick-hand.woff2"
+dest_files=["res://.godot/imported/patrick-hand.woff2-c33e883ebf3aea7185f65fa037701e95.fontdata"]
 
 [params]
 

@@ -1,5 +1,6 @@
 class_name Art
-## Small helpers for drawing. The style is described in docs/pixel-art.md.
+## Small helpers for drawing. Paintings are described in docs/painted-art.md, and the
+## pixel art they are replacing in docs/pixel-art.md.
 
 ## How big each pixel of a picture is on screen.
 const PIXEL := 4
@@ -28,6 +29,17 @@ static func sprite(texture: Texture2D, frames := 1) -> Sprite2D:
 	made.texture = texture
 	made.hframes = frames
 	made.scale = PIXEL_SCALE
+	return made
+
+
+## A painting, `height` tall in the world. Paintings are drawn smoothly; pixel art is not.
+static func painting(texture: Texture2D, height: float, columns := 1, rows := 1) -> Sprite2D:
+	var made := Sprite2D.new()
+	made.texture = texture
+	made.hframes = columns
+	made.vframes = rows
+	made.scale = Vector2.ONE * height * rows / texture.get_height()
+	made.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return made
 
 
