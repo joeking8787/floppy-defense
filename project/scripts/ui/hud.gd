@@ -8,10 +8,10 @@ signal academy_pressed
 signal debug_pressed
 
 const STARDUST := preload("res://assets/painted/ui/item-star.webp")
-const LANTERN := preload("res://assets/sprites/lantern.png")
+const LANTERN := preload("res://assets/painted/battle/lantern.webp")
 const BOOK := preload("res://assets/painted/ui/icon-book.webp")
 const GATE := preload("res://assets/painted/ui/icon-gate.webp")
-const WORD := preload("res://assets/sprites/skill-word.png")
+const WORD := preload("res://assets/painted/ui/skill-word.webp")
 const TAPS_FOR_DEBUG := 3
 const TAPS_WITHIN_MSEC := 900
 
@@ -35,7 +35,7 @@ var _shown_total := 0.0
 var _taps: Array[int] = []
 
 
-## A clock made of 24 little squares that go out one by one.
+## A clock made of 24 little dots that go out one by one.
 class TimerRing:
 	extends Node2D
 	const DOTS := 24
@@ -49,9 +49,9 @@ class TimerRing:
 
 	func _draw() -> void:
 		for i in DOTS:
-			var at := (Vector2.from_angle(i * TAU / DOTS - PI / 2) * RADIUS).snappedf(2)
+			var at := Vector2.from_angle(i * TAU / DOTS - PI / 2) * RADIUS
 			var lit := i >= DOTS - ceili(share * DOTS)
-			draw_rect(Rect2(at - Vector2.ONE * DOT / 2, Vector2.ONE * DOT), Color("e8743f") if lit else Color("dcc298"))
+			draw_circle(at, DOT / 2, Color("e8743f") if lit else Color("dcc298"), true, -1, true)
 
 
 ## 1240 becomes "1,240", and 1.5 stays "1.5".
@@ -112,7 +112,7 @@ func _ready() -> void:
 	_word.position = Vector2(524, 690)
 	add_child(_word)
 	var icon := PaperPopup.picture(WORD, 1, 3)
-	icon.position = Vector2(18, 12)
+	icon.position = Vector2(30, 24)
 	_word.add_child(icon)
 	_word_label.size = Vector2(132, 124)
 	_word_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -72,7 +72,7 @@ func _make_motes(weather: WeatherData) -> CPUParticles2D:
 	made.initial_velocity_max = weather.mote_speed * 1.3
 	made.anim_speed_min = 1
 	made.anim_speed_max = 1
-	made.scale_amount_min = 3
-	made.scale_amount_max = 3
+	made.scale_amount_min = 0.35
+	made.scale_amount_max = 0.6
 	made.color_initial_ramp = Art.pick_from(weather.mote_colors)
 	return made

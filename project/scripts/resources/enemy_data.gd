@@ -2,6 +2,9 @@ class_name EnemyData
 extends Resource
 ## One kind of dinosaur, or the Dragon. Distances are in tiles, times in seconds.
 
+## How many poses the picture has side by side, see DinosaurView.
+const POSES := 9
+
 @export var id: StringName
 @export var display_name := ""
 ## What has to come off before it crumbles into dust.
@@ -26,9 +29,8 @@ extends Resource
 @export var spacing_sec := 0.8
 
 @export_group("Look")
-## 4 frames side by side, see PixelSprite.
 @export var sprite_texture: Texture2D
-## How far above the ground it flies, in pixels of the picture. Whoever flies can't be held.
+## How far above the ground it flies, in the World node's units. Whoever flies can't be held.
 @export var flies_at := 0
 
 

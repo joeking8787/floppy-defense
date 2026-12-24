@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy
 
-An offline hero-defense game for iPad in pixel art, set in the world of the Floppy Tales storybook. Built in Godot 4 and published at `/floppy-defense/`.
+An offline hero-defense game for iPad in painted storybook art, set in the world of the Floppy Tales storybook. Built in Godot 4 and published at `/floppy-defense/`.
 
 Floppy runs wherever she is tapped and fights the Blight-maddened dinosaurs marching on her Glow Lantern. The Lumari she hatches guard the tower stones along the path. Beaten dinosaurs crumble into dust and drop Stardust, enough Stardust pops a portal-egg, and on every fifth wave a Dragon comes.
 
@@ -27,5 +27,5 @@ For testing, tap the Stardust total three times quickly: it opens a panel that a
 | `project/scenes/`, `project/scripts/views/`, `project/scripts/ui/` | What is on screen |
 | `project/scripts/autoload/` | Signals, game state and saving |
 | `web_template/` | The page around the game, its offline storage and icons |
-| `tools/make_pixel_art.py`, `tools/make_sounds.py` | Make the pictures, icons and sounds |
-| `docs/` | The lore sheet, the pixel art style and plans |
+| `tools/make_painted_art.py`, `tools/make_battle_art.py`, `tools/make_sounds.py` | Make the pictures, icons and sounds |
+| `docs/` | The lore sheet, the painted art style and plans |

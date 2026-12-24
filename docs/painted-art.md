@@ -1,8 +1,6 @@
 # Painted storybook art
 
-The owner chose painted storybook art for the whole game on 2026-12-24. It replaces the pixel art piece by piece, as pictures are painted. Until a picture is replaced, `docs/pixel-art.md` still describes it. Don't draw new pixel art.
-
-Painted so far: Floppy, Twinkle, the title screen, all of Garland Academy, and the panels, buttons and icons everywhere. The battle's map, dinosaurs, Lumari, lantern and portal are still pixel art.
+The owner chose painted storybook art for the whole game on 2026-12-24, and every picture in it is now painted. Don't draw pixel art.
 
 ## The look
 
@@ -13,19 +11,26 @@ The scenery and poses are made with an AI picture tool from the owner's own char
 ## From painting to game
 
 1. The cut-out goes in `art/` as WebP, at the size it was painted, with a clear background.
-2. Add it to `tools/make_painted_art.py` with the size it has in the world, and run that (it needs Pillow and NumPy; a word after it packs only the pictures with that word in their name). Change the painting or the script, not the packed picture.
+2. Add it to `tools/make_painted_art.py`, or `tools/make_battle_art.py` for the battle, with the size it has in the world, and run that (it needs Pillow and NumPy; a word after it packs only the pictures with that word in their name). Change the painting or the script, not the packed picture.
 3. The script writes import settings for a new picture: **mipmaps on**, so it doesn't shimmer when it is drawn small, and lossy compression.
-4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
+4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
 
-Smooth filtering is the project's default. Pixel art that is left asks for Nearest: `Art.sprite` does it by itself, and `grove_world.tscn` sets it on its root until the battle is painted.
+Smooth filtering is the project's default.
 
-A tile is 64 units, and Floppy stands about 240 tall with her ears.
+A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
 
-Keep an eye on the size: the whole build must stay under 20 MB. A full-screen painting takes about 1.3 MB, a character's sheet about 0.5 MB.
+There is no size limit, so pack pictures at the size they need to look good. A full-screen painting takes about 1.3 MB and a character's sheet about 0.5 MB.
 
 ## The Academy's ground
 
 `scenes/ground.gdshader` paints it from the letters of the map: five textures that repeat, with uneven edges and an ink line where they meet. The script makes the textures repeat without a seam. Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
+
+## A battle
+
+- `art/battle/clover-path.webp` is a ground put together from painted grass, path and trees, so that its path follows the map's data exactly. If one changes, change the other.
+- Dinosaurs have nine poses, in this order: stand, blink, roar, three steps, lean, bump, dizzy. They face the viewer's left. `EnemyData.POSES` counts them.
+- Each Lumari has a picture for each tier (`tier_textures`) with three poses: stand, blink, glow.
+- Glows, shadows, dust, sparkles and the shimmers' light are drawn by `tools/make_battle_art.py`, not painted. The portal's and the eggs' spirals turn in `scenes/swirl.gdshader`.
 
 ## Panels and buttons
 

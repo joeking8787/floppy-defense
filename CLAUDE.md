@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy: Claude Code brief
 
-A 2D sprite RPG, cozy sanctuary builder and hero-defense game for iPad, moving from pixel art to painted storybook art, set in a gentle kawaii woodland storybook world.
+A 2D sprite RPG, cozy sanctuary builder and hero-defense game for iPad, in painted storybook art, set in a gentle kawaii woodland storybook world.
 Built in Godot 4 (GDScript) and exported as an offline web app (PWA) on GitHub Pages. The player is about 8 years old.
 
 **How to read this file.** "Must hold" rules protect the player, their save or the iPad build: ask before breaking one.
@@ -13,7 +13,7 @@ Everything else is a default. If something else serves the feature better, do th
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
 - Built but not met yet: Prism, Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
-- **The art is becoming painted storybook pictures**, which the owner chose on 2026-12-24. Floppy, Twinkle, the title screen, the whole Academy, and all panels, buttons and icons are painted. The battle is still pixel art until its paintings are in.
+- **All the art is painted storybook pictures**, which the owner chose on 2026-12-24. The pixel art is gone from the game.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
@@ -66,7 +66,7 @@ godot --headless --path project res://tests/tests.tscn                 # rules a
 godot --headless --path project res://tests/balance.tscn -- good       # how hard is each map? also: clumsy, still
 python3 tools/build_web.py                                             # finished game in dist/
 python3 tools/make_painted_art.py                                      # packs the paintings in art/ for the game
-python3 tools/make_pixel_art.py                                        # redraws the remaining pixel pictures and icons
+python3 tools/make_battle_art.py                                       # packs the battle's paintings, and draws its lights and the Home Screen icon
 ```
 
 `godot --headless --quit` is **not** enough: it exits 0 even with a parse error, and never opens files the main scene doesn't use.
@@ -75,14 +75,14 @@ python3 tools/make_pixel_art.py                                        # redraws
 
 ```text
 art/                 the paintings, cut out, at full size
-docs/                game-lore-sheet.md, painted-art.md, pixel-art.md, art/ (the owner's concept art), plans/, screenshots/
+docs/                game-lore-sheet.md, painted-art.md, art/ (the owner's concept art), plans/, screenshots/
 project/             Godot root (res://)
-  assets/            painted/, sprites/ (pixel art), maps/ (a ground picture each), fonts/, audio/
+  assets/            painted/ (maps/ holds the grounds), fonts/, audio/
   data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, maps/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
   scenes/
   scripts/           autoload/, resources/ (data types), grove/ and academy/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
-tools/               build_web.py, install_godot.sh, make_painted_art.py, make_pixel_art.py, make_sounds.py, pixel_art/
+tools/               build_web.py, install_godot.sh, make_painted_art.py, make_battle_art.py, make_sounds.py
 web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
 ```
 
@@ -92,11 +92,10 @@ Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip
 
 New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one. In short:
 
-- Cut-outs live in `art/`. `tools/make_painted_art.py` packs them into `project/assets/painted/`; change the painting, not the packed picture.
+- Cut-outs live in `art/`. `tools/make_painted_art.py` and `tools/make_battle_art.py` pack them into `project/assets/painted/`; change the painting, not the packed picture.
 - Show a painting with `Art.sprite`. Its folder says how big it is in the world.
 - Characters are sheets of poses standing on one line. The code adds the hops and sways.
-
-What is still pixel art follows `docs/pixel-art.md`: Nearest filtering (set on the battle scene; the project default is smooth), whole art pixels (`Art.snap`), no rotation, drawn by `tools/pixel_art/`. Replace it, don't extend it.
+- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. The owner chose this.
 
 ## Architecture
 
@@ -128,7 +127,7 @@ An `id` is stored in saves, so never rename one without a migration.
 ## iPad and web
 
 - **Touch:** `canvas_items` stretch. Anything tappable is at least 64x64 logical pixels. `web_template/index.html` turns off pinch zoom, double-tap zoom and overscroll; keep it that way, and respect the safe areas.
-- **Size:** the whole build stays under 20 MB; `build_web.py` stops if it doesn't. It fits because the 32 MB engine is stored gzipped and `index.html` unpacks it, so keep those two in step.
+- **Size:** there is no limit. The owner lifted the old one on 2026-12-24: make it look good first, and trim later if it's ever needed. `build_web.py` prints the size, so mention big jumps in the pull request. The 32 MB engine is stored gzipped and `index.html` unpacks it, so keep those two in step.
 - **Offline cache:** `sw.js` stores every exported file at install. `build_web.py` stamps `CACHE_VERSION` from the files, so never bump it by hand. The site is shared with the owner's other apps, so only clear caches with this game's own prefixes.
 - **Saving:** write `user://save.json` every 10 seconds and after anything the player would hate to lose. On the web, listen for the page's `visibilitychange` through `JavaScriptBridge`: Godot sends `NOTIFICATION_APPLICATION_PAUSED` only in native Android and iOS apps.
 - **Backup:** iPadOS can clear web storage, so Settings offers a save file download, a copyable code, and import. Check an imported save before it replaces the current one.

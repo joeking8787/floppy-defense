@@ -42,7 +42,7 @@ func _show_world(world: Node2D) -> void:
 	_world = world
 	add_child(world)
 	# Behind the title while that fades.
-	move_child(world, 2)
+	move_child(world, 1)
 
 
 ## Darkens the screen while one world makes way for the other.

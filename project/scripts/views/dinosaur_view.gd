@@ -3,14 +3,23 @@ extends Node2D
 ## A dinosaur on the path, or the Dragon above it. Its position is where it is on the path.
 
 const CRUMBLE := preload("res://scenes/crumble.gdshader")
-const DUST := preload("res://assets/sprites/dust.png")
-const SHADOW := preload("res://assets/sprites/shadow.png")
+const DUST := preload("res://assets/painted/battle/dust.webp")
+const SHADOW := preload("res://assets/painted/battle/shadow.webp")
+## The poses in a dinosaur's picture. The Dragon flies where the others walk.
+const ROAR := 2
+const WALK: Array[int] = [3, 4, 5, 4]
+## Leaning back, then bumping into whoever holds it. The Dragon breathes in, then out.
+const LEAN := 6
+const BUMP := 7
+const DIZZY := 8
+const PUSH: Array[int] = [LEAN, BUMP, BUMP]
 const COLD := Color("a8dcff")
 const LIT := Color(1.5, 1.5, 1.5)
 const DUST_COLORS: Array[Color] = [Color("e6d3b3"), Color("c4a884"), Color("9c8468"), Color("c9a8e8")]
-const BAR_WIDTH := 88.0
-const BAR_HEIGHT := 12.0
+const BAR_WIDTH := 76.0
 const CRUMBLE_SEC := 0.9
+const BREATH_IN_SEC := 0.8
+const STEP_HEIGHT := 5.0
 ## Feet stand this far below the middle of the path.
 const FEET := 20.0
 ## A bar higher than this would slip under the counters.
@@ -18,13 +27,14 @@ const BAR_TOP := 224.0
 
 var dinosaur: Battle.Dinosaur
 
-var _picture := PixelSprite.new()
-var _bar := Node2D.new()
-var _fill := ColorRect.new()
-var _bar_y := 0.0
+var _picture := PosedSprite.new()
+var _size := Vector2.ZERO
+var _full := Vector2.ONE
+var _bar := LittleBar.new()
 var _squash: Tween
 var _glow_left := 0.0
 var _last_x := 0.0
+var _time := randf()
 
 
 static func make(for_dinosaur: Battle.Dinosaur) -> DinosaurView:
@@ -34,66 +44,80 @@ static func make(for_dinosaur: Battle.Dinosaur) -> DinosaurView:
 
 
 func _ready() -> void:
-	var texture := dinosaur.kind.sprite_texture
-	var tall := texture.get_height() * Art.PIXEL
+	var kind := dinosaur.kind
+	_size = Art.size(kind.sprite_texture, EnemyData.POSES)
 	var shadow := Art.sprite(SHADOW)
-	shadow.modulate = Color(0.17, 0.2, 0.25, 0.35)
-	shadow.position.y = FEET - 4
-	shadow.scale.x *= texture.get_width() / 4.0 / 30
+	shadow.modulate = Art.SHADE
+	shadow.position.y = FEET - 6
+	shadow.scale *= _size.x * 0.6 / Art.size(SHADOW).x
 	add_child(shadow)
-	_picture.texture = texture
-	_picture.hframes = 4
-	_picture.scale = Art.PIXEL_SCALE
-	_picture.loop = [0, 1, 2, 1]
-	_picture.step_sec = 0.16 if dinosaur.kind.flies_at else 0.09 / dinosaur.speed + 0.03
-	_picture.position.y = FEET - tall / 2.0 - dinosaur.kind.flies_at * Art.PIXEL
+	_picture.wear(kind.sprite_texture, EnemyData.POSES)
+	_full = _picture.scale
+	_picture.step_sec = 0.16 if kind.flies_at else 0.12 / dinosaur.speed + 0.04
+	_picture.position.y = FEET - kind.flies_at
 	add_child(_picture)
-	_bar_y = _picture.position.y - tall / 2.0 - 24
+	_bar.size.x = BAR_WIDTH * (4 if kind.is_boss else 1)
+	_bar.color = Color("d29bff")
 	add_child(_bar)
-	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
-	_add_bar(Color("241a35"), Rect2(-wide / 2 - 4, -4, wide + 8, BAR_HEIGHT + 8))
-	_add_bar(Color("5a4a70"), Rect2(-wide / 2, 0, wide, BAR_HEIGHT))
-	_fill.color = Color("d29bff")
-	_fill.position = Vector2(-wide / 2, 0)
-	_fill.size = Vector2(wide, BAR_HEIGHT)
-	_bar.add_child(_fill)
 	_last_x = position.x
+	if kind.is_boss:
+		_picture.hold(ROAR, 1.0)
 	modulate.a = 0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
 
 
 func _process(delta: float) -> void:
-	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
-	_fill.size.x = maxf(Art.snap(wide * dinosaur.blight / dinosaur.kind.base_blight), Art.PIXEL)
-	_bar.position.y = maxf(_bar_y, BAR_TOP - position.y)
+	_time += delta
+	var kind := dinosaur.kind
+	_bar.share = dinosaur.blight / kind.base_blight
+	_bar.position.y = maxf(FEET - kind.flies_at - _size.y - 18, BAR_TOP - position.y)
 	# The pictures face left, the way most of the path goes.
 	if absf(position.x - _last_x) > 1:
 		_picture.flip_h = position.x > _last_x
 		_last_x = position.x
+	var breathes_in := kind.fire_every_sec > 0 and dinosaur.fire_left < BREATH_IN_SEC
+	_picture.loop = PUSH if dinosaur.is_held else [LEAN] as Array[int] if breathes_in else WALK
+	var up := 0.0
+	if not GameState.calm:
+		up = sin(_time * 3) * 10 if kind.flies() else 0.0 if dinosaur.is_held else absf(sin(_time * PI / _picture.step_sec / 2)) * STEP_HEIGHT
+	_picture.position.y = FEET - kind.flies_at - up
 	_glow_left -= delta
 	_picture.self_modulate = LIT if _glow_left > 0 else COLD if dinosaur.slow_percent > 0 else Color.WHITE
+
+
+## Where a sparkle meets it, seen from its position.
+func middle() -> Vector2:
+	return Vector2(0, FEET - dinosaur.kind.flies_at - _size.y * 0.45)
+
+
+## Breathes dimming fire. Returns where that comes from.
+func breathe_out() -> Vector2:
+	_picture.hold(BUMP, 0.9)
+	var side := 1 if _picture.flip_h else -1
+	return position + Vector2(_size.x * 0.27 * side, FEET - dinosaur.kind.flies_at - _size.y * 0.72)
 
 
 func squash() -> void:
 	_glow_left = 0.06
 	if _squash:
 		_squash.kill()
-	_picture.scale = Art.PIXEL_SCALE
+	_picture.scale = _full
 	_squash = create_tween()
-	_squash.tween_property(_picture, "scale", Art.PIXEL_SCALE * Vector2(1.08, 0.94), 0.06)
-	_squash.tween_property(_picture, "scale", Art.PIXEL_SCALE, 0.08)
+	_squash.tween_property(_picture, "scale", _full * Vector2(1.08, 0.94), 0.06)
+	_squash.tween_property(_picture, "scale", _full, 0.08)
 
 
-## Blinks, wobbles and blows away as dust.
+## Sits down dizzy, wobbles and blows away as dust.
 func crumble() -> void:
 	set_process(false)
 	_bar.hide()
 	_picture.set_process(false)
-	_picture.frame = PixelSprite.BLINK
+	_picture.frame = DIZZY
 	_picture.self_modulate = Color.WHITE
 	var material_now := ShaderMaterial.new()
 	material_now.shader = CRUMBLE
 	material_now.set_shader_parameter("gone", 0.0)
+	material_now.set_shader_parameter("frames", float(EnemyData.POSES))
 	_picture.material = material_now
 	var tween := create_tween()
 	if not GameState.calm:
@@ -110,6 +134,7 @@ func run_home() -> void:
 	set_process(false)
 	_bar.hide()
 	_picture.self_modulate = Color.WHITE
+	_picture.loop = WALK
 	_picture.flip_h = true
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "position:x", position.x + 260, 0.9)
@@ -119,37 +144,28 @@ func run_home() -> void:
 
 func _blow_dust() -> void:
 	var dust := CPUParticles2D.new()
-	var size := _picture.texture.get_size() * Art.PIXEL / Vector2(8, 2)
-	dust.position = _picture.position
+	dust.position = middle()
 	dust.texture = DUST
 	var frames := CanvasItemMaterial.new()
 	frames.particles_animation = true
 	frames.particles_anim_h_frames = 4
 	frames.particles_anim_v_frames = 1
 	dust.material = frames
-	dust.amount = clampi(int(size.x), 24, 90)
+	dust.amount = clampi(int(_size.x / 7), 18, 50)
 	dust.one_shot = true
 	dust.explosiveness = 0.35
 	dust.lifetime = 1.1
 	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	dust.emission_rect_extents = size * 0.8
+	dust.emission_rect_extents = _size * Vector2(0.3, 0.36)
 	dust.direction = Vector2(1, -0.5)
 	dust.spread = 30
 	dust.gravity = Vector2(40, 60)
 	dust.initial_velocity_min = 40
 	dust.initial_velocity_max = 130
-	dust.scale_amount_min = Art.PIXEL
-	dust.scale_amount_max = Art.PIXEL
+	dust.scale_amount_min = 0.35
+	dust.scale_amount_max = 0.9
 	dust.anim_speed_min = 1
 	dust.anim_speed_max = 1
 	dust.color_initial_ramp = Art.pick_from(DUST_COLORS)
 	dust.emitting = true
 	add_child(dust)
-
-
-func _add_bar(color: Color, area: Rect2) -> void:
-	var part := ColorRect.new()
-	part.color = color
-	part.position = area.position
-	part.size = area.size
-	_bar.add_child(part)

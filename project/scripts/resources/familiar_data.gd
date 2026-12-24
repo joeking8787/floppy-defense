@@ -2,6 +2,9 @@ class_name FamiliarData
 extends Resource
 ## One kind of Lumari that can stand on a tower stone. Distances are in tiles, times in seconds.
 
+## How many poses its pictures have side by side, see TowerView.
+const POSES := 3
+
 @export var id: StringName
 @export var display_name := ""
 ## The order in lists.
@@ -34,8 +37,10 @@ extends Resource
 @export var puff := 0.0
 
 @export_group("Look")
-## 4 frames side by side, see PixelSprite.
-@export var sprite_texture: Texture2D
+## One picture for each tier.
+@export var tier_textures: Array[Texture2D] = []
+## It hangs in the air instead of standing.
+@export var hovers := false
 ## How the friends she hatched before the battle maps look in the Lumari Book.
 @export var friend_texture: Texture2D
 @export var sparkle_texture: Texture2D

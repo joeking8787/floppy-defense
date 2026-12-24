@@ -2,7 +2,7 @@
 """Packs the paintings in art/ into the pictures the game loads, in project/assets/painted/.
 
 Needs Pillow and NumPy. How to add a picture is in docs/painted-art.md. `python3 tools/make_painted_art.py bed` packs
-only the pictures with "bed" in their name.
+only the pictures with "bed" in their name. The battle has its own script, tools/make_battle_art.py.
 """
 import colorsys
 import sys
@@ -100,11 +100,11 @@ def middle(picture: Image.Image) -> float:
     return float(np.nonzero(dress)[1].mean())
 
 
-def standing(pictures: list[Image.Image], centers: list[float] | None = None) -> Image.Image:
+def standing(pictures: list[Image.Image], centers: list[float] | None = None, pad=PAD) -> Image.Image:
     """Frames of one size side by side, all standing on the bottom edge with the body in the middle."""
     centers = centers or [middle(picture) for picture in pictures]
-    half = max(max(at, picture.width - at) for picture, at in zip(pictures, centers)) + PAD
-    cell = (2 * round(half), max(picture.height for picture in pictures) + PAD)
+    half = max(max(at, picture.width - at) for picture, at in zip(pictures, centers)) + pad
+    cell = (2 * round(half), max(picture.height for picture in pictures) + pad)
     made = Image.new("RGBA", (cell[0] * len(pictures), cell[1]))
     for i, (picture, at) in enumerate(zip(pictures, centers)):
         over(made, picture, i * cell[0] + cell[0] / 2 - at, cell[1] - picture.height)
@@ -411,9 +411,10 @@ def recipes() -> dict:
     return all_of_them
 
 
-def main() -> None:
+def pack(all_of_them: dict) -> None:
+    """Makes the pictures with the word from the command line in their name, or all of them."""
     only = sys.argv[1] if len(sys.argv) > 1 else ""
-    for name, make in recipes().items():
+    for name, make in all_of_them.items():
         if only not in name:
             continue
         path = OUT / f"{name}.webp"
@@ -430,4 +431,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    pack(recipes())
