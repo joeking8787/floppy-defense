@@ -17,6 +17,7 @@ signal stardust_dropped(drop: Drop)
 signal stardust_landed(drop: Drop, worth: int, caught: bool)
 ## Nobody scooped it up in time.
 signal stardust_faded(drop: Drop)
+signal pebble_found
 signal egg_popped
 signal fire_breathed(dragon: Dinosaur, lumari: Lumari)
 signal word_spoken
@@ -56,9 +57,10 @@ class Dinosaur:
 		return Vector2(PATH[i]).lerp(PATH[i + 1], along - i)
 
 
-## Stardust on the ground.
+## Stardust on the ground, or a Dino Pebble for the Academy, which is worth no Stardust.
 class Drop:
 	var position: Vector2
+	var is_pebble := false
 	var worth := 0
 	var left := 0.0
 
@@ -81,6 +83,7 @@ class Tally:
 	## What the resting Lumari added to that.
 	var cheer := 0
 	var eggs := 0
+	var pebbles := 0
 	var bonus := 0
 	var stars := 0
 	var stars_caught := 0
@@ -103,6 +106,8 @@ var dinosaurs: Array[Dinosaur] = []
 var drops: Array[Drop] = []
 var tally := Tally.new()
 var random := RandomNumberGenerator.new()
+## Pebbles have their own luck, so they never change what else a wave brings.
+var pebble_random := RandomNumberGenerator.new()
 var weather: Weather
 
 ## The wave being fought, or the next one between waves.
@@ -329,12 +334,23 @@ func _defeat(dinosaur: Dinosaur) -> void:
 			drop.position += Vector2.from_angle(TAU * i / pieces + random.randf()) * random.randf_range(0.3, 0.7)
 		drops.append(drop)
 		stardust_dropped.emit(drop)
+	if pebble_random.randf() < balance.pebble_chance:
+		_drop_pebble(dinosaur.position())
 	_fill_meter(worth)
 	if dinosaur.kind.is_boss:
 		tally.boss_beaten = true
 		_pop_egg(Nook.BOSS_LUCK)
 		time_left = minf(time_left, balance.after_boss_sec)
 		_arrivals.clear()
+
+
+func _drop_pebble(at: Vector2) -> void:
+	var pebble := Drop.new()
+	pebble.is_pebble = true
+	pebble.left = balance.drop_sec
+	pebble.position = at + Vector2.from_angle(pebble_random.randf() * TAU) * 0.4
+	drops.append(pebble)
+	stardust_dropped.emit(pebble)
 
 
 # Eggs
@@ -381,6 +397,11 @@ func _collect(delta: float) -> void:
 
 
 func _land(drop: Drop, caught: bool) -> void:
+	if drop.is_pebble:
+		tally.pebbles += 1
+		pebble_found.emit()
+		stardust_landed.emit(drop, 0, caught)
+		return
 	var worth := roundi(drop.worth * balance.pick_up_bonus) if caught else drop.worth
 	tally.scooped += worth
 	nook.earn(worth)

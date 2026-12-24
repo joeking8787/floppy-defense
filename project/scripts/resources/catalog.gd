@@ -7,6 +7,12 @@ static var _enemies := _load_folder("res://data/enemies")
 static var _skills := _load_folder("res://data/skills")
 static var _weathers := _load_folder("res://data/weather")
 
+static var academy: AcademyData = preload("res://data/academy/academy.tres")
+static var map: MapData = preload("res://data/academy/map.tres")
+static var _items := _load_folder("res://data/items")
+static var _recipes := _load_folder("res://data/recipes")
+static var _buildings := _load_folder("res://data/buildings")
+
 
 ## Returns null for an id the game doesn't know.
 static func familiar(id: StringName) -> FamiliarData:
@@ -66,6 +72,44 @@ static func skills() -> Array[SkillData]:
 	var all: Array[SkillData] = []
 	all.assign(_skills.values())
 	all.sort_custom(func(a: SkillData, b: SkillData) -> bool: return a.cost < b.cost)
+	return all
+
+
+static func item(id: StringName) -> ItemData:
+	return _items.get(id)
+
+
+static func recipe(id: StringName) -> RecipeData:
+	return _recipes.get(id)
+
+
+static func building(id: StringName) -> BuildingData:
+	return _buildings.get(id)
+
+
+## In the order friends start asking for them.
+static func items() -> Array[ItemData]:
+	var all: Array[ItemData] = []
+	all.assign(_items.values())
+	all.sort_custom(
+		func(a: ItemData, b: ItemData) -> bool:
+			return a.wanted_after < b.wanted_after or (a.wanted_after == b.wanted_after and a.bricks < b.bricks)
+	)
+	return all
+
+
+## What this building makes.
+static func recipes(building_id: StringName) -> Array[RecipeData]:
+	var all: Array[RecipeData] = []
+	for one: RecipeData in _recipes.values():
+		if one.building == building_id:
+			all.append(one)
+	return all
+
+
+static func buildings() -> Array[BuildingData]:
+	var all: Array[BuildingData] = []
+	all.assign(_buildings.values())
 	return all
 
 

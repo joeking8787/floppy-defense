@@ -1,6 +1,6 @@
 class_name DebugPopup
 extends PaperPopup
-## For testing: three quick taps on the Stardust total open it.
+## For testing: three quick taps on the Stardust total, or on the Bricks at the Academy, open it.
 
 signal chosen(what: StringName)
 
@@ -14,9 +14,17 @@ const CHOICES: Dictionary[StringName, String] = {
 	&"guard": "Guard mode on or off",
 	&"new": "Start a new game",
 }
+const ACADEMY_CHOICES: Dictionary[StringName, String] = {
+	&"bricks": "Give 200 Bricks",
+	&"pebbles": "Give 5 pebbles",
+	&"stars": "Give 5 Academy stars",
+	&"timers": "Finish all timers",
+	&"teleport": "Teleport to next building",
+	&"names": "Forget the dorm names",
+}
 
 
-func _init(state: String) -> void:
+func _init(state: String, choices := CHOICES) -> void:
 	super("For grown-ups", 900)
 	add_text(state)
 	var grid := GridContainer.new()
@@ -25,8 +33,8 @@ func _init(state: String) -> void:
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
 	_page.add_child(grid)
-	for what in CHOICES:
-		grid.add_child(button(CHOICES[what], _choose.bind(what), Vector2(400, 80)))
+	for what in choices:
+		grid.add_child(button(choices[what], _choose.bind(what), Vector2(400, 80)))
 	add_row().add_child(button("Done", close, Vector2(300, 80)))
 
 

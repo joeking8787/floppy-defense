@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 var path := "user://save.json"
 
@@ -58,7 +58,7 @@ func is_usable(saved: Variant) -> bool:
 	for part: String in ["lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars"]:
 		if saved.get(part, []) is not Array:
 			return false
-	for part: String in ["names", "defeated"]:
+	for part: String in ["names", "defeated", "academy"]:
 		if saved.get(part, {}) is not Dictionary:
 			return false
 	for part: String in ["welcomed", "stardust", "wave", "lesson", "best_wave", "open_stones"]:
@@ -86,6 +86,11 @@ func migrate(saved: Dictionary) -> Dictionary:
 			if one is Dictionary:
 				one["shimmer"] = ""
 		saved["save_version"] = 4.0
+	if saved["save_version"] < 5:
+		# Before the Academy: everything there is still cracked, and the basket is empty.
+		saved["academy"] = {}
+		saved["joystick"] = false
+		saved["save_version"] = 5.0
 	return saved
 
 

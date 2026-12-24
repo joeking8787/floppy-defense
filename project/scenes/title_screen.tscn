@@ -58,13 +58,22 @@ text = "Keep the Glow Lantern lit!"
 horizontal_alignment = 1
 
 [node name="Play" type="Button" parent="."]
-offset_left = 460.0
-offset_top = 440.0
-offset_right = 720.0
-offset_bottom = 550.0
+offset_left = 425.0
+offset_top = 400.0
+offset_right = 755.0
+offset_bottom = 510.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 64
-text = "Play"
+theme_override_font_sizes/font_size = 56
+text = "The Grove"
+
+[node name="Academy" type="Button" parent="."]
+offset_left = 425.0
+offset_top = 534.0
+offset_right = 755.0
+offset_bottom = 644.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 56
+text = "The Academy"
 
 [node name="Tap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/item-glow-moss.png" id="academy-item-glow-moss"]
+
+[resource]
+script = ExtResource("script")
+id = &"glow_moss"
+display_name = "Glow Moss"
+icon = ExtResource("academy-item-glow-moss")
+least_wanted = 2
+most_wanted = 4
+wanted_after = 0
+bricks = 5
+likelihood = 1.0

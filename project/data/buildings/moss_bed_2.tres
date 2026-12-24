@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bed.png" id="academy-bed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bubble-glow-moss.png" id="academy-bubble-glow-moss"]
+
+[resource]
+script = ExtResource("script")
+id = &"moss_bed_2"
+display_name = "Glow Moss bed"
+job = 4
+about = ""
+foot = Vector2(36, 33)
+footprint = Rect2i(34, 31, 4, 2)
+door = Vector2(36, 33.7)
+sprite_texture = ExtResource("academy-bed")
+frames = 4
+bubble = ExtResource("academy-bubble-glow-moss")
+starts_built = true
+grows = &"glow_moss"
+grow_sec = 30.0
+harvest = 2

@@ -5,11 +5,13 @@ extends Node2D
 signal start_pressed
 signal word_pressed
 signal book_pressed
+signal academy_pressed
 signal debug_pressed
 
 const STARDUST := preload("res://assets/sprites/stardust.png")
 const EGG := preload("res://assets/sprites/egg.png")
 const BOOK := preload("res://assets/sprites/book.png")
+const GATE := preload("res://assets/sprites/academy/small-gate.png")
 const WORD := preload("res://assets/sprites/skill-word.png")
 const TAPS_FOR_DEBUG := 3
 const TAPS_WITHIN_MSEC := 900
@@ -27,17 +29,15 @@ var _ring := TimerRing.new()
 var _meter := ColorRect.new()
 var _eggs := Label.new()
 var _start: Button
+var _gate: Button
 var _word: Button
 var _word_label := Label.new()
-var _hint_panel := PanelContainer.new()
-var _hint := Label.new()
+var _hints := HintBar.new()
 var _banner := Art.label(120, 1180)
 var _banner_tween: Tween
 var _card := PanelContainer.new()
 var _card_tween: Tween
 var _shown_total := 0.0
-var _note_left := 0.0
-var _hint_text := ""
 var _taps: Array[int] = []
 
 
@@ -113,6 +113,13 @@ func _ready() -> void:
 	add_child(_meter)
 	_place(_eggs, Rect2(690, 56, 220, 34), 28)
 
+	_gate = PaperPopup.button("", func() -> void: academy_pressed.emit(), Vector2(114, 92))
+	_gate.position = Vector2(944, 8)
+	add_child(_gate)
+	var gate_picture := PaperPopup.picture(GATE, 1, 3)
+	gate_picture.position = Vector2(21, 10)
+	_gate.add_child(gate_picture)
+
 	var book := PaperPopup.button("", func() -> void: book_pressed.emit(), Vector2(104, 92))
 	book.position = Vector2(1066, 8)
 	add_child(book)
@@ -137,11 +144,7 @@ func _ready() -> void:
 	_word_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_word.add_child(_word_label)
 
-	_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_panel.add_child(_hint)
-	add_child(_hint_panel)
-	_hint_panel.hide()
+	add_child(_hints)
 
 	_banner.position = Vector2(0, 250)
 	_banner.hide()
@@ -165,25 +168,22 @@ func _process(delta: float) -> void:
 	_eggs.text = "%d this wave" % battle.tally.eggs if battle.running else "%d to hatch" % nook.eggs.size()
 
 	_start.visible = not battle.running
+	_gate.disabled = battle.running
+	_gate.modulate.a = 0.5 if battle.running else 1.0
 	_start.text = "Start wave %d" % battle.wave
 	_word.visible = battle.running and battle.knows(&"word_of_truth")
 	_word.disabled = not battle.can_speak_word()
 	_word_label.text = str(ceili(battle.hero.word_left)) if battle.hero.word_left > 0 else ""
 
-	_note_left -= delta
-	if _note_left <= 0:
-		_write(_hint_text)
-
 
 ## Stays until it changes. Empty takes it away.
 func hint(text: String) -> void:
-	_hint_text = text
+	_hints.hint(text)
 
 
 ## Shows for a moment, over the hint.
 func note(text: String) -> void:
-	_write(text)
-	_note_left = 2.4
+	_hints.note(text)
 
 
 ## A big word across the grove for a moment.
@@ -225,15 +225,6 @@ func show_card(shown: Control, text: String) -> void:
 ## The top middle of the start button, for an arrow.
 func start_point() -> Vector2:
 	return _start.position + Vector2(_start.size.x / 2, -20)
-
-
-func _write(text: String) -> void:
-	_hint_panel.visible = not text.is_empty()
-	if _hint.text == text:
-		return
-	_hint.text = text
-	_hint_panel.reset_size()
-	_hint_panel.position = Vector2(590 - _hint_panel.size.x / 2, 106)
 
 
 func _count_taps() -> void:

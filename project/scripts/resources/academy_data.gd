@@ -1,0 +1,25 @@
+class_name AcademyData
+extends Resource
+## Numbers that shape the Academy. Times are in seconds, distances in tiles.
+
+@export_group("Walking")
+@export var walk_speed := 7.0
+@export var student_speed := 2.4
+## How close to a door counts as standing at it.
+@export var door_reach := 1.1
+## She has walked away once she is this far from it.
+@export var leave_reach := 2.2
+
+@export_group("Orders")
+@export var order_slots := 3
+## What an order pays on top of its items.
+@export var order_bricks := 10
+@export var order_stars := 1
+## How often an order asks for two different things.
+@export var two_things_chance := 0.35
+@export var first_from: StringName
+@export var first_needs: Dictionary[StringName, int] = {}
+
+@export_group("Building")
+@export var build_sec := 10.0
+@export var queue_slots := 3

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/hall.png" id="academy-hall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bubble-talk.png" id="academy-bubble-talk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/olivia.png" id="academy-olivia"]
+
+[resource]
+script = ExtResource("script")
+id = &"hall"
+display_name = "Academy Hall"
+job = 1
+about = "Headmistress Olivia lives here"
+foot = Vector2(65.5, 26.4)
+footprint = Rect2i(52, 18, 27, 8)
+door = Vector2(65.5, 27.6)
+sprite_texture = ExtResource("academy-hall")
+frames = 3
+bubble = ExtResource("academy-bubble-talk")
+keeper_texture = ExtResource("academy-olivia")
+keeper_at = Vector2(68, 27.9)
+starts_built = true

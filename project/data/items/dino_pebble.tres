@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/item-dino-pebble.png" id="academy-item-dino-pebble"]
+
+[resource]
+script = ExtResource("script")
+id = &"dino_pebble"
+display_name = "Dino Pebble"
+icon = ExtResource("academy-item-dino-pebble")
+least_wanted = 1
+most_wanted = 3
+wanted_after = 3
+bricks = 12
+likelihood = 0.5

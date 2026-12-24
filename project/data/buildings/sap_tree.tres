@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/sap-tree.png" id="academy-sap-tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bubble-star-sap.png" id="academy-bubble-star-sap"]
+
+[resource]
+script = ExtResource("script")
+id = &"sap_tree"
+display_name = "Star Sap tree"
+job = 4
+about = ""
+foot = Vector2(48, 21.8)
+footprint = Rect2i(47, 20, 2, 1)
+door = Vector2(48, 22.7)
+sprite_texture = ExtResource("academy-sap-tree")
+frames = 4
+bubble = ExtResource("academy-bubble-star-sap")
+starts_built = true
+grows = &"star_sap"
+grow_sec = 45.0
+harvest = 1

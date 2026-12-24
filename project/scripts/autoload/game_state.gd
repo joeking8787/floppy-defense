@@ -4,16 +4,22 @@ extends Node
 ## Things she can name, with the name each one starts with. Kinds of dinosaur are "kind:<id>".
 const DEFAULT_NAMES: Dictionary[String, String] = {"nook": "Cozy Nook", "stardust": "Stardust"}
 const NAME_LENGTH := 16
+## What the grove sends to the Academy.
+const PEBBLE := &"dino_pebble"
 ## The most Stardust the friends rescued in the first version of the game are worth.
 const MOST_THANKS := 200
 
 var nook: Nook
 var battle: Battle
+var academy: Academy
+## Walk at the Academy with a joystick instead of by tapping.
+var joystick := false
 ## How far the first-time arrows have got.
 var lesson := 0
 ## Only the names she has changed.
 var names: Dictionary[String, String] = {}
-## What has been asked or told already: "nook", "stardust", "kind:<id>" and "stars". Nothing comes up twice.
+## What has been asked or told already: "nook", "stardust", "kind:<id>", "stars",
+## "academy" and the ids of buildings. Nothing comes up twice.
 var asked: Array[String] = []
 ## Pages of the collection book she has filled, see Lumari.page() and Lumari.shimmer_page().
 var found: Array[String] = []
@@ -41,6 +47,10 @@ func start_new_game() -> void:
 
 func name_of(thing: String) -> String:
 	return names.get(thing, DEFAULT_NAMES.get(thing, ""))
+
+
+func place_name(place: BuildingData) -> String:
+	return names.get(String(place.id), place.display_name)
 
 
 func kind_name(kind: EnemyData) -> String:
@@ -72,8 +82,14 @@ func full_name(one: Lumari) -> String:
 ## A wave under way isn't stored: it starts again. What it already brought is.
 func to_save() -> Dictionary:
 	var on_the_ground := 0
+	var pebbles := 0
 	for drop in battle.drops:
 		on_the_ground += drop.worth
+		pebbles += int(drop.is_pebble)
+	var academy_saved := academy.to_save()
+	if pebbles:
+		academy_saved["basket"] = academy.basket.duplicate()
+		academy_saved["basket"][PEBBLE] = academy.count(PEBBLE) + pebbles
 	return {
 		"stardust": nook.stardust + on_the_ground,
 		"lumari": nook.lumari.map(func(one: Lumari) -> Dictionary: return one.to_save()),
@@ -90,6 +106,8 @@ func to_save() -> Dictionary:
 		"found": found,
 		"defeated": defeated,
 		"best_wave": best_wave,
+		"academy": academy_saved,
+		"joystick": joystick,
 	}
 
 
@@ -133,6 +151,8 @@ func from_save(saved: Dictionary) -> void:
 		if Catalog.enemy(id):
 			defeated[StringName(id)] = int(counts[id])
 	best_wave = int(saved.get("best_wave", 0))
+	academy.from_save(saved.get("academy", {}))
+	joystick = saved.get("joystick") == true
 
 
 ## Fills this Lumari's pages in the collection book.
@@ -145,6 +165,7 @@ func _file(one: Lumari) -> void:
 func _start_empty() -> void:
 	nook = Nook.new(Catalog.balance)
 	battle = Battle.new(Catalog.balance, nook)
+	academy = Academy.new(Catalog.academy)
 	names.clear()
 	asked.clear()
 	found.clear()
@@ -157,6 +178,7 @@ func _start_empty() -> void:
 			defeated[dinosaur.kind.id] = defeated.get(dinosaur.kind.id, 0) + 1
 			best_wave = maxi(best_wave, battle.tally.defeated)
 	)
+	battle.pebble_found.connect(func() -> void: academy.add(PEBBLE))
 	battle.star_caught.connect(
 		func(_star: Weather.Star, lucky: Lumari) -> void:
 			if lucky:

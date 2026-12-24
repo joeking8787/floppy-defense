@@ -72,5 +72,7 @@ make("word", [(i * 0.05, note, 1.4, 6) for i, note in enumerate((C5, E5, G5, C6,
 make("weather", [(i * 0.13, note, 1.6, 5) for i, note in enumerate((G6, E6, C6, G5, C6, E6))], 0.45)
 make("shimmer", [(i * 0.07, note, 0.9, 7) for i, note in enumerate((G5, C6, E6, G6, 2093.0))], 0.5)
 make("over", [(0, G5, 0.6, 30), (0.3, E5, 0.6, 30), (0.6, C5, 0.6, 30), (0.9, A4, 0.6, 30), (0.9, A3, 1.4, 30)], 0.5)
+make("sent", [(0, G5, 0.4, 16), (0.1, C6, 0.4, 16), (0.2, E6, 0.4, 16), (0.32, G6, 0.9, 9), (0.42, 2093.0, 0.9, 9)], 0.5)
+make("built", [(0, C4, 0.18, 60), (0.16, C4, 0.18, 60), (0.36, C5, 1.2, 8), (0.36, E5, 1.2, 8), (0.36, G5, 1.2, 8), (0.62, C6, 1.4, 6)], 0.6)
 mix_down("crumble", [(0, rustle(0.7, 5)), (0.02, (v * 0.25 for v in bell(C5, 0.25, 40)))], 0.5)
 mix_down("roar", [(0, growl(70, 150, 1.3)), (0, (v * 1.5 for v in rustle(1.3, 14, 3)))], 0.6)

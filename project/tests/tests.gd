@@ -38,6 +38,9 @@ func make_battle(wave := 1) -> Battle:
 	var battle := Battle.new(Catalog.balance, Nook.new(Catalog.balance))
 	battle.wave = wave
 	battle.random.seed = 7
+	# Pebbles have a test of their own.
+	battle.balance = Catalog.balance.duplicate()
+	battle.balance.pebble_chance = 0
 	battle.start_wave()
 	battle._arrivals.clear()
 	battle.weather.stop()
@@ -89,6 +92,15 @@ func land_star(battle: Battle, weather: StringName, tile: Vector2) -> Weather.St
 	star.left = Catalog.balance.star_sec
 	battle.weather.stars.append(star)
 	return star
+
+
+func make_academy() -> Academy:
+	return Academy.new(Catalog.academy)
+
+
+func wait_for(academy: Academy, seconds: float) -> void:
+	for i in roundi(seconds / STEP):
+		academy.step(STEP)
 
 
 func run(battle: Battle, seconds: float) -> void:
@@ -713,6 +725,240 @@ func test_everything_comes_back_after_saving() -> void:
 	same(GameState.lesson, 3)
 
 
+func test_dinosaurs_sometimes_leave_a_pebble() -> void:
+	var battle := make_battle()
+	battle.balance.pebble_chance = Catalog.balance.pebble_chance
+	battle.pebble_random.seed = 5
+	var pebbles := 0
+	for i in 1000:
+		battle.drops.clear()
+		battle._defeat(battle.arrive(Catalog.enemy(&"pip_raptor")))
+		pebbles += battle.drops.filter(func(drop: Battle.Drop) -> bool: return drop.is_pebble).size()
+	same(pebbles > 160 and pebbles < 240, true)
+
+
+func test_a_pebble_goes_to_the_academy_and_pays_no_stardust() -> void:
+	GameState.start_new_game()
+	var battle := GameState.battle
+	battle.start_wave()
+	battle._arrivals.clear()
+	battle.weather.stop()
+	battle.hero.position = Vector2(9.5, 6)
+	battle._drop_pebble(Vector2(1, 1))
+	var stardust := GameState.nook.stardust
+	same(GameState.to_save()["academy"]["basket"], {&"dino_pebble": 1})
+	same(GameState.academy.count(&"dino_pebble"), 0)
+	battle.hero.position = Vector2(1, 1)
+	run(battle, STEP)
+	same(GameState.academy.count(&"dino_pebble"), 1)
+	same([battle.tally.pebbles, battle.tally.scooped, GameState.nook.stardust], [1, 0, stardust])
+	# One still on the ground when the wave ends is hers, like Stardust.
+	battle._drop_pebble(Vector2(7, 1))
+	battle._end(true)
+	same(GameState.academy.count(&"dino_pebble"), 2)
+
+
+# The Academy
+
+
+func test_every_place_at_the_academy_is_complete() -> void:
+	var walker := AcademyWalker.new()
+	walker.position = Catalog.map.start
+	same(Catalog.map.ground.size(), Catalog.map.things.size())
+	for data in Catalog.buildings():
+		same(data.sprite_texture != null and not data.display_name.is_empty(), true)
+		same(data.sprite_texture.get_width() % data.frames, 0)
+		same(walker.is_open(data.door), true)
+		if data.job != BuildingData.Job.LATER:
+			same(walker.can_reach(data.door), true)
+			same(data.bubble != null, true)
+		if data.job == BuildingData.Job.GROW:
+			same(Catalog.item(data.grows) != null and SpotView.READY.has(data.grows), true)
+	for item in Catalog.items():
+		same(item.icon != null and item.most_wanted >= item.least_wanted, true)
+	for friend in Academy.FRIENDS:
+		same(OrdersPanel.FACES.has(friend), true)
+
+
+func test_the_cracked_bridge_closes_the_west_bank() -> void:
+	var walker := AcademyWalker.new()
+	walker.position = Catalog.map.start
+	for id: StringName in [&"mill", &"barn", &"owl_post", &"manor"]:
+		same(walker.can_reach(Catalog.building(id).door), false)
+
+
+func test_floppy_walks_around_the_hall() -> void:
+	var walker := AcademyWalker.new()
+	var hall := Catalog.building(&"hall").footprint
+	walker.position = Vector2(50.5, 28.5)
+	walker.go_to(Vector2(80.5, 20.5))
+	var seconds := 0.0
+	while walker.is_running() and seconds < 60:
+		walker.advance(Catalog.academy.walk_speed * STEP)
+		seconds += STEP
+		same(Rect2(hall).has_point(walker.position), false)
+	same(walker.position, Vector2(80.5, 20.5))
+
+
+func test_crossing_the_academy_takes_a_quarter_of_a_minute() -> void:
+	var walker := AcademyWalker.new()
+	walker.position = Vector2(2.5, 52.5)
+	walker.go_to(Vector2(94.5, 48.5))
+	var seconds := 0.0
+	while walker.is_running():
+		walker.advance(Catalog.academy.walk_speed * STEP)
+		seconds += STEP
+	same(walker.position, Vector2(94.5, 48.5))
+	same(seconds > 12 and seconds < 17, true)
+
+
+func test_a_joystick_slides_along_walls() -> void:
+	var walker := AcademyWalker.new()
+	# Just below the Hall, pushing up into it and to the right.
+	walker.position = Vector2(56.5, 26.5)
+	for i in 10:
+		walker.push(Vector2(0.7, -0.7), 0.2)
+	same(walker.position.y >= 26 and walker.position.x > 57.5, true)
+	same(walker.is_running(), true)
+	walker.push(Vector2.ZERO, 0)
+	same(walker.is_running(), false)
+
+
+func test_standing_at_a_door_is_enough_to_use_it() -> void:
+	var academy := make_academy()
+	for one in academy.spots:
+		same(academy.spot_at(one.data.door), one)
+		same(academy.spot_at(one.data.door + Vector2(0.7, 0)), one)
+	same(academy.spot_at(Vector2(48, 38)), null)
+
+
+func test_moss_grows_in_half_a_minute() -> void:
+	var academy := make_academy()
+	var bed := academy.spot(&"moss_bed_1")
+	same([academy.collect(bed), academy.plant(bed), academy.plant(bed)], [false, true, false])
+	wait_for(academy, 29)
+	same([bed.is_ripe(), academy.collect(bed)], [false, false])
+	wait_for(academy, 1.1)
+	same([bed.is_ripe(), academy.collect(bed), academy.count(&"glow_moss")], [true, true, 2])
+	same([bed.is_planted, academy.plant(bed)], [false, true])
+
+
+func test_the_cafe_bakes_one_after_another() -> void:
+	var academy := make_academy()
+	var cafe := academy.spot(&"cafe")
+	var recipe := Catalog.recipe(&"moss_muffin")
+	same(academy.make(cafe, recipe), false)
+	academy.add(&"glow_moss", 9)
+	same([academy.make(cafe, recipe), academy.make(cafe, recipe), academy.make(cafe, recipe)], [true, true, true])
+	# The queue is full, and nothing is taken for a muffin that can't be made.
+	same([academy.make(cafe, recipe), academy.count(&"glow_moss")], [false, 3])
+	wait_for(academy, 21)
+	same([cafe.ready.size(), cafe.queue.size()], [1, 2])
+	wait_for(academy, 40)
+	same([cafe.ready.size(), cafe.queue.size()], [3, 0])
+	same([academy.collect(cafe), academy.count(&"moss_muffin"), cafe.ready.size()], [true, 3, 0])
+
+
+func test_the_first_order_pays_for_the_first_dorm() -> void:
+	var academy := make_academy()
+	var dorm := academy.spot(&"dorm_1")
+	same([academy.orders.size(), academy.orders[0].from, academy.orders[0].needs], [3, &"mushy", {&"glow_moss": 2}])
+	same([academy.send(0), academy.rebuild(dorm)], [false, false])
+	academy.add(&"glow_moss", 3)
+	same([academy.send(0), academy.count(&"glow_moss"), academy.sent], [true, 1, 1])
+	same([academy.bricks >= dorm.data.build_cost, academy.stars], [true, 1])
+	same(academy.orders.size(), 3)
+	same([academy.rebuild(dorm), dorm.stage, academy.rebuild(dorm)], [true, Academy.Stage.SCAFFOLD, false])
+	wait_for(academy, 9)
+	same(dorm.stage, Academy.Stage.SCAFFOLD)
+	wait_for(academy, 1.1)
+	same(dorm.stage, Academy.Stage.BUILT)
+
+
+func test_what_comes_later_cannot_be_rebuilt_yet() -> void:
+	var academy := make_academy()
+	academy.bricks = 999
+	same([academy.rebuild(academy.spot(&"mill")), academy.bricks], [false, 999])
+
+
+func test_orders_ask_for_what_she_can_get() -> void:
+	var academy := make_academy()
+	academy.random.seed = 3
+	for i in 300:
+		var before := academy.orders[1]
+		academy.swap(1)
+		var order := academy.orders[1]
+		same(order.needs != before.needs and order.from != before.from, true)
+		for item in order.needs:
+			var data := Catalog.item(item)
+			same(data.wanted_after == 0 and order.needs[item] >= data.least_wanted and order.needs[item] <= data.most_wanted, true)
+	same([academy.bricks, academy.sent], [0, 0])
+	academy.sent = 10
+	var asked := {}
+	for i in 300:
+		academy.swap(2)
+		asked.merge(academy.orders[2].needs)
+	same(asked.size(), Catalog.items().size())
+
+
+func test_academy_timers_wait_while_the_game_is_closed() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.plant(academy.spot(&"moss_bed_1"))
+	academy.add(&"glow_moss", 5)
+	academy.make(academy.spot(&"cafe"), Catalog.recipe(&"moss_muffin"))
+	academy.bricks = 25
+	academy.stars = 4
+	academy.rebuild(academy.spot(&"dorm_1"))
+	wait_for(academy, 5)
+	var wanted: Array = academy.orders.map(func(order: Academy.Order) -> Dictionary: return order.needs)
+	GameState.names["dorm_1"] = "Acorn House"
+	GameState.joystick = true
+	SaveManager.save_game()
+	# However long ago that was, the file says how much is left and nothing about the time.
+	GameState.start_new_game()
+	same(SaveManager.load_game(), true)
+	academy = GameState.academy
+	same(is_equal_approx(snappedf(academy.spot(&"moss_bed_1").left, 0.1), 25), true)
+	same(is_equal_approx(snappedf(academy.spot(&"cafe").left, 0.1), 15), true)
+	same(is_equal_approx(snappedf(academy.spot(&"dorm_1").left, 0.1), 5), true)
+	same([academy.bricks, academy.stars, academy.count(&"glow_moss")], [5, 4, 3])
+	same(academy.orders.map(func(order: Academy.Order) -> Dictionary: return order.needs), wanted)
+	same([GameState.place_name(academy.spot(&"dorm_1").data), GameState.joystick], ["Acorn House", true])
+	wait_for(academy, 26)
+	same([academy.spot(&"moss_bed_1").is_ripe(), academy.spot(&"cafe").ready.size(), academy.spot(&"dorm_1").stage], [true, 1, Academy.Stage.BUILT])
+
+
+## From the build with Glow Weather, before the Academy. Never change this text: it stands for saves already on iPads.
+func test_a_version_4_save_keeps_everything_and_finds_a_cracked_academy() -> void:
+	_write_save(
+		'{"asked":["nook","stardust","stars"],"best_wave":44,"defeated":{"pip_raptor":90},"eggs":[{"luck":1,"shimmer":"starlit"}],'
+		+ '"found":["twinkle:0"],"guard_mode":false,"kinds":["twinkle"],"lesson":6,"lumari":['
+		+ '{"kind":"twinkle","level":3,"name":"Zippy","rarity":0,"shimmer":"starlit","stone":0}],'
+		+ '"names":{"nook":"Sunny Hollow"},"open_stones":4,"promised":[],"save_version":4,"skills":["bunny_hop"],"stardust":512,"wave":7}'
+	)
+	same(SaveManager.load_game(), true)
+	var nook := GameState.nook
+	same([nook.stardust, nook.lumari[0].own_name, nook.lumari[0].level, GameState.battle.wave], [512, "Zippy", 3, 7])
+	same([nook.lumari[0].shimmer, nook.eggs[0].shimmer], [Catalog.shimmer(&"starlit"), Catalog.shimmer(&"starlit")])
+	var academy := GameState.academy
+	same([academy.bricks, academy.basket.size(), academy.orders.size(), academy.spot(&"dorm_1").stage], [0, 0, 3, Academy.Stage.CRACKED])
+	same(academy.orders[0].needs, Catalog.academy.first_needs)
+	SaveManager.save_game()
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 5.0)
+
+
+func test_a_muddled_academy_save_is_tidied() -> void:
+	var academy := make_academy()
+	academy.from_save({
+		"bricks": -5.0, "basket": {"who": 3.0, "glow_moss": 2.0, "star_sap": -1.0}, "orders": [7, {"from": "who", "needs": {"glow_moss": 1.0}}],
+		"places": {"mill": {"stage": 2.0}, "dorm_1": {"stage": 9.0}, "moss_bed_1": {"planted": true, "left": 900.0}, "cafe": {"queue": ["who", "moss_muffin"], "left": 99.0}},
+	})
+	same([academy.bricks, academy.basket, academy.orders.size()], [0, {&"glow_moss": 2}, 3])
+	same([academy.spot(&"mill").stage, academy.spot(&"dorm_1").stage], [Academy.Stage.CRACKED, Academy.Stage.BUILT])
+	same([academy.spot(&"moss_bed_1").left, academy.spot(&"cafe").queue.size(), academy.spot(&"cafe").left], [30.0, 1, 20.0])
+
+
 func test_saving_in_a_wave_keeps_stardust_on_the_ground() -> void:
 	GameState.start_new_game()
 	GameState.battle.start_wave()
@@ -761,7 +1007,7 @@ func test_a_version_3_save_keeps_everything_and_has_no_shimmers() -> void:
 	same([nook.stardust, nook.open_stones, nook.lumari[0].level, nook.lumari[1].own_name], [321, 4, 2, "Zippy"])
 	same([GameState.battle.wave, GameState.name_of("nook"), GameState.found.size()], [4, "Sunny Hollow", 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 4.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 5.0)
 	same(SaveManager.load_game(), true)
 	same(lucks(GameState.nook), [1, Nook.BOSS_LUCK] as Array[int])
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/circle.png" id="academy-circle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/academy/bubble-portal.png" id="academy-bubble-portal"]
+
+[resource]
+script = ExtResource("script")
+id = &"portal"
+display_name = "Portal Circle"
+job = 3
+about = "The way to the grove"
+foot = Vector2(61, 49.4)
+footprint = Rect2i(0, 0, 0, 0)
+door = Vector2(61, 46.4)
+is_flat = true
+sprite_texture = ExtResource("academy-circle")
+frames = 1
+bubble = ExtResource("academy-bubble-portal")
+starts_built = true
