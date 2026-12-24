@@ -4,12 +4,15 @@
 [ext_resource type="Script" path="res://scripts/follow_camera.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/academy_hud.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/views/sounds.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/views/pixel_sprite.gd" id="5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/arrow.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/academy/waterfall.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/sprites/academy/bridge-down.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/sprites/academy/bridge-across.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/sprites/academy/bridge-across-near.png" id="14"]
+[ext_resource type="Shader" path="res://scenes/waterfall.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/arrow.webp" id="10"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/waterfall.webp" id="11"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/bridge-down.webp" id="12"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/bridge-across.webp" id="13"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/bridge-across-near.webp" id="14"]
+
+[sub_resource type="ShaderMaterial" id="falling"]
+shader = ExtResource("5")
 
 [node name="AcademyWorld" type="Node2D"]
 script = ExtResource("1")
@@ -20,36 +23,26 @@ scale = Vector2(0.75, 0.75)
 [node name="Flat" type="Node2D" parent="World"]
 
 [node name="WestFall" type="Sprite2D" parent="World/Flat"]
-position = Vector2(3072, 128)
-scale = Vector2(4, 4)
+material = SubResource("falling")
+position = Vector2(3060, 90)
+scale = Vector2(0.875, 0.875)
 texture = ExtResource("11")
 centered = false
-hframes = 4
-script = ExtResource("5")
-loop = Array[int]([0, 1, 2, 3])
-step_sec = 0.13
-blinks = false
 
 [node name="EastFall" type="Sprite2D" parent="World/Flat"]
-position = Vector2(5312, 128)
-scale = Vector2(4, 4)
+material = SubResource("falling")
+position = Vector2(5300, 90)
+scale = Vector2(0.875, 0.875)
 texture = ExtResource("11")
 centered = false
-hframes = 4
-script = ExtResource("5")
-loop = Array[int]([0, 1, 2, 3])
-step_sec = 0.13
-blinks = false
 
 [node name="PlazaBridge" type="Sprite2D" parent="World/Flat"]
-position = Vector2(1984, 2264)
-scale = Vector2(4, 4)
+position = Vector2(1979, 2290)
 texture = ExtResource("12")
 centered = false
 
 [node name="MarketBridge" type="Sprite2D" parent="World/Flat"]
-position = Vector2(2488, 2900)
-scale = Vector2(4, 4)
+position = Vector2(2484, 2850)
 texture = ExtResource("13")
 centered = false
 
@@ -57,11 +50,10 @@ centered = false
 y_sort_enabled = true
 
 [node name="MarketBridgeFront" type="Sprite2D" parent="World/Things"]
-position = Vector2(2488, 3184)
-scale = Vector2(4, 4)
+position = Vector2(2484, 3262)
 texture = ExtResource("14")
 centered = false
-offset = Vector2(0, -22)
+offset = Vector2(0, -340)
 
 [node name="Effects" type="Node2D" parent="World"]
 z_index = 5
@@ -69,7 +61,7 @@ z_index = 5
 [node name="Arrow" type="Sprite2D" parent="World"]
 visible = false
 z_index = 40
-scale = Vector2(4, 4)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("10")
 
 [node name="Camera" type="Camera2D" parent="World"]

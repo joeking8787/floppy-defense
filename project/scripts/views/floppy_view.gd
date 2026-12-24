@@ -25,9 +25,6 @@ const BELOW_FEET := 2.5
 const TWINKLE_HEIGHT := 88.0
 const CHEER_SEC := 0.9
 const CHEER_HEIGHT := 26.0
-## What she carries was drawn for a wider Floppy, so it is drawn smaller and higher on this one.
-const CARRIED := 0.65
-const CARRIED_UP := 14.0
 const ORBIT := Vector2(104, 40)
 const ORBIT_SEC := 2.6
 
@@ -126,9 +123,9 @@ func cheer() -> void:
 func _wear() -> void:
 	if not _carried:
 		return
-	_carried.scale = Vector2(-CARRIED if _picture.flip_h else CARRIED, CARRIED)
+	_carried.scale.x = -1 if _picture.flip_h else 1
 	# In the middle of her back when that is the side we see.
-	_carried.position = Vector2(-BackBasket.BACK.x * CARRIED if _facing == BACK else 0.0, -CARRIED_UP)
+	_carried.position.x = -BackBasket.BACK.x if _facing == BACK else 0.0
 	_body.move_child(_carried, _picture.get_index() + 1 if _facing == BACK else 0)
 
 

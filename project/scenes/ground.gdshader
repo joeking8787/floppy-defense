@@ -1,0 +1,75 @@
+shader_type canvas_item;
+render_mode unshaded;
+// The Academy's ground: each painted texture shows where the map says, with soft uneven edges and a brown ink line.
+
+// Land, dirt and paving in one, rock and the tops of the cliffs in the other: a pixel for each tile.
+uniform sampler2D low : filter_linear, repeat_disable;
+uniform sampler2D high : filter_linear, repeat_disable;
+uniform sampler2D grass : filter_linear_mipmap, repeat_enable;
+uniform sampler2D path : filter_linear_mipmap, repeat_enable;
+uniform sampler2D cobbles : filter_linear_mipmap, repeat_enable;
+uniform sampler2D water : filter_linear_mipmap, repeat_enable;
+uniform sampler2D cliff : filter_linear_mipmap, repeat_enable;
+uniform vec2 size = vec2(6144.0, 3456.0);
+uniform float flow = 1.0;
+
+const vec3 INK = vec3(0.27, 0.19, 0.14);
+const float SOFT = 0.03;
+
+varying highp vec2 at;
+
+void vertex() {
+	at = VERTEX;
+}
+
+float inside(float share) {
+	return smoothstep(0.5 - SOFT, 0.5 + SOFT, share);
+}
+
+float line(float share, float width) {
+	return 1.0 - smoothstep(width * 0.4, width, abs(share - 0.5));
+}
+
+void fragment() {
+	highp vec2 wobble = vec2(
+		sin(at.y * 0.031 + 2.0 * sin(at.x * 0.013)) * 9.0 + sin(at.y * 0.11 + at.x * 0.05) * 3.5,
+		sin(at.x * 0.027 + 2.0 * sin(at.y * 0.017)) * 9.0 + sin(at.x * 0.13 - at.y * 0.04) * 3.5);
+	highp vec2 spot = (at + wobble) / size;
+	vec3 here = texture(low, spot).rgb;
+	vec2 up = texture(high, spot).rg;
+	float land_above = texture(low, spot - vec2(0.0, 20.0) / size).r;
+
+	float t = TIME * flow;
+	vec2 drift = vec2(sin(at.y * 0.02 + t * 0.9) * 5.0 - t * 9.0, sin(at.x * 0.015 + t * 0.7) * 4.0);
+	vec3 color = texture(water, (at + drift) / 640.0).rgb * vec3(0.82, 0.95, 1.0);
+	// Deeper away from the shore, and a pale line where it laps.
+	color *= mix(vec3(0.86, 0.93, 0.97), vec3(1.0), smoothstep(0.0, 0.4, here.r));
+	float lap = here.r + 0.03 * sin(t * 1.3 + at.x * 0.02);
+	color = mix(color, vec3(0.95, 0.99, 1.0), 0.75 * (1.0 - smoothstep(0.02, 0.05, abs(lap - 0.3))) * step(land_above, 0.5));
+	// The bank, seen from the front.
+	vec3 bank = texture(cliff, at / 420.0).rgb * 0.85;
+	color = mix(color, bank, inside(land_above));
+
+	// A slow change of light, so the repeats don't show.
+	float light = 0.5 + 0.25 * sin(at.x * 0.0041 + 1.7 * sin(at.y * 0.0033)) + 0.25 * sin(at.y * 0.0057 - at.x * 0.0019);
+	vec3 meadow = texture(grass, at / 640.0).rgb;
+	meadow = mix(meadow, vec3(0.66, 0.76, 0.36), 0.25) * mix(vec3(0.88, 0.95, 0.88), vec3(1.04, 1.02, 0.94), light);
+	color = mix(color, meadow, inside(here.r));
+	color = mix(color, INK, 0.7 * line(here.r, 0.045));
+
+	vec3 dirt = texture(path, at / 640.0).rgb;
+	color = mix(color, color * 0.8, 0.8 * smoothstep(0.34, 0.5, here.g));
+	color = mix(color, dirt, inside(here.g));
+	vec3 stones = texture(cobbles, at / 410.0).rgb * 0.97;
+	color = mix(color, color * 0.75, smoothstep(0.36, 0.5, here.b));
+	color = mix(color, stones, inside(here.b));
+	color = mix(color, INK, 0.45 * line(here.b, 0.035));
+
+	color = mix(color, color * 0.7, smoothstep(0.3, 0.5, up.r));
+	color = mix(color, texture(cliff, at / 560.0).rgb, inside(up.r));
+	color = mix(color, INK, 0.7 * line(up.r, 0.04));
+	color = mix(color, color * 0.72, smoothstep(0.25, 0.5, up.g));
+	color = mix(color, meadow * 0.95, inside(up.g));
+	color = mix(color, INK, 0.6 * line(up.g, 0.04));
+	COLOR = vec4(color, 1.0);
+}

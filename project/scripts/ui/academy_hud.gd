@@ -6,10 +6,10 @@ signal settings_pressed
 signal act_pressed
 signal debug_pressed
 
-const BRICK := preload("res://assets/sprites/academy/item-brick.png")
-const STAR := preload("res://assets/sprites/academy/item-academy-star.png")
-const GEAR := preload("res://assets/sprites/academy/small-gear.png")
-const HAND := preload("res://assets/sprites/academy/bubble-talk.png")
+const BRICK := preload("res://assets/painted/ui/item-brick.webp")
+const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
+const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
+const HAND := preload("res://assets/painted/ui/bubble-talk.webp")
 const DESIGN_SIZE := PaperPopup.DESIGN_SIZE
 const BASKET_AREA := Rect2(476, 8, 578, 92)
 ## Where Bricks fly to when they are earned, in the design area.

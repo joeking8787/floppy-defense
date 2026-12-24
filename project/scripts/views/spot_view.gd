@@ -2,17 +2,17 @@ class_name SpotView
 extends Node2D
 ## One place at the Academy: its picture as it stands now, its sign, whoever works there, and its bubble.
 
-const SIGN := preload("res://assets/sprites/academy/sign.png")
-const SEED := preload("res://assets/sprites/academy/bubble-seed.png")
-const SLEEP := preload("res://assets/sprites/academy/bubble-sleep.png")
-const HEART := preload("res://assets/sprites/academy/bubble-heart.png")
+const SIGN := preload("res://assets/painted/small/sign.webp")
+const SEED := preload("res://assets/painted/ui/bubble-seed.webp")
+const SLEEP := preload("res://assets/painted/ui/bubble-sleep.webp")
+const HEART := preload("res://assets/painted/ui/bubble-heart.webp")
 const READY: Dictionary[StringName, Texture2D] = {
-	&"glow_moss": preload("res://assets/sprites/academy/bubble-glow-moss.png"),
-	&"star_sap": preload("res://assets/sprites/academy/bubble-star-sap.png"),
-	&"moss_muffin": preload("res://assets/sprites/academy/bubble-moss-muffin.png"),
+	&"glow_moss": preload("res://assets/painted/ui/bubble-glow-moss.webp"),
+	&"star_sap": preload("res://assets/painted/ui/bubble-star-sap.webp"),
+	&"moss_muffin": preload("res://assets/painted/ui/bubble-moss-muffin.webp"),
 }
 const CAKEYS: Array[Texture2D] = [
-	preload("res://assets/sprites/academy/cakey-big.png"), preload("res://assets/sprites/academy/cakey-little.png")
+	preload("res://assets/painted/small/cakey-big.webp"), preload("res://assets/painted/small/cakey-little.webp")
 ]
 const DUST: Array[Color] = [Color("e8dcc4"), Color("c9b48f"), Color.WHITE]
 const TILE := AcademyWorld.TILE
@@ -20,8 +20,9 @@ const SIGN_STEP := Vector2(1.7, 0.2)
 ## Next to anything narrower than this the sign stands beside it, so it hides nothing.
 const NARROW := 5
 ## Bubbles over tall buildings float above the door instead, where she can see them.
-const HIGHEST_BUBBLE := 72.0
-const BUBBLE_SIZE := 112.0
+const HIGHEST_BUBBLE := 236.0
+const BUBBLE_SIZE := 132.0
+const KEEPER_SEES := 330.0
 
 var spot: Academy.Spot
 ## Floppy is at the door.
@@ -31,7 +32,8 @@ var bubble := Art.sprite(SEED)
 
 var _picture := Sprite2D.new()
 var _sign: Sprite2D
-var _builders: Array[PixelSprite] = []
+var _keeper: Person
+var _builders: Array[Person] = []
 var _time := randf() * 10
 
 
@@ -46,7 +48,9 @@ static func make(for_spot: Academy.Spot) -> SpotView:
 func add_parts(things: Node2D, above: Node2D) -> void:
 	var data := spot.data
 	if data.keeper_texture:
-		things.add_child(_person(data.keeper_texture, data.keeper_at))
+		_keeper = _person(data.keeper_texture, data.keeper_at)
+		_keeper.waves_within = KEEPER_SEES
+		things.add_child(_keeper)
 	if not data.starts_built:
 		_sign = Art.sprite(SIGN, 2)
 		_sign.frame = 1 if data.job == BuildingData.Job.LATER else 0
@@ -57,9 +61,9 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 		things.add_child(_sign)
 		if data.job != BuildingData.Job.LATER:
 			for i in CAKEYS.size():
-				var builder := _person(CAKEYS[i], data.foot + Vector2(-3.2 + 6.4 * i, 0.5), 3)
-				builder.loop = [0, 1, 1, 2]
-				builder.blinks = false
+				var builder := _person(CAKEYS[i], data.foot + Vector2(-3.2 + 6.4 * i, 0.5), 2)
+				builder.work = [0, 1]
+				builder.work_sec = 0.32 + 0.06 * i
 				things.add_child(builder)
 				_builders.append(builder)
 	bubble.hide()
@@ -67,9 +71,7 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 
 
 func _ready() -> void:
-	_picture.texture = spot.data.sprite_texture
-	_picture.hframes = spot.data.frames
-	_picture.scale = Art.PIXEL_SCALE
+	Art.dress(_picture, spot.data.sprite_texture, spot.data.frames)
 	_picture.offset.y = -spot.data.sprite_texture.get_height() / 2.0
 	add_child(_picture)
 
@@ -78,11 +80,13 @@ func _process(delta: float) -> void:
 	_time += delta
 	var data := spot.data
 	if data.job == BuildingData.Job.GROW:
-		_picture.frame = 0 if not spot.is_planted else data.frames - 1 if spot.is_ripe() else 1 + int(spot.growth() * (data.frames - 2))
+		_picture.frame = 0 if not spot.is_planted else data.frames - 1 if spot.is_ripe() else mini(1 + int(spot.growth() * (data.frames - 2)), data.frames - 2)
 	elif data.frames > 1:
 		_picture.frame = spot.stage
 	if _sign:
 		_sign.visible = spot.stage == Academy.Stage.CRACKED
+	if _keeper:
+		_keeper.look_for(GameState.academy.walker.position * TILE)
 	for builder in _builders:
 		builder.visible = spot.stage == Academy.Stage.SCAFFOLD
 	_show_bubble()
@@ -90,14 +94,14 @@ func _process(delta: float) -> void:
 
 ## Where the picture is, for tapping it. In the world.
 func area() -> Rect2:
-	var size := Vector2(_picture.texture.get_width() / float(_picture.hframes), _picture.texture.get_height()) * Art.PIXEL
+	var size := Art.size(_picture.texture, _picture.hframes)
 	return Rect2(position - Vector2(size.x / 2, size.y), size).merge(Rect2(spot.data.door * TILE - Vector2.ONE * TILE, Vector2.ONE * TILE * 2))
 
 
 ## Just above it, or above its door when it is tall.
 func top() -> Vector2:
-	var tall := HIGHEST_BUBBLE if spot.data.is_flat else minf(HIGHEST_BUBBLE, _picture.texture.get_height())
-	return spot.data.door * TILE + Vector2(0, -(tall + 18) * Art.PIXEL)
+	var tall := HIGHEST_BUBBLE if spot.data.is_flat else minf(HIGHEST_BUBBLE, Art.size(_picture.texture).y)
+	return spot.data.door * TILE + Vector2(0, -tall - 72)
 
 
 func is_bubble_tapped(point: Vector2) -> bool:
@@ -106,8 +110,8 @@ func is_bubble_tapped(point: Vector2) -> bool:
 
 func hop() -> void:
 	var tween := create_tween()
-	tween.tween_property(_picture, "scale", Art.PIXEL_SCALE * Vector2(1.08, 0.92), 0.08)
-	tween.tween_property(_picture, "scale", Art.PIXEL_SCALE, 0.14)
+	tween.tween_property(_picture, "scale", Vector2.ONE * Art.unit(_picture.texture) * Vector2(1.08, 0.92), 0.08)
+	tween.tween_property(_picture, "scale", Vector2.ONE * Art.unit(_picture.texture), 0.14)
 
 
 func _show_bubble() -> void:
@@ -137,15 +141,11 @@ func _show_bubble() -> void:
 	if not bubble.visible:
 		return
 	bubble.texture = shown
-	var bounce := 0.0 if GameState.calm else Art.snap(absf(sin(_time * 3)) * -12)
+	var bounce := 0.0 if GameState.calm else absf(sin(_time * 3)) * -12
 	bubble.position = top() + Vector2(0, bounce - 60)
 
 
-static func _person(texture: Texture2D, at: Vector2, frames := 4) -> PixelSprite:
-	var person := PixelSprite.new()
-	person.texture = texture
-	person.hframes = frames
-	person.scale = Art.PIXEL_SCALE
-	person.offset.y = -texture.get_height() / 2.0
+static func _person(texture: Texture2D, at: Vector2, frames := Person.FRAMES) -> Person:
+	var person := Person.make(texture, frames)
 	person.position = at * TILE
 	return person

@@ -4,7 +4,7 @@ extends PaperPopup
 
 signal chosen(joystick: bool)
 
-const TICK := preload("res://assets/sprites/academy/small-tick.png")
+const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 
 
 func _init() -> void:

@@ -5,10 +5,10 @@ extends Node2D
 const SHADOW := preload("res://assets/sprites/shadow.png")
 const STOPS: Array[StringName] = [&"hall", &"cafe", &"library"]
 const THOUGHTS: Array[Texture2D] = [
-	preload("res://assets/sprites/academy/bubble-heart.png"),
-	preload("res://assets/sprites/academy/bubble-moss-muffin.png"),
-	preload("res://assets/sprites/academy/bubble-star-sap.png"),
-	preload("res://assets/sprites/academy/bubble-talk.png"),
+	preload("res://assets/painted/ui/bubble-heart.webp"),
+	preload("res://assets/painted/ui/bubble-moss-muffin.webp"),
+	preload("res://assets/painted/ui/bubble-star-sap.webp"),
+	preload("res://assets/painted/ui/bubble-talk.webp"),
 ]
 const NEAR := 2.6
 const HOP_SEC := 0.34
@@ -21,7 +21,7 @@ var _home: Vector2
 var _next := 0
 var _rest_left := 0.0
 var _hop := 0.0
-var _picture := PixelSprite.new()
+var _picture: Person
 var _bubble := Art.sprite(THOUGHTS[0])
 var _greeting_left := 0.0
 
@@ -32,7 +32,7 @@ static func make(texture: Texture2D, home: Vector2, number: int) -> StudentView:
 	view._next = number
 	view._rest_left = 3 + number * 2.5
 	view.walker.position = home + Vector2(-2.2 + 4.2 * number, 0.7)
-	view._picture.texture = texture
+	view._picture = Person.make(texture)
 	return view
 
 
@@ -40,11 +40,8 @@ func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
 	shadow.modulate = Color(0.17, 0.2, 0.25, 0.35)
 	add_child(shadow)
-	_picture.hframes = 4
-	_picture.scale = Art.PIXEL_SCALE
-	_picture.offset.y = -_picture.texture.get_height() / 2.0
 	add_child(_picture)
-	_bubble.position.y = -(_picture.texture.get_height() + 20) * Art.PIXEL
+	_bubble.position.y = -Art.size(_picture.texture).y - 80
 	_bubble.z_index = 6
 	add_child(_bubble)
 	position = walker.position * TILE
@@ -63,10 +60,11 @@ func _process(delta: float) -> void:
 		if _rest_left <= 0:
 			_set_out()
 	position = walker.position * TILE
-	_picture.position.y = 0.0 if GameState.calm else Art.snap(-absf(sin(_hop / HOP_SEC * PI)) * HOP_HEIGHT)
+	_picture.position.y = 0.0 if GameState.calm else -absf(sin(_hop / HOP_SEC * PI)) * HOP_HEIGHT
 	var is_near := walker.position.distance_to(GameState.academy.walker.position) < NEAR
 	if is_near and not _bubble.visible:
 		_bubble.texture = THOUGHTS.pick_random()
+		_picture.wave()
 	_bubble.visible = is_near or _greeting_left > 0
 
 
@@ -74,6 +72,7 @@ func _process(delta: float) -> void:
 func greet() -> void:
 	_bubble.texture = THOUGHTS[0]
 	_greeting_left = 5
+	_picture.wave(3)
 
 
 func _set_out() -> void:

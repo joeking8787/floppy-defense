@@ -20,18 +20,6 @@ EGGS = {
 }
 
 
-def stardust():
-    c = Canvas(13, 13)
-    points = []
-    for i in range(10):
-        r = 6.2 if i % 2 == 0 else 3.1
-        a = math.radians(i * 36 - 90)
-        points.append((6.5 + math.cos(a) * r, 6.9 + math.sin(a) * r))
-    c.part(c.shape(*points), ["fffbd0", "ffe27a", "f7b53b"])
-    c.outline("8c4f22")
-    return c
-
-
 def egg(tones, turn):
     """A portal-egg has no shell: it is a small glowing doorway."""
     c = Canvas(26, 32)
@@ -47,53 +35,6 @@ def egg(tones, turn):
     c.outline(tones[3])
     for x, y in (((2, 5), (23, 10)), ((3, 26), (22, 4)))[int(turn * 4) % 2]:
         c.art(x - 1, y - 1, [" w ", "www", " w "], {"w": WHITE})
-    return c
-
-
-def sydney(blink=False, breath=0):
-    """Sits up behind the counter: the same height as Floppy."""
-    c = Canvas(56, 60)
-    b = breath
-    skin, edge = CATERPILLAR, CATERPILLAR_EDGE
-    for x, y, r in ((7, 49, 6.4), (13.5, 46.5, 7.6), (21, 45, 8.6)):
-        c.part(c.oval(x, y, r * 0.86, r * 1.1), skin, edge)
-    for x in (27, 39):
-        c.part(c.oval(x, 55.5, 4.6, 3), skin, edge)
-    c.part(c.shape((26, 34 + b), (40, 34 + b), (43, 43), (46, 53), (21, 53), (24, 43)), DRESS, DRESS_EDGE)
-    c.fill(c.shape((23, 43), (44, 43), (44, 44), (23, 44)), GOLD[1])
-    for x, end in ((27, 25), (33, 33), (39, 41)):
-        c.line([(x, 45), (end, 51)], DRESS[2])
-    c.fill(c.shape((28, 33 + b), (38, 33 + b), (33, 39 + b)), SHIRT[0])
-    c.line([(33, 34 + b), (33, 38 + b)], DRESS_EDGE)
-    c.art(38, 37 + b, ["gg", "gd"], {"g": GOLD[1], "d": GOLD[2]})
-    for x1, y1, x2, y2 in ((26, 37, 21, 41), (40, 37, 48, 34)):
-        c.part(c.oval((x1 * 2 + x2) / 3, (y1 * 2 + y2) / 3 + b, 3.4, 3), SHIRT, SHIRT[2])
-        c.part(c.oval(x2, y2 + b, 3, 2.8), skin, edge)
-    for points in ([(27, 14), (24, 8), (22, 5)], [(38, 13), (40, 7), (43, 5)]):
-        c.line([(x, y + b) for x, y in points], edge)
-        c.line([(x + 1, y + b) for x, y in points], skin[2])
-        c.part(c.oval(points[-1][0], points[-1][1] - 1 + b, 2, 2), skin, edge)
-    c.part(c.oval(33, 23 + b, 12.6, 11.6), skin, edge, 0.12)
-    for x in (27, 38):
-        if blink:
-            c.line([(x, 23 + b), (x + 1, 23 + b)], EYE)
-        else:
-            c.art(x, 21 + b, ["ee", "ee", "ee"], {"e": EYE})
-            c.dot(x, 21 + b, WHITE)
-    # One round eyeglass
-    glass = c.oval(39, 22.5 + b, 4.6, 4.6)
-    c.fill(glass & ~c.oval(39, 22.5 + b, 3.5, 3.5), GOLD[2])
-    c.dots([(41, 20 + b)], WHITE)
-    c.dots([(24, 26 + b), (25, 26 + b), (24, 27 + b), (25, 27 + b)], BLUSH)
-    c.art(30, 27 + b, ["mmmmmm", " mttm ", "  mm  "], {"m": edge, "t": BLUSH})
-    c.outline(INK)
-    return c
-
-
-def arrow():
-    c = Canvas(20, 22)
-    c.part(c.shape((6, 1), (14, 1), (14, 10), (19, 10), (10, 21), (1, 10), (6, 10)), ["fffbd0", "ffe27a", "f7b53b"])
-    c.outline("8c4f22")
     return c
 
 
@@ -146,19 +87,6 @@ def lantern(glow):
     c.part(c.shape((5, 18), (20, 5), (35, 18)), ["ffb3c8", "f27f9f", "cf5a82"], INK)
     c.part(c.shape((8, 41), (32, 41), (32, 45), (8, 45)), GOLD, INK)
     c.part(c.oval(20, 4.5, 3.6, 3.4) & ~c.oval(20, 4.5, 1.6, 1.5), GOLD, INK)
-    c.outline(INK)
-    return c
-
-
-def book():
-    c = Canvas(26, 24)
-    c.part(c.shape((2, 4), (24, 4), (24, 22), (2, 22)), ["f27f9f", "cf5a82", "a04070"])
-    for x1, x2 in ((4, 12), (14, 22)):
-        c.part(c.shape((x1, 2), (x2, 3), (x2, 19), (x1, 19)), ["fff8e4", "f3dcb8"], "a04070")
-        for y in (13, 15):
-            c.line([(x1 + 1, y), (x2 - 2, y)], "d6b48f")
-    c.art(5, 5, ["  y  ", " yyy ", "yyyyy", " yyy ", "y   y"], {"y": "f7b53b"})
-    c.art(15, 5, ["  bb ", " bbbb", "bbbb ", " b b "], {"b": "5fb8b0"})
     c.outline(INK)
     return c
 
@@ -275,10 +203,6 @@ def sheets():
     made = {
         "tower-stone": tower_stone(),
         "lantern": strip([lantern(2), lantern(1), lantern(0)]),
-        "stardust": stardust(),
-        "book": book(),
-        "sydney": strip([sydney(), sydney(), sydney(breath=1), sydney(blink=True)]),
-        "arrow": arrow(),
         "sleepy": sleepy(),
         "spot-open": spot(),
         "skill-hop": skill_hop(),

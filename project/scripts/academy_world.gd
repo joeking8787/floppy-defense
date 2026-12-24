@@ -17,30 +17,39 @@ const FIRST_DORM := &"dorm_1"
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const LEAF: Array[Color] = [Color("9be08a"), Color("d8ffd0"), Color.WHITE]
 const DORM_IDEAS: Array[String] = ["Acorn House", "Bunny Burrow", "Star Cottage", "Clover Lodge", "Maple House", "Moonbeam Inn", "Honey Den"]
-const OLIVIA := preload("res://assets/sprites/academy/olivia.png")
-const PARCEL := preload("res://assets/sprites/academy/item-parcel.png")
-const TWINKLE := preload("res://assets/sprites/twinkle.png")
-## Letters of the map: the picture, its frames, and which of them to use.
+const OLIVIA := preload("res://assets/painted/small/olivia.webp")
+const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
+const TWINKLE := preload("res://assets/painted/twinkle.webp")
+## Letters of the map, and the pictures one of them can have.
 const THINGS: Dictionary[String, Array] = {
-	"t": [preload("res://assets/sprites/academy/tree-round.png"), 3, [0, 1, 2]],
-	"p": [preload("res://assets/sprites/academy/tree-pine.png"), 2, [0, 1]],
-	"b": [preload("res://assets/sprites/academy/bush.png"), 3, [0]],
-	"B": [preload("res://assets/sprites/academy/bush.png"), 3, [1, 2]],
-	"l": [preload("res://assets/sprites/academy/lamp.png"), 1, [0]],
-	"r": [preload("res://assets/sprites/academy/boulder.png"), 1, [0]],
-	"m": [preload("res://assets/sprites/academy/glowcaps.png"), 1, [0]],
-	"T": [preload("res://assets/sprites/academy/table.png"), 1, [0]],
-	"n": [preload("res://assets/sprites/academy/banner.png"), 3, [0, 1, 2]],
-	"f": [preload("res://assets/sprites/academy/fence.png"), 8, []],
-	"w": [preload("res://assets/sprites/academy/wall.png"), 8, []],
-	"h": [preload("res://assets/sprites/academy/hedge.png"), 8, []],
-	"F": [preload("res://assets/sprites/academy/fountain.png"), 4, [0]],
-	"Z": [preload("res://assets/sprites/academy/benches.png"), 1, [0]],
-	"1": [preload("res://assets/sprites/academy/stall-teal.png"), 3, [0]],
-	"2": [preload("res://assets/sprites/academy/stall-purple.png"), 3, [0]],
-	"3": [preload("res://assets/sprites/academy/stall-gold.png"), 3, [0]],
-	"P": [preload("res://assets/sprites/academy/bed.png"), 4, [0]],
+	"t": [preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-small.webp"),
+		preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-blossom.webp")],
+	"p": [preload("res://assets/painted/small/tree-pine.webp")],
+	"b": [preload("res://assets/painted/small/bush.webp")],
+	"B": [preload("res://assets/painted/small/bush-flower.webp")],
+	"l": [preload("res://assets/painted/small/lamp.webp")],
+	"r": [preload("res://assets/painted/small/boulder.webp")],
+	"m": [preload("res://assets/painted/small/glowcaps.webp")],
+	"T": [preload("res://assets/painted/small/table.webp")],
+	"n": [preload("res://assets/painted/small/banner-blue.webp"), preload("res://assets/painted/small/banner-purple.webp"),
+		preload("res://assets/painted/small/banner-red.webp")],
+	"F": [preload("res://assets/painted/academy/fountain.webp")],
+	"Z": [preload("res://assets/painted/academy/benches.webp")],
+	"1": [preload("res://assets/painted/small/stall-teal.webp")],
+	"2": [preload("res://assets/painted/small/stall-purple.webp")],
+	"3": [preload("res://assets/painted/small/stall-gold.webp")],
 }
+## These join up with their neighbours, and have a frame for each way they can.
+const JOINED: Dictionary[String, Texture2D] = {
+	"f": preload("res://assets/painted/small/fence.webp"),
+	"w": preload("res://assets/painted/small/wall.webp"),
+	"h": preload("res://assets/painted/small/hedge.webp"),
+}
+## An empty garden bed nobody plants yet.
+const SPARE_BED := preload("res://assets/painted/small/bed.webp")
+const SPARE_BED_LETTER := "P"
+## Trees stand and grow a little differently from each other.
+const TREES := "tp"
 
 var _academy: Academy
 var _floppy := FloppyView.new()
@@ -327,7 +336,7 @@ func _rebuild(spot: Academy.Spot) -> void:
 
 
 func _open_hall(spot: Academy.Spot) -> void:
-	_open_panel(TalkPanel.new(spot, "Headmistress Olivia", PaperPopup.picture(OLIVIA, 4, 4), _advice()))
+	_open_panel(TalkPanel.new(spot, "Headmistress Olivia", PaperPopup.picture(OLIVIA, Person.FRAMES, 4), _advice()))
 
 
 ## What Olivia says when Floppy asks what to do.
@@ -343,7 +352,7 @@ func _advice() -> String:
 
 
 func _open_portal(spot: Academy.Spot) -> void:
-	var shown := PaperPopup.picture(TWINKLE, 4, 5)
+	var shown := PaperPopup.picture(TWINKLE, 1, 3)
 	var battle := GameState.battle
 	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Defend %s and look for Dino Pebbles?" % battle.map.display_name)
 	panel.add_action("Back to the battle!" if battle.wave else "Go!", func() -> void: grove_pressed.emit())
@@ -436,11 +445,7 @@ func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
 ## Twinkle carries the parcel away over the fountain.
 func _fly_parcel() -> void:
 	var flight := Node2D.new()
-	var twinkle := PixelSprite.new()
-	twinkle.texture = TWINKLE
-	twinkle.hframes = 4
-	twinkle.scale = Art.PIXEL_SCALE
-	flight.add_child(twinkle)
+	flight.add_child(Art.painting(TWINKLE, 100))
 	var parcel := Art.sprite(PARCEL)
 	parcel.position.y = 76
 	flight.add_child(parcel)
@@ -498,7 +503,7 @@ func _open_popup(popup: PaperPopup) -> void:
 
 func _greet() -> void:
 	var popup := ChoicePopup.new("Headmistress Olivia")
-	popup.add_picture(OLIVIA, 4, 4)
+	popup.add_picture(OLIVIA, Person.FRAMES, 4)
 	popup.add_text("The Dragon cracked our Academy.\nWill you help us rebuild it?", 40)
 	popup.add_answer("Yes, I will!")
 	popup.closed.connect(
@@ -610,7 +615,7 @@ func _point_at(at: Vector2) -> void:
 	elif off.y < 0:
 		turn = PI
 	_arrow.rotation = turn
-	var bounce := 0.0 if GameState.calm else Art.snap(absf(sin(Time.get_ticks_msec() / 260.0)) * -28)
+	var bounce := 0.0 if GameState.calm else absf(sin(Time.get_ticks_msec() / 260.0)) * -28
 	_arrow.position = _to_world(held) + Vector2(0, bounce).rotated(turn)
 
 
@@ -622,22 +627,21 @@ func _place_things() -> void:
 	for y in map.things.size():
 		for x in map.things[y].length():
 			var letter := map.things[y][x]
-			if letter not in THINGS:
-				continue
-			var frames: Array = THINGS[letter][2]
-			var thing: Sprite2D
-			if letter == "F":
-				var fountain := PixelSprite.new()
-				fountain.loop = [0, 1, 2, 3]
-				fountain.blinks = false
-				thing = fountain
-			else:
-				thing = Sprite2D.new()
-			thing.texture = THINGS[letter][0]
-			thing.hframes = THINGS[letter][1]
-			thing.scale = Art.PIXEL_SCALE
 			# The same mix every time, but no rows of twins.
-			thing.frame = frames[(x * 7 + y * 3) % frames.size()] if frames else _joined(map, x, y, letter)
+			var pick := x * 7 + y * 3
+			var thing: Sprite2D
+			if letter in THINGS:
+				thing = Art.sprite(THINGS[letter][pick % THINGS[letter].size()])
+			elif letter in JOINED:
+				thing = Art.sprite(JOINED[letter], 8)
+				thing.frame = _joined(map, x, y, letter)
+			elif letter == SPARE_BED_LETTER:
+				thing = Art.sprite(SPARE_BED, 4)
+			else:
+				continue
+			if letter in TREES:
+				thing.scale *= 0.9 + 0.06 * (pick % 4)
+				thing.flip_h = pick % 5 < 2
 			thing.offset.y = -thing.texture.get_height() / 2.0
 			var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
 			thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE

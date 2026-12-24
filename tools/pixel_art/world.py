@@ -235,22 +235,7 @@ def flake():
     return c
 
 
-def panel(face, light, dark, rim, ink):
-    """Stretches from the middle: the outer 6 pixels keep their shape."""
-    c = Canvas(18, 18)
-    cut = lambda inset: c.shape((inset + 2, inset), (18 - inset - 2, inset), (18 - inset, inset + 2), (18 - inset, 16 - inset), (16 - inset, 18 - inset), (inset + 2, 18 - inset), (inset, 16 - inset), (inset, inset + 2))
-    c.fill(cut(0), ink)
-    c.fill(cut(1), rim[1])
-    c.fill(cut(1) & ~np.roll(cut(1), 1, 0), rim[0])
-    c.fill(cut(1) & ~np.roll(cut(1), -1, 0), rim[2])
-    c.fill(cut(3), dark)
-    c.fill(cut(4), face)
-    c.fill(cut(4) & ~np.roll(cut(4), 1, 0), light)
-    return c
-
-
 def sheets():
-    wood = ["d99a5b", "b87444", "874d38"]
     return {
         "background": forest(),
         "portal": portal(),
@@ -264,7 +249,4 @@ def sheets():
         "unicorn-sparkle": sparkle("ffd3ee", "c9aaf2", "6f4fa8"),
         "mariposa-sparkle": prism(),
         "grizzla-sparkle": flake(),
-        "panel": panel("fbeccb", "fff8e4", "dcb98a", wood, INK),
-        "button": panel("ffd95e", "fff2a8", "e8a83a", ["ffc65a", "e59a3c", "b56a30"], INK),
-        "button-down": panel("f3bf45", "f3bf45", "cf8a2c", ["b56a30", "d08a38", "e59a3c"], INK),
     }

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/academy/greenhouse.png" id="academy-greenhouse"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/greenhouse.webp" id="academy-greenhouse"]
 
 [resource]
 script = ExtResource("script")
@@ -13,4 +13,4 @@ foot = Vector2(31.5, 28)
 footprint = Rect2i(25, 23, 13, 5)
 door = Vector2(31.5, 28.9)
 sprite_texture = ExtResource("academy-greenhouse")
-frames = 3
+frames = 1

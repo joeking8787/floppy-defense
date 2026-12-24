@@ -8,7 +8,7 @@ signal kind_picked(kind: FamiliarData)
 signal grow_pressed
 signal home_pressed
 
-const STARDUST := preload("res://assets/sprites/stardust.png")
+const STARDUST := preload("res://assets/painted/ui/item-star.webp")
 ## From the middle of the stone to the edge of the card.
 const GAP := 58.0
 const TOP := 106.0

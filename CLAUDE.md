@@ -13,7 +13,7 @@ Everything else is a default. If something else serves the feature better, do th
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
 - Built but not met yet: Prism, Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
-- **The art is becoming painted storybook pictures**, which the owner chose on 2026-12-24. Floppy, Twinkle and the title screen are painted. Everything else is still pixel art until its painting is ready.
+- **The art is becoming painted storybook pictures**, which the owner chose on 2026-12-24. Floppy, Twinkle, the title screen, the whole Academy, and all panels, buttons and icons are painted. The battle is still pixel art until its paintings are in.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
@@ -93,10 +93,10 @@ Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip
 New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one. In short:
 
 - Cut-outs live in `art/`. `tools/make_painted_art.py` packs them into `project/assets/painted/`; change the painting, not the packed picture.
-- Show a painting with `Art.painting`, which gives it smooth filtering. Import it with mipmaps on.
+- Show a painting with `Art.sprite`. Its folder says how big it is in the world.
 - Characters are sheets of poses standing on one line. The code adds the hops and sways.
 
-What is still pixel art follows `docs/pixel-art.md`: Nearest filtering (the project default for now), whole art pixels (`Art.snap`), no rotation, drawn by `tools/pixel_art/`. Replace it, don't extend it.
+What is still pixel art follows `docs/pixel-art.md`: Nearest filtering (set on the battle scene; the project default is smooth), whole art pixels (`Art.snap`), no rotation, drawn by `tools/pixel_art/`. Replace it, don't extend it.
 
 ## Architecture
 

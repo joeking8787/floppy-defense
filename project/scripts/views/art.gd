@@ -4,6 +4,8 @@ class_name Art
 
 ## How big each pixel of a picture is on screen.
 const PIXEL := 4
+## The same for the paintings, by folder.
+const PAINTED: Dictionary[String, float] = {"academy/": 1.0, "small/": 1 / 1.5, "ui/": 0.5}
 const PIXEL_SCALE := Vector2.ONE * PIXEL
 
 
@@ -24,15 +26,39 @@ static func pick_from(colors: Array[Color]) -> Gradient:
 	return gradient
 
 
-static func sprite(texture: Texture2D, frames := 1) -> Sprite2D:
-	var made := Sprite2D.new()
+## How much of the world one pixel of a picture covers. Keep in step with tools/make_painted_art.py.
+static func unit(texture: Texture2D) -> float:
+	for folder in PAINTED:
+		if texture.resource_path.begins_with("res://assets/painted/" + folder):
+			return PAINTED[folder]
+	return PIXEL
+
+
+## How big a picture is in the world.
+static func size(texture: Texture2D, frames := 1) -> Vector2:
+	return Vector2(texture.get_width() / float(frames), texture.get_height()) * unit(texture)
+
+
+## Paintings are drawn smoothly; pixel art is not.
+static func filter(texture: Texture2D) -> CanvasItem.TextureFilter:
+	return CanvasItem.TEXTURE_FILTER_NEAREST if unit(texture) == PIXEL else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## Puts a picture on a sprite at the size it has in the world.
+static func dress(made: Sprite2D, texture: Texture2D, frames := 1) -> void:
 	made.texture = texture
 	made.hframes = frames
-	made.scale = PIXEL_SCALE
+	made.scale = Vector2.ONE * unit(texture)
+	made.texture_filter = filter(texture)
+
+
+static func sprite(texture: Texture2D, frames := 1) -> Sprite2D:
+	var made := Sprite2D.new()
+	dress(made, texture, frames)
 	return made
 
 
-## A painting, `height` tall in the world. Paintings are drawn smoothly; pixel art is not.
+## A painting drawn `height` tall in the world, whatever size it was packed at.
 static func painting(texture: Texture2D, height: float, columns := 1, rows := 1) -> Sprite2D:
 	var made := Sprite2D.new()
 	made.texture = texture

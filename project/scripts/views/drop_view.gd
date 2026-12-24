@@ -2,8 +2,8 @@ class_name DropView
 extends Node2D
 ## A sparkle of Stardust or a Dino Pebble on the ground.
 
-const STARDUST := preload("res://assets/sprites/stardust.png")
-const PEBBLE := preload("res://assets/sprites/academy/item-dino-pebble.png")
+const STARDUST := preload("res://assets/painted/ui/item-star.webp")
+const PEBBLE := preload("res://assets/painted/ui/item-dino-pebble.webp")
 
 var drop: Battle.Drop
 
