@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/patrick-hand.woff2" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/jost-medium.woff2" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/clara-bold.otf" id="6"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/panel.webp" id="2"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/button.webp" id="3"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/button-down.webp" id="4"]
@@ -57,6 +58,10 @@ ForestLabel/base_type = &"Label"
 ForestLabel/colors/font_color = Color(0.969, 0.937, 0.875, 1)
 ForestLabel/colors/font_outline_color = Color(0.184, 0.259, 0.22, 1)
 ForestLabel/constants/outline_size = 12
+ForestTitle/base_type = &"ForestLabel"
+ForestTitle/fonts/font = ExtResource("6")
 Label/colors/font_color = Color(0.247, 0.184, 0.165, 1)
 Panel/styles/panel = SubResource("paper")
 PanelContainer/styles/panel = SubResource("paper")
+Title/base_type = &"Label"
+Title/fonts/font = ExtResource("6")

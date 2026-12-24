@@ -95,7 +95,8 @@ New pictures are painted storybook art. Read `docs/painted-art.md` before adding
 - Cut-outs live in `art/`. `tools/make_painted_art.py` and `tools/make_battle_art.py` pack them into `project/assets/painted/`; change the painting, not the packed picture.
 - Show a painting with `Art.sprite`. Its folder says how big it is in the world.
 - Characters are sheets of poses standing on one line. The code adds the hops and sways.
-- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. The owner chose this.
+- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. At the Academy Floppy stands 10 to 12%, so she sees more of the map. The owner chose both.
+- Letters are **Clara** for titles and **Jost** for everything else, chosen by the owner. The styles are in `data/theme.tres`.
 
 ## Architecture
 

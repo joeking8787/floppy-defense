@@ -30,7 +30,7 @@ func _init(for_spot: Academy.Spot) -> void:
 		shown.custom_minimum_size = PICTURE
 		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		inside.add_child(shown)
-		inside.add_child(PaperPopup.line(what.display_name, 26))
+		inside.add_child(PaperPopup.line(what.display_name, 21))
 		var price := HBoxContainer.new()
 		price.alignment = BoxContainer.ALIGNMENT_CENTER
 		price.mouse_filter = MOUSE_FILTER_IGNORE

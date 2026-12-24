@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
 OUT = ROOT / "project/assets/painted"
-FONT = ROOT / "project/assets/fonts/patrick-hand.woff2"
+FONT = ROOT / "project/assets/fonts/jost-medium.woff2"
 
 # How many pixels a picture has for each unit of the world. Keep in step with Art.unit().
 # Folders: academy/ has the big things, small/ the rest of the world, and ui/ what is also shown on panels.

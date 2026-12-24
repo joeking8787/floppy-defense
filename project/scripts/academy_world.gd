@@ -6,6 +6,8 @@ extends Node2D
 signal grove_pressed
 
 const TILE := 64.0
+## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
+const LARGER := 1.7
 ## Seconds a finger has to stay down before Floppy follows it.
 const HOLD_SEC := 0.22
 const FOLLOW_EVERY_SEC := 0.12
@@ -93,6 +95,7 @@ func _ready() -> void:
 	_floppy.carry(BackBasket.new())
 	_things.add_child(_floppy)
 
+	_arrow.scale *= LARGER
 	_camera.bounds = Rect2(Vector2.ZERO, Catalog.map.size() * TILE)
 	_camera.target = _floppy.position
 	_camera.make_current()
@@ -480,7 +483,7 @@ func _on_collected(spot: Academy.Spot, item: ItemData, count: int) -> void:
 		from = spot.data.door * TILE + Vector2(0, -260)
 	_effects.add_child(Burst.make(from, GOLD, 16))
 	for i in count:
-		_pop_into_basket(item.icon, from + Vector2(40 * i, 0), i * 0.12)
+		_pop_into_basket(item.icon, from + Vector2(70 * i, 0), i * 0.12)
 	_rise("+%d %s" % [count, item.in_words(count)], from + Vector2(0, -120))
 	EventBus.progress_made.emit()
 
@@ -535,6 +538,7 @@ func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 
 func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
 	var item := Art.sprite(icon)
+	item.scale *= LARGER
 	item.position = from
 	_effects.add_child(item)
 	var fly := func(t: float) -> void:
@@ -564,6 +568,7 @@ func _fly_parcel() -> void:
 
 func _rain_brick(number: int) -> void:
 	var brick := Art.sprite(OrdersPanel.BRICK)
+	brick.scale *= LARGER
 	var to := _floppy.position + Vector2(randf_range(-190, 190), randf_range(-60, 60))
 	brick.position = to + Vector2(0, -620)
 	brick.modulate.a = 0
@@ -578,7 +583,7 @@ func _rain_brick(number: int) -> void:
 
 
 func _rise(text: String, from: Vector2) -> void:
-	var words := Art.label(56, 700)
+	var words := Art.label(96, 1200)
 	words.text = text
 	words.position += from
 	_effects.add_child(words)
@@ -745,7 +750,7 @@ func _teach() -> void:
 	# At the door its bubble says enough.
 	_arrow.visible = to != null and not _popup and not _panel and _academy.spot_at(_academy.walker.position) != to
 	if to and _arrow.visible:
-		_point_at(_view(to).top() + Vector2(0, -160 if _view(to).bubble.visible else 0))
+		_point_at(_view(to).top() + Vector2(0, -260 if _view(to).bubble.visible else 0))
 
 
 ## At the edge of the screen the arrow turns towards what she can't see yet.

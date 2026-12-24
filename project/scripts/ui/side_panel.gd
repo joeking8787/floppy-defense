@@ -22,7 +22,8 @@ func _init(for_spot: Academy.Spot, title: String) -> void:
 	add_child(_page)
 	var top := HBoxContainer.new()
 	# A long one is smaller, to stay on one line.
-	var words := PaperPopup.line(title, 46 if title.length() < LONG_TITLE else 37)
+	var words := PaperPopup.line(title, 46 if title.length() < LONG_TITLE else 33)
+	words.theme_type_variation = &"Title"
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
 	top.add_child(words)
@@ -71,8 +72,8 @@ static func frame_of(texture: Texture2D, frames: int, shown: int, pixel: int) ->
 
 
 ## "2 of 3" beside the picture of what is needed. Returns the words, to keep up to date.
-static func add_need(row: HBoxContainer, item: ItemData) -> Label:
-	row.add_child(PaperPopup.picture(item.icon, 1, 3))
-	var words := PaperPopup.line("", 38)
+static func add_need(row: HBoxContainer, item: ItemData, font_size := 38, pixel := 3.0) -> Label:
+	row.add_child(PaperPopup.picture(item.icon, 1, pixel))
+	var words := PaperPopup.line("", font_size)
 	row.add_child(words)
 	return words

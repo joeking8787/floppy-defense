@@ -23,7 +23,9 @@ const SIGN_STEP := Vector2(1.7, 0.2)
 const NARROW := 5
 ## Bubbles over tall buildings float above the door instead, where she can see them.
 const HIGHEST_BUBBLE := 236.0
-const BUBBLE_SIZE := 132.0
+const BUBBLE_SIZE := 132.0 * AcademyWorld.LARGER
+## The least a place takes up for a finger, about 64 on the screen.
+const LEAST_AREA := 170.0
 const KEEPER_SEES := 330.0
 ## How far above the front edge of a plot its decoration stands.
 const PLOT_SOIL := 26.0
@@ -72,6 +74,7 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 				builder.work_sec = 0.32 + 0.06 * i
 				things.add_child(builder)
 				_builders.append(builder)
+	bubble.scale *= AcademyWorld.LARGER
 	bubble.hide()
 	above.add_child(bubble)
 
@@ -117,7 +120,9 @@ func _process(delta: float) -> void:
 ## Where the picture is, for tapping it. In the world.
 func area() -> Rect2:
 	var size := Art.size(_picture.texture, _picture.hframes)
-	return Rect2(position - Vector2(size.x / 2, size.y), size).merge(Rect2(spot.data.door * TILE - Vector2.ONE * TILE, Vector2.ONE * TILE * 2))
+	var all := Rect2(position - Vector2(size.x / 2, size.y), size).merge(Rect2(spot.data.door * TILE - Vector2.ONE * TILE, Vector2.ONE * TILE * 2))
+	var more := (Vector2.ONE * LEAST_AREA - all.size).max(Vector2.ZERO) / 2
+	return all.grow_individual(more.x, more.y, more.x, more.y)
 
 
 ## Just above it, or above its door when it is tall.
@@ -173,7 +178,7 @@ func _show_bubble() -> void:
 		return
 	bubble.texture = shown
 	var bounce := 0.0 if GameState.calm else absf(sin(_time * 3)) * -12
-	bubble.position = top() + Vector2(0, bounce - 60)
+	bubble.position = top() + Vector2(0, bounce - 106)
 
 
 static func _person(texture: Texture2D, at: Vector2, frames := Person.FRAMES) -> Person:

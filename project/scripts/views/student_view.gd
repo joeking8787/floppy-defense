@@ -47,7 +47,8 @@ func _ready() -> void:
 	shadow.modulate = Art.SHADE
 	add_child(shadow)
 	add_child(_picture)
-	_bubble.position.y = -Art.size(_picture.texture).y - 80
+	_bubble.scale *= AcademyWorld.LARGER
+	_bubble.position.y = -Art.size(_picture.texture).y - 126
 	_bubble.z_index = 6
 	add_child(_bubble)
 	position = walker.position * TILE

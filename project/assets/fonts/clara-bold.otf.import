@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cwbjotf6ktkf5"
-path="res://.godot/imported/patrick-hand.woff2-c33e883ebf3aea7185f65fa037701e95.fontdata"
+uid="uid://clyaulwkrewh"
+path="res://.godot/imported/clara-bold.otf-007756baf0d0e028f02c84da2c7d7594.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/patrick-hand.woff2"
-dest_files=["res://.godot/imported/patrick-hand.woff2-c33e883ebf3aea7185f65fa037701e95.fontdata"]
+source_file="res://assets/fonts/clara-bold.otf"
+dest_files=["res://.godot/imported/clara-bold.otf-007756baf0d0e028f02c84da2c7d7594.fontdata"]
 
 [params]
 

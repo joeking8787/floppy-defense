@@ -35,7 +35,7 @@ func _init(title: String, width := 700.0) -> void:
 	_page.add_theme_constant_override("separation", 14)
 	margin.add_child(_page)
 	if title:
-		add_text(title, 52)
+		add_text(title, 52).theme_type_variation = &"Title"
 
 
 func close() -> void:
