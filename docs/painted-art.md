@@ -19,7 +19,7 @@ Smooth filtering is the project's default.
 
 A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
 
-Keep an eye on the size: the whole build must stay under 20 MB. A full-screen painting takes about 1.3 MB, a character's sheet about 0.5 MB. The build is at 19.7 MB with one battle map, so more maps need shared pieces (grass, path, trees) put together in the game, not one picture each.
+There is no size limit, so pack pictures at the size they need to look good. A full-screen painting takes about 1.3 MB and a character's sheet about 0.5 MB.
 
 ## The Academy's ground
 
