@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	_puff.position.y = top
 	if tower.grip:
 		var goal := post if is_called and not is_dizzy and not asleep else _home
-		_picture.loop = [ACT] if tower.grip.held else [STAND]
+		_picture.loop = [ACT if tower.grip.held else STAND]
 		if position != goal:
 			_picture.loop = [STAND, STEP]
 			_picture.flip_h = goal.x < position.x
