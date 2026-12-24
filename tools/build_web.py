@@ -50,6 +50,8 @@ def main():
 
     # The game used to live one folder down. Whoever saved that address is sent here.
     shutil.copytree(ROOT / "web_template/familiars", out / "familiars")
+    # Without this page, Cloudflare answers every wrong address with the game's own page.
+    shutil.copy(ROOT / "web_template/404.html", out)
 
     megabytes = sum(path.stat().st_size for path in out.rglob("*") if path.is_file()) / 1e6
     print(f"Built {out}: {megabytes:.1f} MB, version {version.hexdigest()[:10]}")

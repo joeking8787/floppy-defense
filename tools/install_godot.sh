@@ -19,9 +19,27 @@ if [ ! -x "$folder/godot" ]; then
   sha512sum --check --quiet <<<"$ENGINE_SHA512  $work/engine.zip
 $TEMPLATES_SHA512  $work/templates.zip"
   mkdir -p "$folder/templates"
-  unzip -qoj "$work/templates.zip" 'templates/web_nothreads_*' templates/version.txt -d "$folder/templates"
-  unzip -qo "$work/engine.zip" -d "$work"
-  mv "$work/Godot_v$VERSION-stable_linux.x86_64" "$folder/godot"
+  # Python unpacks these because the build needs it anyway, and not every build machine has unzip.
+  python3 - "$work" "$folder" <<'PYTHON'
+import shutil, sys, zipfile
+from pathlib import Path
+
+work, folder = map(Path, sys.argv[1:])
+
+def unpack(archive, name, target):
+    with archive.open(name) as source, open(target, "wb") as copy:
+        shutil.copyfileobj(source, copy)
+
+with zipfile.ZipFile(work / "templates.zip") as archive:
+    for name in archive.namelist():
+        if name.startswith("templates/web_nothreads_") or name == "templates/version.txt":
+            unpack(archive, name, folder / name)
+with zipfile.ZipFile(work / "engine.zip") as archive:
+    name = next(name for name in archive.namelist() if name.endswith("_linux.x86_64"))
+    unpack(archive, name, work / "godot")
+PYTHON
+  chmod +x "$work/godot"
+  mv "$work/godot" "$folder/godot"
 fi
 
 mkdir -p "$templates"
