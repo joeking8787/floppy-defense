@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ember.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle-big/ember.webp" id="sprite"]
 
 [resource]
 script = ExtResource("script")
@@ -14,5 +14,5 @@ lights_dimmed = 20
 is_boss = true
 fire_every_sec = 8.0
 spacing_sec = 5.0
-flies_at = 14
+flies_at = 56
 sprite_texture = ExtResource("sprite")

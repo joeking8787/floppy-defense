@@ -11,11 +11,17 @@ const STONE_AREA := Rect2(-84, -136, 168, 200)
 ## A tap this close to the path sends Floppy onto it, in tiles, so she stands in the way.
 const PATH_SNAP := 0.6
 ## The portal stands a little behind the start of the path, and the Lantern on its end.
-const PORTAL_OFFSET := Vector2(60, -56)
-const LANTERN_OFFSET := Vector2(0, -28)
-const EDGE := 200
-const WORD_RING := preload("res://assets/sprites/word-ring.png")
-const FLAME := preload("res://assets/sprites/flame.png")
+const PORTAL_OFFSET := Vector2(56, -70)
+const LANTERN_OFFSET := Vector2(0, 28)
+## How tall the ground is in the world. It is mirrored past its edges by this much of itself.
+const GROUND_HEIGHT := 1640.0
+const EDGE := 0.25
+## Everyone is smaller here than at the Academy, so more of the map fits.
+const FLOPPY_SCALE := 0.604
+## How much of its picture the ring of light fills.
+const RING_FILLS := 0.86
+const WORD_RING := preload("res://assets/painted/battle/word-ring.webp")
+const FLAME := preload("res://assets/painted/battle/flame.webp")
 const TAP_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const DUST_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const DIM_COLORS: Array[Color] = [Color("8a86a6"), Color("4c4870")]
@@ -58,6 +64,7 @@ var _weather_calls := 0
 
 
 func _ready() -> void:
+	_floppy.scale = Vector2.ONE * FLOPPY_SCALE
 	_things.add_child(_floppy)
 	_things.add_child(_lantern)
 	_reach.hide()
@@ -85,7 +92,8 @@ func _follow_battle() -> void:
 	var map := _battle.map
 	_ground.texture = map.ground
 	# Mirrored past its edges, for an iPad that is taller than the design.
-	_ground.region_rect = Rect2(Vector2.ZERO, map.ground.get_size()).grow(EDGE)
+	_ground.region_rect = Rect2(Vector2.ZERO, map.ground.get_size()).grow(EDGE * map.ground.get_height())
+	_ground.scale = Vector2.ONE * GROUND_HEIGHT / map.ground.get_height()
 	_portal.position = _point(_battle.curve.sample_baked(0)) + PORTAL_OFFSET
 	_lantern.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + LANTERN_OFFSET
 	_floppy.walker = _battle.hero
@@ -300,11 +308,10 @@ func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
 	sparkle.position = start
 	_effects.add_child(sparkle)
 	var view := _dinosaurs[dinosaur]
-	var lift := Vector2(0, -44 - dinosaur.kind.flies_at * Art.PIXEL)
-	var aim := [view.position + lift]
+	var aim := [view.position + view.middle()]
 	var fly := func(t: float) -> void:
 		if is_instance_valid(view):
-			aim[0] = view.position + lift
+			aim[0] = view.position + view.middle()
 		sparkle.position = start.lerp(aim[0], t) + Vector2(0, -sin(t * PI) * 24)
 	var tween := create_tween()
 	tween.tween_method(fly, 0.0, 1.0, _battle.balance.sparkle_flight_sec)
@@ -336,8 +343,8 @@ func _on_reached_lantern(dinosaur: Battle.Dinosaur) -> void:
 	_dinosaurs[dinosaur].run_home()
 	_dinosaurs.erase(dinosaur)
 	_lantern.shake()
-	_effects.add_child(Burst.make(_lantern.position, DIM_COLORS, 10))
-	_rise("-%d" % dinosaur.kind.lights_dimmed, _lantern.position + Vector2(0, -80), Color("dcb0ff"))
+	_effects.add_child(Burst.make(_lantern.position + LanternView.FLAME, DIM_COLORS, 10))
+	_rise("-%d" % dinosaur.kind.lights_dimmed, _lantern.position + LanternView.FLAME + Vector2(0, -80), Color("dcb0ff"))
 	_sounds.play(&"dim")
 
 
@@ -366,7 +373,7 @@ func _on_stardust_landed(drop: Battle.Drop, worth: int, caught: bool) -> void:
 func _on_fire_breathed(dragon: Battle.Dinosaur, tower: Tower) -> void:
 	_sounds.play(&"roar")
 	_hud.note("%s fell asleep!" % tower.kind.display_name)
-	var from := _point(dragon.position) + Vector2(-180, -150)
+	var from := _dinosaurs[dragon].breathe_out()
 	var to := _stones[tower.stone].position + Vector2(0, -70)
 	for i in 9:
 		var puff := Art.sprite(FLAME, 4)
@@ -385,7 +392,7 @@ func _on_fire_breathed(dragon: Battle.Dinosaur, tower: Tower) -> void:
 func _on_word_spoken() -> void:
 	_sounds.play(&"word")
 	_floppy.cheer()
-	_rise("BE GONE!", _floppy.position + Vector2(0, -200))
+	_rise("BE GONE!", _floppy.position + Vector2(0, -150))
 	_grow_ring(_floppy.position, _battle.balance.word_reach, Color.WHITE)
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -60), DUST_COLORS, 30))
 
@@ -438,7 +445,7 @@ func _on_star_caught(star: Weather.Star, tower: Tower) -> void:
 	if stone.tower_view():
 		stone.tower_view().flash()
 	_effects.add_child(Burst.make(to, star.kind.rim_colors, 30))
-	var shown := PaperPopup.picture(tower.kind.sprite_texture, 4, 2)
+	var shown := PaperPopup.picture(tower.kind.tier_textures[tower.tier - 1], FamiliarData.POSES, 2.2)
 	shown.material = Shimmer.material(tower.shimmer)
 	_hud.show_card(PaperPopup.framed(shown, tower.color(), 6), "A %s is %s!" % [tower.kind.display_name, star.kind.shimmer_name])
 	EventBus.progress_made.emit()
@@ -461,7 +468,7 @@ func _on_ended(won: bool) -> void:
 		_floppy.cheer()
 		# What is left over pours into the Lantern.
 		for i in LEFTOVER_STARS:
-			_fly_star(_total_point(), _lantern.position, i * 0.08)
+			_fly_star(_total_point(), _lantern.position + LanternView.FLAME, i * 0.08)
 	await get_tree().create_timer(1.3 if won else 0.9).timeout
 	_waiting_for_card = false
 	_sounds.play(&"cheer" if won else &"over")
@@ -512,27 +519,32 @@ func _grow_ring(at: Vector2, reach: float, color: Color) -> void:
 	var ring := Art.sprite(WORD_RING)
 	ring.position = at
 	ring.modulate = color
-	ring.scale = Vector2.ONE
+	ring.scale = Vector2.ONE * 0.2
 	_effects.add_child(ring)
-	var full := reach * TILE * 2 / WORD_RING.get_width()
+	var full := reach * TILE * 2 / WORD_RING.get_width() / RING_FILLS
 	var tween := create_tween()
 	tween.tween_property(ring, "scale", Vector2(full, full), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(ring, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(ring.queue_free)
 
 
-## A line of light from one point to another, made of little squares.
+## A line of light from one point to another.
 func _beam(from: Vector2, to: Vector2, colors: Array[Color]) -> void:
 	var beam := Node2D.new()
 	_effects.add_child(beam)
-	var count := ceili(from.distance_to(to) / 12)
-	for i in count + 1:
-		var dot := ColorRect.new()
-		dot.color = colors[i % colors.size()]
-		dot.size = Vector2.ONE * Art.PIXEL * (4 if i % 2 else 3)
-		dot.position = from.lerp(to, float(i) / maxi(1, count)).snappedf(Art.PIXEL) - dot.size / 2
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		beam.add_child(dot)
+	var rainbow := Gradient.new()
+	rainbow.colors = PackedColorArray(colors)
+	rainbow.offsets = PackedFloat32Array(range(colors.size()).map(func(i: int) -> float: return i / maxf(1, colors.size() - 1)))
+	for part: Array in [[34.0, 0.35], [18.0, 0.9], [6.0, 1.0]]:
+		var line := Line2D.new()
+		line.points = [from, to]
+		line.width = part[0]
+		line.modulate.a = part[1]
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		if part[0] > 10:
+			line.gradient = rainbow
+		beam.add_child(line)
 	var tween := beam.create_tween()
 	tween.tween_interval(0.3)
 	tween.tween_property(beam, "modulate:a", 0.0, 0.35)
@@ -609,7 +621,7 @@ func _name_kind(kind: EnemyData, question: String, after := Callable()) -> void:
 	if _should_ask(thing):
 		GameState.asked.append(thing)
 	var give := func(given: String) -> void: GameState.names[thing] = given
-	var shown := PaperPopup.picture(kind.sprite_texture, 4, 1 if kind.is_boss else 2)
+	var shown := PaperPopup.picture(kind.sprite_texture, EnemyData.POSES, 1.8 if kind.is_boss else 4.0)
 	_ask_name(question, GameState.kind_name(kind), give, shown, DINO_IDEAS, after)
 
 
@@ -730,7 +742,7 @@ func _teach() -> void:
 	else:
 		match GameState.lesson:
 			Lesson.BUILD:
-				at = _stones[0].position + Vector2(0, -90)
+				at = _stones[0].position + Vector2(0, -100)
 				text = "Tap a tower stone to hatch a Lumari!"
 			Lesson.CALL:
 				at = _world.to_local(_hud.to_global(_battle.map.bubble)) + Vector2(0, -170)
@@ -744,14 +756,14 @@ func _teach() -> void:
 			Lesson.GROW:
 				for tower in _battle.towers:
 					if tower.hatching_left <= 0 and tower.grow_price() and _battle.stardust >= tower.grow_price():
-						at = _stones[tower.stone].position + Vector2(0, -170)
+						at = _stones[tower.stone].position + Vector2(0, -230)
 						text = "Tap this Lumari to help it grow!"
 						break
 	_hud.hint(text if not _popup else "")
 	_arrow.visible = at.is_finite() and not _popup
 	if _arrow.visible:
 		var bounce := 0.0 if GameState.calm else absf(sin(Time.get_ticks_msec() / 260.0)) * -28
-		_arrow.position = at + Vector2(0, Art.snap(bounce))
+		_arrow.position = at + Vector2(0, bounce)
 
 
 ## On the first visit, says when the page has finished storing the game for offline play.

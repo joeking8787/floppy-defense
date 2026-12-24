@@ -19,6 +19,7 @@ static func make(for_drop: Battle.Drop) -> DropView:
 func _ready() -> void:
 	if drop.is_pebble:
 		_star.texture = PEBBLE
+	_star.scale *= 0.8
 	add_child(_star)
 	_star.position.y = -60
 	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_star, "position:y", 0.0, 0.45)

@@ -56,7 +56,7 @@ func _show_lumari() -> void:
 			var cell := HBoxContainer.new()
 			cell.custom_minimum_size = Vector2(244, 88)
 			cell.add_theme_constant_override("separation", 10)
-			var shown := picture(kind.sprite_texture, 4, 2)
+			var shown := picture(kind.tier_textures[0], FamiliarData.POSES, 2)
 			shown.custom_minimum_size = Vector2(68, 68)
 			shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			shown.modulate = Color.WHITE if known else HIDDEN
@@ -77,7 +77,7 @@ func _shimmer_row(kind: FamiliarData) -> HBoxContainer:
 		var known := Lumari.shimmer_page(kind, weather) in GameState.found
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
-		var shown := picture(kind.sprite_texture, 4, 2)
+		var shown := picture(kind.tier_textures[0], FamiliarData.POSES, 2)
 		shown.custom_minimum_size = Vector2(56, 60)
 		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if known:
@@ -98,7 +98,7 @@ func _show_friends() -> void:
 		var cell := VBoxContainer.new()
 		cell.custom_minimum_size = Vector2(236, 206)
 		cell.add_theme_constant_override("separation", 0)
-		var shown := picture(friend.kind.friend_texture, 4, 3)
+		var shown := picture(friend.kind.friend_texture, FamiliarData.POSES, 3)
 		shown.material = Shimmer.material(friend.shimmer)
 		cell.add_child(framed(shown, Lumari.RARITY_COLORS[friend.rarity]))
 		cell.add_child(line(friend.display_name(), 32))
@@ -122,9 +122,7 @@ func _show_dinosaurs() -> void:
 		var count: int = GameState.defeated.get(kind.id, 0)
 		var card := card_button(func() -> void: rename.emit("What are they called?", "kind:" + kind.id), Vector2(300, 236))
 		card.disabled = count == 0
-		var shown := picture(kind.sprite_texture, 4, 1 if kind.is_boss else 2)
-		if kind.is_boss:
-			shown.custom_minimum_size *= 1.5
+		var shown := picture(kind.sprite_texture, EnemyData.POSES, 1.4 if kind.is_boss else 3.2)
 		shown.modulate = Color.WHITE if count else HIDDEN
 		card.get_child(0).add_child(shown)
 		card.get_child(0).add_child(line(GameState.kind_name(kind) if count else "?", 32))
