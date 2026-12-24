@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BattleMapData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/battle_map_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/maps/clover-path.png" id="ground"]
+
+[resource]
+script = ExtResource("script")
+id = &"clover_path"
+display_name = "Clover Path"
+number = 1
+ground = ExtResource("ground")
+path = PackedVector2Array(1066, 230, 1051, 230, 1030, 230, 1005, 229, 977, 229, 949, 229, 920, 231, 894, 234, 871, 240, 850, 248, 828, 258, 806, 269, 786, 281, 767, 295, 751, 309, 739, 324, 731, 340, 730, 357, 735, 375, 745, 394, 757, 414, 768, 434, 778, 453, 783, 472, 781, 490, 772, 508, 758, 527, 741, 546, 720, 564, 698, 581, 675, 595, 653, 605, 631, 610, 609, 610, 585, 606, 559, 598, 534, 588, 509, 575, 486, 560, 466, 545, 451, 530, 441, 513, 436, 494, 434, 472, 434, 450, 434, 428, 433, 406, 429, 387, 421, 370, 409, 355, 393, 340, 376, 326, 357, 314, 337, 303, 317, 296, 298, 291, 281, 290, 265, 293, 248, 300, 232, 310, 216, 322, 201, 337, 186, 354, 173, 372, 161, 390, 150, 412, 140, 438, 132, 466, 124, 496, 116, 525, 110, 552, 105, 574, 101, 590)
+stones = PackedVector2Array(313, 392, 865, 332, 637, 512, 205, 464, 493, 476, 925, 164)
+bubble = Vector2(1066, 366)
+purse = 200
+waves = PackedStringArray("3 pip_raptor, wait 3, 4 pip_raptor, wait 4, 1 stomposaur, wait 4, 4 pip_raptor, wait 3, 1 stomposaur, 5 pip_raptor", "2 stomposaur, wait 2, 6 pip_raptor, wait 4, 3 stomposaur, 7 pip_raptor, wait 3, 4 stomposaur, 8 pip_raptor", "10 pip_raptor, 4 stomposaur, wait 3, 12 pip_raptor, 5 stomposaur, wait 3, 6 stomposaur, 12 pip_raptor", "7 stomposaur, 14 pip_raptor, 8 stomposaur, 16 pip_raptor, wait 3, 9 stomposaur, 16 pip_raptor", "16 pip_raptor, 10 stomposaur, 18 pip_raptor, 12 stomposaur, wait 2, 20 pip_raptor, 14 stomposaur, 20 pip_raptor")

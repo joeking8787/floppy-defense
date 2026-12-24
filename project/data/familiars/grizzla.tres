@@ -1,21 +1,27 @@
-[gd_resource type="Resource" script_class="FamiliarData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FamiliarData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/familiar_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/grizzla.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/frost-lumari.png" id="sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grizzla.png" id="friend"]
 [ext_resource type="Texture2D" path="res://assets/sprites/grizzla-sparkle.png" id="sparkle"]
 
 [resource]
 script = ExtResource("script")
 id = &"grizzla"
-display_name = "Grizzla"
-unlock_cost = 1200
-about = "Frost slows them down."
-power = 25
-attack_interval = 1.5
-target_count = 1
-reach = 1.5
+display_name = "Frost Lumari"
+number = 3
+starts_open = false
+about = "Steps onto the path to hold two and slow them."
+tier_prices = Array[int]([70, 100, 150])
+power = 7
+attack_interval = 1.2
+target_count = 2
+reach = 2.0
 slow_percent = 0.4
 slow_duration = 2.0
+holds = 2
+puff = 140.0
 sprite_texture = ExtResource("sprite")
+friend_texture = ExtResource("friend")
 sparkle_texture = ExtResource("sparkle")
 sparkle_colors = Array[Color]([Color(0.7882, 0.9373, 1.0, 1), Color(1.0, 1.0, 1.0, 1)])

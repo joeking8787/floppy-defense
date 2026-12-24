@@ -8,6 +8,5 @@ script = ExtResource("script")
 id = &"word_of_truth"
 display_name = "Word of TRUTH"
 about = "A big ring of light"
-cost = 500
 icon = ExtResource("icon")
 icon_frames = 1

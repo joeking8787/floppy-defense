@@ -1,6 +1,6 @@
 class_name WeatherData
 extends Resource
-## A Glow Weather: how it looks, and the shimmer its wishing stars give a Lumari. Times are in seconds.
+## A Glow Weather: how it looks, and the shimmer its wishing stars give a tower Lumari. Times are in seconds.
 
 @export var id: StringName
 @export var display_name := ""
@@ -10,8 +10,8 @@ extends Resource
 @export_group("Shimmer")
 @export var shimmer_id: StringName
 @export var shimmer_name := ""
-## Times its power, and its cheering. A shimmer only gives way to one with a bigger number.
-@export var shimmer_power := 1.5
+## Times its power, until the battle ends.
+@export var shimmer_power := 1.1
 ## Its sparkles also slow dinosaurs this much.
 @export_range(0.0, 1.0) var slow_percent := 0.0
 @export var slow_duration := 0.0

@@ -8,6 +8,5 @@ script = ExtResource("script")
 id = &"bunny_hop"
 display_name = "Bunny Hop"
 about = "Floppy runs faster"
-cost = 250
 icon = ExtResource("icon")
 icon_frames = 1

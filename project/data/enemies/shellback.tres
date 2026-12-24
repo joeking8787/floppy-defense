@@ -7,11 +7,11 @@
 script = ExtResource("script")
 id = &"shellback"
 display_name = "Shellback"
-base_blight = 400
-tiles_per_sec = 0.5
-stardust_dropped = 60
+base_blight = 300
+tiles_per_sec = 0.65
+stardust_dropped = 25
 lights_dimmed = 4
-first_wave = 3
-pack_gap_sec = 6.5
-likelihood = 1.5
+hard_shell = true
+tires = 12.0
+spacing_sec = 3.0
 sprite_texture = ExtResource("sprite")

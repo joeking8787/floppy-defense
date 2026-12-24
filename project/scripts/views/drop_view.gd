@@ -4,12 +4,10 @@ extends Node2D
 
 const STARDUST := preload("res://assets/sprites/stardust.png")
 const PEBBLE := preload("res://assets/sprites/academy/item-dino-pebble.png")
-const LEAVING_SOON_SEC := 3.0
 
 var drop: Battle.Drop
 
 var _star := Art.sprite(STARDUST)
-var _time := randf() * 10
 
 
 static func make(for_drop: Battle.Drop) -> DropView:
@@ -25,8 +23,3 @@ func _ready() -> void:
 	_star.position.y = -60
 	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_star, "position:y", 0.0, 0.45)
 
-
-func _process(delta: float) -> void:
-	_time += delta
-	if drop.left > 0 and drop.left < LEAVING_SOON_SEC:
-		modulate.a = 0.65 + 0.35 * cos(_time * 5)

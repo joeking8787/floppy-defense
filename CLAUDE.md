@@ -9,8 +9,10 @@ Everything else is a default. If something else serves the feature better, do th
 ## Where things stand
 
 - **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
-- The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. In some waves Glow Weather drops wishing stars that give Lumari a lasting shimmer. The plans are `docs/plans/2026-12-23-floppys-grove.md` and `docs/plans/2026-12-24-glow-weather.md`.
-- Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the grove. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
+- The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Glow Lantern are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
+- **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
+- Built but not met yet: Prism, Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
+- Beside it is **Garland Academy**, part A: a map to walk, garden beds, Mushy's Café, orders, one dorm to rebuild, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Part B and the design are in `docs/plans/2026-12-24-academy.md`.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
 - Update this section when any of that changes.
@@ -27,7 +29,7 @@ Everything else is a default. If something else serves the feature better, do th
 
 ## Roadmap
 
-- **Phase 1 (now), hero defense:** Floppy's Grove as above. Next in line: a save backup in Settings, Gregory as a second hero, Mushy's peppermint spore bomb, more Lumari and Dragons.
+- **Phase 1 (now), hero defense:** the battle as above. Next in line: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 2, sanctuary (begun with the Academy):** build and decorate the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
@@ -60,7 +62,7 @@ tools/install_godot.sh ~/godot && export PATH=~/godot:$PATH            # Linux, 
 godot --headless --path project --import                               # first, on a fresh clone
 godot --headless --path project --script res://tools/check_project.gd  # project check: does every file load?
 godot --headless --path project res://tests/tests.tscn                 # rules and saving
-godot --headless --path project res://tests/balance.tscn -- good       # how hard is the Dragon? also: clumsy, still
+godot --headless --path project res://tests/balance.tscn -- good       # how hard is each map? also: clumsy, still
 python3 tools/build_web.py                                             # finished game in dist/
 python3 tools/make_pixel_art.py                                        # redraws the pictures and icons
 ```
@@ -72,8 +74,8 @@ python3 tools/make_pixel_art.py                                        # redraws
 ```text
 docs/                game-lore-sheet.md, pixel-art.md, art/ (the owner's concept art), plans/, screenshots/
 project/             Godot root (res://)
-  assets/            sprites/, fonts/, audio/
-  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
+  assets/            sprites/, maps/ (a ground picture each), fonts/, audio/
+  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, maps/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
   scenes/
   scripts/           autoload/, resources/ (data types), grove/ and academy/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
@@ -106,10 +108,11 @@ The types live in `project/scripts/resources/`, and the code and `.tres` files a
 
 | Resource | Holds |
 | --- | --- |
-| `BalanceData` | waves, Lantern, eggs and luck, rarities, level and stone prices, Floppy, the Word of TRUTH, cheering from the nests, when weather comes |
-| `FamiliarData` | a kind of Lumari: power, pace, reach, price, look |
-| `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, first wave, look |
-| `SkillData` | something Floppy learns at Sydney's camp |
+| `BalanceData` | Lantern and stars, retrying, calling early, glows and tiers, holding, Floppy, the Word of TRUTH, when weather comes |
+| `BattleMapData` | a battle map: its picture, path, tower stones, wave bubble, purse and waves |
+| `FamiliarData` | a kind of Lumari: power, pace, reach, a price for each tier, holding, look |
+| `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, lights it dims, hard shell, how it tires a holder, look |
+| `SkillData` | something Floppy learns |
 | `WeatherData` | a Glow Weather: how often, its sky, and the shimmer it gives (`shimmer_id` is what saves store) |
 | `BuildingData` | a place at the Academy: where it stands, its door, what happens there (`job`), its pictures, its cost |
 | `ItemData`, `RecipeData` | what she carries and how often friends ask for it; what a building makes |

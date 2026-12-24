@@ -1,6 +1,6 @@
 class_name DinosaurView
 extends Node2D
-## A dinosaur on the path, or the Dragon above it. Its position is the middle of the tile it is on.
+## A dinosaur on the path, or the Dragon above it. Its position is where it is on the path.
 
 const CRUMBLE := preload("res://scenes/crumble.gdshader")
 const DUST := preload("res://assets/sprites/dust.png")
@@ -8,12 +8,13 @@ const SHADOW := preload("res://assets/sprites/shadow.png")
 const COLD := Color("a8dcff")
 const LIT := Color(1.5, 1.5, 1.5)
 const DUST_COLORS: Array[Color] = [Color("e6d3b3"), Color("c4a884"), Color("9c8468"), Color("c9a8e8")]
-const BAR_WIDTH := 64.0
+const BAR_WIDTH := 88.0
+const BAR_HEIGHT := 12.0
 const CRUMBLE_SEC := 0.9
-## Feet stand this far below the middle of the tile.
-const FEET := 44.0
+## Feet stand this far below the middle of the path.
+const FEET := 20.0
 ## A bar higher than this would slip under the counters.
-const BAR_TOP := 156.0
+const BAR_TOP := 224.0
 
 var dinosaur: Battle.Dinosaur
 
@@ -23,6 +24,7 @@ var _fill := ColorRect.new()
 var _bar_y := 0.0
 var _squash: Tween
 var _glow_left := 0.0
+var _last_x := 0.0
 
 
 static func make(for_dinosaur: Battle.Dinosaur) -> DinosaurView:
@@ -46,23 +48,28 @@ func _ready() -> void:
 	_picture.step_sec = 0.16 if dinosaur.kind.flies_at else 0.09 / dinosaur.speed + 0.03
 	_picture.position.y = FEET - tall / 2.0 - dinosaur.kind.flies_at * Art.PIXEL
 	add_child(_picture)
-	_bar_y = _picture.position.y - tall / 2.0 - 14
+	_bar_y = _picture.position.y - tall / 2.0 - 24
 	add_child(_bar)
 	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
-	_add_bar(Color("241a35"), Rect2(-wide / 2 - 4, -8, wide + 8, 16))
-	_add_bar(Color("5a4a70"), Rect2(-wide / 2, -4, wide, 8))
+	_add_bar(Color("241a35"), Rect2(-wide / 2 - 4, -4, wide + 8, BAR_HEIGHT + 8))
+	_add_bar(Color("5a4a70"), Rect2(-wide / 2, 0, wide, BAR_HEIGHT))
 	_fill.color = Color("d29bff")
-	_fill.position = Vector2(-wide / 2, -4)
-	_fill.size = Vector2(wide, 8)
+	_fill.position = Vector2(-wide / 2, 0)
+	_fill.size = Vector2(wide, BAR_HEIGHT)
 	_bar.add_child(_fill)
+	_last_x = position.x
 	modulate.a = 0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
 
 
 func _process(delta: float) -> void:
 	var wide := BAR_WIDTH * (4.0 if dinosaur.kind.is_boss else 1.0)
-	_fill.size.x = maxf(Art.snap(wide * dinosaur.blight / dinosaur.max_blight), Art.PIXEL)
+	_fill.size.x = maxf(Art.snap(wide * dinosaur.blight / dinosaur.kind.base_blight), Art.PIXEL)
 	_bar.position.y = maxf(_bar_y, BAR_TOP - position.y)
+	# The pictures face left, the way most of the path goes.
+	if absf(position.x - _last_x) > 1:
+		_picture.flip_h = position.x > _last_x
+		_last_x = position.x
 	_glow_left -= delta
 	_picture.self_modulate = LIT if _glow_left > 0 else COLD if dinosaur.slow_percent > 0 else Color.WHITE
 

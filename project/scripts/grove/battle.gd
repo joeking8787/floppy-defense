@@ -1,60 +1,55 @@
 class_name Battle
 extends RefCounted
-## The rules of a wave, with no drawing in them. Signals say what happened so the scene can show it.
+## The rules of one battle, with no drawing in them. Signals say what happened so the scene can show it.
 ##
-## Dinosaurs follow a fixed path of tiles from the portal to the Glow Lantern. Lumari on tower stones and
-## Floppy take the Blight off them, and they crumble into dust and drop Stardust. If the Lantern goes out it's
-## game over: the same wave starts again, and she keeps everything she earned.
+## Dinosaurs follow the path from the portal to the Glow Lantern. Towers and Floppy take the Blight off them, and
+## they crumble into dust and drop Stardust, which pays for more towers. A wave only comes when she calls it. If the
+## Lantern goes out she can try the same wave again, with everything as it was when that wave began.
 
+signal wave_called(bonus: int)
 signal dinosaur_arrived(dinosaur: Dinosaur)
-## `lumari` is null when it was Floppy's Twinkle.
-signal sparkle_sent(lumari: Lumari, dinosaur: Dinosaur)
+## Nobody is left on the path, and the next wave waits for her.
+signal wave_cleared
+signal tower_hatched(tower: Tower)
+signal tower_grew(tower: Tower)
+signal tower_left(tower: Tower, refund: int)
+## `tower` is null when it was Floppy's Twinkle.
+signal sparkle_sent(tower: Tower, dinosaur: Dinosaur)
 signal sparkle_landed(dinosaur: Dinosaur)
+signal burst(at: Vector2, tower: Tower)
 signal defeated(dinosaur: Dinosaur)
 signal reached_lantern(dinosaur: Dinosaur)
 signal stardust_dropped(drop: Drop)
-## `caught` is false when it was still on the ground as the wave ended.
+## `caught` is false when it flew to the total by itself.
 signal stardust_landed(drop: Drop, worth: int, caught: bool)
-## Nobody scooped it up in time.
-signal stardust_faded(drop: Drop)
 signal pebble_found
-signal egg_popped
-signal fire_breathed(dragon: Dinosaur, lumari: Lumari)
+signal fire_breathed(dragon: Dinosaur, tower: Tower)
 signal word_spoken
-signal bumped
-## `lumari` is null when no Lumari on a stone could use its shimmer, and it burst into Stardust.
-signal star_caught(star: Weather.Star, lumari: Lumari)
-signal wave_ended(tally: Tally)
+## `tower` is null when it was Floppy.
+signal out_of_puff(tower: Tower)
+## `tower` is null when no tower could use its shimmer, and it burst into Stardust.
+signal star_caught(star: Weather.Star, tower: Tower)
+signal ended(won: bool)
 
-const COLS := 8
-const ROWS := 6
-## From just inside the portal to the Glow Lantern.
-const PATH: Array[Vector2i] = [
-	Vector2i(8, 1), Vector2i(7, 1), Vector2i(6, 1), Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4),
-	Vector2i(4, 4), Vector2i(3, 4), Vector2i(3, 3), Vector2i(3, 2), Vector2i(3, 1), Vector2i(2, 1), Vector2i(1, 1),
-	Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 3), Vector2i(-1, 3),
-]
-## In the order they open.
-const STONES: Array[Vector2i] = [
-	Vector2i(4, 2), Vector2i(2, 2), Vector2i(6, 2), Vector2i(4, 5), Vector2i(2, 4), Vector2i(6, 4)
-]
 const EPSILON := 1e-6
+## They can't be touched until they are this far out of the portal.
+const PORTAL_DEPTH := 0.6
 
 
 class Dinosaur:
 	var kind: EnemyData
 	## Tiles walked from the portal.
 	var along := 0.0
+	var position := Vector2.ZERO
 	var speed := 1.0
 	var blight := 0.0
-	var max_blight := 0.0
 	var slow_percent := 0.0
 	var slow_left := 0.0
 	var fire_left := 0.0
+	var is_held := false
 
-	func position() -> Vector2:
-		var i := clampi(int(along), 0, PATH.size() - 2)
-		return Vector2(PATH[i]).lerp(PATH[i + 1], along - i)
+	func is_out() -> bool:
+		return along > PORTAL_DEPTH
 
 
 ## Stardust on the ground, or a Dino Pebble for the Academy, which is worth no Stardust.
@@ -67,31 +62,11 @@ class Drop:
 
 class Sparkle:
 	var dinosaur: Dinosaur
+	## Where it is going, in case the dinosaur is gone by then.
+	var aim: Vector2
+	var tower: Tower
 	var power := 0.0
-	var slow_percent := 0.0
-	var slow_duration := 0.0
 	var left := 0.0
-
-
-## What a wave brought.
-class Tally:
-	var wave := 0
-	var defeated := 0
-	var dropped := 0
-	## What Floppy picked up.
-	var scooped := 0
-	## What the resting Lumari added to that.
-	var cheer := 0
-	var eggs := 0
-	var pebbles := 0
-	var bonus := 0
-	var stars := 0
-	var stars_caught := 0
-	## Who got a new shimmer from a star.
-	var shimmering: Array[Lumari] = []
-	## False when the Glow Lantern went out: game over.
-	var lasted := false
-	var boss_beaten := false
 
 
 class Arrival:
@@ -100,163 +75,169 @@ class Arrival:
 
 
 var balance: BalanceData
-var nook: Nook
-var hero := Hero.new()
-var dinosaurs: Array[Dinosaur] = []
-var drops: Array[Drop] = []
-var tally := Tally.new()
+var map: BattleMapData
+var curve: Curve2D
+var stones: PackedVector2Array
+## What Floppy has learned.
+var skills: Array[StringName]
+var hero: Hero
+var weather: Weather
 var random := RandomNumberGenerator.new()
 ## Pebbles have their own luck, so they never change what else a wave brings.
 var pebble_random := RandomNumberGenerator.new()
-var weather: Weather
 
-## The wave being fought, or the next one between waves.
-var wave := 1
-var running := false
-var time_left := 0.0
+var stardust := 0
 var lights := 0
-## Floppy stays near the spot she was sent to and guards it, instead of only going where she is told.
-var guard_mode := false
+var towers: Array[Tower] = []
+var dinosaurs: Array[Dinosaur] = []
+var drops: Array[Drop] = []
+## How many waves she has called.
+var wave := 0
+## Until calling the next wave pays nothing extra.
+var early_left := 0.0
+var retried := false
+var is_over := false
+var has_won := false
 
-var _elapsed := 0.0
+# For the card at the end.
+var beaten := 0
+var scooped := 0
+var stars_seen := 0
+var stars_caught := 0
+## Dinosaurs beaten since the last wave was called.
+var beaten_in_wave := 0
+
+## The glow each stone has given, or -1. It keeps that glow all battle, so sending a Lumari home and hatching
+## another is no way to look for gold.
+var _glows: Array[int] = []
 var _arrivals: Array[Arrival] = []
 var _sparkles: Array[Sparkle] = []
+var _elapsed := 0.0
+## How everything stood when the last wave was called.
+var _wave_start := {}
+var _was_calm := true
 
 
-func _init(with_balance: BalanceData, with_nook: Nook) -> void:
+func _init(with_balance: BalanceData, on_map: BattleMapData, with_skills: Array[StringName]) -> void:
 	balance = with_balance
-	nook = with_nook
+	map = on_map
+	skills = with_skills
+	curve = map.curve()
+	stones = map.stones_in_tiles()
+	hero = Hero.new(balance, curve, stones)
+	stardust = map.purse
 	lights = balance.lantern_lights
-	weather = Weather.new(balance, random)
-	weather.star_fell.connect(_count_star)
-	for stone in STONES:
-		hero.block(Rect2(Vector2(stone) - Vector2(0.4, 0.4), Vector2(0.8, 0.8)))
+	_glows.resize(stones.size())
+	_glows.fill(-1)
+	weather = Weather.new(balance, random, curve, stones)
+	weather.star_fell.connect(func(_star: Weather.Star) -> void: stars_seen += 1)
 
 
 func step(delta: float) -> void:
 	hero.step(delta, balance.hero_speed * (balance.hop_speed if knows(&"bunny_hop") else 1.0))
-	if not running:
+	if is_over:
 		return
 	_elapsed += delta
-	time_left -= delta
+	early_left = maxf(0, early_left - delta) if can_call() else early_left
 	_let_in()
+	_hold(delta)
 	_walk(delta)
-	_guard_post()
-	_bump()
 	_send_sparkles(delta)
 	_land_sparkles(delta)
 	_collect(delta)
-	weather.step(delta, hero.position, nook.open_stones)
+	weather.step(delta, hero.position)
 	_catch_stars()
 	if lights <= 0:
 		_end(false)
-	elif time_left <= EPSILON:
-		_end(true)
+	elif is_calm() and not _was_calm:
+		if wave == map.waves.size():
+			_end(true)
+		else:
+			_was_calm = true
+			wave_cleared.emit()
 
 
 func knows(skill: StringName) -> bool:
-	return skill in nook.skills
+	return skill in skills
 
 
 # Waves
 
 
-func is_boss_wave(number := wave) -> bool:
-	return number % balance.waves_per_round == 0
+## Nothing is on its way, on the path or on the ground.
+func is_calm() -> bool:
+	return dinosaurs.is_empty() and _arrivals.is_empty() and drops.is_empty()
 
 
-## 1 to waves_per_round.
-func wave_in_round(number := wave) -> int:
-	return (number - 1) % balance.waves_per_round + 1
+## The next wave can come once the one before has come out of the portal.
+func can_call() -> bool:
+	return not is_over and _arrivals.is_empty() and wave < map.waves.size()
 
 
-func round_number(number := wave) -> int:
-	return (number - 1) / balance.waves_per_round + 1
+## What calling right now pays. The first wave pays nothing extra, so she can take her time building.
+func early_bonus() -> int:
+	return roundi(balance.early_stardust * early_left / balance.early_sec) if wave else 0
 
 
-func length(number := wave) -> float:
-	return balance.boss_wave_sec if is_boss_wave(number) else balance.wave_sec
-
-
-func start_wave() -> void:
-	if running:
-		return
-	running = true
+func call_wave() -> bool:
+	if not can_call():
+		return false
+	var bonus := early_bonus()
+	stardust += bonus
+	_wave_start = _snapshot()
+	_arrivals = plan_wave(wave)
+	wave += 1
+	early_left = balance.early_sec
+	beaten_in_wave = 0
 	_elapsed = 0
-	time_left = length()
-	lights = balance.lantern_lights
-	tally = Tally.new()
-	tally.wave = wave
-	_arrivals = plan_wave()
-	weather.plan(wave, is_boss_wave())
-	for one in nook.lumari:
-		one.cooldown = 0
-		one.asleep_left = 0
+	_was_calm = false
+	var has_boss := _arrivals.any(func(arrival: Arrival) -> bool: return arrival.kind.is_boss)
+	# Weather still going on from the wave before is left to finish.
+	if not weather.kind:
+		weather.plan(wave, has_boss)
+	wave_called.emit(bonus)
+	return true
 
 
-## Who comes and when, worked out before the wave starts.
-func plan_wave() -> Array[Arrival]:
+## Who comes in a wave and when, counting waves from 0. See BattleMapData.waves.
+func plan_wave(index: int) -> Array[Arrival]:
 	var plan: Array[Arrival] = []
-	var usual: Array[EnemyData] = []
-	for kind in Catalog.enemies():
-		if kind.first_wave > wave:
-			continue
-		if kind.is_boss:
-			if is_boss_wave():
-				_plan(plan, kind, 2)
-		elif kind.once_per_wave:
-			if not is_boss_wave():
-				_plan(plan, kind, length() * 0.45)
-		else:
-			usual.append(kind)
-	var pace := maxf(0.4, 1 - balance.wave_pace_growth * (wave_in_round() - 1))
-	if is_boss_wave():
-		pace *= balance.boss_wave_gap
 	var at := 0.5
-	var packs := 0
-	# Nobody sets out so late that they'd barely be seen.
-	while at < length() - 5:
-		var kind := _pick(usual)
-		# Someone new shows up early in their first wave.
-		if packs == 1:
-			for new_kind in usual:
-				if new_kind.first_wave == wave:
-					kind = new_kind
-		for i in kind.pack_size:
-			_plan(plan, kind, at + i * balance.pack_spacing_sec)
-		at += kind.pack_gap_sec * pace
-		packs += 1
-	plan.sort_custom(func(a: Arrival, b: Arrival) -> bool: return a.at < b.at)
+	for part in map.waves[index].split(",", false):
+		var words := part.strip_edges().split(" ", false)
+		if words[0] == "wait":
+			at += float(words[1])
+			continue
+		var kind := Catalog.enemy(words[1])
+		for i in int(words[0]):
+			var arrival := Arrival.new()
+			arrival.kind = kind
+			arrival.at = at
+			plan.append(arrival)
+			at += kind.spacing_sec
+		at += balance.group_gap_sec
 	return plan
+
+
+## How many of each kind the next wave brings, for the bubble.
+func next_wave() -> Dictionary[EnemyData, int]:
+	var counts: Dictionary[EnemyData, int] = {}
+	for arrival in plan_wave(wave):
+		counts[arrival.kind] = counts.get(arrival.kind, 0) + 1
+	return counts
 
 
 func arrive(kind: EnemyData) -> Dinosaur:
 	var dinosaur := Dinosaur.new()
 	dinosaur.kind = kind
 	dinosaur.speed = kind.tiles_per_sec
-	dinosaur.max_blight = kind.base_blight * (1 + balance.round_blight_growth * (round_number() - 1))
-	if not kind.is_boss:
-		dinosaur.speed *= 1 + balance.wave_speed_growth * (wave_in_round() - 1)
-		dinosaur.max_blight *= 1 + balance.wave_blight_growth * (wave_in_round() - 1)
-	dinosaur.blight = dinosaur.max_blight
+	dinosaur.blight = kind.base_blight
 	dinosaur.fire_left = kind.fire_every_sec
+	dinosaur.position = curve.sample_baked(0)
 	dinosaurs.append(dinosaur)
+	_was_calm = false
 	dinosaur_arrived.emit(dinosaur)
 	return dinosaur
-
-
-func _plan(plan: Array[Arrival], kind: EnemyData, at: float) -> void:
-	var arrival := Arrival.new()
-	arrival.kind = kind
-	arrival.at = at
-	plan.append(arrival)
-
-
-func _pick(kinds: Array[EnemyData]) -> EnemyData:
-	var weights := PackedFloat32Array()
-	for kind in kinds:
-		weights.append(kind.likelihood)
-	return kinds[random.rand_weighted(weights)]
 
 
 func _let_in() -> void:
@@ -264,35 +245,181 @@ func _let_in() -> void:
 		arrive(_arrivals.pop_front().kind)
 
 
-func _end(lasted: bool) -> void:
-	running = false
-	tally.lasted = lasted
-	# She had no time left to reach these.
-	for drop in drops:
-		_land(drop, false)
-	drops.clear()
+# How it ends
+
+
+func stars() -> int:
+	if retried or lights < balance.two_star_lights:
+		return 1
+	return 3 if lights >= balance.three_star_lights else 2
+
+
+func _end(won: bool) -> void:
+	is_over = true
+	has_won = won
+	if won:
+		# What is left pours into the Lantern. The next battle has a purse of its own.
+		stardust = 0
 	weather.stop()
+	hero.grip.let_go()
 	_sparkles.clear()
 	_arrivals.clear()
 	# The rest run back through the portal.
 	dinosaurs.clear()
-	tally.cheer = roundi(tally.scooped * nook.cheer())
-	if tally.cheer:
-		nook.earn(tally.cheer)
-	if lasted:
-		tally.bonus = balance.lasted_bonus
-		nook.earn(tally.bonus)
-		_add_egg()
-		wave += 1
-	wave_ended.emit(tally)
+	# A pebble still on the ground is hers.
+	for drop in drops:
+		if drop.is_pebble:
+			pebble_found.emit()
+	drops.clear()
+	ended.emit(won)
+
+
+## Goes back to when the last wave was called, with enough light to go on.
+func retry() -> void:
+	load_from(_to_retry())
+	hero.grip.rest()
+
+
+func _to_retry() -> Dictionary:
+	var again := _wave_start.duplicate()
+	again["lights"] = maxi(balance.retry_lights, _wave_start["lights"])
+	# A little more each time, so there is always a way to win.
+	again["stardust"] = _wave_start["stardust"] + balance.retry_stardust
+	again["retried"] = true
+	return again
+
+
+func _snapshot() -> Dictionary:
+	return {
+		"map": String(map.id),
+		"wave": wave,
+		"stardust": stardust,
+		"lights": lights,
+		"glows": _glows.duplicate(),
+		"towers": towers.map(func(tower: Tower) -> Dictionary: return tower.to_save()),
+		"retried": retried,
+		"beaten": beaten,
+		"scooped": scooped,
+	}
+
+
+## Empty when there is nothing to come back to. A wave under way isn't stored: it starts again.
+func to_save() -> Dictionary:
+	if is_over:
+		return {} if has_won else _to_retry()
+	return _snapshot() if is_calm() else _wave_start
+
+
+## Reads whatever makes sense and leaves out the rest.
+func load_from(saved: Dictionary) -> void:
+	is_over = false
+	has_won = false
+	dinosaurs.clear()
+	drops.clear()
+	_sparkles.clear()
+	_arrivals.clear()
+	weather.stop()
+	early_left = 0
+	_was_calm = true
+	wave = clampi(int(saved.get("wave", 0)), 0, map.waves.size() - 1)
+	stardust = maxi(0, int(saved.get("stardust", 0)))
+	lights = clampi(int(saved.get("lights", 0)), 1, balance.lantern_lights)
+	retried = saved.get("retried") == true
+	beaten = int(saved.get("beaten", 0))
+	scooped = int(saved.get("scooped", 0))
+	var glows: Array = saved.get("glows", [])
+	for i in mini(glows.size(), stones.size()):
+		_glows[i] = clampi(int(glows[i]), -1, Lumari.Rarity.LEGENDARY)
+	towers.clear()
+	for one: Variant in saved.get("towers", []):
+		if one is not Dictionary:
+			continue
+		var kind := Catalog.familiar(str(one.get("kind")))
+		var stone := int(one.get("stone", -1))
+		if not kind or stone < 0 or stone >= stones.size() or tower_at(stone):
+			continue
+		var tower := _make_tower(kind, stone)
+		tower.tier = clampi(int(one.get("tier", 1)), 1, kind.tier_prices.size())
+		tower.spent = maxi(0, int(one.get("spent", 0)))
+		tower.shimmer = Catalog.shimmer(str(one.get("shimmer", "")))
+
+
+# Towers
+
+
+func tower_at(stone: int) -> Tower:
+	for tower in towers:
+		if tower.stone == stone:
+			return tower
+	return null
+
+
+## Opens a portal-egg on an empty stone. Whether she has opened this kind is not checked here.
+func build(kind: FamiliarData, stone: int) -> bool:
+	if is_over or tower_at(stone) or stardust < kind.tier_prices[0]:
+		return false
+	stardust -= kind.tier_prices[0]
+	var tower := _make_tower(kind, stone)
+	tower.spent = kind.tier_prices[0]
+	tower.hatching_left = balance.hatch_sec
+	tower_hatched.emit(tower)
+	return true
+
+
+func grow(tower: Tower) -> bool:
+	var price := tower.grow_price()
+	if is_over or price == 0 or stardust < price:
+		return false
+	stardust -= price
+	tower.spent += price
+	tower.tier += 1
+	tower_grew.emit(tower)
+	return true
+
+
+func send_home(tower: Tower) -> void:
+	if tower.grip:
+		tower.grip.let_go()
+	towers.erase(tower)
+	stardust += tower.refund()
+	tower_left.emit(tower, tower.refund())
+
+
+func _make_tower(kind: FamiliarData, stone: int) -> Tower:
+	if _glows[stone] < 0:
+		_glows[stone] = _roll_glow()
+	var tower := Tower.new(kind, stone, _glows[stone] as Lumari.Rarity)
+	if tower.grip:
+		tower.grip.at = curve.get_closest_point(stones[stone])
+	towers.append(tower)
+	return tower
+
+
+func _roll_glow() -> int:
+	var luck := balance.glow_luck
+	var known := _glows.filter(func(glow: int) -> bool: return glow >= 0)
+	if known.size() >= balance.most_common_start and known.max() == Lumari.Rarity.COMMON:
+		luck.x = 0
+	return random.rand_weighted(PackedFloat32Array([luck.x, luck.y, luck.z, luck.w]))
 
 
 # Dinosaurs
 
 
+func _hold(delta: float) -> void:
+	if hero.grip.step(delta, dinosaurs, not hero.is_running(), balance):
+		hero.stop()
+		out_of_puff.emit(null)
+	for tower in towers:
+		if tower.grip and tower.grip.step(delta, dinosaurs, tower.hatching_left <= 0 and tower.asleep_left <= 0, balance):
+			out_of_puff.emit(tower)
+
+
 func _walk(delta: float) -> void:
 	for dinosaur: Dinosaur in dinosaurs.duplicate():
-		dinosaur.along += dinosaur.speed * (1 - dinosaur.slow_percent) * delta
+		if not dinosaur.is_held:
+			dinosaur.along += dinosaur.speed * (1 - dinosaur.slow_percent) * delta
+		dinosaur.position = curve.sample_baked(dinosaur.along)
 		dinosaur.slow_left -= delta
 		if dinosaur.slow_left <= 0:
 			dinosaur.slow_percent = 0
@@ -301,122 +428,80 @@ func _walk(delta: float) -> void:
 			if dinosaur.fire_left <= 0:
 				dinosaur.fire_left += dinosaur.kind.fire_every_sec
 				_breathe_fire(dinosaur)
-		if dinosaur.along >= PATH.size() - 1:
+		if dinosaur.along >= curve.get_baked_length():
 			dinosaurs.erase(dinosaur)
 			lights = maxi(0, lights - dinosaur.kind.lights_dimmed)
 			reached_lantern.emit(dinosaur)
 
 
 func _breathe_fire(dragon: Dinosaur) -> void:
-	var awake := nook.guards().filter(func(one: Lumari) -> bool: return one.asleep_left <= 0)
-	if awake.is_empty():
-		return
-	awake.sort_custom(
-		func(a: Lumari, b: Lumari) -> bool:
-			return dragon.position().distance_to(STONES[a.stone]) < dragon.position().distance_to(STONES[b.stone])
-	)
-	awake[0].asleep_left = balance.fire_sleep_sec
-	fire_breathed.emit(dragon, awake[0])
+	var closest: Tower
+	var least := INF
+	for tower in towers:
+		var far := dragon.position.distance_to(stones[tower.stone])
+		if tower.hatching_left <= 0 and tower.asleep_left <= 0 and far < least:
+			closest = tower
+			least = far
+	if closest:
+		closest.asleep_left = balance.fire_sleep_sec
+		fire_breathed.emit(dragon, closest)
 
 
 func _defeat(dinosaur: Dinosaur) -> void:
 	dinosaurs.erase(dinosaur)
-	tally.defeated += 1
+	beaten += 1
+	beaten_in_wave += 1
 	defeated.emit(dinosaur)
 	var worth := dinosaur.kind.stardust_dropped
-	var pieces := ceili(float(worth) / balance.drop_size) if worth < balance.drop_size * 8 else 8
+	var pieces := clampi(ceili(float(worth) / balance.drop_size), 1, 8)
 	for i in pieces:
 		var drop := Drop.new()
 		drop.worth = worth * (i + 1) / pieces - worth * i / pieces
 		drop.left = balance.drop_sec
-		drop.position = dinosaur.position()
+		drop.position = dinosaur.position
 		if pieces > 1:
-			drop.position += Vector2.from_angle(TAU * i / pieces + random.randf()) * random.randf_range(0.3, 0.7)
+			drop.position += Vector2.from_angle(TAU * i / pieces + random.randf()) * random.randf_range(0.4, 0.9)
 		drops.append(drop)
 		stardust_dropped.emit(drop)
 	if pebble_random.randf() < balance.pebble_chance:
-		_drop_pebble(dinosaur.position())
-	_fill_meter(worth)
-	if dinosaur.kind.is_boss:
-		tally.boss_beaten = true
-		_pop_egg(Nook.BOSS_LUCK)
-		time_left = minf(time_left, balance.after_boss_sec)
-		_arrivals.clear()
+		_drop_pebble(dinosaur.position)
 
 
 func _drop_pebble(at: Vector2) -> void:
 	var pebble := Drop.new()
 	pebble.is_pebble = true
 	pebble.left = balance.drop_sec
-	pebble.position = at + Vector2.from_angle(pebble_random.randf() * TAU) * 0.4
+	pebble.position = at + Vector2.from_angle(pebble_random.randf() * TAU) * 0.5
 	drops.append(pebble)
 	stardust_dropped.emit(pebble)
 
 
-# Eggs
-
-
-## How full the egg meter is, 0 to 1.
-func meter() -> float:
-	return float(tally.dropped % balance.stardust_per_egg) / balance.stardust_per_egg
-
-
-func _fill_meter(worth: int) -> void:
-	var before := tally.dropped / balance.stardust_per_egg
-	tally.dropped += worth
-	for i in tally.dropped / balance.stardust_per_egg - before:
-		_add_egg()
-
-
-## Each egg in the same wave can be luckier than the one before.
-func _add_egg() -> void:
-	_pop_egg(mini(tally.eggs / balance.eggs_per_luck, balance.egg_luck.size() - 1))
-
-
-## Popping during weather, it may keep a little of that glow.
-func _pop_egg(luck: int) -> void:
-	var glows := weather.kind != null and random.randf() < balance.shimmer_egg_chance
-	nook.add_egg(luck, weather.kind if glows else null)
-	tally.eggs += 1
-	egg_popped.emit()
-
-
-# Stardust on the ground: it only counts when Floppy scoops it up
+# Stardust on the ground flies to the total by itself, and is worth more when Floppy scoops it up first
 
 
 func _collect(delta: float) -> void:
 	for drop: Drop in drops.duplicate():
 		drop.left -= delta
-		var caught := drop.position.distance_to(hero.position) <= balance.collect_reach and hero.dizzy_left <= 0
+		var caught := drop.position.distance_to(hero.position) <= balance.collect_reach and not hero.is_dizzy()
+		if not caught and drop.left > 0:
+			continue
+		drops.erase(drop)
+		if drop.is_pebble:
+			pebble_found.emit()
+			stardust_landed.emit(drop, 0, caught)
+			continue
+		var worth := ceili(drop.worth * balance.pick_up_bonus) if caught else drop.worth
 		if caught:
-			drops.erase(drop)
-			_land(drop, true)
-		elif drop.left <= 0:
-			drops.erase(drop)
-			stardust_faded.emit(drop)
-
-
-func _land(drop: Drop, caught: bool) -> void:
-	if drop.is_pebble:
-		tally.pebbles += 1
-		pebble_found.emit()
-		stardust_landed.emit(drop, 0, caught)
-		return
-	var worth := roundi(drop.worth * balance.pick_up_bonus) if caught else drop.worth
-	tally.scooped += worth
-	nook.earn(worth)
-	stardust_landed.emit(drop, worth, caught)
+			scooped += worth
+		stardust += worth
+		stardust_landed.emit(drop, worth, caught)
 
 
 # Wishing stars
 
 
-func _count_star(_star: Weather.Star) -> void:
-	tally.stars += 1
-
-
 func _catch_stars() -> void:
-	if hero.dizzy_left > 0:
+	if hero.is_dizzy():
 		return
 	for star: Weather.Star in weather.stars.duplicate():
 		if star.has_landed() and star.position.distance_to(hero.position) <= balance.collect_reach:
@@ -425,26 +510,22 @@ func _catch_stars() -> void:
 
 
 func _catch(star: Weather.Star) -> void:
-	tally.stars_caught += 1
-	var lucky := _closest_for(star)
+	stars_caught += 1
+	var lucky := _closest_without_shimmer(star.position)
 	if lucky:
-		lucky.take(star.kind)
-		if lucky not in tally.shimmering:
-			tally.shimmering.append(lucky)
+		lucky.shimmer = star.kind
 	else:
-		tally.scooped += balance.star_burst_stardust
-		nook.earn(balance.star_burst_stardust)
+		stardust += balance.star_burst_stardust
 	star_caught.emit(star, lucky)
 
 
-## The Lumari on the nearest stone that this star would make stronger, or null.
-func _closest_for(star: Weather.Star) -> Lumari:
-	var closest: Lumari
+func _closest_without_shimmer(to: Vector2) -> Tower:
+	var closest: Tower
 	var least := INF
-	for one in nook.guards():
-		var far := star.position.distance_to(STONES[one.stone])
-		if one.can_take(star.kind) and far < least:
-			closest = one
+	for tower in towers:
+		var far := to.distance_to(stones[tower.stone])
+		if not tower.shimmer and far < least:
+			closest = tower
 			least = far
 	return closest
 
@@ -452,35 +533,8 @@ func _closest_for(star: Weather.Star) -> Lumari:
 # Fighting
 
 
-func _guard_post() -> void:
-	if not guard_mode or not hero.post.is_finite() or hero.dizzy_left > 0:
-		return
-	var close := _in_reach(hero.post, balance.guard_reach)
-	if close:
-		# Near enough to reach it, without running right into it.
-		var aim := close[0].position()
-		if hero.position.distance_to(aim) > balance.hero_reach * 0.7:
-			hero.go_to(aim)
-		else:
-			hero.stop()
-	elif hero.goal().distance_to(hero.post) > 0.1:
-		hero.go_to(hero.post)
-
-
-func _bump() -> void:
-	if hero.dizzy_left > 0 or hero.steady_left > 0:
-		return
-	for dinosaur in dinosaurs:
-		if dinosaur.kind.bumps and dinosaur.position().distance_to(hero.position) < balance.bump_reach:
-			hero.dizzy_left = balance.dizzy_sec
-			hero.steady_left = balance.dizzy_sec + balance.steady_sec
-			hero.stop()
-			bumped.emit()
-			return
-
-
 func can_speak_word() -> bool:
-	return running and knows(&"word_of_truth") and hero.word_left <= 0 and hero.dizzy_left <= 0
+	return not is_over and dinosaurs and knows(&"word_of_truth") and hero.word_left <= 0 and not hero.is_dizzy()
 
 
 ## A ring of light: everyone close loses Blight and is pushed back, and every sleeping Lumari wakes.
@@ -489,78 +543,95 @@ func speak_word() -> bool:
 		return false
 	hero.word_left = balance.word_recharge_sec
 	word_spoken.emit()
-	for one in nook.guards():
-		one.asleep_left = 0
-	for dinosaur in _in_reach(hero.position, balance.word_reach):
+	for tower in towers:
+		tower.asleep_left = 0
+	for dinosaur in in_reach(hero.position, balance.word_reach):
 		dinosaur.along = maxf(0, dinosaur.along - balance.word_push)
+		dinosaur.position = curve.sample_baked(dinosaur.along)
 		_take_off(dinosaur, balance.word_power)
 	return true
 
 
-## Those within reach that are out of the portal, closest to the Lantern first. A reach of 0 is everywhere.
-func _in_reach(center: Vector2, reach: float) -> Array[Dinosaur]:
+## Those within reach that are out of the portal, closest to the Lantern first.
+func in_reach(center: Vector2, reach: float, with_flyers := true) -> Array[Dinosaur]:
 	var found := dinosaurs.filter(
 		func(dinosaur: Dinosaur) -> bool:
-			return dinosaur.along > 0.6 and (reach == 0 or dinosaur.position().distance_to(center) <= reach)
+			return dinosaur.is_out() and dinosaur.position.distance_to(center) <= reach and (with_flyers or not dinosaur.kind.flies())
 	)
 	found.sort_custom(func(a: Dinosaur, b: Dinosaur) -> bool: return a.along > b.along)
 	return found
 
 
 func _send_sparkles(delta: float) -> void:
-	for one in nook.guards():
-		if one.asleep_left > 0:
-			one.asleep_left -= delta
+	for tower in towers:
+		tower.hatching_left = maxf(0, tower.hatching_left - delta)
+		tower.asleep_left = maxf(0, tower.asleep_left - delta)
+		tower.cooldown = maxf(0, tower.cooldown - delta)
+		if not tower.can_fight() or tower.cooldown > EPSILON:
 			continue
-		one.cooldown = maxf(0, one.cooldown - delta)
-		if one.cooldown > EPSILON:
-			continue
-		var close := _in_reach(STONES[one.stone], one.kind.reach)
+		var close := in_reach(stones[tower.stone], tower.kind.reach, tower.kind.reaches_flyers)
 		if close.is_empty():
 			continue
-		one.cooldown = one.kind.attack_interval
-		for i in one.kind.target_count:
-			_send(one, close[i % close.size()], one.power())
-	if hero.cooldown > EPSILON or hero.dizzy_left > 0:
+		tower.cooldown = tower.kind.attack_interval
+		for i in tower.kind.target_count:
+			_send(tower, close[i % close.size()], tower.power())
+	if hero.cooldown > EPSILON or hero.is_dizzy():
 		return
-	var near := _in_reach(hero.position, balance.hero_reach)
+	var near := in_reach(hero.position, balance.hero_reach)
 	if near.is_empty():
 		return
 	near.sort_custom(
 		func(a: Dinosaur, b: Dinosaur) -> bool:
-			return a.position().distance_squared_to(hero.position) < b.position().distance_squared_to(hero.position)
+			return a.position.distance_squared_to(hero.position) < b.position.distance_squared_to(hero.position)
 	)
 	hero.cooldown = balance.hero_interval
 	for i in 2 if knows(&"twinkle_twins") else 1:
 		_send(null, near[i % near.size()], balance.hero_power)
 
 
-func _send(one: Lumari, dinosaur: Dinosaur, power: float) -> void:
+func _send(tower: Tower, dinosaur: Dinosaur, power: float) -> void:
 	var sparkle := Sparkle.new()
 	sparkle.dinosaur = dinosaur
+	sparkle.aim = dinosaur.position
+	sparkle.tower = tower
 	sparkle.power = power
-	if one:
-		sparkle.slow_percent = one.kind.slow_percent
-		sparkle.slow_duration = one.kind.slow_duration
-		if one.shimmer and one.shimmer.slow_percent > sparkle.slow_percent:
-			sparkle.slow_percent = one.shimmer.slow_percent
-			sparkle.slow_duration = one.shimmer.slow_duration
 	sparkle.left = balance.sparkle_flight_sec
 	_sparkles.append(sparkle)
-	sparkle_sent.emit(one, dinosaur)
+	sparkle_sent.emit(tower, dinosaur)
 
 
 func _land_sparkles(delta: float) -> void:
 	for sparkle in _sparkles:
 		sparkle.left -= delta
-		if sparkle.left > EPSILON or sparkle.dinosaur not in dinosaurs:
+		if sparkle.left > EPSILON:
 			continue
-		# A light frost never undoes a heavier one.
-		if sparkle.slow_percent > 0 and sparkle.slow_percent >= sparkle.dinosaur.slow_percent:
-			sparkle.dinosaur.slow_percent = sparkle.slow_percent
-			sparkle.dinosaur.slow_left = sparkle.slow_duration
-		_take_off(sparkle.dinosaur, sparkle.power)
+		var is_there := sparkle.dinosaur in dinosaurs
+		if is_there:
+			sparkle.aim = sparkle.dinosaur.position
+		if sparkle.tower and sparkle.tower.kind.burst_reach:
+			burst.emit(sparkle.aim, sparkle.tower)
+			for dinosaur in in_reach(sparkle.aim, sparkle.tower.kind.burst_reach, sparkle.tower.kind.reaches_flyers):
+				_touch(sparkle, dinosaur)
+		elif is_there:
+			_touch(sparkle, sparkle.dinosaur)
 	_sparkles = _sparkles.filter(func(sparkle: Sparkle) -> bool: return sparkle.left > EPSILON)
+
+
+func _touch(sparkle: Sparkle, dinosaur: Dinosaur) -> void:
+	var goes_through := false
+	if sparkle.tower:
+		goes_through = sparkle.tower.kind.goes_through_shells
+		_slow(dinosaur, sparkle.tower.kind.slow_percent, sparkle.tower.kind.slow_duration)
+		if sparkle.tower.shimmer:
+			_slow(dinosaur, sparkle.tower.shimmer.slow_percent, sparkle.tower.shimmer.slow_duration)
+	_take_off(dinosaur, sparkle.power * (0.5 if dinosaur.kind.hard_shell and not goes_through else 1.0))
+
+
+## A light frost never undoes a heavier one.
+func _slow(dinosaur: Dinosaur, percent: float, seconds: float) -> void:
+	if percent > 0 and percent >= dinosaur.slow_percent:
+		dinosaur.slow_percent = percent
+		dinosaur.slow_left = seconds
 
 
 func _take_off(dinosaur: Dinosaur, power: float) -> void:

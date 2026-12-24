@@ -64,7 +64,7 @@ offset_right = 755.0
 offset_bottom = 510.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 56
-text = "The Grove"
+text = "The Battle"
 
 [node name="Academy" type="Button" parent="."]
 offset_left = 425.0

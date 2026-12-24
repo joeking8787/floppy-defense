@@ -6,6 +6,7 @@ static var _familiars := _load_folder("res://data/familiars")
 static var _enemies := _load_folder("res://data/enemies")
 static var _skills := _load_folder("res://data/skills")
 static var _weathers := _load_folder("res://data/weather")
+static var _battle_maps := _load_folder("res://data/maps")
 
 static var academy: AcademyData = preload("res://data/academy/academy.tres")
 static var map: MapData = preload("res://data/academy/map.tres")
@@ -47,11 +48,22 @@ static func weathers() -> Array[WeatherData]:
 	return all
 
 
-## Cheapest first.
+static func battle_map(id: StringName) -> BattleMapData:
+	return _battle_maps.get(id)
+
+
+## In the order she plays them.
+static func battle_maps() -> Array[BattleMapData]:
+	var all: Array[BattleMapData] = []
+	all.assign(_battle_maps.values())
+	all.sort_custom(func(a: BattleMapData, b: BattleMapData) -> bool: return a.number < b.number)
+	return all
+
+
 static func familiars() -> Array[FamiliarData]:
 	var all: Array[FamiliarData] = []
 	all.assign(_familiars.values())
-	all.sort_custom(func(a: FamiliarData, b: FamiliarData) -> bool: return a.unlock_cost < b.unlock_cost)
+	all.sort_custom(func(a: FamiliarData, b: FamiliarData) -> bool: return a.number < b.number)
 	return all
 
 
@@ -63,15 +75,9 @@ static func enemies() -> Array[EnemyData]:
 	return all
 
 
-static func boss() -> EnemyData:
-	return enemies().filter(func(kind: EnemyData) -> bool: return kind.is_boss)[0]
-
-
-## Cheapest first.
 static func skills() -> Array[SkillData]:
 	var all: Array[SkillData] = []
 	all.assign(_skills.values())
-	all.sort_custom(func(a: SkillData, b: SkillData) -> bool: return a.cost < b.cost)
 	return all
 
 
