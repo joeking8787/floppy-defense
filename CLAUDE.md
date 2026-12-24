@@ -22,7 +22,7 @@ Everything else is a default. If something else serves the feature better, do th
 4. **This repository is public.** Never commit the full story dossier, or story material the owner has kept out of the game.
 5. **Works with no internet** after the first visit. No CDNs, network fonts, analytics or runtime network calls.
 6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save. Saves sit in the folder of the first title (`custom_user_dir_name` in `project.godot`), so never change that either.
-7. **Runs on iPad Safari from GitHub Pages:** `gl_compatibility` renderer, Thread Support off, landscape.
+7. **Runs on iPad Safari from GitHub Pages and Cloudflare Pages:** `gl_compatibility` renderer, Thread Support off, landscape.
 
 ## Roadmap
 
@@ -77,7 +77,7 @@ project/             Godot root (res://)
   scripts/           autoload/, resources/ (data types), grove/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
 tools/               build_web.py, install_godot.sh, make_pixel_art.py, make_sounds.py, pixel_art/
-web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
+web_template/        index.html, 404.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
 ```
 
 Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip-raptor.png`); autoload and class names are `PascalCase`. Names are case-sensitive once exported.
@@ -117,8 +117,9 @@ An `id` is stored in saves, so never rename one without a migration.
 ## iPad and web
 
 - **Touch:** `canvas_items` stretch. Anything tappable is at least 64x64 logical pixels. `web_template/index.html` turns off pinch zoom, double-tap zoom and overscroll; keep it that way, and respect the safe areas.
-- **Size:** the whole build stays under 20 MB; `build_web.py` stops if it doesn't. It fits because the 32 MB engine is stored gzipped and `index.html` unpacks it, so keep those two in step.
-- **Offline cache:** `sw.js` stores every exported file at install. `build_web.py` stamps `CACHE_VERSION` from the files, so never bump it by hand. The site is shared with the owner's other apps, so only clear caches with this game's own prefixes.
+- **Size:** the whole build stays under 20 MB; `build_web.py` stops if it doesn't. It fits because the 32 MB engine is stored gzipped and `index.html` unpacks it, so keep those two in step. Cloudflare also refuses any single file over 25 MiB.
+- **Offline cache:** `sw.js` stores every exported file at install. `build_web.py` stamps `CACHE_VERSION` from the files, so never bump it by hand. The GitHub address is shared with the owner's other apps, so only clear caches with this game's own prefixes.
+- **Addresses:** the game runs at the top of its Cloudflare address and under `/floppy-defense/` on GitHub Pages, so every link stays relative (`./`). The Cloudflare settings are in `README.md`.
 - **Saving:** write `user://save.json` every 10 seconds and after anything the player would hate to lose. On the web, listen for the page's `visibilitychange` through `JavaScriptBridge`: Godot sends `NOTIFICATION_APPLICATION_PAUSED` only in native Android and iOS apps.
 - **Backup:** iPadOS can clear web storage, so Settings offers a save file download, a copyable code, and import. Check an imported save before it replaces the current one.
 - **Sound:** starts on the title screen's Play tap. Web exports play sounds as samples, so audio bus effects and generated audio don't work: bake effects into the files.

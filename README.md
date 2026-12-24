@@ -14,7 +14,23 @@ godot --headless --path project res://tests/tests.tscn           # rules and sav
 python3 tools/build_web.py                                       # finished game in dist/
 ```
 
-Every push to `main` is tested and published to GitHub Pages, which needs **Settings > Pages > Source** set to **GitHub Actions**.
+## Where it is published
+
+The same `dist/` folder works at the top of an address and in a folder below it, so it can be on both hosts at once.
+
+- **GitHub Pages:** every push to `main` is tested and published at `/floppy-defense/`. It needs **Settings > Pages > Source** set to **GitHub Actions**, and stops by itself if the repository goes private.
+- **Cloudflare Pages:** once the repository is connected in the Cloudflare dashboard, Cloudflare builds and publishes every push to `main` itself. It needs no token or secret, only these settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `tools/install_godot.sh ~/godot && PATH=~/godot:$PATH python3 tools/build_web.py` |
+| Build output directory | `dist` |
+
+Cloudflare doesn't run the tests, so merge only when the pull request's check is green. Each address keeps its own saves.
+
+## Testing help
 
 For testing, tap the Stardust total three times quickly: it opens a panel that adds Stardust and eggs, calls Glow Weather, skips to the Dragon and speeds up time.
 

@@ -24,13 +24,14 @@ jobs:
       - run: godot --headless --path project --script res://tools/check_project.gd
       - run: godot --headless --path project res://tests/tests.tscn
       - run: python3 tools/build_web.py dist
-      - if: github.ref == 'refs/heads/main'
+      # GitHub Pages is only free for public repositories, so a private one publishes through Cloudflare alone.
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: build
     runs-on: ubuntu-latest
     permissions:
