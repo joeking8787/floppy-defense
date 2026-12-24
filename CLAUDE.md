@@ -1,4 +1,4 @@
-# Familiars: Claude Code brief
+# Floppy Tales: Garland Academy: Claude Code brief
 
 A 2D sprite RPG, cozy sanctuary builder and hero-defense game for iPad, drawn in pixel art and set in a gentle kawaii woodland storybook world.
 Built in Godot 4 (GDScript) and exported as an offline web app (PWA) on GitHub Pages. The player is about 8 years old.
@@ -8,7 +8,7 @@ Everything else is a default. If something else serves the feature better, do th
 
 ## Where things stand
 
-- **Familiars** is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
+- **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
 - The slice in play is **Floppy's Grove**: Floppy fights where she is tapped, Lumari guard fixed tower stones, dinosaurs come in timed waves, and the Dragon comes on wave 5. In some waves Glow Weather drops wishing stars that give Lumari a lasting shimmer. The plans are `docs/plans/2026-12-23-floppys-grove.md` and `docs/plans/2026-12-24-glow-weather.md`.
 - **Upgrades are earned only by playing.** Nothing pays Stardust or eggs while the game is closed or between waves. The owner asked for this.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
@@ -21,7 +21,7 @@ Everything else is a default. If something else serves the feature better, do th
 3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/pixel-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. Ask before inventing canon.
 4. **This repository is public.** Never commit the full story dossier, or story material the owner has kept out of the game.
 5. **Works with no internet** after the first visit. No CDNs, network fonts, analytics or runtime network calls.
-6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save.
+6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save. Saves sit in the folder of the first title (`custom_user_dir_name` in `project.godot`), so never change that either.
 7. **Runs on iPad Safari from GitHub Pages:** `gl_compatibility` renderer, Thread Support off, landscape.
 
 ## Roadmap
