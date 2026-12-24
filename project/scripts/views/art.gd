@@ -6,7 +6,7 @@ const PAINTED: Dictionary[String, float] = {
 	"academy/": 1.0, "small/": 1 / 1.5, "ui/": 0.5, "battle/": 1 / 1.2, "battle-big/": 1.0,
 }
 ## For the soft white shadow picture.
-const SHADE := Color(0.22, 0.2, 0.16, 0.38)
+const SHADE := Color(0.22, 0.2, 0.16, 0.55)
 
 
 ## A gradient that jumps between the colours, for particles that each pick one.

@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-from make_painted_art import FINE, INK, ROOT, fitted, load, over, pack, resized, snooze, square, standing, wide
+from make_painted_art import FINE, INK, ROOT, fitted, load, outlined, over, pack, resized, snooze, soft, square, standing, wide
 
 # How many pixels a picture has for each unit of the world. Keep in step with Art.unit().
 BATTLE = 1.2
@@ -18,6 +18,9 @@ BIG = 1
 # Around each frame, so a shimmer's rim never reaches the next one.
 ROOM = 5
 MAP_HEIGHT = 1230
+# The ink line round everyone, in the world, and how soft a map is, in pixels.
+LINE = 3
+MAP_BLUR = 2.6
 
 # How tall each dinosaur stands, in the frame order of DinosaurView.
 WALKER = ["stand", "blink", "roar", "walk-1", "walk-2", "walk-3", "lean-back", "bump", "dizzy"]
@@ -41,11 +44,13 @@ SKILLS = {"hop": "leap", "twins": "twin-stars", "word": "sun-heart", "stomp": "f
 LANTERN = 256
 
 
-def side_by_side(folder: str, poses: list[str], height: float) -> Image.Image:
+def side_by_side(folder: str, poses: list[str], height: float, line=LINE * BATTLE) -> Image.Image:
     """One scale for the whole sheet, set by the first pose, so nobody grows or shrinks as they move."""
     pictures = [load(f"battle/{folder}{pose}") for pose in poses]
     shrink = height / pictures[0].height
     shrunk = [resized(picture, picture.width * shrink, picture.height * shrink) for picture in pictures]
+    if line:
+        shrunk = [outlined(picture, line) for picture in shrunk]
     return standing(shrunk, [picture.width / 2 for picture in shrunk], ROOM)
 
 
@@ -58,7 +63,7 @@ def ember() -> Image.Image:
         # In the air it hangs around its middle instead of standing on a line.
         cell = Image.new("RGBA", (picture.width, tall))
         over(cell, picture, 0, (tall - picture.height) / 2 if pose.startswith("fly") else tall - picture.height)
-        frames.append(resized(cell, cell.width * shrink, cell.height * shrink))
+        frames.append(outlined(resized(cell, cell.width * shrink, cell.height * shrink), LINE * BIG))
     return standing(frames, [frame.width / 2 for frame in frames], ROOM)
 
 
@@ -181,11 +186,11 @@ def drop() -> Image.Image:
 def recipes() -> dict:
     white_star = shape(30, star_points(4, 0.32), (255, 255, 255, 255), 0)
     all_of_them = {
-        "maps/clover-path": lambda: load("battle/clover-path").resize((2187, MAP_HEIGHT), Image.LANCZOS).convert("RGB"),
+        "maps/clover-path": lambda: soft(load("battle/clover-path").resize((2187, MAP_HEIGHT), Image.LANCZOS), MAP_BLUR),
         "battle-big/ember": ember,
         "battle-big/portal": lambda: resized(load("battle/portal"), 300 * 1223 / 1714, 300),
         "battle/stone": lambda: wide(load("battle/stone"), 148 * BATTLE),
-        "battle/lantern": lambda: side_by_side("", ["lantern-bright", "lantern-dim", "lantern-out"], LANTERN * BATTLE),
+        "battle/lantern": lambda: side_by_side("", ["lantern-bright", "lantern-dim", "lantern-out"], LANTERN * BATTLE, 0),
         "battle/shadow": shadow,
         "battle/glow": lambda: soft_spot(154, 154, 0.6),
         "battle/aura": lambda: soft_ring(192, 0.8, 0.14, 86),
