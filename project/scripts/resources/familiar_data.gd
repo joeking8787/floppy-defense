@@ -8,6 +8,10 @@ extends Resource
 @export var number := 1
 ## Hers from the start.
 @export var starts_open := false
+## Can be invited at the Star Observatory once she has won this battle map.
+@export var opens_after: StringName
+## In Bricks.
+@export var invite_price := 0
 ## What it does, in her words.
 @export var about := ""
 

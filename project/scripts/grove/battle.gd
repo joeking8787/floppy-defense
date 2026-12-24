@@ -88,6 +88,8 @@ var pebble_random := RandomNumberGenerator.new()
 
 var stardust := 0
 var lights := 0
+## The Lantern's 20, and what the Academy adds.
+var most_lights := 0
 var towers: Array[Tower] = []
 var dinosaurs: Array[Dinosaur] = []
 var drops: Array[Drop] = []
@@ -126,11 +128,19 @@ func _init(with_balance: BalanceData, on_map: BattleMapData, with_skills: Array[
 	stones = map.stones_in_tiles()
 	hero = Hero.new(balance, curve, stones)
 	stardust = map.purse
-	lights = balance.lantern_lights
+	most_lights = balance.lantern_lights
+	lights = most_lights
 	_glows.resize(stones.size())
 	_glows.fill(-1)
 	weather = Weather.new(balance, random, curve, stones)
 	weather.star_fell.connect(func(_star: Weather.Star) -> void: stars_seen += 1)
+
+
+## What the Academy gives a battle that hasn't begun.
+func add_head_start(more_stardust: int, more_lights: int) -> void:
+	stardust += more_stardust
+	most_lights += more_lights
+	lights += more_lights
 
 
 func step(delta: float) -> void:
@@ -323,7 +333,7 @@ func load_from(saved: Dictionary) -> void:
 	_was_calm = true
 	wave = clampi(int(saved.get("wave", 0)), 0, map.waves.size() - 1)
 	stardust = maxi(0, int(saved.get("stardust", 0)))
-	lights = clampi(int(saved.get("lights", 0)), 1, balance.lantern_lights)
+	lights = clampi(int(saved.get("lights", 0)), 1, most_lights)
 	retried = saved.get("retried") == true
 	beaten = int(saved.get("beaten", 0))
 	scooped = int(saved.get("scooped", 0))

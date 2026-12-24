@@ -18,5 +18,6 @@ sprite_texture = ExtResource("academy-cafe")
 frames = 1
 bubble = ExtResource("academy-bubble-pot")
 keeper_texture = ExtResource("academy-mushy")
+keeper_name = "Mushy"
 keeper_at = Vector2(23.6, 44.2)
 starts_built = true

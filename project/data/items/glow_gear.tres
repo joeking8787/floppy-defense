@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/item-glow-gear.webp" id="item-glow-gear"]
+
+[resource]
+script = ExtResource("script")
+id = &"glow_gear"
+display_name = "Glow Gear"
+icon = ExtResource("item-glow-gear")
+least_wanted = 1
+most_wanted = 1
+wanted_after = 3
+made_at = &"library"
+bricks = 35
+likelihood = 0.6

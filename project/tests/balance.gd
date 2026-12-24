@@ -23,10 +23,11 @@ func _ready() -> void:
 		for player: String in asked if asked else PackedStringArray(PLAYERS.keys()):
 			_report(map, player, [&"twinkle"])
 			_report(map, player, [&"twinkle", &"mariposa", &"grizzla"])
+			_report(map, player, [&"twinkle", &"mariposa"], true)
 	get_tree().quit()
 
 
-func _report(map: BattleMapData, player: String, kinds: Array[StringName]) -> void:
+func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_academy := false) -> void:
 	var stars := [0, 0, 0, 0]
 	var won := 0
 	var tries := 0
@@ -36,6 +37,12 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName]) -> vo
 	for i in BATTLES:
 		_random.seed = i
 		var battle := Battle.new(Catalog.balance, map, [] as Array[StringName])
+		if with_academy:
+			var all := Catalog.buildings()
+			battle.add_head_start(
+				all.reduce(func(sum: int, one: BuildingData) -> int: return sum + one.battle_stardust, 0),
+				all.reduce(func(sum: int, one: BuildingData) -> int: return sum + one.battle_lights, 0)
+			)
 		battle.random.seed = i
 		battle.pebble_random.seed = i
 		for retry in MOST_TRIES:
@@ -49,8 +56,8 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName]) -> vo
 			won += 1
 			stars[battle.stars()] += 1
 			lights += battle.lights
-	print("%s, %s, %d kinds: won %d%%. 3 stars %d%%, 2 stars %d%%, 1 star %d%%. %.1f lights left, %.1f retries, %.1f minutes. Lost on waves %s" % [
-		map.display_name, player, kinds.size(), 100 * won / BATTLES, 100 * stars[3] / BATTLES, 100 * stars[2] / BATTLES, 100 * stars[1] / BATTLES,
+	print("%s, %s, %d kinds%s: won %d%%. 3 stars %d%%, 2 stars %d%%, 1 star %d%%. %.1f lights left, %.1f retries, %.1f minutes. Lost on waves %s" % [
+		map.display_name, player, kinds.size(), " and the whole Academy" if with_academy else "", 100 * won / BATTLES, 100 * stars[3] / BATTLES, 100 * stars[2] / BATTLES, 100 * stars[1] / BATTLES,
 		float(lights) / maxi(1, won), float(tries) / BATTLES, seconds / 60 / BATTLES, lost_on
 	])
 

@@ -21,5 +21,7 @@ extends Resource
 @export var first_needs: Dictionary[StringName, int] = {}
 
 @export_group("Building")
+## Academy stars that bring each level, starting with level 1.
+@export var level_stars: Array[int] = [0, 5, 15]
 @export var build_sec := 10.0
 @export var queue_slots := 3

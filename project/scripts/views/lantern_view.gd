@@ -4,7 +4,7 @@ extends Node2D
 
 const LANTERN := preload("res://assets/sprites/lantern.png")
 const GLOW := preload("res://assets/sprites/glow.png")
-const PER_ROW := 10
+const ROWS := 2
 const LIGHT := 8.0
 const GAP := 12.0
 
@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var lights := GameState.battle.lights
-	var most := Catalog.balance.lantern_lights
+	var most := GameState.battle.most_lights
 	_picture.frame = 2 if lights == 0 else 1 if lights <= most * 0.4 else 0
 	var breath := 0.0 if GameState.calm else sin(Time.get_ticks_msec() / 500.0) * 0.06
 	_halo.modulate = Color(1, 0.88, 0.45, 0.0 if lights == 0 else 0.15 + 0.35 * lights / most + breath)
@@ -38,9 +38,10 @@ func shake() -> void:
 
 
 func _draw() -> void:
-	var most := Catalog.balance.lantern_lights
-	var corner := Vector2(-PER_ROW * GAP / 2 - 4, -156)
-	draw_rect(Rect2(corner - Vector2(4, 4), Vector2(PER_ROW * GAP + 12, ceilf(float(most) / PER_ROW) * GAP + 12)), Color("3a2438"))
+	var most := GameState.battle.most_lights
+	var per_row := ceili(float(most) / ROWS)
+	var corner := Vector2(-per_row * GAP / 2 - 4, -156)
+	draw_rect(Rect2(corner - Vector2(4, 4), Vector2(per_row * GAP + 12, ROWS * GAP + 12)), Color("3a2438"))
 	for i in most:
-		var at := corner + Vector2(i % PER_ROW, i / PER_ROW) * GAP + Vector2(4, 4)
+		var at := corner + Vector2(i % per_row, i / per_row) * GAP + Vector2(4, 4)
 		draw_rect(Rect2(at, Vector2(LIGHT, LIGHT)), Color("ffe27a") if i < _shown else Color("6a5570"))

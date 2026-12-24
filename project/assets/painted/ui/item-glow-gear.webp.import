@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1n5kxaa751wn"
-path="res://.godot/imported/dorm-2.webp-5452b01d6f8cd64e902f04a141a18b9e.ctex"
+uid="uid://bbt1r0q8t5dv0"
+path="res://.godot/imported/item-glow-gear.webp-abb56a5f9490dc0d161c68cfd95e772e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/painted/academy/dorm-2.webp"
-dest_files=["res://.godot/imported/dorm-2.webp-5452b01d6f8cd64e902f04a141a18b9e.ctex"]
+source_file="res://assets/painted/ui/item-glow-gear.webp"
+dest_files=["res://.godot/imported/item-glow-gear.webp-abb56a5f9490dc0d161c68cfd95e772e.ctex"]
 
 [params]
 

@@ -5,11 +5,13 @@ extends Node2D
 const SIGN := preload("res://assets/painted/small/sign.webp")
 const SEED := preload("res://assets/painted/ui/bubble-seed.webp")
 const SLEEP := preload("res://assets/painted/ui/bubble-sleep.webp")
-const HEART := preload("res://assets/painted/ui/bubble-heart.webp")
+const HAMMER := preload("res://assets/painted/ui/bubble-hammer.webp")
+const SCAFFOLD := preload("res://assets/painted/academy/scaffold.webp")
 const READY: Dictionary[StringName, Texture2D] = {
 	&"glow_moss": preload("res://assets/painted/ui/bubble-glow-moss.webp"),
 	&"star_sap": preload("res://assets/painted/ui/bubble-star-sap.webp"),
 	&"moss_muffin": preload("res://assets/painted/ui/bubble-moss-muffin.webp"),
+	&"glow_gear": preload("res://assets/painted/ui/bubble-glow-gear.webp"),
 }
 const CAKEYS: Array[Texture2D] = [
 	preload("res://assets/painted/small/cakey-big.webp"), preload("res://assets/painted/small/cakey-little.webp")
@@ -23,6 +25,8 @@ const NARROW := 5
 const HIGHEST_BUBBLE := 236.0
 const BUBBLE_SIZE := 132.0
 const KEEPER_SEES := 330.0
+## How far above the front edge of a plot its decoration stands.
+const PLOT_SOIL := 26.0
 
 var spot: Academy.Spot
 ## Floppy is at the door.
@@ -32,6 +36,9 @@ var bubble := Art.sprite(SEED)
 
 var _picture := Sprite2D.new()
 var _sign: Sprite2D
+var _scaffold: Sprite2D
+## What stands on a garden plot.
+var _decoration: Sprite2D
 var _keeper: Person
 var _builders: Array[Person] = []
 var _time := randf() * 10
@@ -53,7 +60,6 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 		things.add_child(_keeper)
 	if not data.starts_built:
 		_sign = Art.sprite(SIGN, 2)
-		_sign.frame = 1 if data.job == BuildingData.Job.LATER else 0
 		_sign.offset.y = -SIGN.get_height() / 2.0
 		_sign.position = (data.door + SIGN_STEP) * TILE
 		if data.footprint.size.x <= NARROW:
@@ -74,17 +80,33 @@ func _ready() -> void:
 	Art.dress(_picture, spot.data.sprite_texture, spot.data.frames)
 	_picture.offset.y = -spot.data.sprite_texture.get_height() / 2.0
 	add_child(_picture)
+	if spot.data.job == BuildingData.Job.PLOT:
+		_decoration = Sprite2D.new()
+		_decoration.position.y = -PLOT_SOIL
+		add_child(_decoration)
+	elif not spot.data.starts_built and spot.data.job != BuildingData.Job.LATER:
+		# One scaffolding for every building, stretched to fit.
+		_scaffold = Art.sprite(SCAFFOLD)
+		var wanted := Art.size(_picture.texture, spot.data.frames) * Vector2(1.02, 0.96)
+		_scaffold.scale = wanted / SCAFFOLD.get_size()
+		_scaffold.position.y = -wanted.y / 2
+		add_child(_scaffold)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	var data := spot.data
-	if data.job == BuildingData.Job.GROW:
+	if data.starts_built and data.job == BuildingData.Job.GROW:
 		_picture.frame = 0 if not spot.is_planted else data.frames - 1 if spot.is_ripe() else mini(1 + int(spot.growth() * (data.frames - 2)), data.frames - 2)
 	elif data.frames > 1:
-		_picture.frame = spot.stage
+		_picture.frame = 1 if spot.stage == Academy.Stage.BUILT else 0
+	if _scaffold:
+		_scaffold.visible = spot.stage == Academy.Stage.SCAFFOLD
+	if _decoration:
+		_show_decoration()
 	if _sign:
 		_sign.visible = spot.stage == Academy.Stage.CRACKED
+		_sign.frame = 0 if GameState.academy.is_open(spot) else 1
 	if _keeper:
 		_keeper.look_for(GameState.academy.walker.position * TILE)
 	for builder in _builders:
@@ -114,11 +136,25 @@ func hop() -> void:
 	tween.tween_property(_picture, "scale", Vector2.ONE * Art.unit(_picture.texture), 0.14)
 
 
+func _show_decoration() -> void:
+	var what := Catalog.decoration(spot.decoration)
+	_decoration.visible = what != null
+	if what and _decoration.texture != what.picture:
+		Art.dress(_decoration, what.picture)
+		_decoration.offset.y = -what.picture.get_height() / 2.0
+
+
 func _show_bubble() -> void:
 	var shown: Texture2D
 	# These call her from further away.
 	var is_waiting := false
-	match spot.data.job:
+	var job := spot.data.job
+	if spot.stage != Academy.Stage.BUILT:
+		job = BuildingData.Job.LATER
+		if GameState.academy.is_open(spot):
+			shown = HAMMER
+			is_waiting = GameState.academy.can_rebuild(spot)
+	match job:
 		BuildingData.Job.GROW:
 			if spot.is_ripe():
 				shown = READY[spot.data.grows]
@@ -128,11 +164,6 @@ func _show_bubble() -> void:
 		BuildingData.Job.MAKE:
 			is_waiting = not spot.ready.is_empty()
 			shown = READY[spot.ready[0]] if is_waiting else spot.data.bubble
-		BuildingData.Job.HOME:
-			shown = HEART if spot.stage == Academy.Stage.BUILT else spot.data.bubble
-			is_waiting = GameState.academy.can_rebuild(spot)
-			if spot.stage == Academy.Stage.SCAFFOLD:
-				shown = null
 		BuildingData.Job.LATER:
 			pass
 		_:

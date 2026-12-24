@@ -12,6 +12,7 @@ signal made(spot: Spot, item: ItemData)
 signal order_sent(order: Order, slot: int)
 signal scaffolded(spot: Spot)
 signal built(spot: Spot)
+signal decorated(spot: Spot)
 
 enum Stage { CRACKED, SCAFFOLD, BUILT }
 
@@ -29,6 +30,8 @@ class Spot:
 	var queue: Array[RecipeData] = []
 	## Made and waiting for her, one entry for each.
 	var ready: Array[StringName] = []
+	## What stands on a garden plot, or nothing.
+	var decoration: StringName
 
 	func is_ripe() -> bool:
 		return is_planted and left <= 0
@@ -50,10 +53,12 @@ var walker: Walker
 var spots: Array[Spot] = []
 var orders: Array[Order] = []
 var bricks := 0
-## Earned with every order. They will raise the Academy's level.
+## Earned with every order and never spent. They raise the Academy's level.
 var stars := 0
 var sent := 0
 var basket: Dictionary[StringName, int] = {}
+## Decorations she has paid for that stand nowhere now.
+var spare: Dictionary[StringName, int] = {}
 var random := RandomNumberGenerator.new()
 
 
@@ -147,7 +152,7 @@ func _take(needs: Dictionary[StringName, int]) -> void:
 
 
 func plant(one: Spot) -> bool:
-	if one.data.job != BuildingData.Job.GROW or one.is_planted:
+	if one.data.job != BuildingData.Job.GROW or one.stage != Stage.BUILT or one.is_planted:
 		return false
 	one.is_planted = true
 	one.left = one.data.grow_sec
@@ -243,7 +248,7 @@ func _new_order() -> Order:
 
 
 func _some_needs() -> Dictionary[StringName, int]:
-	var kinds: Array[ItemData] = Catalog.items().filter(func(item: ItemData) -> bool: return item.wanted_after <= sent)
+	var kinds: Array[ItemData] = Catalog.items().filter(_is_wanted)
 	var needs: Dictionary[StringName, int] = {}
 	for i in 2 if random.randf() < data.two_things_chance else 1:
 		var weights := PackedFloat32Array()
@@ -252,6 +257,10 @@ func _some_needs() -> Dictionary[StringName, int]:
 		var item: ItemData = kinds.pop_at(random.rand_weighted(weights))
 		needs[item.id] = random.randi_range(item.least_wanted, item.most_wanted)
 	return needs
+
+
+func _is_wanted(item: ItemData) -> bool:
+	return item.wanted_after <= sent and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
 
 
 func _order(from: StringName, needs: Dictionary[StringName, int]) -> Order:
@@ -263,11 +272,37 @@ func _order(from: StringName, needs: Dictionary[StringName, int]) -> Order:
 	return order
 
 
+# Levels
+
+
+func level() -> int:
+	return data.level_stars.filter(func(needed: int) -> bool: return stars >= needed).size()
+
+
+## How many stars the next level takes in all, or 0 on the last one.
+func next_level_at() -> int:
+	return data.level_stars[level()] if level() < data.level_stars.size() else 0
+
+
 # Rebuilding
 
 
+## Cracked for now, but her level lets her rebuild it.
+func is_open(one: Spot) -> bool:
+	return one.stage == Stage.CRACKED and one.data.job != BuildingData.Job.LATER and level() >= one.data.level
+
+
+## The cheapest she could do next, or null.
+func next_to_rebuild() -> Spot:
+	var next: Spot
+	for one in spots:
+		if is_open(one) and (not next or one.data.build_cost < next.data.build_cost):
+			next = one
+	return next
+
+
 func can_rebuild(one: Spot) -> bool:
-	return one.stage == Stage.CRACKED and one.data.job != BuildingData.Job.LATER and bricks >= one.data.build_cost
+	return is_open(one) and bricks >= one.data.build_cost
 
 
 func rebuild(one: Spot) -> bool:
@@ -278,6 +313,52 @@ func rebuild(one: Spot) -> bool:
 	one.left = data.build_sec
 	scaffolded.emit(one)
 	return true
+
+
+## What the buildings give every battle: extra Stardust to start with, and extra lights.
+func battle_stardust() -> int:
+	return _sum_built(func(kind: BuildingData) -> int: return kind.battle_stardust)
+
+
+func battle_lights() -> int:
+	return _sum_built(func(kind: BuildingData) -> int: return kind.battle_lights)
+
+
+func _sum_built(number: Callable) -> int:
+	var sum := 0
+	for one in spots:
+		if one.stage == Stage.BUILT:
+			sum += number.call(one.data)
+	return sum
+
+
+# Decorating
+
+
+func can_decorate(one: Spot, with: DecorationData) -> bool:
+	return one.data.job == BuildingData.Job.PLOT and one.decoration != with.id and (spare.has(with.id) or bricks >= with.cost)
+
+
+## Pays for it once. What stood there before is kept for another plot.
+func decorate(one: Spot, with: DecorationData) -> bool:
+	if not can_decorate(one, with):
+		return false
+	clear_plot(one)
+	if spare.has(with.id):
+		spare[with.id] -= 1
+		if spare[with.id] == 0:
+			spare.erase(with.id)
+	else:
+		bricks -= with.cost
+	one.decoration = with.id
+	decorated.emit(one)
+	return true
+
+
+func clear_plot(one: Spot) -> void:
+	if one.decoration:
+		spare[one.decoration] = spare.get(one.decoration, 0) + 1
+		one.decoration = &""
 
 
 # For the test panel
@@ -302,12 +383,14 @@ func to_save() -> Dictionary:
 			"planted": one.is_planted,
 			"queue": one.queue.map(func(recipe: RecipeData) -> StringName: return recipe.id),
 			"ready": one.ready,
+			"decoration": one.decoration,
 		}
 	return {
 		"bricks": bricks,
 		"stars": stars,
 		"sent": sent,
 		"basket": basket,
+		"spare": spare,
 		"places": places,
 		"orders": orders.map(func(order: Order) -> Dictionary: return {"from": order.from, "needs": order.needs}),
 	}
@@ -318,7 +401,8 @@ func from_save(saved: Dictionary) -> void:
 	bricks = maxi(0, int(saved.get("bricks", 0)))
 	stars = maxi(0, int(saved.get("stars", 0)))
 	sent = maxi(0, int(saved.get("sent", 0)))
-	basket = _read_items(saved.get("basket"))
+	basket = _read_counts(saved.get("basket"), Catalog.item)
+	spare = _read_counts(saved.get("spare"), Catalog.decoration)
 	var places: Variant = saved.get("places")
 	for one in spots:
 		var place: Variant = places.get(String(one.data.id)) if places is Dictionary else null
@@ -328,7 +412,7 @@ func from_save(saved: Dictionary) -> void:
 	var waiting: Variant = saved.get("orders")
 	if waiting is Array:
 		for order: Variant in waiting.slice(0, data.order_slots):
-			var needs := _read_items(order.get("needs") if order is Dictionary else null)
+			var needs := _read_counts(order.get("needs") if order is Dictionary else null, Catalog.item)
 			if needs and StringName(str(order.get("from"))) in FRIENDS:
 				orders.append(_order(StringName(str(order["from"])), needs))
 	fill_orders()
@@ -337,7 +421,9 @@ func from_save(saved: Dictionary) -> void:
 func _read_place(one: Spot, place: Dictionary) -> void:
 	if not one.data.starts_built and one.data.job != BuildingData.Job.LATER:
 		one.stage = clampi(int(place.get("stage", 0)), Stage.CRACKED, Stage.BUILT) as Stage
-	one.is_planted = one.data.job == BuildingData.Job.GROW and place.get("planted") == true
+	if one.data.job == BuildingData.Job.PLOT and Catalog.decoration(StringName(str(place.get("decoration", "")))):
+		one.decoration = StringName(place["decoration"])
+	one.is_planted = one.data.job == BuildingData.Job.GROW and one.stage == Stage.BUILT and place.get("planted") == true
 	if place.get("queue") is Array:
 		for id: Variant in place["queue"].slice(0, data.queue_slots):
 			var recipe := Catalog.recipe(StringName(str(id)))
@@ -357,10 +443,11 @@ func _read_place(one: Spot, place: Dictionary) -> void:
 	one.left = clampf(float(place.get("left", 0)), 0, longest)
 
 
-func _read_items(saved: Variant) -> Dictionary[StringName, int]:
+## `find` looks up an id, and gives null for one the game doesn't know.
+func _read_counts(saved: Variant, find: Callable) -> Dictionary[StringName, int]:
 	var read: Dictionary[StringName, int] = {}
 	if saved is Dictionary:
 		for id: Variant in saved:
-			if Catalog.item(StringName(str(id))) and saved[id] is float and saved[id] > 0:
+			if find.call(StringName(str(id))) and saved[id] is float and saved[id] > 0:
 				read[StringName(str(id))] = int(saved[id])
 	return read

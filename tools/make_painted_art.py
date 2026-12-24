@@ -35,14 +35,14 @@ FLOPPY = [
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
 PEOPLE = {"olivia": 272, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194}
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
-# Buildings: the painting, and how wide it stands in the world.
+# Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
+REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570}
+# The rest: the painting, and how wide it is.
 BUILDINGS = {
-    "hall": ("hall", 1600), "cafe": ("cafe", 640), "library": ("library-cracked", 1290),
-    "observatory": ("observatory-cracked", 560), "greenhouse": ("greenhouse-cracked", 860),
+    "hall": ("hall", 1600), "cafe": ("cafe", 640),
     "cottage": ("cottage-cracked", 590), "manor": ("manor-cracked", 800), "alchemy": ("alchemy-cracked", 620),
-    "owl-post": ("owl-post-cracked", 290), "barn": ("barn-cracked", 550), "dorm-2": ("dorm-cracked", 570),
+    "owl-post": ("owl-post-cracked", 290), "barn": ("barn-cracked", 550),
 }
-DORM_WIDTH = 570
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -62,7 +62,7 @@ ICONS = ["book", "gate", "gear", "tick"]
 BUBBLES = {
     "academy-star": "items/star-badge", "glow-moss": "items/moss", "moss-muffin": "items/muffin",
     "parcel": "items/parcel", "star-sap": "items/sap", "hammer": "icons/hammer", "heart": "icons/heart",
-    "pot": "icons/pot", "seed": "icons/seedling", "portal": "things/circle",
+    "pot": "icons/pot", "gear": "icons/gear", "book": "icons/book", "flower": "things/flower-bush", "seed": "icons/seedling", "portal": "things/circle",
 }
 GROUNDS = ["grass", "path", "cobbles", "water", "cliff"]
 GROUND_SIZE = 640
@@ -200,14 +200,20 @@ def fence(name: str) -> Image.Image:
 # One picture made of several
 
 
-def dorm() -> Image.Image:
-    """Cracked, scaffold and built, all standing on the same line."""
-    cracked, mended = (wide(load(f"academy/buildings/dorm-{state}"), DORM_WIDTH * BIG) for state in ("cracked", "mended"))
-    poles = resized(load("academy/buildings/scaffolding"), DORM_WIDTH * 1.04, cracked.height * 0.96)
-    building = Image.new("RGBA", (poles.width, cracked.height))
-    over(building, cracked, (poles.width - cracked.width) / 2, 0)
-    over(building, poles, 0, building.height - poles.height)
-    return centered([cracked, building, mended])
+def rebuilt(name: str, width: float) -> Image.Image:
+    """Cracked and built, both standing on the same line."""
+    return centered([wide(load(f"academy/buildings/{name}-{state}"), width * BIG) for state in ("cracked", "mended")])
+
+
+def glow_gear() -> Image.Image:
+    """The grey gear in gold, with a star of light inside."""
+    pixels = np.asarray(load("academy/icons/gear")).astype(float)
+    light = pixels[..., :3].mean(axis=2, keepdims=True) / 255
+    pixels[..., :3] = 255 * np.clip(light * np.array([1.45, 1.12, 0.5]), 0, 1)
+    made = Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
+    star = fitted(load("academy/items/star"), max(made.size) * 0.5)
+    over(made, star, (made.width - star.width) / 2, (made.height - star.height) / 2)
+    return made
 
 
 def mill() -> Image.Image:
@@ -356,7 +362,10 @@ def recipes() -> dict:
         "floppy": floppy,
         "twinkle": lambda: load("twinkle"),
         "title": lambda: wide(load("title"), 2048).convert("RGB"),
-        "academy/dorm-1": dorm,
+        "academy/scaffold": lambda: wide(load("academy/buildings/scaffolding"), 594 * BIG),
+        "ui/item-glow-gear": lambda: square(glow_gear(), 64 * FINE),
+        "ui/bubble-glow-gear": lambda: bubble(glow_gear()),
+        "small/plot": lambda: wide(squeezed(load("academy/beds/bed-empty"), 520, 60), 150 * SMALL),
         "academy/mill": mill,
         "academy/bridge-down": lambda: bridge("upright", 330, 500),
         "academy/bridge-cracked": broken_bridge,
@@ -380,6 +389,8 @@ def recipes() -> dict:
         "ui/button": lambda: wide(load("academy/ui/button"), 400),
         "ui/button-down": lambda: wide(load("academy/ui/button-pressed"), 400),
     }
+    for name, width in REBUILT.items():
+        all_of_them[f"academy/{name}"] = lambda name=name, width=width: rebuilt(name, width)
     for name, (painting, width) in BUILDINGS.items():
         all_of_them[f"academy/{name}"] = lambda painting=painting, width=width: wide(load(f"academy/buildings/{painting}"), width * BIG)
     for name, (painting, width) in THINGS.items():

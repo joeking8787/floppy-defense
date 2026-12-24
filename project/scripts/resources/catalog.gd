@@ -13,6 +13,7 @@ static var map: MapData = preload("res://data/academy/map.tres")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
 static var _buildings := _load_folder("res://data/buildings")
+static var _decorations := _load_folder("res://data/decorations")
 
 
 ## Returns null for an id the game doesn't know.
@@ -116,6 +117,17 @@ static func recipes(building_id: StringName) -> Array[RecipeData]:
 static func buildings() -> Array[BuildingData]:
 	var all: Array[BuildingData] = []
 	all.assign(_buildings.values())
+	return all
+
+
+static func decoration(id: StringName) -> DecorationData:
+	return _decorations.get(id)
+
+
+static func decorations() -> Array[DecorationData]:
+	var all: Array[DecorationData] = []
+	all.assign(_decorations.values())
+	all.sort_custom(func(a: DecorationData, b: DecorationData) -> bool: return a.number < b.number)
 	return all
 
 

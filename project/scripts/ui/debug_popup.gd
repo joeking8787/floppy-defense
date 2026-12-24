@@ -20,7 +20,7 @@ const ACADEMY_CHOICES: Dictionary[StringName, String] = {
 	&"stars": "Give 5 Academy stars",
 	&"timers": "Finish all timers",
 	&"teleport": "Teleport to next building",
-	&"names": "Forget the dorm names",
+	&"names": "Forget names and news",
 }
 
 

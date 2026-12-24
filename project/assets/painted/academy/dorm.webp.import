@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djy241ax0j0bs"
-path="res://.godot/imported/dorm-1.webp-acc1b2594c20b34ab89320de83e29102.ctex"
+uid="uid://b5ovgtky4leed"
+path="res://.godot/imported/dorm.webp-d59d34be81ce79690e418c92627c7147.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/painted/academy/dorm-1.webp"
-dest_files=["res://.godot/imported/dorm-1.webp-acc1b2594c20b34ab89320de83e29102.ctex"]
+source_file="res://assets/painted/academy/dorm.webp"
+dest_files=["res://.godot/imported/dorm.webp-d59d34be81ce79690e418c92627c7147.ctex"]
 
 [params]
 

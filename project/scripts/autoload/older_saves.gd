@@ -38,6 +38,11 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 	if saved["save_version"] < 6:
 		_move_to_battle_maps(saved)
 		saved["save_version"] = 6.0
+	if saved["save_version"] < 7:
+		# Before garden plots there was nothing to decorate with. What can be rebuilt now was still cracked.
+		saved["academy"] = saved.get("academy", {})
+		saved["academy"]["spare"] = {}
+		saved["save_version"] = 7.0
 	return saved
 
 

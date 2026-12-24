@@ -64,6 +64,9 @@ func _process(_delta: float) -> void:
 	if spot.queue:
 		_left.text = "Ready in %d" % ceili(spot.left)
 	elif academy.has_all(_recipe.needs):
-		_left.text = "Mushy is ready to bake!"
+		_left.text = "%s is ready to start!" % spot.data.keeper_name
 	else:
-		_left.text = "Mushy needs more %s" % Catalog.item(_recipe.needs.keys()[0]).display_name
+		for item in _recipe.needs:
+			if academy.count(item) < _recipe.needs[item]:
+				_left.text = "%s needs more %s" % [spot.data.keeper_name, Catalog.item(item).in_words(2)]
+				break

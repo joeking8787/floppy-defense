@@ -4,7 +4,7 @@ extends Resource
 ## Points and sizes are in tiles of the map.
 
 ## What happens there.
-enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME }
+enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 
 @export var id: StringName
 @export var display_name := ""
@@ -23,18 +23,29 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME }
 @export var is_flat := false
 
 @export_group("Look")
-## Side by side: cracked, scaffold and built. A place that grows things has its growth instead, and others one picture.
+## Side by side: cracked and built. A bed or a tree has its growth instead, and others one picture.
 @export var sprite_texture: Texture2D
-@export var frames := 3
+@export var frames := 1
 @export var bubble: Texture2D
 @export var keeper_texture: Texture2D
 @export var keeper_at: Vector2
+@export var keeper_name := ""
 
 @export_group("Building it")
 @export var starts_built := false
 @export var build_cost := 0
+## The Academy level that opens it.
+@export var level := 1
+## What Olivia says once it stands.
+@export_multiline var news := ""
 ## Students who move in.
 @export var students: Array[Texture2D] = []
+## The colour of their fur, or white to leave it as painted.
+@export var student_furs: Array[Color] = []
+
+@export_group("What it gives every battle")
+@export var battle_stardust := 0
+@export var battle_lights := 0
 
 @export_group("Growing")
 @export var grows: StringName

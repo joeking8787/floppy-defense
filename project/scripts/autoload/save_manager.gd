@@ -1,7 +1,7 @@
 extends Node
 ## Keeps the game in user://save.json, which is IndexedDB in the browser.
 
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 var path := "user://save.json"
 

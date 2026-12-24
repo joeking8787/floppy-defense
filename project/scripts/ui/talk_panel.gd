@@ -13,6 +13,11 @@ func _init(for_spot: Academy.Spot, title: String, shown: Control, words: String)
 	_words = add_words(words, 36)
 
 
+## More to read, under the rest.
+func add_line(text: String) -> void:
+	add_words(text, 32)
+
+
 ## Something to pay for with Bricks.
 func add_price(price: int) -> void:
 	var row := add_row()
