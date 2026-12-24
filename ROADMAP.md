@@ -69,7 +69,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | --- | --- | --- |
 | Playing offline | 4 | Works with no internet after the first visit |
 | Saving | 4 | Version 8, with older saves brought up to date |
-| Painted art | 4 | Everything on screen. Packed by two scripts |
+| Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
 | Automatic checks | 4 | Every file loads, 88 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Sixteen effects, no music |
 
@@ -77,6 +77,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Date | What |
 | --- | --- |
+| 2026-12-25 | Characters stand out: outlines, firmer shadows and calmer maps |
 | 2026-12-25 | Expeditions, first slice: Badger Hollow with Floppy and Gregory |
 | 2026-12-25 | 90 pictures for Expeditions and Sieges |
 | 2026-12-25 | Gregory, Mushy and Headmistress Olivia repainted |

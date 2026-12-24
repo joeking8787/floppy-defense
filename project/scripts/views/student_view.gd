@@ -45,6 +45,7 @@ static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WH
 func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
 	shadow.modulate = Art.SHADE
+	shadow.scale *= 1.2
 	add_child(shadow)
 	add_child(_picture)
 	_bubble.scale *= AcademyWorld.LARGER

@@ -49,7 +49,7 @@ func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
 	shadow.modulate = Art.SHADE
 	shadow.position.y = FEET - 6
-	shadow.scale *= _size.x * 0.6 / Art.size(SHADOW).x
+	shadow.scale *= _size.x * 0.7 / Art.size(SHADOW).x
 	add_child(shadow)
 	_picture.wear(kind.sprite_texture, EnemyData.POSES)
 	_full = _picture.scale
