@@ -1,5 +1,5 @@
-<!-- The owner's story dossier, converted word for word from their PDF on 2026-12-25. Changed since, at the owner's request: Headmistress Olivia is a rabbit and Floppy's aunt (the PDF said lioness). Don't change the story unless the owner asks.
-For the game, docs/game-lore-sheet.md comes first. Ask the owner before using anything that is only in this file. -->
+<!-- The owner's story dossier, converted word for word from their PDF on 2026-12-25. Changed since, at the owner's request: Headmistress Olivia is a rabbit and Floppy's aunt (the PDF said lioness), and the Lioness entry in 1.1 is new. Don't change the story unless the owner asks.
+This file wins on lore. docs/game-lore-sheet.md is the short version for the game. Ask the owner before bringing anything new from here into the game. -->
 
 # FLOPPY TALES: NARRATIVE CONTINUITY DOSSIER & WORLDBUILDING BIBLE
 
@@ -13,6 +13,7 @@ The sanctuary realm of Verdantis does not exist in isolated vacuum; its foundati
 
 - **The Animal Blessing**: In the primordial era, all intelligent woodland animals across Verdantis were ordinary, mute creatures living on Old Earth. While possessing natural survival instincts, they lacked spoken language, higher cognitive reasoning, immortal souls, and arcane resonance channels.
 - **Divine Intervention**: Beholding the noble spirits and pure hearts of these ordinary creatures during an age of escalating Earthly chaos and devastating Dragon invasions, the Creator—working alongside Lady Aurelia (the Dawn-Speaker)—intervened. Through divine grace, the Creator pulled these animal species across dimensional thresholds into the sanctuary world of Verdantis. Upon crossing the threshold, the creatures were blessed with immortal souls, high intellect, and the divine gift of spoken language.
+- **The Lioness**: The ancient Messiah of Verdantis, a Christ figure: the Daughter of the Creator, who is God the Father. She is Lady Aurelia, the Dawn-Speaker. The Clan of the Lioness and the gold Lioness emblem are named for her.
 - **Ancestral Anchor of Biorn the Titan-Sleeper**: During the Great War that followed the realm's founding, Dragon armies breached the cosmic threshold. Biorn the Titan-Sleeper—the ancestral Patron Saint of the Bear Clan—sacrificed his personal magic core to anchor the original Sovereign Seals. Biorn's sacrifice permanently locked the interdimensional gateways, isolating Verdantis from Earthly chaos and preventing full-scale Dragon hosts from invading.
 - **Dimensional Seals**: The Sovereign Seals were locked using complex Bear Mathematica equations and sealed with the divine Word of TRUTH. These portals physically isolate Verdantis from human and Earthly intrusion, requiring specific bloodline resonance, mathematical derivation, and absolute verbal truth to access or stabilize.
 
