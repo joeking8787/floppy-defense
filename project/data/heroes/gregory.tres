@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/hero_data.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/face-gregory.webp" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/skill-stomp.webp" id="skill"]
-[ext_resource type="Texture2D" path="res://assets/painted/gregory.webp" id="picture"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sparkle-frost.webp" id="throw"]
+[ext_resource type="Texture2D" path="res://assets/painted/puppets/gregory-dizzy.webp" id="dizzy"]
 
 [resource]
 script = ExtResource("script")
@@ -24,8 +25,12 @@ skill_power = 20.0
 skill_daze_sec = 3.0
 skill_wait_sec = 16.0
 skill_lands_sec = 0.5
-picture = ExtResource("picture")
-picture_height = 286.0
+throw = 1
+throw_picture = ExtResource("throw")
+throw_size = 82.0
+magic_colors = Array[Color]([Color(1, 1, 1, 1), Color(0.55, 0.82, 1, 1), Color(0.22, 0.47, 0.85, 1)])
+dizzy_picture = ExtResource("dizzy")
+dizzy_height = 242.9
 portrait = ExtResource("portrait")
 skill_icon = ExtResource("skill")
 color = Color(0.45, 0.72, 0.95, 1)

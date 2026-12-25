@@ -18,8 +18,6 @@ script = ExtResource("5")
 [node name="Floppy" type="Sprite2D" parent="."]
 position = Vector2(270, 590)
 texture = ExtResource("2")
-hframes = 6
-vframes = 2
 
 [node name="Twinkle" type="Sprite2D" parent="."]
 position = Vector2(890, 520)

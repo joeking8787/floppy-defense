@@ -42,6 +42,25 @@ def growl(low, high, seconds):
         yield wave_shape * math.sin(math.pi * t) ** 0.7 * (0.75 + 0.25 * math.sin(i / RATE * 2 * math.pi * 23))
 
 
+def whoosh(seconds, seed=7):
+    """Air rushing past: noise that opens up and closes again."""
+    rng, level, slow = random.Random(seed), 0.0, 0.0
+    for i in range(int(RATE * seconds)):
+        t = i / RATE / seconds
+        level += (rng.uniform(-1, 1) - level) * (0.05 + 0.4 * math.sin(math.pi * t) ** 2)
+        slow += (level - slow) * 0.04
+        yield (level - slow) * math.sin(math.pi * t ** 0.7) ** 2
+
+
+def thump(high, low, seconds):
+    """A soft drum: a round note that drops as it fades."""
+    phase = 0.0
+    for i in range(int(RATE * seconds)):
+        t = i / RATE
+        phase += 2 * math.pi * (low + (high - low) * math.exp(-t * 28)) / RATE
+        yield math.sin(phase) * min(1, t / 0.002) * math.exp(-5 * t / seconds) * min(1, (seconds - t) / 0.02)
+
+
 def make(name, notes, loudness):
     """notes: (start in seconds, pitch, length, warmth)"""
     mix_down(name, [(start, bell(pitch, seconds, warmth)) for start, pitch, seconds, warmth in notes], loudness)
@@ -76,3 +95,6 @@ make("sent", [(0, G5, 0.4, 16), (0.1, C6, 0.4, 16), (0.2, E6, 0.4, 16), (0.32, G
 make("built", [(0, C4, 0.18, 60), (0.16, C4, 0.18, 60), (0.36, C5, 1.2, 8), (0.36, E5, 1.2, 8), (0.36, G5, 1.2, 8), (0.62, C6, 1.4, 6)], 0.6)
 mix_down("crumble", [(0, rustle(0.7, 5)), (0.02, (v * 0.25 for v in bell(C5, 0.25, 40)))], 0.5)
 mix_down("roar", [(0, growl(70, 150, 1.3)), (0, (v * 1.5 for v in rustle(1.3, 14, 3)))], 0.6)
+mix_down("throw", [(0, whoosh(0.2)), (0.1, (v * 0.12 for v in bell(G6, 0.2, 20)))], 0.45)
+mix_down("hit", [(0, thump(260, 95, 0.22)), (0, (v * 0.8 for v in rustle(0.16, 3, 5))), (0.01, (v * 0.22 for v in bell(E6, 0.3, 14)))], 0.6)
+mix_down("boom", [(0, thump(170, 48, 0.9)), (0, (v * 1.1 for v in rustle(0.8, 9, 11))), (0.03, (v * 0.16 for v in bell(C6, 1.0, 8)))], 0.75)

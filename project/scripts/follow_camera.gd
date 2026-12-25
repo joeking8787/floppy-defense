@@ -3,6 +3,9 @@ extends Camera2D
 ## Glides after a point and stops at the edges of the world. Everything here is in the camera's parent.
 
 const CATCH_UP := 7.0
+## How far the picture jumps when a big spell lands, and for how long.
+const SHAKE := 13.0
+const SHAKE_SEC := 0.4
 
 ## Never shows anything outside this.
 var bounds := Rect2()
@@ -11,12 +14,19 @@ var target := Vector2.ZERO
 var covered := 0.0
 
 var _covered_now := 0.0
+var _shake := 0.0
 
 
 func _process(delta: float) -> void:
 	var share := 1 - exp(-CATCH_UP * delta)
 	_covered_now = lerpf(_covered_now, covered, share)
 	position = position.lerp(_wanted(), share)
+	_shake = maxf(0, _shake - delta / SHAKE_SEC)
+	offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * SHAKE
+
+
+func shake() -> void:
+	_shake = 0.0 if GameState.calm else 1.0
 
 
 ## Goes straight there.

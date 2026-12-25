@@ -590,13 +590,22 @@ func _send_sparkles(delta: float) -> void:
 	var near := in_reach(hero.position, balance.hero_reach)
 	if near.is_empty():
 		return
-	near.sort_custom(
-		func(a: Dinosaur, b: Dinosaur) -> bool:
-			return a.position.distance_squared_to(hero.position) < b.position.distance_squared_to(hero.position)
-	)
+	near.sort_custom(_is_closer)
 	hero.cooldown = balance.hero_interval
 	for i in 2 if knows(&"twinkle_twins") else 1:
 		_send(null, near[i % near.size()], balance.hero_power)
+
+
+## Who Floppy sends her next sparkle at, or null.
+func hero_target() -> Dinosaur:
+	if hero.is_dizzy():
+		return null
+	var near := in_reach(hero.position, balance.hero_reach)
+	return null if near.is_empty() else near.reduce(func(best: Dinosaur, next: Dinosaur) -> Dinosaur: return next if _is_closer(next, best) else best)
+
+
+func _is_closer(a: Dinosaur, b: Dinosaur) -> bool:
+	return a.position.distance_squared_to(hero.position) < b.position.distance_squared_to(hero.position)
 
 
 func _send(tower: Tower, dinosaur: Dinosaur, power: float) -> void:

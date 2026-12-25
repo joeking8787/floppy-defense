@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PuppetSheet" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/puppet_sheet.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/puppets/floppy.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+picture = ExtResource("picture")
+cells = Dictionary[StringName, Rect2]({
+&"back-ear-left": Rect2(10, 10, 110, 154),
+&"back-ear-right": Rect2(140, 10, 110, 154),
+&"front-ear-right": Rect2(270, 10, 90, 148),
+&"front-ear-left": Rect2(380, 10, 90, 147),
+&"side-ear-near": Rect2(490, 10, 106, 142),
+&"side-ear-far": Rect2(616, 10, 68, 138),
+&"front-head-laugh": Rect2(704, 10, 146, 137),
+&"side-body": Rect2(870, 10, 119, 135),
+&"front-head": Rect2(10, 184, 147, 135),
+&"front-head-blink": Rect2(177, 184, 147, 135),
+&"side-head": Rect2(344, 184, 145, 131),
+&"back-head": Rect2(509, 184, 145, 129),
+&"side-head-blink": Rect2(674, 184, 144, 127),
+&"side-head-shout": Rect2(838, 184, 143, 127),
+&"side-skirt": Rect2(10, 339, 164, 115),
+&"front-body": Rect2(194, 339, 121, 114),
+&"side-arm-open": Rect2(335, 339, 49, 113),
+&"front-skirt": Rect2(404, 339, 174, 107),
+&"front-arm": Rect2(598, 339, 46, 107),
+&"back-body": Rect2(664, 339, 122, 105),
+&"side-arm": Rect2(806, 339, 50, 104),
+&"back-arm": Rect2(876, 339, 65, 102),
+&"back-skirt": Rect2(10, 474, 171, 95),
+&"side-leg": Rect2(201, 474, 73, 93),
+&"front-leg-right": Rect2(294, 474, 61, 92),
+&"front-leg-left": Rect2(375, 474, 61, 91),
+&"back-leg": Rect2(456, 474, 65, 85),
+&"back-tail": Rect2(541, 474, 46, 45),
+&"side-tail": Rect2(607, 474, 45, 44)
+})

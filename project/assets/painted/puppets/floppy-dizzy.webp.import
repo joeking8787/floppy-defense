@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnxm47lx80da5"
-path="res://.godot/imported/gregory.webp-6f295a91e24b279a591f9539784d387e.ctex"
+uid="uid://c6rsi63cylldw"
+path="res://.godot/imported/floppy-dizzy.webp-5e7e2607bf357a9bcc7a01a23ed43442.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/painted/gregory.webp"
-dest_files=["res://.godot/imported/gregory.webp-6f295a91e24b279a591f9539784d387e.ctex"]
+source_file="res://assets/painted/puppets/floppy-dizzy.webp"
+dest_files=["res://.godot/imported/floppy-dizzy.webp-5e7e2607bf357a9bcc7a01a23ed43442.ctex"]
 
 [params]
 

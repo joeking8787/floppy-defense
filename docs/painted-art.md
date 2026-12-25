@@ -49,16 +49,26 @@ To check a new character or map, turn a screenshot grey and blur it a little. Yo
 
 ## Characters
 
-A character is painted as a 3 x 3 sheet of poses and cut into single pictures. Walking takes nine: front, side and back, each standing, left foot forward and right foot forward. The side faces right, and the game flips it for left.
+A character is painted as a 3 x 3 sheet of poses and cut into single pictures. Everyone without a puppet walks with nine: front, side and back, each standing, left foot forward and right foot forward. The side faces right, and the game flips it for left.
 
 In the packed sheet all frames are one size, stand on the same line, and are centred on the body rather than the hands or ears. Keep the poses at the size they were painted beside each other; never stretch one to match another.
 
 Everyone else at the Academy has three poses, stand, blink and wave, and `Person` plays them. Movement comes from the code: small hops, a slight breath, a gentle sway. The Calm setting turns those off.
 
+## Puppets
+
+Floppy and Gregory are puppets: separate painted pieces in `art/puppets/`, moved by the game, so they are smooth at any speed. Nobody needs a new picture for a new movement.
+
+- Pieces are named `side-`, `front-` or `back-` and what they are. The side faces right.
+- **An arm is one piece**, sleeve and paw together, painted straight. The game bends it along a curve. Never cut it at the elbow.
+- **Shoulders:** hang the near arm in the middle of the armhole painted on the body, not by eye. In `PuppetRig` that is the `at` of the arm.
+- The packed picture has the paint in its top half and the pieces' shapes in ink below. The game draws all the ink first, a little larger, and the paint over it, so a hero has one outline round everything.
+- `PuppetRig` hangs the pieces together, and `HeroPose` has the movements.
+- To add a hero: ask for separate parts of a paper puppet with round joints painted longer than they show, on a flat background, with the character's own picture as reference. Then add the scales to `PUPPETS` in `make_painted_art.py` and a rig to `PuppetRig`.
+
 ## Expeditions
 
 - The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
-- `tools/make_painted_art.py` makes a hero's walking sheet with the same frames as Floppy (`hero`). The walks come from `art/gregory/` and `art/sydney/`, the standing and cheering poses from `art/academy/people/`.
 - Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and brambles in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
 ## Spells

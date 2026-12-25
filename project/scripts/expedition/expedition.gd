@@ -172,6 +172,14 @@ func nearest(at: Vector2, reach: float, only_awake := true) -> Beast:
 	return best
 
 
+## Who a hero sends magic at: the one she asked for if it is close enough, or the nearest.
+func aim_of(hero: Member) -> Beast:
+	var at := hero.walker.position
+	if focus and focus.walker.position.distance_to(at) <= hero.data.reach:
+		return focus
+	return nearest(at, hero.data.reach)
+
+
 ## Where she should go next: the first dark lantern, then the hideout.
 func next_goal() -> Vector2:
 	for lantern in lanterns:
@@ -287,9 +295,7 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 	if not busy:
 		_refresh(hero, balance.calm_breath * delta)
 	var at := hero.walker.position
-	var beast := nearest(at, hero.data.reach)
-	if focus and focus.walker.position.distance_to(at) <= hero.data.reach:
-		beast = focus
+	var beast := aim_of(hero)
 	if beast and hero.cooldown <= 0:
 		hero.cooldown = hero.data.every_sec
 		sparkle_sent.emit(hero, beast)
