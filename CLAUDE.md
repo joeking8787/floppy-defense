@@ -6,29 +6,21 @@ Built in Godot 4 (GDScript) and exported as an offline web app (PWA) on GitHub P
 **How to read this file.** "Must hold" rules protect the player, their save or the iPad build: ask before breaking one.
 Everything else is a default. If something else serves the feature better, do that, say why in the pull request, and update this file.
 
-## Where things stand
+## Read these first
 
-**`ROADMAP.md` says what is built, what comes next and which decisions are locked.** Read it before starting, and update it in the same pull request as the work. The owner asked for both.
+- **`docs/GAME_SPINE.md`**: what the game is, its loop and its story. A slice that can't say how it fits waits.
+- **`ROADMAP.md`**: what is built, what comes next, and the locked decisions. Update it in the same pull request as the work.
+- **`docs/plans/`**: how the parts in the game now were designed. `docs/archive/` is only for looking back, so never build from it.
 
 ## Must hold
 
 1. **Gentle, never cruel.** Floppy and her Lumari beat dinosaurs, which crumble into dust. No blood, injuries, gore or wands. There can be a game over, but she keeps everything she earned and tries the same wave again.
 2. **Kind words in code too.** Say `beat`, `blight`, `power`, `crumble`, not `kill`, `damage`, `health`, `death`: names leak into the UI.
 3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/painted-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. Ask before inventing canon.
-4. **This repository is public.** Never commit the full story dossier, or story material the owner has kept out of the game.
+4. **This repository is public.** Never write the child's name anywhere in it: say "the player". Add the full story dossier only when the owner asks for it, and leave out story material they have kept out of the game.
 5. **Works with no internet** after the first visit. No CDNs, network fonts, analytics or runtime network calls.
 6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save. Saves sit in the folder of the first title (`custom_user_dir_name` in `project.godot`), so never change that either.
 7. **Runs on iPad Safari from GitHub Pages:** `gl_compatibility` renderer, Thread Support off, landscape.
-
-## Roadmap
-
-- **Phase 1 (now), town building:** Garland Academy is the heart of the game. Rebuild and decorate it, the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
-- **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
-- **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
-
-The first slices of phases 1 and 2 are in the game already. `ROADMAP.md` has the order of what comes next.
-
-Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
 
 ## How we work
 
@@ -39,7 +31,9 @@ Work in **vertical slices**: one small loop the owner can play on the iPad, with
 3. **Decide the details yourself:** node structure, naming, helpers, effects, balance tweaks. Mention the choices the owner would notice.
 4. **Finish with a pull request; the owner merges.** Merging to `main` publishes the game. Include a screenshot for visible changes and the iPad steps below.
 
-Save longer plans as `docs/plans/YYYY-MM-DD-<topic>.md`.
+Start a spec from `docs/plans/TEMPLATE.md`, which has the Spine section. When a plan no longer describes the game, `git mv` it to `docs/archive/` and add a row to the README there.
+
+Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
 
 ### Done means
 
@@ -71,12 +65,12 @@ python3 tools/make_battle_art.py                                       # packs t
 
 ```text
 art/                 the paintings, cut out, at full size
-docs/                game-lore-sheet.md, painted-art.md, art/ (the owner's concept art), plans/, screenshots/
+docs/                GAME_SPINE.md, game-lore-sheet.md, painted-art.md, plans/, archive/, art/ (the owner's concept art), screenshots/
 project/             Godot root (res://)
   assets/            painted/ (maps/ holds the grounds), fonts/, audio/
-  data/              balance.tres, theme.tres, familiars/, enemies/, skills/, weather/, maps/, academy/ (numbers and map), buildings/, items/, recipes/ (later: quests/)
+  data/              balance.tres, theme.tres, one folder for each kind of thing: familiars/, enemies/, heroes/, maps/, expeditions/, academy/, buildings/ and more
   scenes/
-  scripts/           autoload/, resources/ (data types), grove/ and academy/ (rules), views/ (drawing), ui/ (counters and cards)
+  scripts/           autoload/, resources/ (data types), grove/, academy/ and expedition/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
 tools/               build_web.py, install_godot.sh, make_painted_art.py, make_battle_art.py, make_sounds.py
 web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
@@ -86,13 +80,7 @@ Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip
 
 ## Art
 
-New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one. In short:
-
-- Cut-outs live in `art/`. `tools/make_painted_art.py` and `tools/make_battle_art.py` pack them into `project/assets/painted/`; change the painting, not the packed picture.
-- Show a painting with `Art.sprite`. Its folder says how big it is in the world.
-- Characters are sheets of poses standing on one line. The code adds the hops and sways.
-- In battle, characters stand 8 to 10% of the screen's height, and Dragons are much larger. At the Academy Floppy stands 10 to 12%, so she sees more of the map. The owner chose both.
-- Letters are **Clara** for titles and **Jost** for everything else, chosen by the owner. The styles are in `data/theme.tres`.
+New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one: it has the look, the sizes the owner chose, the fonts and the packing steps. Change the painting in `art/`, never the packed picture in `project/assets/painted/`.
 
 ## Architecture
 
@@ -102,25 +90,7 @@ New pictures are painted storybook art. Read `docs/painted-art.md` before adding
 - **Rules apart from drawing.** Keep wave, fighting and earnings logic in plain scripts that can be tested without a scene.
 - **Art stays apart from logic.** A character's picture sits in its own child node and comes from its data file, so it can be redrawn without touching the rules.
 - Use typed GDScript. List data folders with `ResourceLoader.list_directory()`, because `DirAccess` sees different file names after export.
-
-### Data contracts
-
-The types live in `project/scripts/resources/`, and the code and `.tres` files are the truth.
-
-| Resource | Holds |
-| --- | --- |
-| `BalanceData` | Lantern and stars, retrying, calling early, glows and tiers, holding, Floppy, the Word of TRUTH, when weather comes |
-| `BattleMapData` | a battle map: its picture, path, tower stones, wave bubble, purse and waves |
-| `FamiliarData` | a kind of Lumari: power, pace, reach, a price for each tier, holding, look |
-| `EnemyData` | a dinosaur or Dragon: Blight, speed, Stardust, lights it dims, hard shell, how it tires a holder, look |
-| `SkillData` | something Floppy learns |
-| `WeatherData` | a Glow Weather: how often, its sky, and the shimmer it gives (`shimmer_id` is what saves store) |
-| `BuildingData` | a place at the Academy: where it stands, its door, what happens there (`job`), its pictures, its cost and Academy level, what it adds to a battle |
-| `DecorationData` | something for a garden plot: its picture and price |
-| `ItemData`, `RecipeData` | what she carries and how often friends ask for it; what a building makes |
-| `AcademyData`, `MapData` | walking, orders and queues; the map as letters, one for each tile |
-
-An `id` is stored in saves, so never rename one without a migration.
+- The data types are in `project/scripts/resources/`, and each file says what it holds. An `id` is stored in saves, so never rename one without a migration.
 
 ## iPad and web
 

@@ -1,0 +1,64 @@
+# Floppy Tales: Garland Academy — Game Spine
+
+Last updated 2026-12-25. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
+
+## The game in one sentence
+
+Floppy rebuilds Garland Academy and brings its scattered families home, while battles and rescue missions bring back what the Academy needs, until the Dragons are driven back and the rift is closed.
+
+## Pillars (how the player should feel)
+
+1. **"The Academy is my place, and everything I do helps it."** Town building is the heart; battles and rescues feed it. She can always see the next step.
+2. **"These are my friends."** Lumari fill her Book; rescued families move into the Academy with the names she gives them. Nothing she owns is ever taken away.
+3. **"Floppy is me, and I walk everywhere."** She taps to move Floppy in every mode.
+4. **"Cosy, even when the Dragon comes."** Gentle by default, no deadlines, nothing lost on a retry, nothing earned while the game is closed.
+
+## The loop
+
+Defend or rescue → collect → grow her friends → build the Academy → unlock the next map, mission or hero → repeat.
+Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks that mix every mode. Finishing the page plays the chapter's ending and opens the next.
+
+| Mode | Gives to the others | Takes from the others |
+| --- | --- | --- |
+| Academy (home base) | Story beats, Quest Book; later perks for battles and the squad | Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles, rescued families |
+| Clover Path battles | Bricks for stars, Dino Pebbles, new Book Lumari; later the first Siege | Lumari from the Book; later Academy perks |
+| Glow Weather (in battles) | Shimmers for Lumari and Book pages | Later, forecasts from the Observatory |
+| Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
+| Lumari Book | The Lumari she brings into battle | Hatches from battles, shimmers from weather |
+
+- **Everything starts at the Academy.** Battles and rescues from the Portal Circle, the Book at the Observatory, the Quest Book at Olivia's Hall. No hidden shortcuts.
+- **Stardust** stays inside a battle. **Bricks** buy rebuilding and decorations. **Materials** go to orders now, crafting later. Families and Lumari are never spent.
+
+## The story
+
+The Dragon-Blight cracked the Academy, scattered its families into the woods, and tore a rift that sends Blight-maddened dinosaurs down Clover Path. In the rebuilt Library, Sydney finds three lost anti-Dragon tactics; each chapter recovers one.
+
+| Chapter | Rescue and build | Recovers | Big fight |
+| --- | --- | --- | --- |
+| Prologue: The Rift (live) | First battle; Academy map, cracked | First Book Lumari | Clover Path waves |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere | The book of lost tactics | Ember |
+| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
+| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; the rift closes |
+| After the story | Replays, decorating, Cozy Nook | — | Harder maps, new Dragons |
+
+One short line from a friend, with a picture, at each beat.
+
+**Open story questions (owner to decide):**
+- Does the player name the Dragons that come after Ember?
+- Is the Black Dragon cleansed and freed, or driven back?
+- Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books?
+
+## Spine section for every spec
+
+Each new spec in `docs/plans/` has a `## Spine` section right after Why. [The template](plans/TEMPLATE.md) has it ready to fill in:
+
+1. **Pillar:** which one, and how will the player feel it?
+2. **Loop step:** defend or rescue, collect, grow, build, or unlock?
+3. **Takes from:** what does it use that another mode makes?
+4. **Gives to:** what does it give another mode? (at least one link each way)
+5. **Story:** which chapter, and which Quest Book task does it add?
+6. **Where she finds it:** which place on the Academy map, or which moment in a battle or mission?
+7. **Decisions:** does it touch a locked decision in `ROADMAP.md`? If so, it waits for the owner.
+
+Also: nothing new to collect without a place to spend it; no new screens; every slice has a finish line.

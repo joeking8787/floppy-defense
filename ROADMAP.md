@@ -1,19 +1,45 @@
 # Roadmap
 
-The one list of what the game can do and how far along each part is. **Update it in the same pull request as the feature.**
+The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Update it in the same pull request as the feature.**
 
 Last updated: 2026-12-25
 
 ## Locked decisions
 
-Settled by the owner. Don't reopen one in passing: changing it takes what the last column says.
+Decisions the owner has made. A build may not undo one without the owner's word; change a row only in a PR that says so. Dates are in 2026.
 
-| Date | Decision | Why | What it takes to change it |
+| # | Decision | Why | Decided |
 | --- | --- | --- | --- |
-| 2026-12-23 | **Godot 4, exported for the web** and played offline on the iPad | One engine for battles, town building and the RPG to come | The owner's word, and a plan for rebuilding what exists and carrying saves over |
-| 2026-12-24 | **Painted storybook art** with smooth (`Linear`) filtering, set once in `project.godot` | The owner compared it with pixel art and chose it for the whole game. The pixel art is gone | The owner's word after seeing both looks side by side in the game, and new art for everything on screen |
-| 2026-12-25 | **Town building is the heart, and battles feed it** | Building is the part she enjoys most. Battles bring home what the Academy grows with: Bricks, materials and families | The owner's word, after watching her play |
-| 2026-12-23 | **Upgrades come only from active play.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed | The owner asked for it: upgrades should be earned, not waited for | The owner's word |
+| 1 | Godot 4, exported as an offline web app for iPad Safari (gl_compatibility, Thread Support off, landscape), published on GitHub Pages | Works offline on her iPad with no app store | Dec 23 |
+| 2 | Hosting stays on GitHub Pages; the Cloudflare move is shelved | A working game comes first | Dec 24 |
+| 3 | Painted storybook art with smooth (`Linear`) filtering, set once in `project.godot`; characters outlined and battle and mission maps calmed so characters stand out | Matches the books; owner picked "Outline and calmer map" | Dec 24 |
+| 4 | Town building is the heart; battles and rescues feed it | The player loves the Academy build most | Dec 25 |
+| 5† | The Academy is the home base; every mode is reached from a place on its map | Nothing hidden behind shortcuts | Dec 25 |
+| 6† | One story spine (`docs/GAME_SPINE.md`); every spec has a Spine section | Keeps every slice tied to the whole game | Dec 25 |
+| 7 | Active play only: nothing is earned or progresses while the game is closed; timers run only while it's open; nothing pays Stardust for waiting between waves | No waiting or nagging | Dec 24 |
+| 8 | Gentle, never cruel: dinosaurs crumble into dust; no blood, injury or wands; gentle difficulty by default; a loss keeps progress and allows a retry | Made for an 8-year-old | Dec 23 |
+| 9† | Nothing she owns is ever taken away (Lumari, shimmers, families, buildings) | Losing a favourite causes real upset | Dec 24 |
+| 10 | Enemies are Blight-maddened dinosaurs, with Dragons as the big bosses; Floppy, the squad and the Lumari beat them | Owner's choice for the game | Dec 23 |
+| 11 | Battles are tower defence on Clover Path: a Stardust purse per battle, Lumari hatched on tower stones, up to 3 stars; nests, eggs and levels removed | The approved new battle loop | Dec 24 |
+| 12† | Lumari are Book friends she keeps; Bricks are the Academy's money; Stardust stays inside a battle | One clear job per currency | Dec 24 |
+| 13 | Expeditions are hero-squad rescue missions that bring a named family to live at the Academy | Gives battles a reason that feeds the town | Dec 25 |
+| 14† | The player names things: Lumari, rescued families, dorms | Ownership is what she loves | Dec 23 |
+| 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/game-lore-sheet.md` stays the short canon for the game | Owner is fine with them being public | Dec 25 |
+| 16† | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
+| 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
+| 18† | One slice at a time: nothing new is built until the player has played the last slice on her iPad; direction changes are tried on one screen first | Avoids wasted builds and technical debt | Dec 25 |
+
+† Written down on 2026-12-25 without a record of the owner saying it in these words. Treat it as locked, and take the mark away once the owner confirms it.
+
+Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
+
+## Phases
+
+- **Phase 1 (now), town building:** Garland Academy is the heart of the game. Rebuild and decorate it, the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
+- **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
+- **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
+
+The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_SPINE.md) tells the same journey as chapters of the story.
 
 ## Where things stand
 
@@ -24,6 +50,17 @@ Settled by the owner. Don't reopen one in passing: changing it takes what the la
 - Prism Lumari can be invited at the Observatory once Clover Path is won. Built but not met yet: Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**: a map to walk, garden beds, Mushy's Café, orders, five buildings to rebuild, six garden plots to decorate, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Stars from orders raise the Academy to level 3, which opens more buildings. Once rebuilt, the Workshop adds Stardust and the Greenhouse adds a light to every new battle. The design and what is left are in `docs/plans/2026-12-24-academy.md`.
 - The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
+
+## Where the game doesn't match the spine yet
+
+| The spine says | The game today |
+| --- | --- |
+| Every mode is reached from the Academy | The title screen also has a button straight to the battle |
+| She brings Lumari from her Book into battle, names them and keeps them | Lumari on tower stones have no names and go home after the battle. The Book remembers the kinds, glows and shimmers she has found, and holds named friends only from older saves |
+| Shimmers are hers to keep | A shimmer lasts for one battle, and its Book page stays |
+| Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
+| The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
+| Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
 
 ## How mature is it?
 
@@ -50,6 +87,7 @@ Nothing is marked 5 until the owner says so.
 | Garden plots | 3 | Six plots, six decorations | Decorating anywhere |
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, more families |
+| Olivia's Quest Book | 0 | In the game spine: one page of 4 to 6 picture tasks for each chapter | Design, art, code |
 | Decorate Anywhere | 0 | [Designed](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H) as the next Academy slice | Icons, code |
 | Inside the Cozy Nook | 0 | In the same design | Furniture art, code |
 

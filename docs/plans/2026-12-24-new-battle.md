@@ -28,14 +28,13 @@ Every Lumari becomes a friend in the Book with its name, glow and shimmer, and w
 
 - The Dragon, Shellbacks and Thornbacks arrive with maps 2 and 3 in step 2, with the map screen, hero XP and Mushy's and the Cakeys' help. Their rules are already here and tested.
 - A new player only has Star Lumari until step 3 sells the others for Bricks. A new player can't learn Floppy's skills until step 2.
-- Painted pictures. The ground and the four tower Lumari are placeholders.
 
 ## How hard it is
 
-From `balance.tscn`, 20 battles each, every glow Common, with only Star Lumari:
+From `balance.tscn` on 2026-12-25, 20 battles each, every glow Common, with only Star Lumari. The targets each player has to meet are at the top of `project/tests/balance.gd`.
 
 | Pretend player | Won | Stars | Lights left | Minutes |
 | --- | --- | --- | --- | --- |
-| Builds, grows and moves Floppy well | 100% | 3 | 20 | 5.9 |
-| Slow, taps beside things, only 4 towers | 100% | 3 in 65%, 2 in 35% | 17 | 6.3 |
+| Builds, grows and moves Floppy well | 100% | 3 | 20 | 6.1 |
+| Slow, taps beside things, only 4 towers | 100% | 3 in 35%, 2 in 55%, 1 in 10% | 15 | 6.4 |
 | Never moves Floppy or grows anything, 3 towers | 0% | | | stuck on wave 3 |
