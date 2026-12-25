@@ -41,6 +41,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | The rescue mission | 4 | Badger Hollow: five lanterns, two crates, a hideout, starting again at the last lantern | More maps, each with one new idea |
 | Moving the squad | 4 | Everyone together, one hero alone, or everyone on one dinosaur | Dragging from a hero to a place |
 | Heroes | 3 | Floppy and Gregory, one skill each | Sydney (her walking art is painted), Mushy |
+| Spell-casting animations | 1 | Nine casting and nine magic pictures each for Floppy, Gregory, Sydney and Mushy, and three each for Twinkle, Grizzla and Mariposa | Code |
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
 | Gentle and Brave | 4 | In the Expedition's menu, gentle at first | |
 | Building materials | 3 | Stomp Stone and Thorn Timber, wanted by orders | Shell Tile, Ember Glass (painted), things to build with them |

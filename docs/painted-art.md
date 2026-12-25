@@ -61,6 +61,14 @@ Everyone else at the Academy has three poses, stand, blink and wave, and `Person
 - `tools/make_painted_art.py` makes a hero's walking sheet with the same frames as Floppy (`hero`). The walks come from `art/gregory/` and `art/sydney/`, the standing and cheering poses from `art/academy/people/`.
 - Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and brambles in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
+## Spells
+
+`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. They are painted and waiting for their code.
+
+- `cast-1` to `cast-9` is the hero, facing right, and `magic-1` to `magic-9` is the spell, drawn apart so that it can land on a dinosaur. Both play in order. Frame 6 is the strongest moment of the magic, so hold it longest.
+- Every frame is 420 x 380. Heroes stand on the line at 366 and are centred on the body, so the frames line up as they are: don't trim them. A hero stands about 300 tall in them.
+- `friends/` has Twinkle, Grizzla and Mariposa gathering, bursting and swooping.
+
 ## Letters
 
 Two fonts, chosen by the owner on 2026-12-24, both under the SIL Open Font License and in `project/assets/fonts/`. **Clara** Bold is for titles: the `Title` and `ForestTitle` styles in `data/theme.tres`. **Jost** Medium is for everything else, with its line height trimmed to fit the panels. Neither has hearts or stars, so draw those as pictures.
