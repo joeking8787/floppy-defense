@@ -22,9 +22,11 @@ Everything else is a default. If something else serves the feature better, do th
 
 ## Roadmap
 
-- **Phase 1 (now), hero defense:** the battle as above. Next in line: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
-- **Phase 2, sanctuary (begun with the Academy):** build and decorate the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
+- **Phase 1 (now), town building:** Garland Academy is the heart of the game. Rebuild and decorate it, the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
+- **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
+
+The first slices of both phases are in the game already. `ROADMAP.md` has the order of what comes next.
 
 Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
 
@@ -32,7 +34,7 @@ Leave room for later phases, but don't build for them early: no empty folders, u
 
 Work in **vertical slices**: one small loop the owner can play on the iPad, with its data, logic, UI, feedback (sound and motion) and saving, before the next one starts.
 
-1. **Outline first.** For a new slice, post a short plan: what the player can do, scenes, resources and signals touched, how we'll know it works. Then start. Wait for an answer only if it changes canon, the player's experience in a way nobody asked for, or a "must hold" rule.
+1. **Outline first.** For a new slice, post a short plan: what the player can do, scenes, resources and signals touched, and the acceptance criteria: how we'll know it works. Agree those criteria with the owner before writing code. After that, wait for an answer only if something changes canon, the player's experience in a way nobody asked for, or a "must hold" rule.
 2. **Small fixes** (a bug, a number, wording, swapped art) need no plan: fix, check, commit.
 3. **Decide the details yourself:** node structure, naming, helpers, effects, balance tweaks. Mention the choices the owner would notice.
 4. **Finish with a pull request; the owner merges.** Merging to `main` publishes the game. Include a screenshot for visible changes and the iPad steps below.
