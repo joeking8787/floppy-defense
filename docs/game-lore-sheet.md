@@ -30,7 +30,7 @@ Familiars are magical friends from another dimension who choose their partner; t
 - **Growing up:** as their partner grows, a Familiar grows bigger, brighter and stronger.
 - **Portal-eggs:** Familiar Houses look after portal-eggs. They have no shell; each one is a tiny glowing doorway to the Familiars’ home. An egg hatches only when it feels a friend whose heart matches.
 
-**In the game:** a tap on a tower stone opens a portal-egg, and a Lumari steps out to help for one battle. Some come with a brighter glow, Common to Legendary. Stardust helps it grow. When the battle ends it goes home. This is a game rule: in the books, an egg hatches for one friend and the bond is for life. The owner is still choosing how Lumari work (the † rows in `ROADMAP.md`).
+**In the game:** a tap on a tower stone opens a portal-egg, and a Lumari steps out to help for one battle. Some come with a brighter glow, Common to Legendary. Stardust helps it grow. When the battle ends it goes home. This is a game rule: in the books, an egg hatches for one friend and the bond is for life. The owner chose to keep it that way on 2026-12-25.
 
 ## Dragon-Blight
 
