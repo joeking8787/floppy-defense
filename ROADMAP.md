@@ -14,8 +14,8 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 2 | Hosting stays on GitHub Pages; the Cloudflare move is shelved | A working game comes first | Dec 24 |
 | 3 | Painted storybook art with smooth (`Linear`) filtering, set once in `project.godot`; characters outlined and battle and mission maps calmed so characters stand out | Matches the books; owner picked "Outline and calmer map" | Dec 24 |
 | 4 | Town building is the heart; battles and rescues feed it | The player loves the Academy build most | Dec 25 |
-| 5† | The Academy is the home base; every mode is reached from a place on its map | Nothing hidden behind shortcuts | Dec 25 |
-| 6† | One story spine (`docs/GAME_SPINE.md`); every spec has a Spine section | Keeps every slice tied to the whole game | Dec 25 |
+| 5 | The Academy is the home base; every mode is reached from a place on its map | Nothing hidden behind shortcuts | Dec 25 |
+| 6 | One story spine (`docs/GAME_SPINE.md`); every spec has a Spine section | Keeps every slice tied to the whole game | Dec 25 |
 | 7 | Active play only: nothing is earned or progresses while the game is closed; timers run only while it's open; nothing pays Stardust for waiting between waves | No waiting or nagging | Dec 24 |
 | 8 | Gentle, never cruel: dinosaurs crumble into dust; no blood, injury or wands; gentle difficulty by default; a loss keeps progress and allows a retry | Made for an 8-year-old | Dec 23 |
 | 9† | Nothing she owns is ever taken away (Lumari, shimmers, families, buildings) | Losing a favourite causes real upset | Dec 24 |
@@ -25,11 +25,10 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 13 | Expeditions are hero-squad rescue missions that bring a named family to live at the Academy | Gives battles a reason that feeds the town | Dec 25 |
 | 14† | The player names things: Lumari, rescued families, dorms | Ownership is what she loves | Dec 23 |
 | 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/game-lore-sheet.md` stays the short canon for the game | Owner is fine with them being public | Dec 25 |
-| 16† | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
+| 16 | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
 | 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
-| 18† | One slice at a time: nothing new is built until the player has played the last slice on her iPad; direction changes are tried on one screen first | Avoids wasted builds and technical debt | Dec 25 |
 
-† Written down on 2026-12-25 without a record of the owner saying it in these words. Treat it as locked, and take the mark away once the owner confirms it.
+† Still open. The battle approved on 2026-12-24 works differently: Lumari on tower stones have no names, go home afterwards, and lose their shimmer. The owner is choosing which side wins, so don't build on these rows' Lumari parts until then.
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
@@ -146,7 +145,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 ## Next
 
-1. The owner plays Badger Hollow on the iPad. If it isn't asked for again, fix that before adding more.
+1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
 2. **Decorate Anywhere**, the part of the game she enjoys most.
 3. A second rescue with a new idea, and the first portal mission.
 4. Sydney joins the squad, with the first Lumari helper group.
