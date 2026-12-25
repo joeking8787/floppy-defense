@@ -23,6 +23,11 @@ jobs:
       - run: godot --headless --path project --import
       - run: godot --headless --path project --script res://tools/check_project.gd
       - run: godot --headless --path project res://tests/tests.tscn
+      - name: Pretend players find every map as hard as it should be
+        timeout-minutes: 10
+        run: |
+          printf '%s\n' 'balance.tscn -- good' 'expedition_balance.tscn -- gentle' 'expedition_balance.tscn -- brave' |
+            xargs -P 3 -I{} sh -c 'godot --headless --path project res://tests/{}'
       - run: python3 tools/build_web.py dist
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

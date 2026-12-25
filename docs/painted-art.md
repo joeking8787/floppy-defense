@@ -34,7 +34,7 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 ## Standing out from the ground
 
-The owner chose this on 2026-12-24, because characters blended into the maps. The plan is `docs/plans/2026-12-25-stand-out.md`.
+The owner chose this on 2026-12-24, because characters blended into the maps. The finished plan is `docs/archive/2026-12-25-stand-out.md`.
 
 - **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none.
 - **Battle maps are softened** as they are packed (`soft`): a little less colour, paler, less fine detail. Put every new map through it.

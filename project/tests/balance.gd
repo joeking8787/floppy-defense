@@ -1,6 +1,7 @@
 extends Node
 ## Plays whole battles with pretend players, to see how hard each map is. Every glow is Common, because no map may
-## depend on luck. Run it after changing a number. It takes well under a minute:
+## depend on luck. Run it after changing a number. It fails when a result leaves its target, and so do the checks on
+## GitHub, which run "good". About 15 seconds for each player:
 ##   godot --headless --path project res://tests/balance.tscn -- good
 
 const BATTLES := 20
@@ -10,8 +11,18 @@ const MOST_TRIES := 12
 ## Seconds between looks at the grove, how far off a tap can land in tiles, and how many towers they build at most.
 ## "still" never moves Floppy, grows nothing and stops building after three.
 const PLAYERS: Dictionary[String, Vector3] = {"good": Vector3(1.0, 0.2, 9), "clumsy": Vector3(4.0, 0.8, 4), "still": Vector3(1.0, 0, 3)}
+## What every map should be like, with any Lumari: the lowest and highest share of battles won, the smallest share won
+## with 3 stars, the most retries, and the fewest and most minutes. If a map is meant to be harder, change these too.
+const TARGETS: Dictionary[String, Dictionary] = {
+	"good": {"won": Vector2(100, 100), "three_stars": 80, "retries": 0.5, "minutes": Vector2(4.5, 8)},
+	"clumsy": {"won": Vector2(100, 100), "three_stars": 0, "retries": 1.0, "minutes": Vector2(4.5, 9)},
+	# Standing still never wins: she has to play.
+	"still": {"won": Vector2(0, 0), "three_stars": 0, "retries": INF, "minutes": Vector2(0, INF)},
+}
 
 var _random := RandomNumberGenerator.new()
+var _reports := 0
+var _misses := 0
 
 
 func _ready() -> void:
@@ -19,12 +30,18 @@ func _ready() -> void:
 	balance.glow_luck = Vector4(1, 0, 0, 0)
 	balance.most_common_start = 100
 	var asked := OS.get_cmdline_user_args()
+	for player in asked:
+		if player not in PLAYERS:
+			printerr("No player is called %s. There are: %s" % [player, ", ".join(PLAYERS.keys())])
+			get_tree().quit(1)
+			return
 	for map in Catalog.battle_maps():
 		for player: String in asked if asked else PackedStringArray(PLAYERS.keys()):
 			_report(map, player, [&"twinkle"])
 			_report(map, player, [&"twinkle", &"mariposa", &"grizzla"])
 			_report(map, player, [&"twinkle", &"mariposa"], true)
-	get_tree().quit()
+	print("%d results, %d outside their target" % [_reports, _misses])
+	get_tree().quit(1 if _misses or _reports == 0 else 0)
 
 
 func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_academy := false) -> void:
@@ -60,6 +77,18 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_
 		map.display_name, player, kinds.size(), " and the whole Academy" if with_academy else "", 100 * won / BATTLES, 100 * stars[3] / BATTLES, 100 * stars[2] / BATTLES, 100 * stars[1] / BATTLES,
 		float(lights) / maxi(1, won), float(tries) / BATTLES, seconds / 60 / BATTLES, lost_on
 	])
+	var target := TARGETS[player]
+	_reports += 1
+	_expect("battles won, %", 100.0 * won / BATTLES, target["won"])
+	_expect("won with 3 stars, %", 100.0 * stars[3] / BATTLES, Vector2(target["three_stars"], 100))
+	_expect("retries", float(tries) / BATTLES, Vector2(0, target["retries"]))
+	_expect("minutes", seconds / 60 / BATTLES, target["minutes"])
+
+
+func _expect(what: String, result: float, target: Vector2) -> void:
+	if result < target.x or result > target.y:
+		_misses += 1
+		printerr("    OUTSIDE ITS TARGET  %s: %.1f, wanted %s to %s" % [what, result, target.x, target.y])
 
 
 func _play(battle: Battle, player: Vector3, is_still: bool, kinds: Array[StringName]) -> float:

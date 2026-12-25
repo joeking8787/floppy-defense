@@ -9,7 +9,7 @@
 3. **Mushy joins, and she picks the squad.** Mushy needs walking and dizzy pictures first. The squad stays at three, because four portraits and four spell buttons fill the bottom of the screen.
 4. **Clover Path.** The Word of TRUTH there gets the same pictures, once Floppy can learn it by playing.
 
-The roadmap puts a playtest of Badger Hollow, Decorate Anywhere and a second rescue before step 2.
+The roadmap puts Decorate Anywhere and a second rescue before step 2.
 
 ## How a cast works
 
