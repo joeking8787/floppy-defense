@@ -34,7 +34,7 @@ There is no clock, and nothing she finds is ever lost.
 | Tap the ground | Everyone goes there |
 | Tap a dinosaur | Everyone helps with that one |
 | Tap a portrait, then the ground | Only that hero goes. Tap the portrait again to gather up |
-| Tap a skill button | The skill works straight away, with no aiming |
+| Tap a skill button | Dinosaurs nearby stop straight away, and the spell works half a second later as the magic lands. No aiming |
 | Tap the gear | Gentle or Brave dinosaurs, whether Gregory uses his skill by himself, and the way home |
 
 Every button is at least 64 units wide and tall. The battle waits while a menu is open.
@@ -96,7 +96,7 @@ The ground under a thing is the same as the tile on its left. Lanterns count fro
 
 ### What the rules announce
 
-`dinosaur_woke`, `sparkle_sent`, `warned`, `bumped`, `beaten`, `skill_used`, `hero_dizzy`, `hero_up`, `lantern_lit`, `crate_opened`, `started_again` and `ended`. The scene listens and draws. It never decides anything.
+`dinosaur_woke`, `sparkle_sent`, `warned`, `bumped`, `beaten`, `skill_used`, `skill_landed`, `hero_dizzy`, `hero_up`, `lantern_lit`, `crate_opened`, `started_again` and `ended`. The scene listens and draws. It never decides anything.
 
 ## Saving
 

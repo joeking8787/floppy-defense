@@ -27,6 +27,10 @@ PAD = 2
 # The ink line round everyone who is alive, so they stand out from the ground. In pixels of their picture.
 PERSON_LINE = 6
 WALKER_LINE = 7
+# Heroes are painted smaller when they cast, so this comes out as thick as when they walk.
+SPELL_LINE = 6
+# Heroes whose spells are in the game.
+CASTERS = ["floppy", "gregory"]
 # A softer map behind them: how much colour is left, how far it goes towards PALE, and how much fine detail goes.
 # Keep the colours in step with scenes/soft.gdshaderinc, for scenery that isn't one picture.
 COLOR_LEFT = 0.8
@@ -188,6 +192,19 @@ def hero(name: str, columns=6, cell=(414, 406), tall=383) -> Image.Image:
         top = cell[1] - 4 - picture.height
         assert left >= 1 and top >= 1 and left + picture.width <= cell[0] - 1, f"{name} {i} doesn't fit its cell"
         made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
+    return made
+
+
+def spell(name: str, part: str, columns=3) -> Image.Image:
+    """Nine frames of a hero casting, or of the magic. They line up as they are painted. The magic gets no line,
+    which would swallow its thin ribbons and sparkles."""
+    frames = [load(f"spells/{name}/{part}-{i}") for i in range(1, 10)]
+    if part == "cast":
+        frames = [outlined(frame, SPELL_LINE) for frame in frames]
+    width, height = frames[0].size
+    made = Image.new("RGBA", (columns * width, len(frames) // columns * height))
+    for i, frame in enumerate(frames):
+        made.paste(frame, (i % columns * width, i // columns * height))
     return made
 
 
@@ -470,6 +487,9 @@ def recipes() -> dict:
         "ui/button": lambda: wide(load("academy/ui/button"), 400),
         "ui/button-down": lambda: wide(load("academy/ui/button-pressed"), 400),
     }
+    for name in CASTERS:
+        for part in ("cast", "magic"):
+            all_of_them[f"spells/{name}-{part}"] = lambda name=name, part=part: spell(name, part)
     for name, width in REBUILT.items():
         all_of_them[f"academy/{name}"] = lambda name=name, width=width: rebuilt(name, width)
     for name, (painting, width) in BUILDINGS.items():

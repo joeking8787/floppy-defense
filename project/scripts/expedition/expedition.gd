@@ -12,7 +12,9 @@ signal warned(beast: Beast)
 signal bumped(beast: Beast)
 signal beaten(beast: Beast)
 signal pebble_found(beast: Beast)
+## A hero starts to cast. The dinosaurs near them are held until the magic lands.
 signal skill_used(hero: Member)
+signal skill_landed(hero: Member)
 signal hero_dizzy(hero: Member)
 signal hero_up(hero: Member)
 signal lantern_lit(lantern: Stop)
@@ -40,6 +42,8 @@ class Member:
 	var puff := 0.0
 	var cooldown := 0.0
 	var skill_left := 0.0
+	## Seconds until the magic lands, while they cast.
+	var cast_left := 0.0
 	var is_dizzy := false
 
 	func share() -> float:
@@ -228,33 +232,56 @@ func use(hero: Member) -> bool:
 	if not can_use(hero):
 		return false
 	hero.skill_left = hero.data.skill_wait_sec
+	hero.cast_left = hero.data.skill_lands_sec
+	for beast in _in_skill_reach(hero):
+		_daze(beast, hero.data.skill_lands_sec + hero.data.skill_daze_sec)
 	skill_used.emit(hero)
-	var at := hero.walker.position
-	for beast: Beast in beasts.duplicate():
-		var far := beast.walker.position - at
-		if far.length() > hero.data.skill_reach:
-			continue
-		beast.mood = Mood.DAZED
-		beast.left = hero.data.skill_daze_sec
-		beast.walker.stop()
+	return true
+
+
+## The magic arrives, even if the hero became dizzy on the way.
+func _land(hero: Member) -> void:
+	skill_landed.emit(hero)
+	for beast in _in_skill_reach(hero):
+		_daze(beast, hero.data.skill_daze_sec)
 		if hero.data.skill == HeroData.Skill.WORD:
+			var far := beast.walker.position - hero.walker.position
 			beast.walker.push((far if far else Vector2.RIGHT).normalized(), 1.5)
 			beast.walker.push(Vector2.ZERO, 0)
 		_wear(beast, hero.data.skill_power)
-	return true
+
+
+func _in_skill_reach(hero: Member) -> Array[Beast]:
+	return beasts.filter(
+		func(beast: Beast) -> bool: return beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach
+	)
+
+
+## Never shortens a longer daze.
+func _daze(beast: Beast, seconds_long: float) -> void:
+	beast.left = maxf(seconds_long, beast.left if beast.mood == Mood.DAZED else 0.0)
+	beast.mood = Mood.DAZED
+	beast.walker.stop()
 
 
 # Heroes
 
 
 func _step_hero(hero: Member, delta: float, busy: bool) -> void:
+	var is_casting := hero.cast_left > 0
+	if is_casting:
+		hero.cast_left -= delta
+		if hero.cast_left <= 0:
+			_land(hero)
 	if hero.is_dizzy:
 		if not busy:
 			hero.is_dizzy = false
 			hero.puff = hero.data.puff * balance.get_up_share
 			hero_up.emit(hero)
 		return
-	hero.walker.advance(hero.data.tiles_per_sec * delta)
+	# Their sparkles go on while they cast, but they stand still.
+	if not is_casting:
+		hero.walker.advance(hero.data.tiles_per_sec * delta)
 	hero.skill_left = maxf(0, hero.skill_left - delta)
 	hero.cooldown = maxf(0, hero.cooldown - delta)
 	if not busy:
@@ -428,6 +455,7 @@ func _start_again() -> void:
 		hero.is_dizzy = false
 		hero.puff = hero.data.puff
 		hero.skill_left = 0
+		hero.cast_left = 0
 	_gather_at(_restart_point())
 	for beast in beasts:
 		beast.mood = Mood.REST
