@@ -33,7 +33,6 @@ const SKY_ROWS := 3
 ## The heroes stand a little below the middle, because the hint covers the top.
 const LOOK_UP := Vector2(0, -240)
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
-const ICE: Array[Color] = [Color("a8dcff"), Color.WHITE]
 ## Dinosaurs slide to where a spell pushes them this fast, in tiles each second. Further than SLIDES they are simply there.
 const SLIDE_SPEED := 14.0
 const SLIDES := 2.0
@@ -135,6 +134,9 @@ func _process(delta: float) -> void:
 		var view := _heroes[hero]
 		view.position = hero.walker.position * TILE
 		view.is_dizzy_now = hero.is_dizzy
+		var target := _expedition.aim_of(hero)
+		if target and not hero.is_dizzy:
+			view.wind_up(hero.cooldown, target.walker.position.x < hero.walker.position.x)
 		_rings[hero].position = view.position
 		_rings[hero].is_chosen = _hud.chosen == hero
 	for beast in _beasts:
@@ -226,7 +228,7 @@ func _add_stop(stop: Expedition.Stop, is_crate: bool) -> void:
 
 
 func _add_hero(hero: Expedition.Member) -> void:
-	var view := FloppyView.make_friend(hero.data.picture, hero.data.picture_height) if hero.data.picture else FloppyView.new()
+	var view := FloppyView.new(hero.data)
 	view.walker = hero.walker
 	view.scale = Vector2.ONE * FRIEND_SCALE
 	view.position = hero.walker.position * TILE
@@ -249,28 +251,21 @@ func _on_woke(beast: Expedition.Beast) -> void:
 
 
 func _on_sparkle_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
-	_sounds.play(&"sparkle")
+	_sounds.play(&"throw")
 	var view := _beasts[beast]
-	var from := _heroes[hero].pop()
-	var is_floppy := hero.data.picture == null
-	var sparkle := Art.sprite(FloppyView.SPARKLE)
-	sparkle.modulate = Color.WHITE if is_floppy else Color("bfe4ff")
-	_effects.add_child(sparkle)
-	var aim := [view.position + view.middle()]
-	var fly := func(t: float) -> void:
+	var to_the_left := view.position.x < _heroes[hero].position.x
+	var from := _heroes[hero].send(to_the_left)
+	var last := [Vector2.ZERO]
+	var aim := func() -> Vector2:
 		if is_instance_valid(view):
-			aim[0] = view.position + view.middle()
-		sparkle.position = from.lerp(aim[0], t) + Vector2(0, -sin(t * PI) * 24)
-	fly.call(0.0)
-	var tween := sparkle.create_tween()
-	tween.tween_method(fly, 0.0, 1.0, Catalog.balance.sparkle_flight_sec)
-	tween.tween_callback(
-		func() -> void:
-			_effects.add_child(Burst.make(sparkle.position, GOLD if is_floppy else ICE, 4))
-			if is_instance_valid(view) and beast in _beasts:
-				view.squash()
-			sparkle.queue_free()
-	)
+			last[0] = view.position + view.middle()
+		return last[0]
+	var land := func() -> void:
+		_sounds.play(&"hit")
+		if is_instance_valid(view):
+			view.knock(-1 if to_the_left else 1)
+	var data := hero.data
+	_effects.add_child(MagicBolt.make(from, aim, Catalog.balance.sparkle_flight_sec, data.throw_picture, data.magic_colors, data.throw_size, land))
 
 
 func _on_bumped(beast: Expedition.Beast) -> void:
@@ -282,6 +277,8 @@ func _on_bumped(beast: Expedition.Beast) -> void:
 func _on_beaten(beast: Expedition.Beast) -> void:
 	var view := _beasts[beast]
 	_beasts.erase(beast)
+	# The rules are ahead of the magic that beats it, which is still in the air.
+	await get_tree().create_timer(Catalog.balance.sparkle_flight_sec).timeout
 	view.crumble()
 	_sounds.play(&"crumble")
 
@@ -309,9 +306,16 @@ func _on_skill_landed(hero: Expedition.Member) -> void:
 	_sounds.play(hero.data.skill_sound)
 	_rise(hero.data.skill_words, at + Vector2(0, -hero.data.magic_lift - hero.data.magic_height / 2 - 60), color)
 	_grow_ring(at, hero.data.skill_reach, color)
+	_sounds.play(&"boom")
+	_camera.shake()
+	var bloom := MagicBloom.make(at + Vector2(0, -40), hero.data.magic_colors, hero.data.skill_reach * TILE * 2, 0.6)
+	# Under everyone, so the painted magic stays in front.
+	bloom.z_index = 0
+	_flat.add_child(bloom)
+	_effects.add_child(Burst.spray(at + Vector2(0, -60), hero.data.magic_colors, 44, Vector2.UP))
 	for beast in _beasts:
 		if beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach:
-			_beasts[beast].squash()
+			_beasts[beast].knock(-1 if beast.walker.position.x < hero.walker.position.x else 1, 1.8)
 
 
 func _on_hero_dizzy(hero: Expedition.Member) -> void:

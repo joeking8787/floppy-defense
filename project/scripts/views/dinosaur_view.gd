@@ -32,6 +32,7 @@ var _size := Vector2.ZERO
 var _full := Vector2.ONE
 var _bar := LittleBar.new()
 var _squash: Tween
+var _knock: Tween
 var _glow_left := 0.0
 var _last_x := 0.0
 var _time := randf()
@@ -103,14 +104,31 @@ func squash() -> void:
 		_squash.kill()
 	_picture.scale = _full
 	_squash = create_tween()
-	_squash.tween_property(_picture, "scale", _full * Vector2(1.08, 0.94), 0.06)
-	_squash.tween_property(_picture, "scale", _full, 0.08)
+	_squash.tween_property(_picture, "scale", _full * Vector2(1.14, 0.88), 0.05)
+	_squash.tween_property(_picture, "scale", _full, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Rocks back from magic that lands on it. `way` is where the magic was going, from -1 for left to 1 for right.
+func knock(way: float, strength := 1.0) -> void:
+	squash()
+	if GameState.calm:
+		return
+	if _knock:
+		_knock.kill()
+	_knock = create_tween()
+	_knock.tween_property(_picture, "position:x", way * 16 * strength, 0.04)
+	_knock.parallel().tween_property(_picture, "rotation", way * 0.13 * strength, 0.04)
+	_knock.tween_property(_picture, "position:x", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_knock.parallel().tween_property(_picture, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Sits down dizzy, wobbles and blows away as dust.
 func crumble() -> void:
 	set_process(false)
 	_bar.hide()
+	if _knock:
+		_knock.kill()
+	_picture.rotation = 0
 	_picture.set_process(false)
 	_picture.frame = DIZZY
 	_picture.self_modulate = Color.WHITE

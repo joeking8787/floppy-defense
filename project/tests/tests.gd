@@ -1131,6 +1131,7 @@ func test_every_expedition_is_complete_and_can_be_walked() -> void:
 		same([ResourceLoader.exists(hero.cast_path), ResourceLoader.exists(hero.magic_path)], [true, true])
 		same([hero.cast_times.size(), hero.magic_times.size(), hero.skill_words.is_empty()], [9, 9, false])
 		same(Sounds.FILES.has(hero.skill_sound), true)
+		same([hero.magic_colors.size(), hero.throw_picture != null, hero.dizzy_picture != null], [3, true, true])
 		# The strongest picture of the magic comes just as the spell lands.
 		var since_start := hero.skill_lands_sec - hero.magic_starts_sec
 		same([SpellView.frame_at(hero.magic_times, since_start - 0.02), SpellView.frame_at(hero.magic_times, since_start + 0.02)], [4, 5])
@@ -1154,6 +1155,39 @@ func test_every_expedition_is_complete_and_can_be_walked() -> void:
 		visitor.position = Catalog.map.start
 		for i in map.members.size():
 			same(visitor.can_reach(map.home + Vector2(-2.2 + 4.2 * i, 0.7)), true)
+
+
+func test_heroes_throw_smoothly_between_two_throws() -> void:
+	for hero in Catalog.heroes():
+		var rig := PuppetRig.of(hero.id)
+		for view in rig.views:
+			for piece: PuppetRig.Piece in rig.views[view]:
+				same(rig.sheet.cells.has(piece.name), true)
+		var starts := HeroPose.throw_starts(hero.throw)
+		var ends := HeroPose.throw_ends(hero.throw)
+		# There is time to wind up again before the next one.
+		same(ends - starts <= hero.every_sec + 0.001, true)
+		# No jump from one picture to the next, even on a slow screen.
+		var last := HeroPose.throw(hero.throw, starts)
+		var at := starts
+		while at < ends:
+			at += 1.0 / 240
+			var pose := HeroPose.throw(hero.throw, at)
+			for joint in HeroPose.COUNT:
+				same(absf(pose[joint] - last[joint]) < 25, true)
+			last = pose
+
+
+func test_heroes_wind_up_at_whoever_they_send_magic_at() -> void:
+	var expedition := make_expedition(false)
+	expedition.beasts.clear()
+	var hero := expedition.heroes[0]
+	same(expedition.aim_of(hero), null)
+	var near := meet(expedition, &"pip_raptor", Vector2(1, 0))
+	var far := meet(expedition, &"pip_raptor", Vector2(1.5, 0))
+	same(expedition.aim_of(hero), near)
+	expedition.focus = far
+	same(expedition.aim_of(hero), far)
 
 
 func test_a_tap_moves_everyone_and_a_chosen_hero_goes_alone() -> void:

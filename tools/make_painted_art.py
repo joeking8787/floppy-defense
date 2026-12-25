@@ -38,13 +38,6 @@ PALE = (238, 236, 214)
 PALER = 0.13
 BLUR = 0.4
 
-# In the order FloppyView numbers them: a row for each way she faces, then her poses.
-FLOPPY = [
-    "front-stand", "front-left", "front-right",
-    "side-stand", "side-left", "side-right",
-    "back-stand", "back-left", "back-right",
-    "cheer", "sleepy",
-]
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
 PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194,
           "badger-mum": 226, "badger-dad": 234, "badger-child": 160}
@@ -74,8 +67,28 @@ ITEMS = {
 }
 # What stands about on an Expedition: how wide it is, in the same units as at the Academy.
 WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
-# Heroes who walk, with their frames in the order of FloppyView. The first and the cheer come from the Academy's poses.
-WALKING = ["front-left", "front-right", "side-stand", "side-left", "side-right", "back-stand", "back-left", "back-right"]
+# Heroes who are puppets: every piece of them, and how big one pixel of it is. The units are the puppet's own, where Floppy
+# stands 610 tall. Where the pieces go and how they turn is in project/scripts/views/puppet_rig.gd.
+PUPPETS = {
+    "floppy": {
+        "side-head": 0.72, "side-head-blink": 0.79, "side-head-shout": 0.79, "side-ear-near": 0.72, "side-ear-far": 0.74,
+        "side-body": 0.76, "side-skirt": 0.735, "side-tail": 0.46, "side-leg": 0.56, "side-arm": 0.585, "side-arm-open": 0.53,
+        "front-head": 0.72, "front-head-blink": 0.77, "front-head-laugh": 0.77, "front-ear-left": 0.74, "front-ear-right": 0.74,
+        "front-body": 0.72, "front-skirt": 0.73, "front-leg-left": 0.53, "front-leg-right": 0.53, "front-arm": 0.56,
+        "back-head": 0.72, "back-ear-left": 0.75, "back-ear-right": 0.75, "back-body": 0.72, "back-skirt": 0.73,
+        "back-leg": 0.53, "back-arm": 0.66, "back-tail": 0.62,
+    },
+    "gregory": {
+        "side-head": 1.07, "side-head-blink": 1.07, "side-head-shout": 1.07, "side-body": 1.05, "side-leg": 0.74,
+        "side-arm": 0.77, "side-arm-open": 0.75,
+        "front-head": 1.04, "front-head-blink": 1.04, "front-head-laugh": 1.04, "front-body": 1.0, "front-leg-left": 0.85,
+        "front-leg-right": 0.85, "front-arm": 0.8,
+        "back-head": 0.83, "back-body": 0.84, "back-leg": 0.6, "back-arm": 0.6,
+    },
+}
+# How many pixels a puppet has for each of its units, and the ink round it. Keep in step with PuppetSheet.
+PUPPET_DETAIL = 0.7
+PUPPET_LINE = 8
 ICONS = ["book", "gate", "gear", "tick"]
 # What floats over a door: the picture inside the bubble.
 BUBBLES = {
@@ -164,35 +177,10 @@ def centered(pictures: list[Image.Image]) -> Image.Image:
     return standing(pictures, [picture.width / 2 for picture in pictures])
 
 
-def floppy(columns=6, cell=(394, 398), shrink=0.6) -> Image.Image:
-    made = Image.new("RGBA", (columns * cell[0], -(-len(FLOPPY) // columns) * cell[1]))
-    for i, name in enumerate(FLOPPY):
-        picture = load(f"floppy/{name}")
-        center = middle(picture) * shrink
-        picture = outlined(resized(picture, picture.width * shrink, picture.height * shrink), WALKER_LINE)
-        left = round(cell[0] / 2 - center) - WALKER_LINE
-        top = cell[1] - 4 - picture.height
-        assert left >= 2 and top >= 2 and left + picture.width <= cell[0] - 2, f"{name} doesn't fit its cell"
-        made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
-    return made
-
-
-def hero(name: str, columns=6, cell=(414, 406), tall=383) -> Image.Image:
-    """The same frames as Floppy. The walking sheet and the Academy's poses were painted at different sizes."""
-    stand = load(f"academy/people/{name}-stand")
-    wave = load(f"academy/people/{name}-wave")
-    walks = [load(f"{name}/{pose}") for pose in [*WALKING, "dizzy"]]
-    big, small = tall / stand.height, tall / walks[2].height
-    poses = [(stand, big), *((walk, small) for walk in walks[:-1]), (wave, big), (walks[-1], small)]
-    made = Image.new("RGBA", (columns * cell[0], 2 * cell[1]))
-    for i, (picture, shrink) in enumerate(poses):
-        picture = resized(picture, picture.width * shrink, picture.height * shrink)
-        left = round(cell[0] / 2 - middle(picture)) - WALKER_LINE
-        picture = outlined(picture, WALKER_LINE)
-        top = cell[1] - 4 - picture.height
-        assert left >= 1 and top >= 1 and left + picture.width <= cell[0] - 1, f"{name} {i} doesn't fit its cell"
-        made.paste(picture, (i % columns * cell[0] + left, i // columns * cell[1] + top))
-    return made
+def alive(name: str, height: float) -> Image.Image:
+    """One picture of a hero, `height` pixels tall without the line round it."""
+    picture = load(name)
+    return outlined(resized(picture, picture.width * height / picture.height, height), WALKER_LINE)
 
 
 def spell(name: str, part: str, columns=3) -> Image.Image:
@@ -205,6 +193,43 @@ def spell(name: str, part: str, columns=3) -> Image.Image:
     made = Image.new("RGBA", (columns * width, len(frames) // columns * height))
     for i, frame in enumerate(frames):
         made.paste(frame, (i % columns * width, i // columns * height))
+    return made
+
+
+def puppet(name: str, width=1024) -> Image.Image:
+    """Every piece of a hero in one picture. The lower half has each piece again as flat ink, a little larger: drawn behind
+    all of them, it makes one line round the whole hero and none between the pieces. Also writes where each piece is."""
+    room = PUPPET_LINE + 2
+    pieces = {}
+    for piece, size in PUPPETS[name].items():
+        picture = load(f"puppets/{name}/{piece}")
+        pieces[piece] = resized(picture, picture.width * size * PUPPET_DETAIL, picture.height * size * PUPPET_DETAIL)
+    cells, x, y, row = {}, 0, 0, 0
+    for piece, picture in sorted(pieces.items(), key=lambda item: -item[1].height):
+        if x + picture.width + 2 * room > width:
+            x, y, row = 0, y + row, 0
+        cells[piece] = (x + room, y + room)
+        x += picture.width + 2 * room
+        row = max(row, picture.height + 2 * room)
+    half = y + row
+    made = Image.new("RGBA", (width, 2 * half))
+    for piece, (left, top) in cells.items():
+        picture = pieces[piece]
+        made.paste(picture, (left, top))
+        ink = outlined(picture, PUPPET_LINE)
+        flat = Image.new("RGBA", ink.size, INK)
+        flat.putalpha(ink.getchannel("A"))
+        made.paste(flat, (left - PUPPET_LINE, top - PUPPET_LINE + half))
+    places = ",\n".join(f'&"{piece}": Rect2({x}, {y}, {pieces[piece].width}, {pieces[piece].height})' for piece, (x, y) in cells.items())
+    sheet = ROOT / f"project/data/puppets/{name}.tres"
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    sheet.write_text(
+        '[gd_resource type="Resource" script_class="PuppetSheet" format=3]\n\n'
+        '[ext_resource type="Script" path="res://scripts/resources/puppet_sheet.gd" id="script"]\n'
+        f'[ext_resource type="Texture2D" path="res://assets/painted/puppets/{name}.webp" id="picture"]\n\n'
+        '[resource]\nscript = ExtResource("script")\npicture = ExtResource("picture")\n'
+        f"cells = Dictionary[StringName, Rect2]({{\n{places}\n}})\n"
+    )
     return made
 
 
@@ -452,8 +477,9 @@ def pointer() -> Image.Image:
 def recipes() -> dict:
     """Every picture the game loads, and how to make it."""
     all_of_them = {
-        "floppy": floppy,
-        "gregory": lambda: hero("gregory"),
+        "floppy": lambda: alive("floppy/front-stand", 384),
+        "puppets/floppy-dizzy": lambda: alive("floppy/sleepy", 317),
+        "puppets/gregory-dizzy": lambda: alive("gregory/dizzy", 331),
         "academy/hideout": lambda: open_and_shut("expedition/hideout-shut", "expedition/hideout-open", 640 * BIG),
         "small/crate": lambda: open_and_shut("expedition/crate-shut", "expedition/crate-open", 190 * SMALL),
         "ui/face-floppy": lambda: face("floppy/front-stand", 0.62),
@@ -487,6 +513,8 @@ def recipes() -> dict:
         "ui/button": lambda: wide(load("academy/ui/button"), 400),
         "ui/button-down": lambda: wide(load("academy/ui/button-pressed"), 400),
     }
+    for name in PUPPETS:
+        all_of_them[f"puppets/{name}"] = lambda name=name: puppet(name)
     for name in CASTERS:
         for part in ("cast", "magic"):
             all_of_them[f"spells/{name}-{part}"] = lambda name=name, part=part: spell(name, part)

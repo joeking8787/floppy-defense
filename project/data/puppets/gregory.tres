@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PuppetSheet" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/puppet_sheet.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/puppets/gregory.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+picture = ExtResource("picture")
+cells = Dictionary[StringName, Rect2]({
+&"front-body": Rect2(10, 10, 197, 235),
+&"side-body": Rect2(227, 10, 195, 234),
+&"back-body": Rect2(442, 10, 204, 232),
+&"front-head": Rect2(666, 10, 184, 170),
+&"front-head-blink": Rect2(10, 265, 183, 170),
+&"front-head-laugh": Rect2(213, 265, 184, 170),
+&"back-leg": Rect2(417, 265, 76, 169),
+&"front-leg-left": Rect2(513, 265, 77, 167),
+&"front-leg-right": Rect2(610, 265, 77, 167),
+&"back-head": Rect2(707, 265, 178, 165),
+&"side-head": Rect2(10, 455, 182, 164),
+&"side-head-blink": Rect2(212, 455, 182, 164),
+&"side-head-shout": Rect2(414, 455, 182, 164),
+&"side-arm-open": Rect2(616, 455, 72, 159),
+&"side-leg": Rect2(708, 455, 80, 158),
+&"back-arm": Rect2(808, 455, 59, 157),
+&"front-arm": Rect2(887, 455, 57, 155),
+&"side-arm": Rect2(10, 639, 64, 153)
+})

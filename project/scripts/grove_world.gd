@@ -139,6 +139,9 @@ func _process(delta: float) -> void:
 		for i in _speed:
 			_battle.step(slice)
 	_floppy.position = _point(_battle.hero.position)
+	var near := _battle.hero_target()
+	if near:
+		_floppy.wind_up(_battle.hero.cooldown / _speed, near.position.x < _battle.hero.position.x)
 	for dinosaur in _dinosaurs:
 		_dinosaurs[dinosaur].position = _point(dinosaur.position)
 	var can_build := _battle.stardust >= _cheapest()
@@ -290,36 +293,41 @@ func _on_dinosaur_arrived(dinosaur: Battle.Dinosaur) -> void:
 
 
 func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
+	var view := _dinosaurs[dinosaur]
+	var hero := FloppyView.FLOPPY
 	var start: Vector2
-	var texture := FloppyView.SPARKLE
-	var colors := DUST_COLORS
+	var texture := hero.throw_picture
+	var colors := hero.magic_colors
+	var across := hero.throw_size
 	if tower:
 		var stone := _stones[tower.stone]
 		start = stone.position
 		texture = tower.kind.sparkle_texture
-		colors = tower.kind.sparkle_colors
+		colors = _magic_colors(tower.kind.sparkle_colors)
+		across = Art.size(texture).x
 		if stone.tower_view():
 			start += stone.tower_view().middle()
 			stone.tower_view().bounce()
+		_sounds.play(&"sparkle")
 	else:
-		start = _floppy.pop()
-	_sounds.play(&"sparkle")
-	var sparkle := Art.sprite(texture)
-	sparkle.position = start
-	_effects.add_child(sparkle)
-	var view := _dinosaurs[dinosaur]
-	var aim := [view.position + view.middle()]
-	var fly := func(t: float) -> void:
+		start = _floppy.send(view.position.x < _floppy.position.x)
+		_sounds.play(&"throw")
+	var last := [Vector2.ZERO]
+	var aim := func() -> Vector2:
 		if is_instance_valid(view):
-			aim[0] = view.position + view.middle()
-		sparkle.position = start.lerp(aim[0], t) + Vector2(0, -sin(t * PI) * 24)
-	var tween := create_tween()
-	tween.tween_method(fly, 0.0, 1.0, _battle.balance.sparkle_flight_sec)
-	tween.tween_callback(
-		func() -> void:
-			_effects.add_child(Burst.make(sparkle.position, colors, 4))
-			sparkle.queue_free()
-	)
+			last[0] = view.position + view.middle()
+		return last[0]
+	var land := func() -> void:
+		_sounds.play(&"hit")
+		if is_instance_valid(view):
+			view.knock(signf(view.position.x - start.x), 0.3 if view.dinosaur.kind.is_boss else 0.6 if tower else 1.0)
+	_effects.add_child(MagicBolt.make(start, aim, _battle.balance.sparkle_flight_sec, texture, colors, across, land))
+
+
+## Light, main and deep, from the one or two colours a kind of Lumari has.
+func _magic_colors(sparkles: Array[Color]) -> Array[Color]:
+	var main := sparkles[0]
+	return [main.lerp(Color.WHITE, 0.8), main, main.darkened(0.3)]
 
 
 func _on_burst(at: Vector2, tower: Tower) -> void:
@@ -394,6 +402,10 @@ func _on_word_spoken() -> void:
 	_floppy.cheer()
 	_rise("BE GONE!", _floppy.position + Vector2(0, -150))
 	_grow_ring(_floppy.position, _battle.balance.word_reach, Color.WHITE)
+	_sounds.play(&"boom")
+	var colors := FloppyView.FLOPPY.magic_colors
+	_effects.add_child(MagicBloom.make(_floppy.position + Vector2(0, -60), colors, _battle.balance.word_reach * TILE * 1.4, 0.5))
+	_effects.add_child(Burst.spray(_floppy.position + Vector2(0, -80), colors, 40, Vector2.UP))
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -60), DUST_COLORS, 30))
 
 

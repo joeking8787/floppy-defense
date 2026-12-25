@@ -31,10 +31,17 @@ enum Skill { WORD, STOMP }
 ## Above about half a second Badger Hollow gets clearly harder for slow players.
 @export var skill_lands_sec := 0.5
 
+@export_group("Throwing")
+## How they send their magic, what flies, how wide it is in the world, and its colours from light to deep.
+@export var throw := HeroPose.Throw.PITCH
+@export var throw_picture: Texture2D
+@export var throw_size := 58.0
+@export var magic_colors: Array[Color] = [Color.WHITE, Color.WHITE, Color.WHITE]
+
 @export_group("Look")
-## Frames in the order of FloppyView, and how tall one is in the Academy's units. Empty is Floppy herself.
-@export var picture: Texture2D
-@export var picture_height := 245.0
+## Sitting down dizzy, and how tall that picture is in the Academy's units.
+@export var dizzy_picture: Texture2D
+@export var dizzy_height := 180.0
 @export var portrait: Texture2D
 @export var portrait_frames := 1
 @export var skill_icon: Texture2D
@@ -48,7 +55,7 @@ enum Skill { WORD, STOMP }
 @export var cast_times := PackedFloat32Array()
 @export var magic_times := PackedFloat32Array()
 @export var magic_starts_sec := 0.1
-## How tall a frame of the hero is, in the units of `picture_height`, and one of the magic, where a tile is 128.
+## How tall a frame of the hero is, in the Academy's units, and one of the magic, where a tile is 128.
 @export var cast_height := 314.0
 @export var magic_height := 420.0
 ## Where the middle of the magic is: tiles towards the dinosaurs, and how far above the hero's feet.
