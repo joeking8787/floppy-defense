@@ -9,25 +9,25 @@ Floppy rebuilds Garland Academy and brings its scattered families home, while ba
 ## Pillars (how the player should feel)
 
 1. **"The Academy is my place, and everything I do helps it."** Town building is the heart; battles and rescues feed it. She can always see the next step.
-2. **"These are my friends."** Lumari fill her Book; rescued families move into the Academy with the names she gives them. Nothing she owns is ever taken away.
+2. **"These are my friends."** Rescued families move into the Academy with the names she gives them, and the heroes' own Lumari stay by their side. In battle, new Lumari come to help and go home afterwards, and her Book remembers every kind she has met. Nothing she owns is ever taken away.
 3. **"Floppy is me, and I walk everywhere."** She taps to move Floppy in every mode.
 4. **"Cosy, even when the Dragon comes."** Gentle by default, no deadlines, nothing lost on a retry, nothing earned while the game is closed.
 
 ## The loop
 
-Defend or rescue → collect → grow her friends → build the Academy → unlock the next map, mission or hero → repeat.
+Defend or rescue → collect → fill the Lumari Book and grow the heroes → build the Academy → unlock the next map, mission or hero → repeat.
 Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks that mix every mode. Finishing the page plays the chapter's ending and opens the next.
 
 | Mode | Gives to the others | Takes from the others |
 | --- | --- | --- |
 | Academy (home base) | Story beats, Quest Book; later perks for battles and the squad | Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles, rescued families |
-| Clover Path battles | Bricks for stars, Dino Pebbles, new Book Lumari; later the first Siege | Lumari from the Book; later Academy perks |
-| Glow Weather (in battles) | Shimmers for Lumari and Book pages | Later, forecasts from the Observatory |
+| Clover Path battles | Bricks for stars, Dino Pebbles, new Book pages; later the first Siege | The kinds of Lumari she has invited; later Academy perks |
+| Glow Weather (in battles) | Shimmers that last one battle, and their Book pages | Later, forecasts from the Observatory |
 | Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
-| Lumari Book | The Lumari she brings into battle | Hatches from battles, shimmers from weather |
+| Lumari Book, at the Observatory | New kinds of Lumari to call in battle | Kinds and glows met in battles, shimmers from weather, Bricks for an invitation |
 
 - **Everything starts at the Academy.** Battles and rescues from the Portal Circle, the Book at the Observatory, the Quest Book at Olivia's Hall. No hidden shortcuts.
-- **Stardust** stays inside a battle. **Bricks** buy rebuilding and decorations. **Materials** go to orders now, crafting later. Families and Lumari are never spent.
+- **Stardust** stays inside a battle. **Bricks** buy rebuilding and decorations. **Materials** go to orders now, crafting later. Families and the heroes' own Lumari are never spent.
 
 ## The story
 
@@ -37,7 +37,7 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
-| Prologue: The Rift (live) | First battle; Academy map, cracked | First Book Lumari | Clover Path waves |
+| Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
 | 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere | The book of lost tactics | Ember |
 | 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
 | 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |

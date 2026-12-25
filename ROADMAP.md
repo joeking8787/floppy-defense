@@ -18,17 +18,17 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 6 | One story spine (`docs/GAME_SPINE.md`); every spec has a Spine section | Keeps every slice tied to the whole game | Dec 25 |
 | 7 | Active play only: nothing is earned or progresses while the game is closed; timers run only while it's open; nothing pays Stardust for waiting between waves | No waiting or nagging | Dec 24 |
 | 8 | Gentle, never cruel: dinosaurs crumble into dust; no blood, injury or wands; gentle difficulty by default; a loss keeps progress and allows a retry | Made for an 8-year-old | Dec 23 |
-| 9† | Nothing she owns is ever taken away (Lumari, shimmers, families, buildings) | Losing a favourite causes real upset | Dec 24 |
+| 9† | Nothing she owns is ever taken away: the heroes' own Lumari, friends named in older saves, Book pages, families, buildings. Lumari on tower stones and their shimmers were never hers to keep: they last one battle | Losing a favourite causes real upset, and every battle starts fresh | Dec 25 |
 | 10 | Enemies are Blight-maddened dinosaurs, with Dragons as the big bosses; Floppy, the squad and the Lumari beat them | Owner's choice for the game | Dec 23 |
 | 11 | Battles are tower defence on Clover Path: a Stardust purse per battle, Lumari hatched on tower stones, up to 3 stars; nests, eggs and levels removed | The approved new battle loop | Dec 24 |
-| 12† | Lumari are Book friends she keeps; Bricks are the Academy's money; Stardust stays inside a battle | One clear job per currency | Dec 24 |
+| 12 | Lumari on tower stones have no names and go home after each battle. The Book keeps the kinds, glows and shimmers she has found, and her named friends from older saves. Bricks are the Academy's money; Stardust stays inside a battle | The owner chose "Keep battles as they are"; one clear job per currency | Dec 25 |
 | 13 | Expeditions are hero-squad rescue missions that bring a named family to live at the Academy | Gives battles a reason that feeds the town | Dec 25 |
-| 14† | The player names things: Lumari, rescued families, dorms | Ownership is what she loves | Dec 23 |
+| 14† | The player names things: rescued families and dorms, but not the Lumari in battles | Ownership is what she loves | Dec 23 |
 | 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/story-dossier.md` wins on lore, and `docs/game-lore-sheet.md` is its short version for the game | Owner is fine with them being public, and wants one source of truth | Dec 25 |
 | 16 | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
 | 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
 
-† Still open. The battle approved on 2026-12-24 works differently: Lumari on tower stones have no names, go home afterwards, and lose their shimmer. The owner is choosing which side wins, so don't build on these rows' Lumari parts until then.
+† Partly confirmed. On 2026-12-25 the owner chose "Keep battles as they are", which settles what these rows say about Lumari. Still to confirm: in row 9, that families and buildings are never taken away; in row 14, that she names families and dorms. Treat both as locked until then.
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
@@ -55,8 +55,6 @@ The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_S
 | The spine says | The game today |
 | --- | --- |
 | Every mode is reached from the Academy | The title screen also has a button straight to the battle |
-| She brings Lumari from her Book into battle, names them and keeps them | Lumari on tower stones have no names and go home after the battle. The Book remembers the kinds, glows and shimmers she has found, and holds named friends only from older saves |
-| Shimmers are hers to keep | A shimmer lasts for one battle, and its Book page stays |
 | Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
