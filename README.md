@@ -31,4 +31,4 @@ For testing, tap the Stardust total three times quickly: it opens a panel that a
 | `project/scripts/autoload/` | Signals, game state and saving |
 | `web_template/` | The page around the game, its offline storage and icons |
 | `tools/make_painted_art.py`, `tools/make_battle_art.py`, `tools/make_sounds.py` | Make the pictures, icons and sounds |
-| `docs/` | The game spine, the lore sheet, the painted art style, plans, and an archive of what is out of date |
+| `docs/` | The game spine, the lore sheet, the full story dossier, the painted art style, plans, and an archive of what is out of date |

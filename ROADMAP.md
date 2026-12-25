@@ -24,7 +24,7 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 12† | Lumari are Book friends she keeps; Bricks are the Academy's money; Stardust stays inside a battle | One clear job per currency | Dec 24 |
 | 13 | Expeditions are hero-squad rescue missions that bring a named family to live at the Academy | Gives battles a reason that feeds the town | Dec 25 |
 | 14† | The player names things: Lumari, rescued families, dorms | Ownership is what she loves | Dec 23 |
-| 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/game-lore-sheet.md` stays the short canon for the game | Owner is fine with them being public | Dec 25 |
+| 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/story-dossier.md` wins on lore, and `docs/game-lore-sheet.md` is its short version for the game | Owner is fine with them being public, and wants one source of truth | Dec 25 |
 | 16 | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
 | 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
 

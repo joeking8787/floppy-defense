@@ -31,7 +31,9 @@ Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks
 
 ## The story
 
-The Dragon-Blight cracked the Academy, scattered its families into the woods, and tore a rift that sends Blight-maddened dinosaurs down Clover Path. In the rebuilt Library, Sydney finds three lost anti-Dragon tactics; each chapter recovers one.
+Lore comes from [the story dossier](story-dossier.md), which wins if this page differs; [the lore sheet](game-lore-sheet.md) is the short version.
+
+The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. A Dragon came through a rift, cracked the Academy and scattered its families into the woods. The Dragon-Blight it left behind maddens the dinosaurs that march down Clover Path. In the rebuilt Library, Sydney finds three lost anti-Dragon tactics; each chapter recovers one.
 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
@@ -39,7 +41,7 @@ The Dragon-Blight cracked the Academy, scattered its families into the woods, an
 | 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere | The book of lost tactics | Ember |
 | 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
 | 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
-| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; the rift closes |
+| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
 | After the story | Replays, decorating, Cozy Nook | — | Harder maps, new Dragons |
 
 One short line from a friend, with a picture, at each beat.
@@ -47,7 +49,7 @@ One short line from a friend, with a picture, at each beat.
 **Open story questions (owner to decide):**
 - Does the player name the Dragons that come after Ember?
 - Is the Black Dragon cleansed and freed, or driven back?
-- Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books?
+- Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books? (In the dossier, Floppy and Sydney already stopped it in the Great Hall in Year 1.)
 
 ## Spine section for every spec
 
