@@ -34,6 +34,9 @@ const SKY_ROWS := 3
 const LOOK_UP := Vector2(0, -240)
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const ICE: Array[Color] = [Color("a8dcff"), Color.WHITE]
+## Dinosaurs slide to where a spell pushes them this fast, in tiles each second. Further than SLIDES they are simply there.
+const SLIDE_SPEED := 14.0
+const SLIDES := 2.0
 const DUST: Array[Color] = [Color("e6d3b3"), Color("c4a884")]
 const ARROW_MARGIN := Rect2(90, 220, 180, 400)
 const NEARLY_SEEN := 110.0
@@ -45,6 +48,8 @@ var _heroes: Dictionary[Expedition.Member, FloppyView] = {}
 var _rings: Dictionary[Expedition.Member, Node2D] = {}
 var _beasts: Dictionary[Expedition.Beast, BeastView] = {}
 var _stops: Dictionary[Expedition.Stop, StopView] = {}
+## The casting and the magic pictures of each hero.
+var _spells: Dictionary[Expedition.Member, Array] = {}
 ## The same for all scenery, so it is still drawn in one go.
 var _soft := ShaderMaterial.new()
 var _hideout := Art.sprite(HIDEOUT, 2)
@@ -113,6 +118,7 @@ func _ready() -> void:
 	_expedition.beaten.connect(_on_beaten)
 	_expedition.pebble_found.connect(_on_pebble_found)
 	_expedition.skill_used.connect(_on_skill_used)
+	_expedition.skill_landed.connect(_on_skill_landed)
 	_expedition.hero_dizzy.connect(_on_hero_dizzy)
 	_expedition.hero_up.connect(func(hero: Expedition.Member) -> void: _heroes[hero].cheer())
 	_expedition.lantern_lit.connect(_on_lantern_lit)
@@ -132,7 +138,9 @@ func _process(delta: float) -> void:
 		_rings[hero].position = view.position
 		_rings[hero].is_chosen = _hud.chosen == hero
 	for beast in _beasts:
-		_beasts[beast].position = beast.walker.position * TILE
+		var there := beast.walker.position * TILE
+		var is_near := _beasts[beast].position.distance_to(there) < SLIDES * TILE
+		_beasts[beast].position = _beasts[beast].position.move_toward(there, SLIDE_SPEED * TILE * delta) if is_near else there
 	if _hud.chosen and _hud.chosen.is_dizzy:
 		_hud.chosen = null
 	_hideout.frame = 1 if _expedition.is_hideout_open() else 0
@@ -223,6 +231,7 @@ func _add_hero(hero: Expedition.Member) -> void:
 	view.scale = Vector2.ONE * FRIEND_SCALE
 	view.position = hero.walker.position * TILE
 	_heroes[hero] = view
+	_spells[hero] = [load(hero.data.cast_path), load(hero.data.magic_path)]
 	_things.add_child(view)
 	var ring := FootRing.new()
 	ring.color = hero.data.color
@@ -283,13 +292,26 @@ func _on_pebble_found(beast: Expedition.Beast) -> void:
 
 
 func _on_skill_used(hero: Expedition.Member) -> void:
-	var view := _heroes[hero]
-	view.cheer()
-	var is_word := hero.data.skill == HeroData.Skill.WORD
-	_sounds.play(&"word" if is_word else &"weather")
-	_rise("BE GONE!" if is_word else "STOMP!", view.position + Vector2(0, -170), Color.WHITE if is_word else ICE[0])
-	_grow_ring(view.position, hero.data.skill_reach, Color.WHITE if is_word else ICE[0])
-	_effects.add_child(Burst.make(view.position + Vector2(0, -60), GOLD if is_word else ICE, 30))
+	var at := hero.walker.position
+	var beast := _expedition.nearest(at, hero.data.skill_reach, false)
+	var to_the_left := (beast.walker.position.x < at.x) if beast else hero.walker.heading.x < 0
+	_heroes[hero].cast(hero.data, _spells[hero][0], to_the_left)
+	var magic := SpellView.make(hero.data, _spells[hero][1], to_the_left)
+	# Just behind the hero, or in front of them on the side of the dinosaurs.
+	magic.position = at * TILE + Vector2(hero.data.magic_ahead * TILE * (-1 if to_the_left else 1), 1 if hero.data.magic_ahead else -1)
+	_things.add_child(magic)
+	_sounds.play(&"shimmer")
+
+
+func _on_skill_landed(hero: Expedition.Member) -> void:
+	var at := hero.walker.position * TILE
+	var color := hero.data.skill_color
+	_sounds.play(hero.data.skill_sound)
+	_rise(hero.data.skill_words, at + Vector2(0, -hero.data.magic_lift - hero.data.magic_height / 2 - 60), color)
+	_grow_ring(at, hero.data.skill_reach, color)
+	for beast in _beasts:
+		if beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach:
+			_beasts[beast].squash()
 
 
 func _on_hero_dizzy(hero: Expedition.Member) -> void:

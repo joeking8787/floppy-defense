@@ -63,10 +63,12 @@ Everyone else at the Academy has three poses, stand, blink and wave, and `Person
 
 ## Spells
 
-`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. They are painted and waiting for their code.
+`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. Floppy's and Gregory's are in the game. The others are painted and waiting for their code.
 
 - `cast-1` to `cast-9` is the hero, facing right, and `magic-1` to `magic-9` is the spell, drawn apart so that it can land on a dinosaur. Both play in order. Frame 6 is the strongest moment of the magic, so hold it longest.
 - Every frame is 420 x 380. Heroes stand on the line at 366 and are centred on the body, so the frames line up as they are: don't trim them. A hero stands about 300 tall in them.
+- `make_painted_art.py` packs a hero named in `CASTERS` into two sheets of 3 x 3. The hero gets the outline. The magic doesn't, because it swallows thin ribbons and sparkles.
+- `HeroData` says how long each frame shows, how big it is and where the magic appears. Frame 6 has to start just as the spell lands, and a test checks that.
 - `friends/` has Twinkle, Grizzla and Mariposa gathering, bursting and swooping.
 
 ## Letters
