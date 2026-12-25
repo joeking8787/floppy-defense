@@ -8,11 +8,10 @@ This sheet holds only the parts of the Floppy Tales world that the game uses, wr
 
 ## The Lioness and the Word of TRUTH
 
-The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. She is a Christ figure, so treat her with reverence, and ask the owner before she appears or speaks in the game.
+The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. She is also called Lady Aurelia, the Dawn-Speaker. She is a Christ figure, so treat her with reverence, and ask the owner before she appears or speaks in the game.
 
 - **She is not an ordinary lioness,** and nobody in the royal family is one. Floppy and her aunt Olivia are rabbits. Floppy's clan is named for the Lioness.
-- **Lady Aurelia, the Dawn-Speaker,** is someone else: she is Floppy's mother. She worked alongside the Creator to bring the animals to Verdantis, and appears to Floppy in visions.
-- **The Word of TRUTH** gets its power from Lady Aurelia. It works only for someone who is honest with themselves first, and never for showing off or for a lie.
+- **The Word of TRUTH** gets its power from her. It works only for someone who is honest with themselves first, and never for showing off or for a lie.
 - **UNTRUTH** is magic made from a lie. It is brittle, and shatters like thin glass when it meets the truth.
 
 **In the game:** Floppy's golden lioness spell is a power that comes from the Lioness. It is not the Lioness herself, and Floppy isn't calling her.
