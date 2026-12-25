@@ -4,6 +4,27 @@ The one list of what the game can do and how far along each part is. **Update it
 
 Last updated: 2026-12-25
 
+## Locked decisions
+
+Settled by the owner. Don't reopen one in passing: changing it takes what the last column says.
+
+| Date | Decision | Why | What it takes to change it |
+| --- | --- | --- | --- |
+| 2026-12-23 | **Godot 4, exported for the web** and played offline on the iPad | One engine for battles, town building and the RPG to come | The owner's word, and a plan for rebuilding what exists and carrying saves over |
+| 2026-12-24 | **Painted storybook art** with smooth (`Linear`) filtering, set once in `project.godot` | The owner compared it with pixel art and chose it for the whole game. The pixel art is gone | The owner's word after seeing both looks side by side in the game, and new art for everything on screen |
+| 2026-12-25 | **Town building is the heart, and battles feed it** | Building is the part she enjoys most. Battles bring home what the Academy grows with: Bricks, materials and families | The owner's word, after watching her play |
+| 2026-12-23 | **Upgrades come only from active play.** Nothing pays Stardust or eggs while the game is closed or between waves, and the Academy's timers stop while it is closed | The owner asked for it: upgrades should be earned, not waited for | The owner's word |
+
+## Where things stand
+
+- **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
+- The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Glow Lantern are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
+- **Expeditions** are the second kind of battle: Floppy and Gregory walk through Badger Hollow as a squad, light five lanterns and bring a family home to the Academy. The way in is the Portal Circle. The rules are in `scripts/expedition/expedition.gd` and the plan is `docs/plans/2026-12-25-expeditions.md`. Clover Path will become the first Siege.
+- **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
+- Prism Lumari can be invited at the Observatory once Clover Path is won. Built but not met yet: Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
+- Beside it is **Garland Academy**: a map to walk, garden beds, Mushy's Café, orders, five buildings to rebuild, six garden plots to decorate, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Stars from orders raise the Academy to level 3, which opens more buildings. Once rebuilt, the Workshop adds Stardust and the Greenhouse adds a light to every new battle. The design and what is left are in `docs/plans/2026-12-24-academy.md`.
+- The older Phaser game and the first lane game are gone from `main`. They are in Git history (`763a7b7`) if a number or a rule is ever needed.
+
 ## How mature is it?
 
 | Level | What it means |

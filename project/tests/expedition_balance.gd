@@ -1,29 +1,57 @@
 extends Node
-## Pretend players on every Expedition, to see how hard each one is.
-##   godot --headless --path project res://tests/expedition_balance.tscn
+## Pretend players on every Expedition, to see how hard each one is. It fails when a result leaves its target, and so
+## do the checks on GitHub. Under a minute for each setting; name one to play only that:
+##   godot --headless --path project res://tests/expedition_balance.tscn -- gentle
 
 const GAMES := 60
 const STEP := 1 / 30.0
 ## Longest a pretend player keeps at it.
 const MOST_SEC := 900.0
+## What every map should be like. Everyone finishes every time. These are the lowest and highest share who never start
+## again, then the fewest and most minutes in the middle. If a map is meant to be harder, change these too.
+const TARGETS: Dictionary[String, Dictionary] = {
+	"gentle": {
+		"careful": [Vector2(90, 100), Vector2(1, 3)],
+		"one group": [Vector2(90, 100), Vector2(1.5, 3)],
+		"slow": [Vector2(90, 100), Vector2(1, 3)],
+		"no skills": [Vector2(0, 100), Vector2(1, 3)],
+	},
+	# Brave has to be felt: a slow player starts again now and then.
+	"brave": {
+		"careful": [Vector2(60, 100), Vector2(1, 3)],
+		"one group": [Vector2(65, 100), Vector2(1, 3)],
+		"slow": [Vector2(35, 85), Vector2(1, 3)],
+		"no skills": [Vector2(0, 100), Vector2(1, 3.5)],
+	},
+}
+
+var _reports := 0
+var _misses := 0
 
 
 func _ready() -> void:
+	var asked := OS.get_cmdline_user_args()
+	for setting in asked:
+		if setting not in TARGETS:
+			printerr("No setting is called %s. There are: %s" % [setting, ", ".join(TARGETS.keys())])
+			get_tree().quit(1)
+			return
 	for map in Catalog.expeditions():
-		for gentle: bool in [true, false]:
-			for player: String in ["careful", "one group", "slow", "no skills"]:
-				_report(map, gentle, player)
-	get_tree().quit()
+		for setting: String in asked if asked else PackedStringArray(TARGETS.keys()):
+			for player: String in TARGETS[setting]:
+				_report(map, setting, player)
+	print("%d results, %d outside their target" % [_reports, _misses])
+	get_tree().quit(1 if _misses or _reports == 0 else 0)
 
 
-func _report(map: ExpeditionData, gentle: bool, player: String) -> void:
+func _report(map: ExpeditionData, setting: String, player: String) -> void:
 	var times: Array[float] = []
 	var finished := 0
 	var clean := 0
 	for number in GAMES:
 		var expedition := Expedition.new(Catalog.balance, map, Catalog.heroes())
 		expedition.random.seed = number
-		expedition.is_gentle = gentle
+		expedition.is_gentle = setting == "gentle"
 		expedition.helps_themselves = player != "no skills"
 		var random := RandomNumberGenerator.new()
 		random.seed = number
@@ -33,9 +61,20 @@ func _report(map: ExpeditionData, gentle: bool, player: String) -> void:
 		times.append(expedition.seconds)
 	times.sort()
 	print("%s, %-6s, %-9s: finished %3d%%, without starting again %3d%%, %d:%02d in the middle" % [
-		map.display_name, "gentle" if gentle else "brave", player, finished * 100 / GAMES, clean * 100 / GAMES,
+		map.display_name, setting, player, finished * 100 / GAMES, clean * 100 / GAMES,
 		int(times[GAMES / 2]) / 60, int(times[GAMES / 2]) % 60,
 	])
+	var target: Array = TARGETS[setting][player]
+	_reports += 1
+	_expect("finished, %", 100.0 * finished / GAMES, Vector2(100, 100))
+	_expect("without starting again, %", 100.0 * clean / GAMES, target[0])
+	_expect("minutes", times[GAMES / 2] / 60, target[1])
+
+
+func _expect(what: String, result: float, target: Vector2) -> void:
+	if result < target.x or result > target.y:
+		_misses += 1
+		printerr("    OUTSIDE ITS TARGET  %s: %.1f, wanted %s to %s" % [what, result, target.x, target.y])
 
 
 ## Walks from goal to goal, stops for dinosaurs, and may step out of a circle or use Floppy's skill.
