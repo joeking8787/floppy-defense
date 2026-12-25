@@ -26,7 +26,7 @@ Everything else is a default. If something else serves the feature better, do th
 - **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
-The first slices of both phases are in the game already. `ROADMAP.md` has the order of what comes next.
+The first slices of phases 1 and 2 are in the game already. `ROADMAP.md` has the order of what comes next.
 
 Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
 
