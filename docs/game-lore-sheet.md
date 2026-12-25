@@ -2,7 +2,7 @@
 
 Dec 23, 2026
 
-This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full story is in [the Narrative Continuity Dossier](story-dossier.md). In the game, this sheet wins where the two differ, because it holds the owner's later choices: for example, Headmistress Olivia is a bunny here and a lioness in the dossier. Where this sheet is silent, look in the dossier, and ask the owner before bringing anything new from it into the game.
+This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full story is in [the Narrative Continuity Dossier](story-dossier.md). In the game, this sheet wins where the two differ, because it holds the owner's choices for the game. Where this sheet is silent, look in the dossier, and ask the owner before bringing anything new from it into the game.
 
 **Tone rule:** the game is gentle, never cruel. Floppy and her Lumari defend their home from Blight-maddened dinosaurs and Dragons. A beaten dinosaur crumbles into dust: no blood, no injuries. There can be a game over when the Glow Lantern goes out, but nothing she earned is ever taken away. Lumari are never the enemy.
 

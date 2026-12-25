@@ -1,4 +1,4 @@
-<!-- The owner's story dossier, word for word, converted from their PDF on 2026-12-25. Don't edit the story here: the owner does that.
+<!-- The owner's story dossier, converted word for word from their PDF on 2026-12-25. Changed since, at the owner's request: Headmistress Olivia is a rabbit and Floppy's aunt (the PDF said lioness). Don't change the story unless the owner asks.
 For the game, docs/game-lore-sheet.md comes first. Ask the owner before using anything that is only in this file. -->
 
 # FLOPPY TALES: NARRATIVE CONTINUITY DOSSIER & WORLDBUILDING BIBLE
@@ -112,7 +112,7 @@ Strict continuity enforcement is required across all illustration briefs, animat
 - **Behavioral Dynamics**: Naive, sweet-tempered, easily flustered by compliments. Uses her familiar Mariposa's wing dust for prismatic holograms and gear-jamming.
 - **Sample Dialogue**: *"Well, if we calibrate the prismatic refraction grid through Mariposa’s wing dust at an angle of thirty-two degrees, the holographic spatial matrix will automatically... oh dear. I'm rambling again, aren't I? I am so, so sorry—please don't look at me!"*
 
-#### Headmistress Olivia (Lioness Sorceress — Queen’s Sister / Regent)
+#### Headmistress Olivia (Rabbit Sorceress — Floppy’s Aunt, Queen’s Sister / Regent)
 
 - **Voice & Dialogue Style**: Measured, warm, and encouraging when instructing students. DEADLY COLD, quiet, and commanding when confronting deceivers, traitors, or hostile forces.
 - **Behavioral Dynamics**: Master archmage who disciplines through reflective wisdom rather than anger. Sees through lies instantly and never suffers fools.
