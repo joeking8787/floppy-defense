@@ -16,8 +16,8 @@ Everything else is a default. If something else serves the feature better, do th
 
 1. **Gentle, never cruel.** Floppy and her Lumari beat dinosaurs, which crumble into dust. No blood, injuries, gore or wands. There can be a game over, but she keeps everything she earned and tries the same wave again.
 2. **Kind words in code too.** Say `beat`, `blight`, `power`, `crumble`, not `kill`, `damage`, `health`, `death`: names leak into the UI.
-3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/painted-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. Ask before inventing canon.
-4. **This repository is public.** Never write the child's name anywhere in it: say "the player". Add the full story dossier only when the owner asks for it, and leave out story material they have kept out of the game.
+3. **Canon** is `docs/game-lore-sheet.md`: names, looks, heights, tone. How things are drawn comes from `docs/painted-art.md`. Floppy, Sydney and Mushy are the same height; Gregory is taller. `docs/story-dossier.md` is the full story of the books: search it for background instead of reading it all, and ask before inventing canon or bringing in anything that is only in the dossier. The lore sheet wins where they differ.
+4. **This repository is public.** Never write the child's name anywhere in it: say "the player". The owner asked for the full story dossier to be here (2026-12-25), but story material they have kept out of the game stays out of the game.
 5. **Works with no internet** after the first visit. No CDNs, network fonts, analytics or runtime network calls.
 6. **Saves survive updates.** Every save has a `save_version`. A change to its shape comes with a migration and a test that loads an older save. Saves sit in the folder of the first title (`custom_user_dir_name` in `project.godot`), so never change that either.
 7. **Runs on iPad Safari from GitHub Pages:** `gl_compatibility` renderer, Thread Support off, landscape.
@@ -65,7 +65,7 @@ python3 tools/make_battle_art.py                                       # packs t
 
 ```text
 art/                 the paintings, cut out, at full size
-docs/                GAME_SPINE.md, game-lore-sheet.md, painted-art.md, plans/, archive/, art/ (the owner's concept art), screenshots/
+docs/                GAME_SPINE.md, game-lore-sheet.md, story-dossier.md, painted-art.md, plans/, archive/, art/ (the owner's concept art), screenshots/
 project/             Godot root (res://)
   assets/            painted/ (maps/ holds the grounds), fonts/, audio/
   data/              balance.tres, theme.tres, one folder for each kind of thing: familiars/, enemies/, heroes/, maps/, expeditions/, academy/, buildings/ and more
