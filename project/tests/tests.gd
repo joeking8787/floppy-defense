@@ -1128,6 +1128,12 @@ func test_every_expedition_is_complete_and_can_be_walked() -> void:
 	same(Catalog.heroes().map(func(hero: HeroData) -> StringName: return hero.id), [&"floppy", &"gregory"])
 	for hero in Catalog.heroes():
 		same(hero.portrait != null and hero.skill_icon != null and hero.puff > 0 and hero.reach > 0, true)
+		same([ResourceLoader.exists(hero.cast_path), ResourceLoader.exists(hero.magic_path)], [true, true])
+		same([hero.cast_times.size(), hero.magic_times.size(), hero.skill_words.is_empty()], [9, 9, false])
+		same(Sounds.FILES.has(hero.skill_sound), true)
+		# The strongest picture of the magic comes just as the spell lands.
+		var since_start := hero.skill_lands_sec - hero.magic_starts_sec
+		same([SpellView.frame_at(hero.magic_times, since_start - 0.02), SpellView.frame_at(hero.magic_times, since_start + 0.02)], [4, 5])
 	for map in Catalog.expeditions():
 		var width := map.rows[0].length()
 		same(Array(map.rows).all(func(row: String) -> bool: return row.length() == width), true)
@@ -1218,14 +1224,44 @@ func test_both_skills_do_what_they_say_and_wait() -> void:
 	var beast := meet(expedition, &"shellback", Vector2(1.5, 0))
 	var from := beast.walker.position
 	same(expedition.use(expedition.heroes[0]), true)
+	# Held from the tap, and nothing more until the magic lands.
+	same([beast.blight, beast.mood, beast.walker.position], [320.0, Expedition.Mood.DAZED, from])
+	# So that only the spell takes Blight off.
+	for hero in expedition.heroes:
+		hero.cooldown = 99
+	pass_time(expedition, 0.55)
 	same([beast.blight, beast.mood, beast.walker.position.x > from.x + 1], [280.0, Expedition.Mood.DAZED, true])
 	same(expedition.use(expedition.heroes[0]), false)
 	beast.walker.position = expedition.heroes[1].walker.position + Vector2(1, 0)
 	same(expedition.use(expedition.heroes[1]), true)
-	same([beast.blight, beast.left], [260.0, 3.0])
+	pass_time(expedition, 0.55)
+	same([beast.blight, beast.left > 2.9], [260.0, true])
 	expedition.beasts.clear()
 	pass_time(expedition, 14.1)
 	same([expedition.can_use(expedition.heroes[0]), expedition.can_use(expedition.heroes[1])], [true, false])
+
+
+func test_a_spell_lands_once_even_from_a_dizzy_hero_and_not_after_starting_again() -> void:
+	var expedition := make_expedition(false)
+	var floppy := expedition.heroes[0]
+	var beast := meet(expedition, &"shellback", Vector2(1.5, 0))
+	expedition.skill_landed.connect(func(_hero: Expedition.Member) -> void: _events.append("landed"))
+	for hero in expedition.heroes:
+		hero.cooldown = 99
+	expedition.use(floppy)
+	expedition.go(floppy.walker.position - Vector2(0.4, 0), floppy)
+	var stood := floppy.walker.position
+	expedition.step(STEP)
+	same(floppy.walker.position, stood)
+	floppy.is_dizzy = true
+	pass_time(expedition, 1)
+	same([_events, beast.blight], [["landed"] as Array[String], 280.0])
+	floppy.is_dizzy = false
+	floppy.skill_left = 0
+	expedition.use(floppy)
+	expedition._start_again()
+	pass_time(expedition, 1)
+	same([_events.size(), floppy.cast_left], [1, 0.0])
 
 
 func test_a_lantern_gives_puff_back_and_is_where_they_start_again() -> void:

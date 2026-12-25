@@ -25,6 +25,8 @@ const HEIGHT := 254.0
 const BELOW_FEET := 7.0
 const TWINKLE_HEIGHT := 96.0
 const CHEER_SEC := 0.9
+## How much of a casting frame is below the feet. The cells come from tools/make_painted_art.py.
+const CAST_BELOW_FEET := 20.0 / 392
 const CHEER_HEIGHT := 26.0
 const ORBIT := Vector2(104, 40)
 const ORBIT_SEC := 2.6
@@ -39,6 +41,12 @@ var _time := 0.0
 var _walked := 0.0
 var _facing := FRONT
 var _cheering := 0.0
+## The casting pictures, while a spell is cast.
+var _casting: Sprite2D
+var _cast_times: PackedFloat32Array
+var _cast_sec := 0.0
+## From then on they may walk, which cuts the last pictures short.
+var _cast_lands_sec := 0.0
 var _body := Node2D.new()
 var _picture := Art.painting(PICTURE, HEIGHT, COLUMNS, ROWS)
 var _stars: Array[Node2D] = []
@@ -77,6 +85,7 @@ func _process(delta: float) -> void:
 	if walker.is_running():
 		_turn(walker.heading)
 	_pose(is_dizzy)
+	_step_cast(delta, is_dizzy)
 	_circle()
 	for i in _dizzy.size():
 		_dizzy[i].visible = is_dizzy
@@ -134,6 +143,42 @@ func carry(thing: Node2D) -> void:
 
 func cheer() -> void:
 	_cheering = CHEER_SEC
+
+
+## Plays the casting pictures. They are painted facing right.
+func cast(hero: HeroData, sheet: Texture2D, to_the_left: bool) -> void:
+	_end_cast()
+	_cheering = 0
+	_cast_times = hero.cast_times
+	_cast_lands_sec = hero.skill_lands_sec
+	_cast_sec = 0
+	_facing = SIDE
+	_picture.flip_h = to_the_left
+	_casting = Art.painting(sheet, hero.cast_height, SpellView.COLUMNS, SpellView.ROWS)
+	_casting.position.y = hero.cast_height * (CAST_BELOW_FEET - 0.5)
+	_casting.flip_h = to_the_left
+	_body.add_child(_casting)
+	_picture.hide()
+
+
+func _step_cast(delta: float, is_dizzy: bool) -> void:
+	if not _casting:
+		return
+	_cast_sec += delta
+	var frame := SpellView.frame_at(_cast_times, _cast_sec)
+	if frame < 0 or is_dizzy or (walker.is_running() and _cast_sec >= _cast_lands_sec):
+		_end_cast()
+		return
+	_casting.frame = frame
+	_body.position.y = 0
+	_body.scale = Vector2.ONE
+
+
+func _end_cast() -> void:
+	if _casting:
+		_casting.queue_free()
+		_casting = null
+	_picture.show()
 
 
 func _wear() -> void:

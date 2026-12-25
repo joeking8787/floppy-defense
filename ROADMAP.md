@@ -41,7 +41,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | The rescue mission | 4 | Badger Hollow: five lanterns, two crates, a hideout, starting again at the last lantern | More maps, each with one new idea |
 | Moving the squad | 4 | Everyone together, one hero alone, or everyone on one dinosaur | Dragging from a hero to a place |
 | Heroes | 3 | Floppy and Gregory, one skill each | Sydney (her walking art is painted), Mushy |
-| Spell-casting animations | 1 | Nine casting and nine magic pictures each for Floppy, Gregory, Sydney and Mushy, and three each for Twinkle, Grizzla and Mariposa | Code |
+| Spell-casting animations | 3 | Floppy's golden lioness and Gregory's ice bear. Dinosaurs stop at the tap, and the spell works when the magic lands | Sydney, Mushy, Twinkle, Grizzla and Mariposa (all painted), and the Word on Clover Path |
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
 | Gentle and Brave | 4 | In the Expedition's menu, gentle at first | |
 | Building materials | 3 | Stomp Stone and Thorn Timber, wanted by orders | Shell Tile, Ember Glass (painted), things to build with them |
@@ -71,13 +71,14 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Playing offline | 4 | Works with no internet after the first visit |
 | Saving | 4 | Version 8, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 88 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 89 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Sixteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-25 | Floppy and Gregory cast their spells in Expeditions |
 | 2026-12-25 | Characters stand out: outlines, firmer shadows and calmer maps |
 | 2026-12-25 | Expeditions, first slice: Badger Hollow with Floppy and Gregory |
 | 2026-12-25 | 90 pictures for Expeditions and Sieges |
