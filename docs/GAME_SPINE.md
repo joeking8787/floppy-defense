@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy — Game Spine
 
-Last updated 2026-12-25. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
+Last updated 2026-12-26. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
 
 ## The game in one sentence
 
@@ -38,9 +38,9 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
 | Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
-| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere | The book of lost tactics | Ember |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; west bridge | The book of lost tactics | Ember |
 | 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
-| 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
 | 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
 | After the story | Replays, decorating, Cozy Nook | — | Harder maps, new Dragons |
 
