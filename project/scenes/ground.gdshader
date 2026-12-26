@@ -28,9 +28,11 @@ const float SOFT = 0.03;
 const float BLUR = 0.65;
 // How far the calm paths fray into the grass, where a tile is 1, and how soft that edge is.
 const float FRAY = 1.05;
-const float FEATHER = 0.1;
+const float FEATHER = 0.05;
 // How much each of the three layers of a wash counts. Together they are as strong as one alone.
 const float EACH = 0.58;
+// How strongly the light glints on the calm water.
+const float GLINT = 0.5;
 
 varying highp vec2 at;
 
@@ -90,7 +92,8 @@ void fragment() {
 	// A trodden path has no clean edge. It keeps one against paving, which lies on top of it.
 	float trod = here.g;
 	if (is_wash && here.g > 0.02 && here.g < 0.98) {
-		float frayed = 0.45 * hills(at / 52.0) + 0.33 * hills(at / 19.0) + 0.22 * hills(at / 7.0) - 0.5;
+		// Wide bays, then clumps, then upright blades that hang over the dirt.
+		float frayed = 0.43 * hills(at / 52.0) + 0.29 * hills(at / 19.0) + 0.28 * hills(at / vec2(5.5, 12.0)) - 0.5;
 		trod += frayed * FRAY * clamp(1.0 - 2.0 * here.b, 0.0, 1.0);
 	}
 	float feather = is_wash ? FEATHER : SOFT;
@@ -104,6 +107,12 @@ void fragment() {
 		color = washed(water, (at + drift) * fine / 640.0, across, down);
 	}
 	color *= vec3(0.82, 0.95, 1.0);
+	// Glints of light, drifting with the water.
+	if (is_wash && here.r < 0.3) {
+		highp vec2 glint = (at + drift * 1.5) / vec2(58.0, 11.0);
+		float bright = hills(glint) * 0.7 + hills(glint * vec2(2.3, 1.7) + 7.0) * 0.3;
+		color = mix(color, vec3(0.86, 0.95, 0.98), GLINT * smoothstep(0.72, 0.84, bright));
+	}
 	// Deeper away from the shore, and a pale line where it laps.
 	color *= mix(vec3(0.86, 0.93, 0.97), vec3(1.0), smoothstep(0.0, 0.4, here.r));
 	float lap = here.r + 0.03 * sin(t * 1.3 + at.x * 0.02);

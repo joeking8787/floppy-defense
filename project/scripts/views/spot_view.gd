@@ -31,6 +31,8 @@ const KEEPER_SEES := 330.0
 const GROWN_UP := 200.0
 ## How far above the front edge of a plot its decoration stands.
 const PLOT_SOIL := 26.0
+## Grass grows at the foot of the beds and plots.
+const TUFTED: Array[BuildingData.Job] = [BuildingData.Job.GROW, BuildingData.Job.PLOT]
 
 var spot: Academy.Spot
 ## Floppy is at the door.
@@ -93,6 +95,8 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 func _ready() -> void:
 	Art.dress(_picture, spot.data.sprite_texture, spot.data.frames)
 	Feet.stand(_picture)
+	if spot.data.job in TUFTED and not spot.data.is_flat:
+		Tufts.grow(_picture, Vector2i(spot.data.foot))
 	add_child(_picture)
 	if spot.data.job == BuildingData.Job.PLOT:
 		_decoration = Sprite2D.new()

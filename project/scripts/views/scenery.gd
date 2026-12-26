@@ -13,6 +13,7 @@ const THINGS: Dictionary[String, Array] = {
 	"B": [SMALL + "bush-flower.webp"],
 	"l": [SMALL + "lamp.webp"],
 	"r": [SMALL + "boulder.webp"],
+	"c": [SMALL + "wheelbarrow.webp"],
 	"m": [SMALL + "glowcaps.webp"],
 	"T": [SMALL + "table.webp"],
 	"n": [SMALL + "banner-blue.webp", SMALL + "banner-purple.webp", SMALL + "banner-red.webp"],
@@ -32,8 +33,8 @@ const JOINED: Dictionary[String, String] = {
 	"w": SMALL + "wall.webp",
 	"h": SMALL + "hedge.webp",
 }
-## An empty garden bed nobody plants yet.
-const SPARE_BED := SMALL + "bed.webp"
+## A garden bed that is only for show.
+const SPARE_BED := SMALL + "bed-flowers.webp"
 const SPARE_BED_LETTER := "P"
 ## Trees stand and grow a little differently from each other.
 const TREES := "tp"
@@ -41,6 +42,8 @@ const TREES := "tp"
 const FLAT := "WV" + MapData.BRIDGE
 ## These cast no shadow: what joins would darken twice, and the benches only touch the ground at their two ends.
 const SHADELESS := FLAT + "fwhZ"
+## Grass grows at the foot of these.
+const TUFTED := "lrcP"
 ## A waterfall comes over the top edge of the map, and its letter stands where it meets the water. One is narrower.
 const FALLING := preload("res://scenes/waterfall.gdshader")
 const FALLS: Dictionary[String, float] = {"W": 1.0, "V": 0.875}
@@ -87,13 +90,15 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 		thing = Art.sprite(load(JOINED[letter]), 8)
 		thing.frame = _joined(map, x, y, letter)
 	elif letter == SPARE_BED_LETTER:
-		thing = Art.sprite(load(SPARE_BED), 4)
+		thing = Art.sprite(load(SPARE_BED))
 	else:
 		return null
 	if letter in TREES:
 		thing.scale *= 0.9 + 0.06 * (pick % 4)
 		thing.flip_h = pick % 5 < 2
 	Feet.stand(thing)
+	if letter in TUFTED:
+		Tufts.grow(thing, Vector2i(x, y))
 	var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
 	thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
 	return thing

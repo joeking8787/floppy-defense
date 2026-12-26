@@ -54,7 +54,7 @@ static func standing() -> Dictionary[String, int]:
 		if letter not in Scenery.FLAT:
 			for picture: String in Scenery.THINGS[letter]:
 				all[picture] = 1
-	all[Scenery.SPARE_BED] = 4
+	all[Scenery.SPARE_BED] = 1
 	for building in Catalog.buildings():
 		if not building.is_flat:
 			all[building.picture] = building.frames

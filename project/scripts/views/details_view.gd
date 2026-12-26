@@ -4,16 +4,28 @@ extends Node2D
 ## All of them come from one picture and are drawn in one go, so a screen full costs no more than one.
 
 const PICTURE := "res://assets/painted/small/details.webp"
-## Tall grass, short grass, fern, stump, stones, pebbles, glowcaps and flowers, in the order of the picture.
-const LETTERS := "gsfurocb"
+## In the order of the picture: tall grass, short grass, fern, stump, stones, pebbles, glowcaps, flower bush, clover, a little
+## clover, four kinds of flowers in the grass, toadstools, fallen leaves, watering can, basket, pot, four stepping stones, and
+## then what is in the water: a lily, lily pads, a bud, reeds and a stone.
+const LETTERS := "gsfurocb" + "vVlLdDmakep" + "1234" + "ynijq"
+const IN_WATER := "ynijq"
+## Special enough to be fun to come across.
+const FINDS := "ucmke"
+const COLUMNS := 8
 const TILE := 64.0
 ## How far one may stand from the middle of its tile, in tiles, so no rows show.
 const STRAY := Vector2(0.34, 0.26)
 const SIZES := Vector2(0.86, 1.14)
 ## After the letters come a few blades of grass and one pebble, which nobody places: they are strewn along the paths.
-const BLADES := 8
-const PEBBLE := 9
-const FRAMES := 10
+const BLADES := 28
+const PEBBLE := 29
+## Then the strokes of the brush, dark, pale and in flecks. They break up the lawn, softly, and don't stand on it.
+const STROKES := 30
+const FRAMES := 33
+## How many tiles of lawn have one, how strong it is, and how much of all of them is dark, pale and flecks.
+const STROKED := 0.17
+const STROKE_SHOWS := Vector2(0.45, 0.9)
+const STROKE_KINDS: Array[float] = [0.5, 0.86]
 ## They come in little bunches with bare edge between: how many in one, how wide it is in tiles, and how many tiles have one.
 const BUNCH := Vector2i(3, 5)
 const BUNCH_WIDE := 0.32
@@ -22,7 +34,7 @@ const PEBBLES := 0.25
 ## How far from the edge of the path they lie, in tiles: from just on it to well into the grass.
 const FROM_EDGE := Vector2(-0.12, 0.42)
 ## What stands firmly enough for a shadow, and how wide that is.
-const SHADED: Dictionary[String, float] = {"u": 150, "r": 96, "c": 50, "b": 78, "f": 70}
+const SHADED: Dictionary[String, float] = {"u": 150, "r": 96, "c": 50, "b": 78, "f": 70, "m": 78, "k": 66, "e": 78, "p": 34}
 const LIGHTER := 0.42
 
 var _region: RegionData
@@ -36,7 +48,9 @@ static func make(region: RegionData) -> DetailsView:
 
 func _draw() -> void:
 	var picture: Texture2D = load(PICTURE)
-	var cell := Vector2(picture.get_width() / float(FRAMES), picture.get_height())
+	var cell := picture.get_size() / Vector2(COLUMNS, ceilf(FRAMES / float(COLUMNS)))
+	for piece in _strokes():
+		_paint(picture, cell, piece)
 	var pieces: Array[Piece] = _strewn()
 	for spot in spots(_region):
 		var random := RandomNumberGenerator.new()
@@ -55,12 +69,17 @@ func _draw() -> void:
 		if letter in SHADED:
 			ContactShadow.paint(self, piece.foot - Vector2(0, 4), SHADED[letter] * piece.size, Color(ContactShadow.OLIVE, LIGHTER))
 	for piece in pieces:
-		var size := cell * Art.unit(picture) * piece.size
-		var at := Rect2(piece.foot - Vector2(size.x / 2, size.y), size)
-		if piece.is_turned:
-			# A negative width draws it the other way round.
-			at.size.x *= -1
-		draw_texture_rect_region(picture, at, Rect2(Vector2(piece.frame * cell.x, 0), cell))
+		_paint(picture, cell, piece)
+
+
+func _paint(picture: Texture2D, cell: Vector2, piece: Piece) -> void:
+	var size := cell * Art.unit(picture) * piece.size
+	var at := Rect2(piece.foot - Vector2(size.x / 2, size.y), size)
+	if piece.is_turned:
+		# A negative width draws it the other way round.
+		at.size.x *= -1
+	var from := Vector2(piece.frame % COLUMNS, piece.frame / COLUMNS) * cell
+	draw_texture_rect_region(picture, at, Rect2(from, cell), Color(1, 1, 1, piece.shows))
 
 
 class Piece:
@@ -68,6 +87,34 @@ class Piece:
 	var foot := Vector2.ZERO
 	var size := 1.0
 	var is_turned := false
+	var shows := 1.0
+
+
+## Strokes of the brush all over the open lawn.
+func _strokes() -> Array[Piece]:
+	var all: Array[Piece] = []
+	var taken := _taken()
+	for y in _region.ground.size():
+		for x in _region.size.x:
+			var random := RandomNumberGenerator.new()
+			random.seed = hash(Vector3i(x, y, 2))
+			if not _region.strewn.has_point(Vector2i(x, y)) or random.randf() > STROKED:
+				continue
+			if not _is_lawn(Vector2i(x, y)) or not _is_lawn(Vector2i(x - 1, y)) or not _is_lawn(Vector2i(x + 1, y)) or _is_in(taken, _region.at + Vector2i(x, y)):
+				continue
+			var piece := Piece.new()
+			var kind := random.randf()
+			piece.frame = STROKES + (0 if kind < STROKE_KINDS[0] else 1 if kind < STROKE_KINDS[1] else 2)
+			piece.size = random.randf_range(0.7, 1.15)
+			piece.is_turned = random.randf() < 0.5
+			piece.shows = random.randf_range(STROKE_SHOWS.x, STROKE_SHOWS.y)
+			piece.foot = (Vector2(_region.at + Vector2i(x, y)) + Vector2(random.randf(), random.randf_range(0.5, 0.9))) * TILE
+			all.append(piece)
+	return all
+
+
+func _is_lawn(tile: Vector2i) -> bool:
+	return Rect2i(Vector2i.ZERO, _region.size).has_point(tile) and _region.ground[tile.y][tile.x] == "."
 
 
 ## Blades and pebbles where grass meets a path.

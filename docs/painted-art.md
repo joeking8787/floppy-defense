@@ -34,9 +34,13 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 
-**Path edges** fray into the grass by themselves (`FRAY` and `FEATHER` in the shader). They stay clean against paving, and an Expedition's paths don't fray.
+**Path edges** fray into the grass by themselves (`FRAY` and `FEATHER` in the shader), in small upright blades, and light glints on the water (`GLINT`). They stay clean against paving, and an Expedition's paths don't fray.
 
-**Small details** are letters too: `details` in the region file, drawn by `DetailsView` from one picture (`DETAILS` in `make_painted_art.py`). They lie flat under everyone, block nobody, stay off the roads, and are left out under a building. `strewn` is the part of the region where blades and pebbles gather along the paths. Edges and corners are busy; roads stay calm and lawns stay open. Stumps and glowcaps are the finds: keep them rare, but one on every screen (a test checks it).
+**Small details** are letters too: `details` in the region file, drawn by `DetailsView` from one picture (`DETAILS` in `make_painted_art.py`). They lie flat under everyone, block nobody, stay off the roads, and are left out under a building. `strewn` is the part of the region where blades and pebbles gather along the paths. Edges and corners are busy; roads stay calm and lawns stay open. The finds (`FINDS`: stumps, glowcaps, toadstools, the watering can and the basket) stay rare, but there is one on every screen (a test checks it). Lilies and reeds may only stand in water.
+
+**The garden pieces** in `art/academy/garden/` are cut from a picture the owner made in Gemini (`docs/art/living-garden.jpg`, 2026-12-26), which is what the Academy's ground should feel like. They are only as sharp as that picture, so paint one again before using it any larger.
+
+**Brush strokes** (`STROKES`) lie faintly all over the open lawn by themselves, so it isn't plain. **Grass at the foot** of beds, plots, lamps and boulders comes from `Tufts`, which hangs from the picture and sorts with it.
 
 **Shadows** are made in code (`ContactShadow`): a soft oval in dark olive. Whoever walks carries one as a child. What stands still is drawn by `ShadowsView` on the ground under everyone, because a shadow hanging from a tree would fall over Floppy's feet when she stands behind it.
 

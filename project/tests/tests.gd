@@ -803,7 +803,8 @@ func test_small_things_stay_off_the_roads_and_give_way_to_buildings() -> void:
 		var spots := DetailsView.spots(region)
 		same(spots.is_empty(), false)
 		for spot in spots:
-			same([spot, Catalog.map.ground[spot.y][spot.x]], [spot, "."])
+			var letter := region.details[spot.y - region.at.y][spot.x - region.at.x]
+			same([spot, Catalog.map.ground[spot.y][spot.x]], [spot, "~" if letter in DetailsView.IN_WATER else "."])
 			for building in Catalog.buildings():
 				same([spot, building.id, building.footprint.has_point(spot)], [spot, building.id, false])
 		# Only the letters of the ground and the things on it are walls.
@@ -839,7 +840,7 @@ func test_every_screen_has_something_small_to_find() -> void:
 	for region in Catalog.map.regions:
 		var finds: Array[Vector2i] = []
 		for spot in DetailsView.spots(region):
-			if region.details[spot.y - region.at.y][spot.x - region.at.x] in "uc":
+			if region.details[spot.y - region.at.y][spot.x - region.at.x] in DetailsView.FINDS:
 				finds.append(spot)
 		if finds.is_empty():
 			continue

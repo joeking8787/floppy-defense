@@ -24,6 +24,7 @@ feet = Dictionary[String, Vector3]({
 "res://assets/painted/small/banner-purple.webp": Vector3(65, 73, 0),
 "res://assets/painted/small/banner-red.webp": Vector3(65, 73, 0),
 "res://assets/painted/small/bed-crystal.webp": Vector3(5, 390, 0),
+"res://assets/painted/small/bed-flowers.webp": Vector3(5, 379, 0),
 "res://assets/painted/small/bed.webp": Vector3(7, 380, 0),
 "res://assets/painted/small/boulder.webp": Vector3(85, 166, 0),
 "res://assets/painted/small/bush-flower.webp": Vector3(18, 159, 0),
@@ -41,5 +42,6 @@ feet = Dictionary[String, Vector3]({
 "res://assets/painted/small/tree-blossom.webp": Vector3(151, 218, 1),
 "res://assets/painted/small/tree-pine.webp": Vector3(111, 173, 0),
 "res://assets/painted/small/tree-round.webp": Vector3(126, 281, 1),
-"res://assets/painted/small/tree-small.webp": Vector3(124, 164, 0)
+"res://assets/painted/small/tree-small.webp": Vector3(124, 164, 0),
+"res://assets/painted/small/wheelbarrow.webp": Vector3(5, 60, 1)
 })
