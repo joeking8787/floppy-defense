@@ -8,7 +8,7 @@ Floppy rebuilds Garland Academy and brings its scattered families home, while ba
 
 ## Pillars (how the player should feel)
 
-1. **"The Academy is my place, and everything I do helps it."** Town building is the heart; battles and rescues feed it. She can always see the next step.
+1. **"The Academy is my place, and everything I do helps it."** Town building is the heart; battles and rescues feed it. She can always see the next step. Decorating inside Floppy's own house is as much a part of it as building the town.
 2. **"These are my friends."** Rescued families move into the Academy with the names she gives them, and the heroes' own Lumari stay by their side. In battle, new Lumari come to help and go home afterwards, and her Book remembers every kind she has met. Nothing she owns is ever taken away.
 3. **"Floppy is me, and I walk everywhere."** She taps to move Floppy in every mode.
 4. **"Cosy, even when the Dragon comes."** Gentle by default, no deadlines, nothing lost on a retry, nothing earned while the game is closed.
@@ -25,9 +25,12 @@ Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks
 | Glow Weather (in battles) | Shimmers that last one battle, and their Book pages | Later, forecasts from the Observatory |
 | Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
 | Lumari Book, at the Observatory | New kinds of Lumari to call in battle | Kinds and glows met in battles, shimmers from weather, Bricks for an invitation |
+| Floppy's Cottage | A home to grow and decorate, a reason to go out for more pieces, and outfits Floppy wears in every mode | Rescued families and their crafts, Bricks, Stomp Stones, Thorn Timbers, later Shell Tiles; trophies and keepsakes from battles, rescues and regions |
 
 - **Everything starts at the Academy.** Battles and rescues from the Portal Circle, the Book at the Observatory, the Quest Book at Olivia's Hall. No hidden shortcuts.
 - **Stardust** stays inside a battle. **Bricks** buy rebuilding and decorations. **Materials** go to orders now, crafting later. Families and the heroes' own Lumari are never spent.
+- **Decorating is a loop of its own.** Rescue, win or explore → get a piece with a story → place it in the cottage → a friend notices → see what is still missing → go out again. Every mode gives pieces, and updates keep adding more.
+- **Rescued families shape Floppy's home.** Each family brings a craft: furniture, walls and floors, or outfits for Floppy.
 
 ## The story
 
@@ -38,18 +41,21 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
 | Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
-| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; west bridge | The book of lost tactics | Ember |
-| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
-| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
-| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
-| After the story | Replays, decorating, Cozy Nook | — | Harder maps, new Dragons |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; west bridge; Floppy's Cottage and its first wing | The book of lost tactics | Ember |
+| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory; the hedgehogs bring the cottage's second wing and the first tailors | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | First Siege at the gate |
+| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower; the cottage's loft and the last outfits | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
+| After the story | Replays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
 
 One short line from a friend, with a picture, at each beat.
+
+**Floppy's Cottage** starts in chapter 1, after the Quest Book and the West Bridge, and gets a new part in every chapter, inside and outside. It takes the place of the Cozy Nook. [The plan](plans/2026-12-26-floppy-cottage.md) has the rest.
 
 **Open story questions (owner to decide):**
 - Does the player name the Dragons that come after Ember?
 - Is the Black Dragon cleansed and freed, or driven back?
 - Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books? (In the dossier, Floppy and Sydney already stopped it in the Great Hall in Year 1.)
+- Which family comes to the Farmland in chapter 4? They bring weaving and cooking to Floppy's Cottage.
 
 ## Spine section for every spec
 
@@ -63,4 +69,4 @@ Each new spec in `docs/plans/` has a `## Spine` section right after Why. [The te
 6. **Where she finds it:** which place on the Academy map, or which moment in a battle or mission?
 7. **Decisions:** does it touch a locked decision in `ROADMAP.md`? If so, it waits for the owner.
 
-Also: nothing new to collect without a place to spend it; no new screens; every slice has a finish line.
+Also: nothing new to collect without a place to spend it; no new screens (the inside of Floppy's Cottage is the one the owner agreed to); every slice has a finish line.

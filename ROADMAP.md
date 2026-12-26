@@ -35,6 +35,9 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 23 | She can lay paths and repaint the ground itself, such as cobblestone or grassland, much as in Stardew Valley | Redecorating is part of building | Dec 26 |
 | 24 | Each region opens when a new family arrives and everyone works together: mending a bridge, clearing old ruins | Families give each chapter a purpose | Dec 26 |
 | 25 | Every building has a job in the game, and new features borrow from well-loved building games before inventing anything | Proven ideas are safer than new ones | Dec 26 |
+| 26 | The cottage is Floppy's own home. It grows room by room, inside and outside, with new art for each part. She chooses what each room is, and changing one never loses anything. It can be moved but not taken down | Gives "Floppy is me" a place of its own in the town | Dec 26 |
+| 27 | Each rescued family brings a craft for Floppy's home: furniture, walls and floors, or outfits. Outfits show in every mode and are only for looks | Every rescue brings something for her, too | Dec 26 |
+| 28 | Decorating inside is one of the main loops: many pieces that mean something, from every part of the game, and more with later updates | It is what the player loves | Dec 26 |
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
@@ -79,7 +82,7 @@ Three by three blocks of 32 tiles, each small enough to see on one screen, with 
 | --- | --- | --- | --- |
 | **North** | Lumari Meadow, Owl Post, Senior Dorm | Academy Hall | Star Observatory, first dorm |
 | **Centre** | Mill, Greenhouse, garden beds, Star Sap tree | Fountain plaza, Order Board | Workshop and Library, and **the east gate** |
-| **South** | Mushy's Café, Alchemy Shop, Market | Portal Circle, amphitheater, and **the south gate** | Second dorm, cottage |
+| **South** | Mushy's Café, Alchemy Shop, Market | Portal Circle, amphitheater, and **the south gate** | Second dorm, Floppy's Cottage |
 
 This is only how it begins. She can move all of it.
 
@@ -95,7 +98,8 @@ This is only how it begins. She can move all of it.
 | Workshop and Library | Glow Gear; later paint colours, furniture and the lost tactics | Glow Gear |
 | Greenhouse | Grows any crop from any region; one more light in battles | Glow Moss only |
 | Star Observatory | The Lumari Book, inviting Lumari, later the weather forecast | Yes, without the forecast |
-| Dorms, Senior Dorm, cottage | Homes: every family and student needs one, and each brings a wish | Two dorms |
+| Dorms, Senior Dorm | Homes: every family and student needs one, and each brings a wish. Families bring a craft too | Two dorms |
+| Floppy's Cottage | Her own home to grow, decorate and dress up in ([the plan](docs/plans/2026-12-26-floppy-cottage.md)) | No, it is still cracked |
 | Moonwheat Mill | Turns Moonwheat into flour | No |
 | Alchemy Shop | Makes the treats she packs for battles | No |
 | Market | Sells spare goods, seeds and patterns for paths | No |
@@ -117,7 +121,7 @@ This is only how it begins. She can move all of it.
 
 - Anywhere that isn't locked ground. Trees, bushes and paths in the way go back to her tray by themselves.
 - Nothing may shut in Floppy, or block a door, a gate or a bridge. A small picture of feet shows why it doesn't fit.
-- Four places can be moved but never taken down, because the game needs them: the Hall, the Portal Circle, the Order Board and the Café.
+- Five places can be moved but never taken down: the Hall, the Portal Circle, the Order Board and the Café, because the game needs them, and Floppy's Cottage, because it is hers.
 - Dirt paths are free. Others cost one small thing a tile, and each pattern is learned once.
 - Every ground and path is painted in the calm, lineless look.
 
@@ -190,7 +194,9 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
 | **R1** | The Quest Book and the first gate | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
+| **C1 and C2** | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): her front door, then more rooms | Walk into her own house, decorate it, add a room and see the house grow outside | Moving the house or changing a room loses nothing, and a new wing never lands on something else |
 | **R2** | The Forest | Rescue the hedgehogs, clear the brambles, gather, build the Carpenter's Lodge | |
+| **C3 and C4**, beside R2 | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): furniture and outfits from the families | Ask the Badgers and hedgehogs to make things for her house, and change Floppy's clothes | The outfit shows in every mode, also in a spell |
 | **R3** | River and Beach | Mend the bridge, fish, comb the beach, fill the Tide-Pool House | |
 | **R4** | The Farmland | Clear the ruins, farm big fields, get help from Lumari | |
 
@@ -201,7 +207,7 @@ The jobs still missing in region 1 come where they are needed: the Market with G
 - **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn, and a region's pictures load when she comes near and are let go when she leaves. The Academy's screen already uses about 190 MB of picture memory (measured on a computer, 2026-12-26), so four regions at once would be too much for Safari to be trusted with. Done in G2a: `RegionData` and `RegionLoader`. Measured again on a computer, counting everything the game has loaded, before and after: main menu 242 and 163 MB, Academy 244 and 244 MB, battle 253 and 174 MB, Expedition 290 and 210 MB. The new layout (G2b) takes no more: the Academy alone, counted without the menu, went from 189 to 186 MB.
 - **G3:** where a building stands moves from `BuildingData` into the save, and the walking grid can change while she plays.
 - **G4:** ground and paths are two layers, a number for each tile. The save keeps only the tiles she changed.
-- **G2 to G5** each change the save, so each needs a new `save_version`, a migration and a test with an older save.
+- **G2 to G5** each change the save, so each needs a new `save_version`, a migration and a test with an older save. So does C1.
 
 ### Where the earlier plan went
 
@@ -211,7 +217,7 @@ The jobs still missing in region 1 come where they are needed: the Market with G
 | --- | --- |
 | 1. Decorate Anywhere | G3 and G4 |
 | 2. The Fetch List, West Bridge | G5 and R1 |
-| 3. The Cozy Nook | After R1, once buildings can move with a room inside |
+| 3. The Cozy Nook | Grown into [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md), C1 to C5. Still after R1, once buildings can move with a room inside |
 | 4. Paint and Carpentry | R2, at the Carpenter's Lodge |
 | 5. Build Your Own | G5. Its brambles moved to the east gate |
 | 6. Moonwheat Farm | More beds in G5; Moonwheat and the Mill by R4 |
@@ -250,6 +256,7 @@ Still open: which family comes to the Farmland, and what the regions are called.
 | --- | --- |
 | Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
+| Floppy has a cottage of her own from chapter 1 | It is a cracked "Student Cottage" that can't be mended yet |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
 
 ## How mature is it?
@@ -284,9 +291,13 @@ Nothing is marked 5 until the owner says so.
 | The Farmland (R4) | 0 | The design above | Everything |
 | Garden plots | 3 | Six plots, six decorations | They become free pieces in G4 |
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
-| Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, more families |
+| Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, crafts (C3), more families |
 | Olivia's Quest Book | 0 | In the game spine: one page of 4 to 6 picture tasks for each chapter | Design, art, code |
-| Inside the Cozy Nook | 0 | [Slice 3 of the earlier plan](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H) | Furniture art, code |
+| Floppy's Cottage: her front door (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), and the mended cottage is painted | Room art, the first 27 pieces, code |
+| Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Two wings to paint (the other parts follow with R3 and R4), 8 pieces for each kind of room, code |
+| Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family, colours, keepsakes and trophies | Two sets of 12 pieces, code |
+| Floppy's Cottage: new clothes (C4) | 0 | In the plan: outfits that show in every mode | Up to 20 pictures for each outfit, code |
+| Floppy's Cottage: visitors (C5) | 0 | In the plan | Art, code |
 
 ## Expeditions: the hero squad
 
@@ -357,5 +368,6 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 2. **Living ground**: small details, so the calm ground isn't plain. The owner asked for it on 2026-12-26, after G2 and before G3. The washes themselves stay lineless.
 3. **The groundwork for the building world, G3 to G5**, in that order. Building is the part of the game she enjoys most.
 4. **R1**, the Quest Book and the West Bridge.
-5. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
-6. Sydney joins the squad, the first portal mission and the first Lumari helper group.
+5. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
+6. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
+7. Sydney joins the squad, the first portal mission and the first Lumari helper group.

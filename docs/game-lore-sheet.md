@@ -70,7 +70,7 @@ New for the game, not from the books. The wishing stars carry a little light fro
 
 Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper. Olivia is a grown-up, taller than all the students.
 
-Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, Sydney and the other girls wear the pinafore.
+Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, Sydney and the other girls wear the pinafore. Planned, and agreed with the owner: Floppy can also wear outfits that rescued families make for her, starting with a Cozy Home Apron, a Woodland Cloak and a Berry Scarf.
 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The
 | 2. Starlight | Glow Moss clears the Blight brambles at the east gate. Sydney joins the squad, and they go on their first portal mission | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
 | 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. The first Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; the first Siege |
 | 4. The Black Dragon | Shell Tiles, Thorn Timber and Bricks clear the old ruins in the southeast. Every region helps the Academy get ready | 4. The Farmland (southeast) | A farming family, not chosen yet | Mirror Wards; the Black Dragon. The Word of TRUTH and Bear Mathematica close the rift together |
-| After the story | Peace returns. A few pockets of Blight are left for new challenges | Everything is open | Everyone has a home | Decorating, the Cozy Nook, harder maps, new Dragons |
+| After the story | Peace returns. A few pockets of Blight are left for new challenges | Everything is open | Everyone has a home | Decorating, more furniture and outfits, harder maps, new Dragons |
 
 **How a gate opens,** the same way each time:
 
@@ -111,12 +111,13 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 
 - **Works now:** Academy Hall (Olivia), the fountain plaza with the Order Board (Gregory), two Glow Moss beds, the Star Sap tree, Mushy's Café, and the Portal Circle. She rebuilds two Student Dorms (and names them), Sydney's Workshop and Library, the Bio-Arcana Greenhouse and the Star Observatory, and decorates six garden plots.
 - **Cracked for now:** Moonwheat Mill, Lumari Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, a cottage, and the west bridge.
+- **Planned:** the cottage becomes Floppy's own home and grows with every chapter. This is new for the game, not from the books.
 - **Things she carries:** Glow Moss, Star Sap, Moss Muffins, Glow Gear, and Dino Pebbles, which only beaten dinosaurs leave behind.
 - Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
 
 ## Why the town works the way it does
 
-- **Four places always stay:** Academy Hall (looking after everyone), the Portal Circle (keeping the realm safe), the Order Board (helping each other) and Mushy's Café (good food). She can move them, but never take them down.
+- **Five places always stay:** Academy Hall (looking after everyone), the Portal Circle (keeping the realm safe), the Order Board (helping each other), Mushy's Café (good food) and Floppy's Cottage (her own home). She can move them, but never take them down.
 - **Nothing is lost by changing her mind:** moving a building is free. Taking one down gives back all its Bricks and materials, and its name and upgrades are kept for when she builds it again.
 - **A farm, not a mine:** battles and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
 - **No livestock:** the animals of Verdantis are people. Lumari live in the Meadow and the Lumari Hut instead, as friends and never as pets, and help bring in ripe crops while she plays.
@@ -135,6 +136,7 @@ Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory 
 
 - **Works now:** Badger Hollow, where a badger mum, dad and child hide in a hollow stump. She gives them their family name.
 - **Families so far:** badgers first, then hedgehogs for the Forest and otters for River and Beach. The owls painted for later are still a suggestion. In the dossier, badgers come from the Highland Aerie of Cragspire, with goats and eagles.
+- **Planned:** each family brings a craft to Floppy's home. Badgers build, hedgehogs do carpentry and sew, otters work with shells. New for the game.
 - Dinosaurs come through **Blight portals**, dark stone with violet cracks, which are not the Academy's own friendly portals.
 
 ## Named Familiars and gear
