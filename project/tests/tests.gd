@@ -811,6 +811,30 @@ func test_nobody_gets_past_the_gates() -> void:
 				same(walker.can_reach(Vector2(x + 0.5, y + 0.5)) and not (y < 89 and x < 92), false)
 
 
+func test_a_tapped_gate_says_what_is_in_the_way() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	var says: Dictionary[StringName, String] = {
+		&"east_gate": "The east gate: Brambles are in the way. We will clear them together one day!",
+		&"south_gate": "The south gate: The bridge is broken. We can mend it together one day!",
+	}
+	for id in says:
+		var gate := Catalog.building(id)
+		var walker := GameState.academy.walker
+		walker.position = gate.door - (Vector2(3, 0) if id == &"east_gate" else Vector2(0, 3))
+		var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+		add_child(world)
+		world._camera.force_update_scroll()
+		world._tap(world._world.get_global_transform_with_canvas() * (Rect2(gate.footprint).get_center() * AcademyWorld.TILE))
+		same([world._wanted.data.id if world._wanted else &"", world._hud.hints._words.text == says[id]], [id, false])
+		walker.advance(20)
+		same(walker.position, gate.door)
+		world._arrive()
+		same([world._hud.hints._words.text, world._hud.hints._note_left > 0], [says[id], true])
+		world.free()
+	GameState.start_new_game()
+
+
 func test_a_bridge_is_only_walked_between_its_walls() -> void:
 	var walker := AcademyWalker.new()
 	var bridges := 0
