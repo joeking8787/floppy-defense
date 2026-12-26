@@ -273,7 +273,7 @@ Nothing is marked 5 until the owner says so.
 | Making | 4 | Moss Muffins at the Café, Glow Gear at the Workshop | More recipes |
 | Orders | 4 | Three at a time, swapping, Bricks and stars | |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
-| The calm look (G1) | 1 | Tried out on a copy of the game | Five paintings (three bridges, fountain, benches), then code |
+| The calm look (G1) | 1 | Tried out on a copy of the game | Waiting for the owner's five paintings (three bridges, fountain, benches), then code |
 | The big grid (G2) | 0 | [The region file](docs/plans/2026-12-26-world-regions.json) and the design above | The opening region's exact layout, code |
 | Moving buildings (G3) | 0 | The design above | Code |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
