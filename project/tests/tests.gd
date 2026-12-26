@@ -793,6 +793,27 @@ func test_the_academy_has_wide_roads_and_plenty_of_free_ground() -> void:
 	same(free * 3 > 96 * 96, true)
 
 
+func test_small_things_stay_off_the_roads_and_give_way_to_buildings() -> void:
+	for region in Catalog.map.regions:
+		if region.details.is_empty():
+			continue
+		same(region.details.size(), region.size.y)
+		for row in region.details:
+			same([row.length(), row.lstrip("." + DetailsView.LETTERS)], [region.size.x, ""])
+		var spots := DetailsView.spots(region)
+		same(spots.is_empty(), false)
+		for spot in spots:
+			same([spot, Catalog.map.ground[spot.y][spot.x]], [spot, "."])
+			for building in Catalog.buildings():
+				same([spot, building.id, building.footprint.has_point(spot)], [spot, building.id, false])
+		# Only the letters of the ground and the things on it are walls.
+		var before := Catalog.map.solid()
+		var details := region.details
+		region.details = PackedStringArray()
+		same(Catalog.map.solid(), before)
+		region.details = details
+
+
 func test_every_door_faces_south() -> void:
 	for data in Catalog.buildings():
 		if data.footprint.has_area() and data.id not in [&"east_gate", &"south_gate"]:

@@ -50,6 +50,8 @@ func has(region: RegionData) -> bool:
 ## Its scenery and every building that stands in it.
 func pictures(region: RegionData) -> Array[String]:
 	var all := Scenery.pictures(region)
+	if region.details:
+		all.append(DetailsView.PICTURE)
 	for building in Catalog.buildings():
 		if _map.region_at(building.foot) == region and building.picture not in all:
 			all.append(building.picture)

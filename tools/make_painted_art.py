@@ -67,6 +67,17 @@ ITEMS = {
 }
 # What stands about on an Expedition: how wide it is, in the same units as at the Academy.
 WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
+# Small things on the calm ground, in the order of DetailsView.LETTERS: what each is cut from, and how wide it is.
+DETAILS = [
+    ("expedition/things/tall-grass", 112), ("expedition/things/tall-grass", 70), ("expedition/things/ferns", 116),
+    ("expedition/things/stump", 156), ("academy/things/boulders", 92), ("pebbles", 74),
+    ("academy/things/mushrooms", 62), ("academy/things/flower-bush", 76),
+]
+# The dry woodland grass and ferns turn this green beside the calm lawn, by this much.
+LAWN = np.array([0.93, 1.12, 0.5])
+GREENER = 0.7
+# A few stones together: how wide each is, and how far right and up it lies.
+PEBBLES = [("expedition/things/rock", 34, 0, 5), ("academy/things/boulders", 26, 46, 9), ("expedition/things/rock", 20, 31, 0)]
 # Heroes who are puppets: every piece of them, and how big one pixel of it is. The units are the puppet's own, where Floppy
 # stands 610 tall. Where the pieces go and how they turn is in project/scripts/views/puppet_rig.gd.
 PUPPETS = {
@@ -592,6 +603,32 @@ def pointer() -> Image.Image:
     return resized(made, *size)
 
 
+def pebbles() -> Image.Image:
+    made = Image.new("RGBA", (round(74 * SMALL), round(34 * SMALL)))
+    for name, width, right, up in PEBBLES:
+        stone = wide(load(name), width * SMALL)
+        over(made, stone, right * SMALL, made.height - stone.height - up * SMALL)
+    return made
+
+
+def fresh(picture: Image.Image) -> Image.Image:
+    """Dry leaves in the green of the lawn. Pink seed heads and brown roots stay as they are."""
+    pixels = np.asarray(picture).astype(float)
+    light = pixels[..., :3].mean(axis=2, keepdims=True)
+    leaf = np.clip((pixels[..., 1:2] - pixels[..., 0:1] + 22) / 16, 0, 1) * GREENER
+    pixels[..., :3] += (np.clip(light * LAWN * 1.12, 0, 255) - pixels[..., :3]) * leaf
+    return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
+
+
+def details() -> Image.Image:
+    """Every small thing side by side in one picture, so the game draws all of them at once."""
+    made = []
+    for name, width in DETAILS:
+        picture = soft_ink(pebbles() if name == "pebbles" else wide(load(name), width * SMALL), 5)
+        made.append(fresh(picture) if name.endswith(("grass", "ferns")) else picture)
+    return centered(made)
+
+
 def recipes() -> dict:
     """Every picture the game loads, and how to make it."""
     all_of_them = {
@@ -668,6 +705,7 @@ def recipes() -> dict:
         all_of_them[f"ui/bubble-{name}"] = lambda painting=painting: bubble(load(f"academy/{painting}"))
     for name in ("fence", "wall", "hedge"):
         all_of_them[f"small/{name}"] = lambda name=name: fence(name)
+    all_of_them["small/details"] = details
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)
     for name in WASHES:

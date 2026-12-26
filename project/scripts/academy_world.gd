@@ -809,6 +809,11 @@ func _show_region(region: RegionData) -> void:
 	var shown := Shown.new()
 	_shown[region] = shown
 	var map := Catalog.map
+	if region.details:
+		var details := DetailsView.make(region)
+		_flat.add_child(details)
+		_flat.move_child(details, 0)
+		shown.nodes.append(details)
 	for y in range(region.area().position.y, region.area().end.y):
 		for x in range(region.area().position.x, region.area().end.x):
 			var thing := Scenery.make(map, x, y)

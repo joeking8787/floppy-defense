@@ -9,6 +9,8 @@ extends Resource
 ## Left empty while a region is only a place on the map, behind a closed gate.
 @export var ground: PackedStringArray
 @export var things: PackedStringArray
+## Small things to look at on the ground, which nobody bumps into. DetailsView knows the letters. May be left empty.
+@export var details: PackedStringArray
 
 
 func is_closed() -> bool:
