@@ -860,6 +860,10 @@ func test_everything_stands_on_its_painted_foot() -> void:
 	for picture in pictures:
 		var texture: Texture2D = load(picture)
 		same([picture, Feet.of(texture)], [picture, Feet.measure(texture, pictures[picture])])
+	var edges := (load(Feet.DATA) as FeetData).edges
+	same(edges.size(), Feet.grounded().size())
+	for picture in Feet.grounded():
+		same([picture, edges[picture] == Feet.measure_edge(load(picture), pictures[picture])], [picture, true])
 	for y in Catalog.map.things.size():
 		for x in Catalog.map.things[y].length():
 			var letter := Catalog.map.things[y][x]
@@ -872,6 +876,84 @@ func test_everything_stands_on_its_painted_foot() -> void:
 			thing.free()
 
 
+func test_buildings_stand_in_the_ground() -> void:
+	for building in Catalog.buildings():
+		if building.picture not in Feet.grounded():
+			continue
+		var half := Art.size(building.sprite_texture, building.frames).x / 2
+		for frame in building.frames:
+			var lines := Feet.edge(building.sprite_texture, building.frames, frame)
+			same([building.id, lines.is_empty()], [building.id, false])
+			for line in lines:
+				for point in line:
+					# On its own painted edge: never beside the building, and never below it.
+					same([building.id, absf(point.x) <= half and point.y <= 1 and point.y >= -Feet.HANGS], [building.id, true])
+			for root in Tufts.along(building, frame):
+				same([building.id, absf(building.foot.x + root.x / AcademyWorld.TILE - building.door.x) >= building.doorstep / 2], [building.id, true])
+
+
+func test_only_soft_plants_lean() -> void:
+	# Stumps, stones, mushrooms, bushes, tools, leaves, stepping stones and what floats.
+	for letter in "urocb" + "mkaep" + "1234" + "yniq":
+		same([letter, DetailsView._tall(DetailsView.LETTERS.find(letter))], [letter, 0.0])
+	same([DetailsView._tall(DetailsView.PEBBLE), DetailsView._tall(DetailsView.STROKES)], [0.0, 0.0])
+	var picture := (load(DetailsView.PICTURE) as Texture2D).get_size()
+	var rows := ceilf(DetailsView.FRAMES / float(DetailsView.COLUMNS))
+	same((DetailsView.SWAY as Shader).code.contains("ROWS = %.1f;" % rows), true)
+	for frame in DetailsView.FRAMES:
+		var tall := DetailsView._tall(frame)
+		if not tall:
+			continue
+		var color := DetailsView.leaning(frame, tall, 1, Vector2(100, 200))
+		# The tip goes as far as it should, however tall the plant is, and nothing else is ever this red.
+		same([frame, is_equal_approx((color.r - 2) * tall / (picture.y / rows), DetailsView.TIP)], [frame, true])
+		same([frame, color.b], [frame, float(frame / DetailsView.COLUMNS)])
+	# With Calm on the wind lies down.
+	GameState.calm = true
+	same(DetailsView.wind().get_shader_parameter(&"breeze"), 0.0)
+	GameState.calm = false
+	same(DetailsView.wind().get_shader_parameter(&"breeze"), 1.0)
+
+
+func test_every_lamp_glows_and_windows_light_up_once_mended() -> void:
+	var lamps := 0
+	for y in Catalog.map.things.size():
+		for x in Catalog.map.things[y].length():
+			if Catalog.map.things[y][x] != Scenery.LAMP:
+				continue
+			lamps += 1
+			var lamp := Scenery.make(Catalog.map, x, y)
+			same([x, y, lamp.find_children("*", "WarmLight", true, false).size()], [x, y, 1])
+			lamp.free()
+	same(lamps > 0, true)
+	var with_lights: Array[String] = []
+	for building in Catalog.buildings():
+		if building.lights:
+			with_lights.append(building.id)
+			var frame := Rect2(Vector2.ZERO, building.sprite_texture.get_size() / Vector2(building.frames, 1))
+			for light in building.lights:
+				same([building.id, frame.has_point(light.get_center())], [building.id, true])
+	with_lights.sort()
+	same(with_lights, ["cafe", "dorm_1", "dorm_2", "hall", "library", "observatory"] as Array[String])
+	var academy := make_academy()
+	for id in with_lights:
+		var spot := academy.spot(id)
+		var view := SpotView.make(spot)
+		add_child(view)
+		same([id, view._light.lit], [id, 1.0 if spot.data.starts_built else 0.0])
+		if not spot.data.starts_built:
+			spot.stage = Academy.Stage.SCAFFOLD
+			view._process(1)
+			same([id, view._light.lit], [id, 0.0])
+			spot.stage = Academy.Stage.BUILT
+			view._process(SpotView.LIGHT_SEC)
+			same([id, view._light.lit], [id, 1.0])
+			view._light._process(0)
+			same([id, view._light.visible], [id, true])
+		view.bubble.free()
+		view.free()
+
+
 func test_a_shadow_never_falls_over_anyone() -> void:
 	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
 	add_child(world)
@@ -879,6 +961,9 @@ func test_a_shadow_never_falls_over_anyone() -> void:
 	same(world._flat.get_index() < world._things.get_index(), true)
 	same(world._flat.get_children().any(func(node: Node) -> bool: return node is ShadowsView and not node._feet.is_empty()), true)
 	same(world._things.find_children("*", "ShadowsView", true, false).size(), 0)
+	# Nor does light: it lies on the ground, or hangs from what it shines from.
+	for light: WarmLight in world.find_children("*", "WarmLight", true, false):
+		same(light.get_parent() == world._flat or light.get_parent() is Sprite2D, true)
 	same(world._floppy.shadow is ContactShadow and world._floppy.shadow.show_behind_parent, true)
 	world.free()
 

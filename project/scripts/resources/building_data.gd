@@ -19,6 +19,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var footprint: Rect2i
 ## Where she stands to use it.
 @export var door: Vector2
+## How wide its doorstep is, in tiles. No grass grows there.
+@export var doorstep := 2.4
 ## Lies on the ground, so nobody walks behind it.
 @export var is_flat := false
 ## Where the sign of something she can't use yet stands. Nothing puts it beside the door.
@@ -29,6 +31,9 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 ## Only where it is, so a building far away takes no picture memory.
 @export_file("*.webp") var picture := ""
 @export var frames := 1
+## The warm light at each group of windows and each door lantern once it is built: the room it takes up, in pixels of one frame.
+@export var lights: Array[Rect2] = []
+@export var light_strength := 1.0
 @export var bubble: Texture2D
 @export var keeper_texture: Texture2D
 @export var keeper_at: Vector2

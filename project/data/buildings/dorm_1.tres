@@ -16,6 +16,7 @@ footprint = Rect2i(81, 21, 9, 5)
 door = Vector2(86.1, 27)
 picture = "res://assets/painted/academy/dorm.webp"
 frames = 2
+lights = Array[Rect2]([Rect2(48, 195, 170, 190), Rect2(354, 195, 170, 190), Rect2(33, 383, 200, 190), Rect2(341, 383, 200, 190), Rect2(290, 387, 100, 120)])
 bubble = ExtResource("bubble-heart")
 build_cost = 20
 students = Array[Texture2D]([ExtResource("fox"), ExtResource("mouse")])

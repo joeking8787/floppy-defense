@@ -41,9 +41,9 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
 | Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
-| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; Floppy's Cottage and its first wing | The book of lost tactics | Ember |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; west bridge; Floppy's Cottage and its first wing | The book of lost tactics | Ember |
 | 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory; the hedgehogs bring the cottage's second wing and the first tailors | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
-| 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | First Siege at the gate |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | First Siege at the gate |
 | 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower; the cottage's loft and the last outfits | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
 | After the story | Replays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
 

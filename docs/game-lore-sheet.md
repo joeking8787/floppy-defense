@@ -1,10 +1,18 @@
 # Floppy Tales: game lore sheet
 
-Last checked against the dossier: Dec 25, 2026
+Last checked against the dossier: Dec 26, 2026
 
 This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full story is in [the Narrative Continuity Dossier](story-dossier.md). **The dossier wins on lore.** This sheet adds only what the dossier doesn't cover: how the characters are dressed, the dinosaurs, and how the story works as a game. Ask the owner before bringing anything new from the dossier into the game.
 
 **Tone rule:** the game is gentle, never cruel. Floppy and her Lumari defend their home from Blight-maddened dinosaurs and Dragons. A beaten dinosaur crumbles into dust: no blood, no injuries. There can be a game over when the Glow Lantern goes out, but nothing she earned is ever taken away. Lumari are never the enemy.
+
+## Why every mode exists
+
+- **Rebuilding Garland Academy (home base):** the Academy is the heart of the Woodland Crown, the middle kingdom of Verdantis. When a Sovereign Seal failed, a Dragon came through, cracked the Academy and scattered its families. Every dorm, workshop and hall she rebuilds gives them back shelter, and the knowledge to keep everyone safe.
+- **Clover Path battles (tower defense):** the Dragon-Blight left behind maddens the dinosaurs nearby, and they charge down Clover Path. Hero spells and Lumari light wear the Blight down until a dinosaur crumbles into dust and Dino Pebbles. Nobody is hurt.
+- **Expeditions (rescues):** the scattered families are still hiding in the woods, and someone has to light their way home.
+- **No wands:** long ago, magic through wooden wands was far too strong for anyone to hold safely, so all of Verdantis gave them up. Now it flows through a Lumari first. The Word of TRUTH gets its power from the Lioness, and only Princess Joy can use Word Magic without a Familiar.
+- **Gentle by design:** time passes only while she plays, a wave can always be tried again, and nothing is lost for good. That is how Headmistress Olivia teaches: with patience and the truth, never by hurrying or scaring anyone.
 
 ## The Lioness and the Word of TRUTH
 
@@ -26,11 +34,14 @@ Familiars are magical friends from another dimension who choose their partner; t
 
 - **Oath-Partners:** a Familiar and a woodland friend choose each other and share a bond for life.
 - **How they talk:** most speak in light pulses, chimes and feelings. Only rare, ancient ones, like Princess Joy’s Unicorn, speak out loud.
-- **What they do:** magic flows through a Familiar first, which makes it gentle and safe to use. That is why no one in Verdantis uses wands.
+- **What they do:** wild magic flows through a Familiar first, who softens it until it is gentle and safe to use. That is why no one in Verdantis uses wands.
 - **Growing up:** as their partner grows, a Familiar grows bigger, brighter and stronger.
 - **Portal-eggs:** Familiar Houses look after portal-eggs. They have no shell; each one is a tiny glowing doorway to the Familiars’ home. An egg hatches only when it feels a friend whose heart matches.
 
 **In the game:** a tap on a tower stone opens a portal-egg, and a Lumari steps out to help for one battle. Some come with a brighter glow, Common to Legendary. Stardust helps it grow. When the battle ends it goes home. This is a game rule: in the books, an egg hatches for one friend and the bond is for life. The owner chose to keep it that way on 2026-12-25.
+
+- **Who stays:** only the heroes' own partners, Twinkle, Grizzla and Mariposa, stay with them for good. Star, Prism, Frost and Sunbeam Lumari are helpers for one battle, so she never loses a named friend. The Lumari Book remembers every kind she has met, and new kinds are invited at the Star Observatory.
+- **Stardust:** loose magic in the air around a battle. It helps a Lumari on a tower stone hold more magic, through three tiers, and drifts away when the battle is over.
 
 ## Dragon-Blight
 
@@ -47,7 +58,7 @@ Dragon-Blight is a dark, rust-like magic left behind by corrupted Red and Black 
 **In the game:** the Blight shows on dinosaurs and Dragons as violet cracks and a frown. The Lumari’s magic wears it down until they crumble into dust. That is a game rule, not the cure from the books.
 
 ## Glow Weather and shimmers
-New for the game, not from the books. Now and then a gentle weather sweeps the battle and wishing stars fall beside the tower stones. When Floppy catches one, its light jumps to a Lumari on a tower stone, who shimmers for the rest of the battle. The Lumari Book remembers it.
+New for the game, not from the books. The wishing stars carry a little light from the Astral Nexus, the starry twilight world between worlds, which is in the books. Now and then a gentle weather sweeps the battle and wishing stars fall beside the tower stones. When Floppy catches one, its light jumps to a Lumari on a tower stone, who shimmers for the rest of the battle. The Lumari Book remembers it.
 
 | Weather | Sky | Shimmer |
 | --- | --- | --- |
@@ -73,6 +84,27 @@ Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, 
 
 Floppy’s Word of TRUTH (“You have no power over what is true—BE GONE!”) clears shadow-smoke in the books, which would make a lovely once-a-wave power later on.
 
+## The story, the regions and the five steps
+
+Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The game spine](GAME_SPINE.md) has the chapters and [the roadmap](../ROADMAP.md) has the regions, and what is built so far. Region names are working names.
+
+| Chapter | What happens | Opens | Family | Recovers, and the big fight |
+| --- | --- | --- | --- | --- |
+| Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs on Clover Path | 1. The Academy (northwest) | None yet | First pages in the Lumari Book; the first Clover Path battle |
+| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics; Ember |
+| 2. Starlight | Glow Moss clears the Blight brambles at the east gate. Sydney joins the squad, and they go on their first portal mission | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
+| 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. The first Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; the first Siege |
+| 4. The Black Dragon | Shell Tiles, Thorn Timber and Bricks clear the old ruins in the southeast. Every region helps the Academy get ready | 4. The Farmland (southeast) | A farming family, not chosen yet | Mirror Wards; the Black Dragon. The Word of TRUTH and Bear Mathematica close the rift together |
+| After the story | Peace returns. A few pockets of Blight are left for new challenges | Everything is open | Everyone has a home | Decorating, more furniture and outfits, harder maps, new Dragons |
+
+**How a gate opens,** the same way each time:
+
+1. She sees the closed gate early.
+2. She rescues a family on an Expedition.
+3. They know what the gate needs, and it becomes a page in the Quest Book.
+4. She brings the materials bit by bit, with no deadline.
+5. Everyone rebuilds it together. The region opens for good, with its own Owl Post.
+
 ## Garland Academy, the place she rebuilds
 
 A Dragon cracked Garland Academy (this happens in the game, not in the books), and Headmistress Olivia asks Floppy to help rebuild it. The map follows [the concept art](art/academy-map-numbered.jpg).
@@ -83,12 +115,27 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 - **Things she carries:** Glow Moss, Star Sap, Moss Muffins, Glow Gear, and Dino Pebbles, which only beaten dinosaurs leave behind.
 - Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
 
+## Why the town works the way it does
+
+- **Five places always stay:** Academy Hall (looking after everyone), the Portal Circle (keeping the realm safe), the Order Board (helping each other), Mushy's Café (good food) and Floppy's Cottage (her own home). She can move them, but never take them down.
+- **Nothing is lost by changing her mind:** moving a building is free. Taking one down gives back all its Bricks and materials, and its name and upgrades are kept for when she builds it again.
+- **A farm, not a mine:** battles and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
+- **No livestock:** the animals of Verdantis are people. Lumari live in the Meadow and the Lumari Hut instead, as friends and never as pets, and help bring in ripe crops while she plays.
+- **Small fish are food:** Mushy cooks them at the Café. Big and rare fish swim in her pond or go back to the water.
+
+| Thing | What it is in the story |
+| --- | --- |
+| Bricks | Mend the Academy's cracked walls |
+| Glow Moss | The glowing moss that draws out Dragon-Blight, so it clears Blight brambles too |
+| Moonwheat | Ground into flour at the Mill, for Café dishes and battle treats |
+| Owl Post | Garland's owls carry letters between the open regions, and she can travel quickly from post to post |
+
 ## Expeditions
 
 Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory light the lanterns so that they can find the way, and they come to live at the Academy.
 
 - **Works now:** Badger Hollow, where a badger mum, dad and child hide in a hollow stump. She gives them their family name.
-- **The badgers are a suggestion,** and so are the hedgehogs and owls painted for later. The owner may choose other families from the books. In the dossier, badgers come from the Highland Aerie of Cragspire, with goats and eagles.
+- **Families so far:** badgers first, then hedgehogs for the Forest and otters for River and Beach. The owls painted for later are still a suggestion. In the dossier, badgers come from the Highland Aerie of Cragspire, with goats and eagles.
 - **Planned:** each family brings a craft to Floppy's home. Badgers build, hedgehogs do carpentry and sew, otters work with shells. New for the game.
 - Dinosaurs come through **Blight portals**, dark stone with violet cracks, which are not the Academy's own friendly portals.
 
@@ -126,14 +173,21 @@ Dragons are the mega bosses and the source of the Blight. The dinosaurs were mad
 - **Dinosaurs:** maddened by the Blight, they march on the Glow Lantern in waves. Pip-Raptors run in packs, Stomposaurs and Shellbacks plod, and Thornback is the big one.
 - **Other boss ideas from the books:** the volcanic golem that attacked the Great Hall, and the shadow-golems that tried to freeze the *Borealis Express* train.
 
-The three lost anti-Dragon tactics become boss upgrades she can buy:
+The three lost anti-Dragon tactics come from the Library's old records of the Great War. She recovers one in each of chapters 2 to 4, and they become boss upgrades she can buy:
 
-| Tactic | In the books | Game upgrade |
-| --- | --- | --- |
-| Tuning-fork spears | Tuned with Bear Mathematica, they hum at just the right note to fizzle Dragon fire before it starts | A Tuning-Fork Chime stops a boss’s fire breath for a few seconds |
-| Slip-stones | Slippery stones and grease-spore oil make a charging beast lose its footing | Slip-stones on a path make a boss skid back one space |
-| Mirror wards | Polished quartz shields bounce Dragon fire harmlessly up into the sky | A Mirror Ward stops dimming fire from reaching the Familiars behind it |
+| Tactic | Chapter | In the books | Game upgrade |
+| --- | --- | --- | --- |
+| Tuning-fork spears (Acoustic Resonance-Breaking) | 2 | A Dragon lights its fire by humming deep in its throat. Tuned with Bear Mathematica, the spears hum at just the right note to fizzle it before it starts | A Tuning-Fork Chime stops a boss’s fire breath for a few seconds |
+| Slip-stones (Kinetic Redirection) | 3 | Slippery stones and the Stag Clan's grease-spore oil make a charging beast lose its footing, so its own speed works against it | Slip-stones on a path make a boss skid back one space |
+| Mirror wards (Mirror-Ward Phalanxes) | 4 | Shields of polished quartz and river stone bounce Dragon fire harmlessly up into the sky | A Mirror Ward stops dimming fire from reaching the Familiars behind it |
 
 ## Kept out of the game
 
 Some story material from the books stays in the books, because the game doesn't need it. The owner keeps that list. [The dossier](story-dossier.md) is written for the whole book series, so finding something there doesn't mean it belongs in the game: ask first.
+
+## Still open, for the owner to decide
+
+- **Dragons after Ember:** does the player name the Red and Black Dragons, or do they have names of their own?
+- **The Black Dragon:** is it cleansed of the Blight and freed, or driven back before the rift closes?
+- **Chapter 3's Siege boss:** a huge Blight-maddened dinosaur, or the volcanic golem? In the dossier, Floppy and Sydney already stopped the golem in Year 1, so it would need a reason to be back.
+- **The Farmland's family,** and the final names of all four regions.

@@ -155,7 +155,7 @@ The badgers' craft fits the dossier, where the badgers of Cragspire are known fo
 
 **The cottage today:** it is cracked, called "Student Cottage" and can't be mended yet (`project/data/buildings/cottage.tres`, `Job.LATER`). Its mended picture is painted (`art/academy/buildings/cottage-mended.webp`) and not packed. C1 renames it, gives it a job and packs the picture. The `id` stays `cottage`, because saves use it.
 
-**Art:** seen square on, like everything else ([painted-art.md](../painted-art.md)). Still to paint: the rooms, all furniture, the four new parts of the house, and the outfits. After packing a new part, measure its feet again (`measure_feet.gd`). Furniture is the largest painting job in the plan, so paint it in sets, on one sheet each, for one look.
+**Art:** seen square on, like everything else ([painted-art.md](../painted-art.md)). Still to paint: the rooms, all furniture, the four new parts of the house, and the outfits. After packing a new part, measure its feet again (`measure_feet.gd`), and let its windows glow like those of every mended building. Furniture is the largest painting job in the plan, so paint it in sets, on one sheet each, for one look.
 
 **Picture memory:** the Academy already uses about 190 MB. The inside loads when she walks in, and the Academy's pictures are let go meanwhile, as they are for a battle (`RegionLoader`). Timers outside keep running, and she comes out at the door.
 
