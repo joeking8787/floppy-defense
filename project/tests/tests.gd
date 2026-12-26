@@ -1056,7 +1056,7 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 8.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 9.0)
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
 
@@ -1426,6 +1426,68 @@ func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
 	same([academy.bricks, academy.stars, academy.count(&"glow_gear"), academy.spot(&"plot_1").decoration, academy.spare[&"flowers"]], [41, 12, 1, &"lamp", 1])
 	same([GameState.kinds, GameState.map_stars[&"clover_path"], GameState.battle.wave], [[&"twinkle", &"unicorn"] as Array[StringName], 3, 2])
 	same([GameState.expedition, GameState.rescued.size(), GameState.gentle, GameState.helps_themselves], [null, 0, true, true])
+
+
+## The game from before there were three places is the first one, and is still there after another is started.
+func test_three_games_are_kept_side_by_side() -> void:
+	var own_path := SaveManager.path
+	for place in range(1, SaveManager.PLACES + 1):
+		_set_aside(SaveManager.path_of(place))
+	same([SaveManager.games().size(), SaveManager.free_place()], [0, 1])
+	SaveManager.path = SaveManager.path_of(1)
+	_write_save('{"save_version":8,"friends":[],"kinds":["twinkle"],"academy":{"bricks":41,"stars":8},"joystick":true}')
+	same([SaveManager.games()[0].bricks, SaveManager.games()[0].level, SaveManager.free_place()], [41, 2, 2])
+
+	SaveManager.start_game(2)
+	same([GameState.academy.bricks, GameState.joystick], [0, false])
+	GameState.academy.bricks = 7
+	SaveManager.leave_game()
+	GameState.academy.bricks = 99
+	EventBus.progress_made.emit()
+	same(SaveManager.games().map(func(game: SaveManager.SavedGame) -> Array: return [game.place, game.bricks]), [[2, 7], [1, 41]])
+
+	SaveManager.continue_game(1)
+	same([GameState.academy.bricks, GameState.joystick], [41, true])
+	SaveManager.start_game(3)
+	same([SaveManager.games().size(), SaveManager.free_place()], [3, 0])
+	SaveManager.start_game(2)
+	same(SaveManager.games().map(func(game: SaveManager.SavedGame) -> int: return game.bricks).max(), 41)
+	for place in range(1, SaveManager.PLACES + 1):
+		_put_back(SaveManager.path_of(place))
+	SaveManager.path = own_path
+
+
+func test_a_new_game_keeps_a_save_it_cannot_read() -> void:
+	var own_path := SaveManager.path
+	_set_aside(SaveManager.path_of(3))
+	SaveManager.path = SaveManager.path_of(3)
+	_write_save("{oops")
+	same(SaveManager.games().filter(func(game: SaveManager.SavedGame) -> bool: return game.place == 3).size(), 0)
+	SaveManager.start_game(3)
+	same(FileAccess.get_file_as_string(SaveManager.path + ".unreadable"), "{oops")
+	DirAccess.remove_absolute(SaveManager.path + ".unreadable")
+	_put_back(SaveManager.path)
+	SaveManager.path = own_path
+
+
+func test_the_title_knows_day_from_night() -> void:
+	var title: GDScript = load("res://scripts/title_screen.gd")
+	same([5, 6, 17, 18, 0].map(func(hour: int) -> bool: return title.is_night(hour)), [true, false, false, true, true])
+	var now := Time.get_unix_time_from_system()
+	same([title.when(now, now), title.when(now - 86400, now), title.when(now - 3 * 86400, now), title.when(0, now)],
+		["Played today", "Played yesterday", "Played 3 days ago", "Played before"])
+
+
+## Tests never touch the saves of whoever runs them.
+func _set_aside(file: String) -> void:
+	if FileAccess.file_exists(file):
+		DirAccess.rename_absolute(file, file + ".aside")
+
+
+func _put_back(file: String) -> void:
+	DirAccess.remove_absolute(file)
+	if FileAccess.file_exists(file + ".aside"):
+		DirAccess.rename_absolute(file + ".aside", file)
 
 
 func _write_save(text: String) -> void:

@@ -1,8 +1,9 @@
 class_name SettingsPopup
 extends PaperPopup
-## How she likes to walk.
+## How she likes to walk, and the way back to the main menu.
 
 signal chosen(joystick: bool)
+signal title_pressed
 
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 
@@ -12,7 +13,9 @@ func _init() -> void:
 	add_text("How should Floppy walk?")
 	_add_way(false, "Tap", "Tap where to go,\nor hold your finger down")
 	_add_way(true, "Joystick", "Left thumb walks,\nthe right button does things")
-	add_row().add_child(button("Done", close, Vector2(300, 84)))
+	var ways_out := add_row()
+	ways_out.add_child(button("Main menu", _leave, Vector2(300, 84)))
+	ways_out.add_child(button("Done", close, Vector2(300, 84)))
 
 
 func _add_way(joystick: bool, title: String, about: String) -> void:
@@ -28,3 +31,8 @@ func _add_way(joystick: bool, title: String, about: String) -> void:
 	var words := line(about, 30)
 	words.custom_minimum_size.x = 340
 	row.add_child(words)
+
+
+func _leave() -> void:
+	close()
+	title_pressed.emit()

@@ -50,6 +50,11 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		saved["gentle"] = true
 		saved["helps_themselves"] = true
 		saved["save_version"] = 8.0
+	if saved["save_version"] < 9:
+		# Before there were three games, nobody wrote down when one was last played.
+		saved["academy"] = saved.get("academy", {})
+		saved["played_at"] = 0.0
+		saved["save_version"] = 9.0
 	return saved
 
 
@@ -59,6 +64,7 @@ static func _start_afresh(saved: Dictionary, newest: int) -> Dictionary:
 	GameState.academy.bricks = mini(int(saved.get("welcomed", 0.0)), MOST_THANKS)
 	var fresh: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save()))
 	fresh["save_version"] = float(newest)
+	fresh["played_at"] = 0.0
 	return fresh
 
 

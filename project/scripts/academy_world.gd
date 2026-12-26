@@ -5,6 +5,7 @@ extends Node2D
 
 signal grove_pressed
 signal expedition_pressed
+signal title_pressed
 
 const TILE := 64.0
 ## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
@@ -105,7 +106,7 @@ func _ready() -> void:
 	_camera.make_current()
 	_camera.jump()
 
-	_hud.settings_pressed.connect(func() -> void: _open_popup(SettingsPopup.new()))
+	_hud.settings_pressed.connect(_open_settings)
 	_hud.act_pressed.connect(_act)
 	_hud.debug_pressed.connect(_open_debug)
 	_academy.planted.connect(_on_planted)
@@ -159,6 +160,12 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch and not touch.pressed and touch.index == 0:
 		_is_held = false
+
+
+func _open_settings() -> void:
+	var settings := SettingsPopup.new()
+	settings.title_pressed.connect(title_pressed.emit)
+	_open_popup(settings)
 
 
 # Walking and using things
