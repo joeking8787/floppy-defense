@@ -42,6 +42,10 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 
 **Brush strokes** (`STROKES`) lie faintly all over the open lawn by themselves, so it isn't plain. **Grass at the foot** of beds, plots, lamps and boulders comes from `Tufts`, which hangs from the picture and sorts with it.
 
+**The sway** is `scenes/sway.gdshader`, on `DetailsView` and `Tufts`. `LEANS` lists the letters that lean and how tall each is painted; everything else stays still. A new soft plant needs a line there. The shader reads how far and when from the colour a piece is drawn with, and knows how many rows the picture has, so change `ROWS` when it grows (a test checks it).
+
+**Warm light** (`WarmLight`) is a picture of a glow in gold, added to what is under it. Around a lantern or a window it hangs from the picture and sorts with it; the pools under the lamps lie flat on the ground. Where a building's lights are is in its data file (`lights`, in pixels of one frame), and they shine only once it is built. Keep one small and on its window: over a pale wall it soon washes the paint out.
+
 **Shadows** are made in code (`ContactShadow`): a soft oval in dark olive. Whoever walks carries one as a child. What stands still is drawn by `ShadowsView` on the ground under everyone, because a shadow hanging from a tree would fall over Floppy's feet when she stands behind it.
 
 **Who stands in front** is decided by the painted foot. `Feet.stand` puts a picture's position there as the map is read, and shadows are as wide as the foot. After adding or repainting something that stands at the Academy, run `godot --headless --path project --script res://tools/measure_feet.gd`; a test fails if you forget. For a scene put together by hand, `tools/stand_on_feet.gd` does the same from the editor.

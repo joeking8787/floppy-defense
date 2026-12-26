@@ -2,7 +2,9 @@
 
 The last part of the **Living ground** step in [the building world](../../ROADMAP.md#the-building-world). The first part, the small details on the ground, is built: [before and after](../screenshots/2026-12-26-living-garden.jpg).
 
-**Status:** waiting for the owner to agree the finish line. No code before that.
+**Status:** built on 2026-12-26, after the owner said to build it. [Before and after](../screenshots/2026-12-26-sway-and-glow.jpg). The owner still has to like the sway and the light, and walk it on the iPad.
+
+**Two things came out differently.** Each window of the Hall has its own small light, because one over a pair lit the wall between them. The pools under the lamps lie flat on the ground under everyone, instead of hanging from the lamps, so they never cover Floppy's feet.
 
 ## Why
 
@@ -76,16 +78,14 @@ A small shader on `DetailsView` and `Tufts` does it, so the graphics chip works 
 
 ## Done means
 
-To agree with the owner before any code:
-
-- [ ] Plants lean gently and their roots stay put. Nothing hard moves.
-- [ ] With Calm on, two pictures taken a second apart show every plant and light the same.
-- [ ] Every lamp glows. The windows on the list glow only when their building isn't cracked, and light up when she mends it. A test checks this.
-- [ ] In a grey, blurred screenshot everyone is still easy to find, also beside a lamp.
-- [ ] No light lies over Floppy when she stands in front of it.
-- [ ] It runs as smoothly as before. On a computer: the time for one picture and the number of drawing steps, before and after, in the garden, at the plaza and in front of the Hall. On the iPad: the owner walks from corner to corner.
-- [ ] Battles and Expeditions look the same, pixel for pixel.
-- [ ] The exported build works at iPad size with the network off.
+- [x] Plants lean gently and their roots stay put. Nothing hard moves.
+- [x] With Calm on, two pictures taken a second apart show every plant and light the same.
+- [x] Every lamp glows. The windows on the list glow only when their building isn't cracked, and light up when she mends it. A test checks this.
+- [x] In a grey, blurred screenshot everyone is still easy to find, also beside a lamp.
+- [x] No light lies over Floppy when she stands in front of it.
+- [ ] It runs as smoothly as before. On a computer: the time for one picture and the number of drawing steps, before and after, in the garden, at the plaza and in front of the Hall. On the iPad: the owner walks from corner to corner. **Measured without a graphics chip:** 52 to 57 ms a picture both before and after, and drawing steps from 60 to 64 in the garden, 40 to 49 at the plaza and 39 to 48 at the Hall. The iPad is still to do.
+- [x] Battles and Expeditions look the same, pixel for pixel.
+- [x] The exported build works at iPad size with the network off.
 
 **If it gets slow:** first drop the light on the ground, then the slow drift. The sway and the lit windows stay.
 

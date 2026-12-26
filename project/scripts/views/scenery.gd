@@ -44,6 +44,9 @@ const FLAT := "WV" + MapData.BRIDGE
 const SHADELESS := FLAT + "fwhZ"
 ## Grass grows at the foot of these.
 const TUFTED := "lrcP"
+const LAMP := "l"
+## Around the lantern, in pixels of its picture.
+const LAMP_LIGHT: Array[Rect2] = [Rect2(-88, -62, 280, 280)]
 ## A waterfall comes over the top edge of the map, and its letter stands where it meets the water. One is narrower.
 const FALLING := preload("res://scenes/waterfall.gdshader")
 const FALLS: Dictionary[String, float] = {"W": 1.0, "V": 0.875}
@@ -99,6 +102,8 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 	Feet.stand(thing)
 	if letter in TUFTED:
 		Tufts.grow(thing, Vector2i(x, y))
+	if letter == LAMP:
+		WarmLight.hang(thing, LAMP_LIGHT)
 	var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
 	thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
 	return thing

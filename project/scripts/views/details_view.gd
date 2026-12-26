@@ -36,14 +36,52 @@ const FROM_EDGE := Vector2(-0.12, 0.42)
 ## What stands firmly enough for a shadow, and how wide that is.
 const SHADED: Dictionary[String, float] = {"u": 150, "r": 96, "c": 50, "b": 78, "f": 70, "m": 78, "k": 66, "e": 78, "p": 34}
 const LIGHTER := 0.42
+## What leans in the wind, and how tall each is painted, in pixels. Everything else is hard, or lies flat.
+const LEANS: Dictionary[String, float] = {
+	"g": 141, "s": 88, "f": 137, "v": 105, "V": 98, "l": 63, "L": 73, "d": 71, "D": 46, "j": 167,
+}
+const BLADES_TALL := 53.0
+## How far a tip moves to each side, in the world.
+const TIP := 4.0
+## Tiles from one gust to the next, across and down, and how far a plant can be out of step with its neighbour.
+const GUST := Vector2(15, 24)
+const OUT_OF_STEP := 0.7
+const SWAY := preload("res://scenes/sway.gdshader")
 
 var _region: RegionData
+
+static var _wind: ShaderMaterial
 
 
 static func make(region: RegionData) -> DetailsView:
 	var view := DetailsView.new()
 	view._region = region
+	view.material = wind()
 	return view
+
+
+## What everything that leans is drawn with.
+static func wind() -> ShaderMaterial:
+	if not _wind:
+		_wind = ShaderMaterial.new()
+		_wind.shader = SWAY
+	_wind.set_shader_parameter(&"breeze", 0.0 if GameState.calm else 1.0)
+	return _wind
+
+
+## The colour that tells the shader to lean a plant: how far its picture's top edge goes, when, and its row in the picture.
+## `tall` is how much of the picture it fills, `size` how large it is drawn and `foot` where it stands in the world.
+static func leaning(frame: int, tall: float, size: float, foot: Vector2) -> Color:
+	var picture: Texture2D = load(PICTURE)
+	var cell_tall := picture.get_height() / ceilf(FRAMES / float(COLUMNS))
+	var gust := foot / TILE / GUST
+	var own := float(hash(foot) % 1000) / 1000 * OUT_OF_STEP
+	return Color(2 + TIP * size * cell_tall / tall, fposmod((gust.x + gust.y) * TAU + own, TAU), frame / COLUMNS)
+
+
+## How tall this piece is painted if it leans, or 0.
+static func _tall(frame: int) -> float:
+	return BLADES_TALL if frame == BLADES else LEANS.get(LETTERS[frame], 0.0) if frame < LETTERS.length() else 0.0
 
 
 func _draw() -> void:
@@ -78,8 +116,10 @@ func _paint(picture: Texture2D, cell: Vector2, piece: Piece) -> void:
 	if piece.is_turned:
 		# A negative width draws it the other way round.
 		at.size.x *= -1
+	var tall := _tall(piece.frame)
+	var color := leaning(piece.frame, tall, piece.size, piece.foot) if tall else Color(1, 1, 1, piece.shows)
 	var from := Vector2(piece.frame % COLUMNS, piece.frame / COLUMNS) * cell
-	draw_texture_rect_region(picture, at, Rect2(from, cell), Color(1, 1, 1, piece.shows))
+	draw_texture_rect_region(picture, at, Rect2(from, cell), color)
 
 
 class Piece:

@@ -34,6 +34,9 @@ const PLOT_SOIL := 26.0
 ## Grass grows at the foot of the beds and plots.
 const TUFTED: Array[BuildingData.Job] = [BuildingData.Job.GROW, BuildingData.Job.PLOT]
 
+## Seconds the windows take to light up once she has mended a building.
+const LIGHT_SEC := 1.5
+
 var spot: Academy.Spot
 ## Floppy is at the door.
 var is_near := false
@@ -43,6 +46,8 @@ var bubble := Art.sprite(SEED)
 var _picture := Sprite2D.new()
 var _sign: Sprite2D
 var _scaffold: Sprite2D
+## In its windows, once it is whole.
+var _light: WarmLight
 ## What stands on a garden plot.
 var _decoration: Sprite2D
 var _keeper: Person
@@ -97,6 +102,9 @@ func _ready() -> void:
 	Feet.stand(_picture)
 	if spot.data.job in TUFTED and not spot.data.is_flat:
 		Tufts.grow(_picture, Vector2i(spot.data.foot))
+	if spot.data.lights:
+		_light = WarmLight.hang(_picture, spot.data.lights, spot.data.light_strength)
+		_light.lit = 1.0 if spot.stage == Academy.Stage.BUILT else 0.0
 	add_child(_picture)
 	if spot.data.job == BuildingData.Job.PLOT:
 		_decoration = Sprite2D.new()
@@ -120,6 +128,8 @@ func _process(delta: float) -> void:
 		_picture.frame = 1 if spot.stage == Academy.Stage.BUILT else 0
 	if _scaffold:
 		_scaffold.visible = spot.stage == Academy.Stage.SCAFFOLD
+	if _light:
+		_light.lit = move_toward(_light.lit, 1, delta / LIGHT_SEC) if spot.stage == Academy.Stage.BUILT else 0.0
 	if _decoration:
 		_show_decoration()
 	if _sign:

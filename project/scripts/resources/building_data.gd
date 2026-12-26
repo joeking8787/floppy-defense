@@ -29,6 +29,9 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 ## Only where it is, so a building far away takes no picture memory.
 @export_file("*.webp") var picture := ""
 @export var frames := 1
+## The warm light at each group of windows and each door lantern once it is built: the room it takes up, in pixels of one frame.
+@export var lights: Array[Rect2] = []
+@export var light_strength := 1.0
 @export var bubble: Texture2D
 @export var keeper_texture: Texture2D
 @export var keeper_at: Vector2
