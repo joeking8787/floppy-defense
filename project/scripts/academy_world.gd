@@ -96,6 +96,7 @@ func _ready() -> void:
 		if map.family in GameState.rescued:
 			_welcome_family(map)
 	_floppy.walker = _academy.walker
+	_floppy.shade = Art.ACADEMY_SHADE
 	_floppy.position = _academy.walker.position * TILE
 	_floppy.carry(BackBasket.new())
 	_things.add_child(_floppy)

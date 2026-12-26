@@ -9,11 +9,14 @@ extends StyleBox
 @export var corner := 60.0
 ## How far they reach into the box. Small boxes make them smaller.
 @export var shown_corner := 32.0
+## How much of the bottom of the box stays clear, so a finger can land a little below what is drawn.
+@export var clear_below := 0.0
 
 
 func _draw(canvas: RID, rect: Rect2) -> void:
 	if not texture:
 		return
+	rect.size.y -= clear_below
 	var shown := minf(shown_corner, minf(rect.size.x, rect.size.y) / 2)
 	var whole := texture.get_size()
 	var from_x := [0.0, corner, whole.x - corner, whole.x]

@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
-// The Academy's ground: each painted texture shows where the map says, with soft uneven edges and a brown ink line.
+// The Academy's ground: each painted texture shows where the map says, with soft uneven edges, and a brown ink line where `ink` asks for one.
 
 // Land, dirt and paving in one, rock and the tops of the cliffs in the other: a pixel for each tile.
 uniform sampler2D low : filter_linear, repeat_disable;
@@ -10,12 +10,15 @@ uniform sampler2D path : filter_linear_mipmap, repeat_enable;
 uniform sampler2D cobbles : filter_linear_mipmap, repeat_enable;
 uniform sampler2D water : filter_linear_mipmap, repeat_enable;
 uniform sampler2D cliff : filter_linear_mipmap, repeat_enable;
+uniform sampler2D bank : filter_linear_mipmap, repeat_enable;
 uniform vec2 size = vec2(6144.0, 3456.0);
 uniform float flow = 1.0;
 // More than 1 paints finer, for a ground that is drawn larger than the Academy's.
 uniform float fine = 1.0;
 // 1 softens it, for a map where she has to find everyone quickly.
 uniform float calm = 0.0;
+// How strong the brown lines and the dark rims between the grounds are. The Academy has none.
+uniform float ink = 1.0;
 
 #include "res://scenes/soft.gdshaderinc"
 
@@ -59,29 +62,29 @@ void fragment() {
 	float lap = here.r + 0.03 * sin(t * 1.3 + at.x * 0.02);
 	color = mix(color, vec3(0.95, 0.99, 1.0), 0.75 * (1.0 - smoothstep(0.02, 0.05, abs(lap - 0.3))) * step(land_above, 0.5));
 	// The bank, seen from the front.
-	vec3 bank = texture(cliff, at * fine / 420.0).rgb * 0.85;
-	color = mix(color, bank, inside(land_above));
+	vec3 shore = texture(bank, at * fine / 420.0).rgb * 0.85;
+	color = mix(color, shore, inside(land_above));
 
 	// A slow change of light, so the repeats don't show.
 	float light = 0.5 + 0.25 * sin(at.x * 0.0041 + 1.7 * sin(at.y * 0.0033)) + 0.25 * sin(at.y * 0.0057 - at.x * 0.0019);
 	vec3 meadow = painted(grass, at * fine / 640.0);
 	meadow = mix(meadow, vec3(0.66, 0.76, 0.36), 0.25) * mix(vec3(0.88, 0.95, 0.88), vec3(1.04, 1.02, 0.94), light);
 	color = mix(color, meadow, inside(here.r));
-	color = mix(color, INK, 0.7 * line(here.r, 0.045));
+	color = mix(color, INK, ink * 0.7 * line(here.r, 0.045));
 
 	vec3 dirt = painted(path, at * fine / 640.0);
-	color = mix(color, color * 0.8, 0.8 * smoothstep(0.34, 0.5, here.g));
+	color = mix(color, color * 0.8, mix(0.3, 1.0, ink) * 0.8 * smoothstep(0.34, 0.5, here.g));
 	color = mix(color, dirt, inside(here.g));
 	vec3 stones = painted(cobbles, at * fine / 410.0) * 0.97;
-	color = mix(color, color * 0.75, smoothstep(0.36, 0.5, here.b));
+	color = mix(color, color * 0.75, mix(0.3, 1.0, ink) * smoothstep(0.36, 0.5, here.b));
 	color = mix(color, stones, inside(here.b));
-	color = mix(color, INK, 0.45 * line(here.b, 0.035));
+	color = mix(color, INK, ink * 0.45 * line(here.b, 0.035));
 
 	color = mix(color, color * 0.7, smoothstep(0.3, 0.5, up.r));
 	color = mix(color, texture(cliff, at / 560.0).rgb, inside(up.r));
-	color = mix(color, INK, 0.7 * line(up.r, 0.04));
+	color = mix(color, INK, ink * 0.7 * line(up.r, 0.04));
 	color = mix(color, color * 0.72, smoothstep(0.25, 0.5, up.g));
 	color = mix(color, meadow * 0.95, inside(up.g));
-	color = mix(color, INK, 0.6 * line(up.g, 0.04));
+	color = mix(color, INK, ink * 0.6 * line(up.g, 0.04));
 	COLOR = vec4(mix(color, paler(color), calm), 1.0);
 }

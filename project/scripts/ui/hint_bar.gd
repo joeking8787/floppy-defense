@@ -4,15 +4,27 @@ extends PanelContainer
 
 const NOTE_SEC := 2.4
 const TOP := 106.0
+## The Academy's is slimmer, under a slimmer top bar.
+const SLIM_TOP := 83.0
+const SLIM_FONT := 30
 
 ## Where its middle is.
 var middle := 590.0
 ## The hint waits while something else is talking. Notes still show.
 var is_quiet := false
 
+var _top := TOP
 var _words := Label.new()
 var _hint := ""
 var _note_left := 0.0
+
+
+static func slim() -> HintBar:
+	var bar := HintBar.new()
+	bar._top = SLIM_TOP
+	bar.theme_type_variation = &"SlimPaper"
+	bar._words.add_theme_font_size_override("font_size", SLIM_FONT)
+	return bar
 
 
 func _init() -> void:
@@ -26,7 +38,7 @@ func _process(delta: float) -> void:
 	_note_left -= delta
 	if _note_left <= 0:
 		_write("" if is_quiet else _hint)
-	position = Vector2(middle - size.x / 2, TOP)
+	position = Vector2(middle - size.x / 2, _top)
 
 
 ## Stays until it changes. Empty takes it away.

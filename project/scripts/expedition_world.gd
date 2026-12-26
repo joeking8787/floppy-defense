@@ -13,18 +13,18 @@ const TREE_SCALE := 0.86
 const SOFT := preload("res://scenes/soft.gdshader")
 const HIDEOUT := preload("res://assets/painted/academy/hideout.webp")
 const TREES: Array[Texture2D] = [
-	preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-pine.webp"),
-	preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-small.webp"),
-	preload("res://assets/painted/small/tree-blossom.webp"), preload("res://assets/painted/small/tree-pine.webp"),
+	preload("res://assets/painted/small/woods-tree-round.webp"), preload("res://assets/painted/small/woods-tree-pine.webp"),
+	preload("res://assets/painted/small/woods-tree-round.webp"), preload("res://assets/painted/small/woods-tree-small.webp"),
+	preload("res://assets/painted/small/woods-tree-blossom.webp"), preload("res://assets/painted/small/woods-tree-pine.webp"),
 ]
 const STONES: Array[Texture2D] = [
 	preload("res://assets/painted/small/rock.webp"), preload("res://assets/painted/small/stump.webp"),
 	preload("res://assets/painted/small/log.webp"),
 ]
-const BUSHES: Array[Texture2D] = [preload("res://assets/painted/small/bush.webp"), preload("res://assets/painted/small/bush-flower.webp")]
+const BUSHES: Array[Texture2D] = [preload("res://assets/painted/small/woods-bush.webp"), preload("res://assets/painted/small/woods-bush-flower.webp")]
 const PLANTS: Array[Texture2D] = [
 	preload("res://assets/painted/small/ferns.webp"), preload("res://assets/painted/small/tall-grass.webp"),
-	preload("res://assets/painted/small/glowcaps.webp"),
+	preload("res://assets/painted/small/woods-glowcaps.webp"),
 ]
 ## One grass tile in this many has a plant she can walk over.
 const PLANT_EVERY := 9

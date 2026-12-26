@@ -11,11 +11,14 @@ const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
 const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
 const HAND := preload("res://assets/painted/ui/bubble-talk.webp")
 const DESIGN_SIZE := PaperPopup.DESIGN_SIZE
-const BASKET_AREA := Rect2(476, 8, 578, 92)
+const BAR_HEIGHT := 69.0
+const BASKET_AREA := Rect2(476, 8, 578, BAR_HEIGHT)
+## The gear can be tapped a little below its picture, so it is no harder to hit than the bar was tall.
+const GEAR_AREA := Rect2(1064, 8, 108, 92)
 ## Where Bricks fly to when they are earned, in the design area.
-const BRICKS_POINT := Vector2(56, 54)
+const BRICKS_POINT := Vector2(50, 42)
 
-var hints := HintBar.new()
+var hints := HintBar.slim()
 ## Everything sits in here, centred on screens of any shape.
 var page := Control.new()
 
@@ -24,6 +27,7 @@ var _stars: Label
 var _shown_bricks := 0.0
 var _items: Dictionary[StringName, Label] = {}
 var _nothing: Label
+var _basket_row := HBoxContainer.new()
 var _joystick := VirtualJoystick.new()
 var _act: Button
 var _act_picture: TextureRect
@@ -35,9 +39,9 @@ func _ready() -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_joystick()
 	add_child(page)
-	_bricks = _counter(Rect2(8, 8, 240, 92), BRICK)
-	_stars = _counter(Rect2(256, 8, 212, 92), STAR)
-	_stars.add_theme_font_size_override("font_size", 44)
+	_bricks = _counter(Rect2(8, 8, 240, BAR_HEIGHT), BRICK)
+	_stars = _counter(Rect2(256, 8, 212, BAR_HEIGHT), STAR)
+	_stars.add_theme_font_size_override("font_size", 34)
 	_shown_bricks = GameState.academy.bricks
 	var secret := PaperPopup.button("", _count_taps, Vector2(240, 92))
 	secret.position = Vector2(8, 8)
@@ -45,27 +49,33 @@ func _ready() -> void:
 	page.add_child(secret)
 
 	var basket := PanelContainer.new()
+	basket.theme_type_variation = &"SlimPaper"
 	basket.position = BASKET_AREA.position
 	basket.size = BASKET_AREA.size
 	basket.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(basket)
-	var row := HBoxContainer.new()
+	var row := _basket_row
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	basket.add_child(row)
-	_nothing = PaperPopup.line("Floppy's basket is empty", 34)
+	_nothing = PaperPopup.line("Floppy's basket is empty", 30)
 	row.add_child(_nothing)
 	for item in Catalog.items():
 		_items[item.id] = SidePanel.add_need(row, item)
 		_items[item.id].custom_minimum_size.x = 64
 		_items[item.id].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	var gear := PaperPopup.button("", func() -> void: settings_pressed.emit(), Vector2(108, 92))
-	gear.position = Vector2(1064, 8)
+	var gear := PaperPopup.button("", func() -> void: settings_pressed.emit(), GEAR_AREA.size)
+	gear.position = GEAR_AREA.position
 	page.add_child(gear)
-	var picture := PaperPopup.picture(GEAR, 1, 3)
-	picture.position = Vector2(18, 10)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box: PaintedBox = gear.get_theme_stylebox(state).duplicate()
+		box.clear_below = GEAR_AREA.size.y - BAR_HEIGHT
+		box.shown_corner = BAR_HEIGHT / 2
+		gear.add_theme_stylebox_override(state, box)
+	var picture := PaperPopup.picture(GEAR, 1, 2.2)
+	picture.position = (Vector2(GEAR_AREA.size.x, BAR_HEIGHT) - picture.custom_minimum_size) / 2
 	gear.add_child(picture)
 
 	_act = PaperPopup.button("", func() -> void: act_pressed.emit(), Vector2(156, 148))
@@ -86,6 +96,7 @@ func _process(delta: float) -> void:
 	_stars.text = "%d/%d" % [academy.stars, academy.next_level_at()] if academy.next_level_at() else str(academy.stars)
 	# Smaller when she carries many kinds, so they all fit.
 	var is_crowded := academy.basket.size() > 4
+	_basket_row.add_theme_constant_override("separation", 4 if is_crowded else 8)
 	for item in _items:
 		var has := academy.count(item)
 		_items[item].text = "x%d" % has
@@ -93,9 +104,9 @@ func _process(delta: float) -> void:
 		var parent := _items[item].get_parent()
 		var icon: Control = parent.get_child(_items[item].get_index() - 1)
 		icon.visible = has > 0
-		icon.custom_minimum_size = Vector2.ONE * (30 if is_crowded else 48)
+		icon.custom_minimum_size = Vector2.ONE * (26 if is_crowded else 40)
 		_items[item].custom_minimum_size.x = 28 if is_crowded else 64
-		_items[item].add_theme_font_size_override("font_size", 24 if is_crowded else 38)
+		_items[item].add_theme_font_size_override("font_size", 24 if is_crowded else 30)
 	_nothing.visible = academy.basket.is_empty()
 	_joystick.visible = GameState.joystick
 
@@ -133,17 +144,18 @@ func _add_joystick() -> void:
 
 func _counter(area: Rect2, icon: Texture2D) -> Label:
 	var panel := Panel.new()
+	panel.theme_type_variation = &"SlimPanel"
 	panel.position = area.position
 	panel.size = area.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(panel)
-	var picture := PaperPopup.picture(icon, 1, 4)
-	picture.position = Vector2(16, 14)
+	var picture := PaperPopup.picture(icon, 1, 3)
+	picture.position = Vector2(18, (area.size.y - picture.custom_minimum_size.y) / 2)
 	picture.size = picture.custom_minimum_size
 	panel.add_child(picture)
-	var words := PaperPopup.line("", 52)
-	words.position = Vector2(84, 0)
-	words.size = Vector2(area.size.x - 100, area.size.y)
+	var words := PaperPopup.line("", 40)
+	words.position = Vector2(72, 0)
+	words.size = Vector2(area.size.x - 88, area.size.y)
 	panel.add_child(words)
 	return words
 

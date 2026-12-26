@@ -648,6 +648,36 @@ func test_every_place_at_the_academy_is_complete() -> void:
 		same(OrdersPanel.FACES.has(friend), true)
 
 
+func test_only_the_academy_has_a_calm_ground() -> void:
+	var academy := GroundView.make(Catalog.map)
+	var woods := GroundView.make(Catalog.expeditions()[0].ground(), 2.0, true)
+	for view: GroundView in [academy, woods]:
+		add_child(view)
+	var calm: ShaderMaterial = academy.material
+	var inked: ShaderMaterial = woods.material
+	same(calm.get_shader_parameter(&"ink"), 0.0)
+	same(inked.get_shader_parameter(&"ink"), 1.0)
+	for texture: StringName in [&"grass", &"path", &"cobbles", &"water", &"bank"]:
+		same((calm.get_shader_parameter(texture) as Texture2D).resource_path.get_file().begins_with("wash-"), true)
+		same((inked.get_shader_parameter(texture) as Texture2D).resource_path.get_file().begins_with("wash-"), false)
+	academy.free()
+	woods.free()
+
+
+func test_the_slim_top_bar_holds_a_full_basket() -> void:
+	GameState.start_new_game()
+	for item in Catalog.items():
+		GameState.academy.add(item.id, 12)
+	var hud := AcademyHud.new()
+	add_child(hud)
+	hud._process(0.1)
+	var basket: Control = hud._basket_row.get_parent()
+	same(basket.get_combined_minimum_size().y <= AcademyHud.BAR_HEIGHT, true)
+	same(basket.get_combined_minimum_size().x <= AcademyHud.BASKET_AREA.size.x, true)
+	hud.free()
+	GameState.start_new_game()
+
+
 func test_the_cracked_bridge_closes_the_west_bank() -> void:
 	var walker := AcademyWalker.new()
 	walker.position = Catalog.map.start

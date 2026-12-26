@@ -7,6 +7,9 @@ const PAINTED: Dictionary[String, float] = {
 }
 ## For the soft white shadow picture.
 const SHADE := Color(0.22, 0.2, 0.16, 0.55)
+## At the Academy, where the ground is calm and a lighter one is enough.
+const ACADEMY_SHADE := Color(SHADE, 0.3)
+const SHADOW := preload("res://assets/painted/battle/shadow.webp")
 
 
 ## A gradient that jumps between the colours, for particles that each pick one.
@@ -44,6 +47,14 @@ static func dress(made: Sprite2D, texture: Texture2D, frames := 1) -> void:
 static func sprite(texture: Texture2D, frames := 1) -> Sprite2D:
 	var made := Sprite2D.new()
 	dress(made, texture, frames)
+	return made
+
+
+## What lies under everyone's feet at the Academy.
+static func academy_shadow() -> Sprite2D:
+	var made := sprite(SHADOW)
+	made.modulate = ACADEMY_SHADE
+	made.scale *= 1.2
 	return made
 
 

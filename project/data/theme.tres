@@ -17,6 +17,16 @@ texture = ExtResource("2")
 corner = 70.0
 shown_corner = 28.0
 
+[sub_resource type="StyleBox" id="slim_paper"]
+script = ExtResource("5")
+content_margin_left = 24.0
+content_margin_top = 9.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+texture = ExtResource("2")
+corner = 70.0
+shown_corner = 21.0
+
 [sub_resource type="StyleBox" id="button"]
 script = ExtResource("5")
 content_margin_left = 28.0
@@ -70,5 +80,9 @@ MenuTitle/constants/shadow_outline_size = 10
 MenuTitle/fonts/font = ExtResource("6")
 Panel/styles/panel = SubResource("paper")
 PanelContainer/styles/panel = SubResource("paper")
+SlimPanel/base_type = &"Panel"
+SlimPanel/styles/panel = SubResource("slim_paper")
+SlimPaper/base_type = &"PanelContainer"
+SlimPaper/styles/panel = SubResource("slim_paper")
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("6")
