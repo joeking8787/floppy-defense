@@ -183,7 +183,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 
 | Step | Slice | She can | Ready when |
 | --- | --- | --- | --- |
-| **G1** | The calm look | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
+| **G1** | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
 | **G2** | The big grid | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
 | **G3** | Moving buildings | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
