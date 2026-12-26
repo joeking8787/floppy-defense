@@ -7,12 +7,25 @@ const FILES = __FILES__;
 const PREFIXES = ['floppy-grove-', 'floppy-defense-', 'familiars-'];
 const CACHE = 'floppy-grove-' + CACHE_VERSION;
 
+// Swaps the stored files only after every one of them has arrived, so a lost connection leaves the game as it was.
+async function store() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })));
+}
+
 self.addEventListener('install', (event) => {
+  event.waitUntil(store().then(() => self.skipWaiting()));
+});
+
+// The page asks for this when she wants the same version downloaded afresh.
+self.addEventListener('message', (event) => {
+  if (event.data !== 'download again') return;
+  const answer = event.ports[0];
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+    store().then(
+      () => answer.postMessage(true),
+      () => answer.postMessage(false),
+    ),
   );
 });
 

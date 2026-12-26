@@ -115,6 +115,19 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 38
 text = "Saved Games"
 
+[node name="Updates" type="Button" parent="."]
+offset_left = 956.0
+offset_top = 716.0
+offset_right = 1136.0
+offset_bottom = 784.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Updates"
+
+[node name="UpdateCheck" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true
+
 [node name="Clock" type="Timer" parent="."]
 wait_time = 10.0
 autostart = true

@@ -126,6 +126,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | --- | --- | --- |
 | Main menu | 4 | Continue, New Game and up to three saved games, over a painting that follows the clock. The way back is in Settings at the Academy |
 | Playing offline | 4 | Works with no internet after the first visit |
+| Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
 | Saving | 4 | Version 9, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
 | Automatic checks | 4 | Every file loads, 94 tests, pretend players for battles and Expeditions |
@@ -135,6 +136,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Date | What |
 | --- | --- |
+| 2026-12-26 | The newest game arrives by itself at every start, and an Updates button on the main menu |
 | 2026-12-26 | A new main menu: Continue, New Game, three saved games, and a day and a night painting |
 | 2026-12-25 | Floppy and Gregory move smoothly and throw their magic, which lands harder |
 | 2026-12-25 | Floppy and Gregory cast their spells in Expeditions |

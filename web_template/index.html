@@ -51,6 +51,14 @@
         border-radius: 26px;
         image-rendering: pixelated;
       }
+      #loading button {
+        padding: 0.8rem 2rem;
+        border: 0;
+        border-radius: 1.2rem;
+        background: #fbf1da;
+        color: #3f2f2a;
+        font: inherit;
+      }
       progress {
         width: 260px;
         height: 18px;
@@ -74,6 +82,7 @@
       <img src="./icons/icon-192.png" alt="" />
       <div id="message">Waking the Familiars</div>
       <progress id="progress" max="1" value="0"></progress>
+      <button id="choice" hidden></button>
     </div>
     <div id="turn">Turn your iPad sideways to play</div>
     <script src="$GODOT_URL"></script>
@@ -104,17 +113,138 @@
         byId('loading').hidden = false;
       }
 
+      function offer(words, action) {
+        byId('choice').textContent = words;
+        byId('choice').onclick = action;
+        byId('choice').hidden = false;
+      }
+
+      // Getting a newer build of the game. The title screen reads `state` and calls check(), again() and use().
+      const updates = {
+        version: '__VERSION__',
+        // '', 'looking', 'getting', 'ready', 'newest', 'offline' or 'failed'
+        state: '',
+        gameStarted: false,
+
+        // The worker that stores this game. Another app on the same site could have one too.
+        async registration() {
+          const found = await navigator.serviceWorker?.getRegistration('./');
+          return found?.scope === new URL('./', location.href).href ? found : undefined;
+        },
+
+        // Asks the site for a newer build, and waits until all of it is stored. Never throws.
+        async check(patience = 15000) {
+          if (['looking', 'getting', 'ready'].includes(this.state)) return this.state;
+          this.state = 'looking';
+          const state = await this.look(patience).catch(() => 'offline');
+          // A build that took over in the meantime has the last word.
+          if (this.state !== 'ready') this.state = state;
+          return this.state;
+        },
+
+        async look(patience) {
+          const registration = await this.registration();
+          if (!registration || !navigator.onLine) return 'offline';
+          // A weak connection may never answer.
+          const tooLate = new Promise((_, reject) => setTimeout(reject, patience));
+          await Promise.race([registration.update(), tooLate]);
+          const worker = registration.installing ?? registration.waiting;
+          if (!worker) return 'newest';
+          this.state = 'getting';
+          return new Promise((resolve) => {
+            const look = () => {
+              if (worker.state === 'activated') resolve('ready');
+              if (worker.state === 'redundant') resolve('failed');
+            };
+            worker.addEventListener('statechange', look);
+            look();
+          });
+        },
+
+        // Downloads this same build afresh, in case a stored file is wrong.
+        async again() {
+          this.state = 'getting';
+          const worker = (await this.registration())?.active;
+          const stored = await new Promise((resolve) => {
+            if (!worker) return resolve(false);
+            setTimeout(resolve, 180000, false);
+            const channel = new MessageChannel();
+            channel.port1.onmessage = (event) => resolve(event.data);
+            worker.postMessage('download again', [channel.port2]);
+          });
+          this.state = stored ? 'ready' : 'failed';
+        },
+
+        // Opens the game again with what is stored now.
+        use() {
+          sessionStorage.setItem('updated', Date.now());
+          location.reload();
+        },
+
+        // For a minute after an update nothing updates by itself, so a site that is
+        // still switching between two builds can't keep the game reloading.
+        justUsed() {
+          return Date.now() - Number(sessionStorage.getItem('updated')) < 60000;
+        },
+      };
+      window.updates = updates;
+
+      const playedBefore = Boolean(navigator.serviceWorker?.controller?.scriptURL.startsWith(new URL('./', location.href).href));
+      let stored = playedBefore;
+      navigator.serviceWorker?.addEventListener('controllerchange', () => {
+        // The first time, this only means that the game is now stored.
+        if (!stored) {
+          stored = true;
+          return;
+        }
+        updates.state = 'ready';
+        // The older files are gone now, so a game that is still loading must not mix the two.
+        if (!updates.gameStarted) updates.use();
+      });
+
+      // Gets a newer build before the game starts. With no internet, or nothing new, she plays right away.
+      async function updateFirst() {
+        if (!playedBefore || updates.justUsed()) return;
+        const skipped = new Promise((resolve) => {
+          const watch = setInterval(() => {
+            if (updates.state === 'looking') return;
+            clearInterval(watch);
+            if (updates.state !== 'getting') return;
+            byId('message').textContent = 'Getting the newest game';
+            byId('progress').removeAttribute('value');
+            offer('Play now', resolve);
+          }, 100);
+        });
+        const state = await Promise.race([updates.check(3000), skipped]);
+        if (state === 'ready') {
+          updates.use();
+          return new Promise(() => {});
+        }
+        byId('choice').hidden = true;
+        byId('message').textContent = 'Waking the Familiars';
+        byId('progress').value = 0;
+      }
+
+      // The way out when the stored game can't start.
+      async function rescue() {
+        byId('choice').hidden = true;
+        sorry('Getting the newest game');
+        if ((await updates.check()) !== 'ready') await updates.again();
+        if (updates.state === 'ready') return updates.use();
+        sorry('That did not work. Is the iPad on the internet?');
+        offer('Try again', rescue);
+      }
+
       // Stores the game for offline play. The game shows the news the first time everything is saved.
       async function keepOffline() {
         if (!('serviceWorker' in navigator)) return;
-        const firstVisit = !navigator.serviceWorker.controller?.scriptURL.startsWith(new URL('./', location.href).href);
         const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-        // A newer build is fetched quietly and used the next time the game opens.
+        // A newer build is fetched quietly. The title screen switches to it, or the next start does.
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') registration.update().catch(() => {});
         });
         await navigator.serviceWorker.ready;
-        if (firstVisit) window.offlineNews = 'ready';
+        if (!playedBefore) window.offlineNews = 'ready';
       }
 
       async function start() {
@@ -124,6 +254,7 @@
         }
         // Asks the iPad not to clear the save when space runs low.
         navigator.storage?.persist?.().catch(() => {});
+        await updateFirst().catch((error) => console.warn('Could not look for a newer game.', error));
         try {
           await new Engine($GODOT_CONFIG).startGame({
             onProgress: (current, total) => {
@@ -131,9 +262,11 @@
             },
           });
           byId('loading').hidden = true;
+          updates.gameStarted = true;
         } catch (error) {
           console.error(error);
-          sorry('Something went wrong. Close the game and open it again.');
+          sorry('Something went wrong. Your saved games are safe.');
+          offer('Get the newest game', rescue);
         }
         // After the game has started, so the two downloads don't compete.
         keepOffline().catch((error) => console.warn('This visit could not be saved for offline play.', error));
