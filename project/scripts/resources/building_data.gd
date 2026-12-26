@@ -19,6 +19,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var footprint: Rect2i
 ## Where she stands to use it.
 @export var door: Vector2
+## How wide its doorstep is, in tiles. No grass grows there.
+@export var doorstep := 2.4
 ## Lies on the ground, so nobody walks behind it.
 @export var is_flat := false
 ## Where the sign of something she can't use yet stands. Nothing puts it beside the door.

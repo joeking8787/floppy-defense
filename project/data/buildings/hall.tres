@@ -13,6 +13,7 @@ about = "Headmistress Olivia lives here"
 foot = Vector2(48, 28.4)
 footprint = Rect2i(35, 20, 27, 8)
 door = Vector2(48, 29.6)
+doorstep = 8.2
 picture = "res://assets/painted/academy/hall.webp"
 frames = 1
 lights = Array[Rect2]([Rect2(665, 880, 270, 400), Rect2(233, 1070, 130, 190), Rect2(374, 1070, 130, 190), Rect2(1096, 1070, 130, 190), Rect2(1236, 1070, 130, 190), Rect2(224, 1250, 150, 270), Rect2(364, 1250, 150, 270), Rect2(1086, 1250, 150, 270), Rect2(1226, 1250, 150, 270), Rect2(514, 1065, 120, 190), Rect2(514, 1275, 120, 230), Rect2(966, 1065, 120, 190), Rect2(966, 1275, 120, 230), Rect2(379, 910, 110, 150), Rect2(1113, 910, 110, 150), Rect2(69, 1045, 100, 190), Rect2(69, 1295, 100, 190), Rect2(1432, 1045, 100, 190), Rect2(1432, 1295, 100, 190)])

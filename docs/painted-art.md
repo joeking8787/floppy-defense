@@ -48,6 +48,8 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 
 **Shadows** are made in code (`ContactShadow`): a soft oval in dark olive. Whoever walks carries one as a child. What stands still is drawn by `ShadowsView` on the ground under everyone, because a shadow hanging from a tree would fall over Floppy's feet when she stands behind it.
 
+**A building stands in the ground.** Its shadow is no oval but a tight dark band along the painted foot of its walls (`edges` in `feet.tres`, measured by the same tool), and grass grows up against it (`Tufts.grow_along`) wherever there is lawn, except on its `doorstep`. The owner asked for this on 2026-12-26, because long ovals made buildings hover.
+
 **Who stands in front** is decided by the painted foot. `Feet.stand` puts a picture's position there as the map is read, and shadows are as wide as the foot. After adding or repainting something that stands at the Academy, run `godot --headless --path project --script res://tools/measure_feet.gd`; a test fails if you forget. For a scene put together by hand, `tools/stand_on_feet.gd` does the same from the editor.
 
 ## A battle

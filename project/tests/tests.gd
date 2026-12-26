@@ -860,6 +860,10 @@ func test_everything_stands_on_its_painted_foot() -> void:
 	for picture in pictures:
 		var texture: Texture2D = load(picture)
 		same([picture, Feet.of(texture)], [picture, Feet.measure(texture, pictures[picture])])
+	var edges := (load(Feet.DATA) as FeetData).edges
+	same(edges.size(), Feet.grounded().size())
+	for picture in Feet.grounded():
+		same([picture, edges[picture] == Feet.measure_edge(load(picture), pictures[picture])], [picture, true])
 	for y in Catalog.map.things.size():
 		for x in Catalog.map.things[y].length():
 			var letter := Catalog.map.things[y][x]
@@ -870,6 +874,22 @@ func test_everything_stands_on_its_painted_foot() -> void:
 			var painted_to := (thing.offset.y + thing.texture.get_height() / 2.0 - Feet.of(thing.texture).z) * thing.scale.y
 			same([letter, absf(painted_to) < 0.01], [letter, true])
 			thing.free()
+
+
+func test_buildings_stand_in_the_ground() -> void:
+	for building in Catalog.buildings():
+		if building.picture not in Feet.grounded():
+			continue
+		var half := Art.size(building.sprite_texture, building.frames).x / 2
+		for frame in building.frames:
+			var lines := Feet.edge(building.sprite_texture, building.frames, frame)
+			same([building.id, lines.is_empty()], [building.id, false])
+			for line in lines:
+				for point in line:
+					# On its own painted edge: never beside the building, and never below it.
+					same([building.id, absf(point.x) <= half and point.y <= 1 and point.y >= -Feet.HANGS], [building.id, true])
+			for root in Tufts.along(building, frame):
+				same([building.id, absf(building.foot.x + root.x / AcademyWorld.TILE - building.door.x) >= building.doorstep / 2], [building.id, true])
 
 
 func test_only_soft_plants_lean() -> void:

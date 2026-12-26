@@ -6,6 +6,8 @@ The last part of the **Living ground** step in [the building world](../../ROADMA
 
 **Two things came out differently.** Each window of the Hall has its own small light, because one over a pair lit the wall between them. The pools under the lamps lie flat on the ground under everyone, instead of hanging from the lamps, so they never cover Floppy's feet.
 
+**Added at the owner's wish:** buildings seemed to hover, so their shadows follow the foot of their walls now, and grass grows against them. [Before and after](../screenshots/2026-12-26-building-shadows.jpg).
+
 ## Why
 
 The Academy is full of small things now, but they stand as still as a photo. A little movement and warm light make it feel alive and lived in. The owner asked for both when the step began.
@@ -83,7 +85,7 @@ A small shader on `DetailsView` and `Tufts` does it, so the graphics chip works 
 - [x] Every lamp glows. The windows on the list glow only when their building isn't cracked, and light up when she mends it. A test checks this.
 - [x] In a grey, blurred screenshot everyone is still easy to find, also beside a lamp.
 - [x] No light lies over Floppy when she stands in front of it.
-- [ ] It runs as smoothly as before. On a computer: the time for one picture and the number of drawing steps, before and after, in the garden, at the plaza and in front of the Hall. On the iPad: the owner walks from corner to corner. **Measured without a graphics chip:** 52 to 57 ms a picture both before and after, and drawing steps from 60 to 64 in the garden, 40 to 49 at the plaza and 39 to 48 at the Hall. The iPad is still to do.
+- [ ] It runs as smoothly as before. On a computer: the time for one picture and the number of drawing steps, before and after, in the garden, at the plaza and in front of the Hall. On the iPad: the owner walks from corner to corner. **Measured without a graphics chip:** about 50 to 57 ms a picture both before and after, and drawing steps from 60 to 67 in the garden, 40 to 52 at the plaza and 39 to 52 at the Hall. The iPad is still to do.
 - [x] Battles and Expeditions look the same, pixel for pixel.
 - [x] The exported build works at iPad size with the network off.
 

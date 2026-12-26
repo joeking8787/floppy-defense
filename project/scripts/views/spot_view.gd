@@ -102,6 +102,8 @@ func _ready() -> void:
 	Feet.stand(_picture)
 	if spot.data.job in TUFTED and not spot.data.is_flat:
 		Tufts.grow(_picture, Vector2i(spot.data.foot))
+	if Feet.edge(_picture.texture, spot.data.frames):
+		Tufts.grow_along(_picture, spot.data)
 	if spot.data.lights:
 		_light = WarmLight.hang(_picture, spot.data.lights, spot.data.light_strength)
 		_light.lit = 1.0 if spot.stage == Academy.Stage.BUILT else 0.0
