@@ -2,7 +2,7 @@
 
 The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Update it in the same pull request as the feature.**
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 ## Locked decisions
 
@@ -27,6 +27,8 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 15 | Story docs may live in the public repo (lore sheet, dossier) so code sessions can always read them; `docs/story-dossier.md` wins on lore, and `docs/game-lore-sheet.md` is its short version for the game | Owner is fine with them being public, and wants one source of truth | Dec 25 |
 | 16 | Single player and offline: no network calls after the first visit, no accounts, no ads, no paid currency, no timers to skip | Safe and calm for a child | Dec 23 |
 | 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
+| 18 | Three saved games, side by side. Continue opens the last one played, at the Academy; New Game takes a free place, and only replaces a game after a clear warning | A tap on New Game must not cost her an Academy | Dec 26 |
+| 19 | The main menu shows one place by two lights: day from 6am and twilight from 6pm by the iPad's clock. Both paintings line up exactly | The owner asked for it | Dec 26 |
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
@@ -52,7 +54,6 @@ The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_S
 
 | The spine says | The game today |
 | --- | --- |
-| Every mode is reached from the Academy | The title screen also has a button straight to the battle |
 | Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
@@ -123,16 +124,18 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Feature | Level | What is there |
 | --- | --- | --- |
+| Main menu | 4 | Continue, New Game and up to three saved games, over a painting that follows the clock. The way back is in Settings at the Academy |
 | Playing offline | 4 | Works with no internet after the first visit |
-| Saving | 4 | Version 8, with older saves brought up to date |
+| Saving | 4 | Version 9, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 91 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 94 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-26 | A new main menu: Continue, New Game, three saved games, and a day and a night painting |
 | 2026-12-25 | Floppy and Gregory move smoothly and throw their magic, which lands harder |
 | 2026-12-25 | Floppy and Gregory cast their spells in Expeditions |
 | 2026-12-25 | Characters stand out: outlines, firmer shadows and calmer maps |

@@ -63,6 +63,7 @@ func start_new_game() -> void:
 	rescued.clear()
 	gentle = true
 	helps_themselves = true
+	joystick = false
 	friends.clear()
 	kinds.clear()
 	skills.clear()

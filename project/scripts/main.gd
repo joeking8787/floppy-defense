@@ -14,8 +14,7 @@ var _world: Node2D
 
 
 func _ready() -> void:
-	_title.play_pressed.connect(_show_grove)
-	_title.academy_pressed.connect(_show_academy)
+	_title.play_pressed.connect(_show_academy)
 
 
 ## The Academy's timers run while she plays, wherever she is.
@@ -35,7 +34,14 @@ func _show_academy() -> void:
 	var world := ACADEMY.instantiate()
 	world.grove_pressed.connect(_cross_to.bind(_show_grove))
 	world.expedition_pressed.connect(_cross_to.bind(_show_expedition))
+	world.title_pressed.connect(_cross_to.bind(_show_title))
 	_show_world(world)
+
+
+## Everything starts over, so nothing of this game is left when she picks another.
+func _show_title() -> void:
+	SaveManager.leave_game()
+	get_tree().reload_current_scene()
 
 
 func _show_expedition() -> void:

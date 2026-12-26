@@ -32,6 +32,14 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 - Each Lumari has a picture for each tier (`tier_textures`) with three poses: stand, blink, glow.
 - Glows, shadows, dust, sparkles and the shimmers' light are drawn by `tools/make_battle_art.py`, not painted. The portal's and the eggs' spirals turn in `scenes/swirl.gdshader`.
 
+## The main menu
+
+`art/title-day.webp` and `art/title-night.webp` are one drawing in two lights, and the game shows the one that fits the iPad's clock. The day was made from the night by asking Gemini's picture editor to relight it, naming what may not move and where it stands. If one changes, make the other from it in the same way, then lay their edges over each other to check that nothing moved. An edited picture also downloads at twice the size of a new one.
+
+The left third is calm, for the title and the buttons. The lantern's glow and the fireflies are drawn by the game (`LANTERN` in `title_screen.gd`).
+
+This is the richest look in the game: gouache, ink only on what is near, and layers of distance.
+
 ## Standing out from the ground
 
 The owner chose this on 2026-12-24, because characters blended into the maps. The finished plan is `docs/archive/2026-12-25-stand-out.md`.
