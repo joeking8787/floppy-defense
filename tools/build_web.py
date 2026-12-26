@@ -44,6 +44,9 @@ def main():
         name = path.relative_to(out).as_posix()
         version.update(name.encode() + path.read_bytes())
         names.append("./" if name == "index.html" else f"./{name}")
+    # The page says which version it is, and the title screen shows it.
+    page = out / "index.html"
+    page.write_text(page.read_text().replace("__VERSION__", version.hexdigest()[:10]))
     worker = (ROOT / "web_template/sw.js").read_text()
     worker = worker.replace("__VERSION__", version.hexdigest()[:10]).replace("__FILES__", json.dumps(names, indent=2))
     (out / "sw.js").write_text(worker)

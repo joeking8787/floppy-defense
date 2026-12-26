@@ -29,13 +29,17 @@ var _is_night := false
 @onready var _continue: Button = $Buttons/Continue
 @onready var _new: Button = $Buttons/New
 @onready var _saved: Button = $Buttons/Saved
+@onready var _updates: Button = $Updates
 
 
 func _ready() -> void:
 	_continue.pressed.connect(_play_on)
 	_new.pressed.connect(_ask_for_new)
 	_saved.pressed.connect(_show_saved)
+	_updates.pressed.connect(func() -> void: _open(UpdatePopup.new()))
+	_updates.visible = OS.has_feature("web")
 	$Clock.timeout.connect(_look_at_clock)
+	$UpdateCheck.timeout.connect(_use_newer_game)
 	_paint(is_night(_hour()))
 	var games := SaveManager.games()
 	_continue.visible = not games.is_empty()
@@ -60,6 +64,14 @@ static func _hour() -> int:
 func _look_at_clock() -> void:
 	if is_night(_hour()) != _is_night:
 		_paint(not _is_night)
+
+
+## A newer game that arrived while she played is opened here, where nothing is lost. The timer also gives the browser
+## time to store the save she just left. Never while she is choosing something.
+func _use_newer_game() -> void:
+	if _continue.disabled or get_children().any(func(child: Node) -> bool: return child is PaperPopup):
+		return
+	UpdatePopup.use_if_ready()
 
 
 func _paint(night: bool) -> void:
@@ -170,7 +182,7 @@ func _open(popup: PaperPopup) -> void:
 
 
 func _start() -> void:
-	for button: Button in [_continue, _new, _saved]:
+	for button: Button in [_continue, _new, _saved, _updates]:
 		button.disabled = true
 	$Tap.play()
 	play_pressed.emit()
