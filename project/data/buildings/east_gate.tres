@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"east_gate"
+display_name = "The east gate"
+job = 0
+about = "Brambles are in the way. We will clear them together one day!"
+foot = Vector2(93.5, 35)
+footprint = Rect2i(91, 30, 5, 5)
+door = Vector2(90, 32.5)
+sign_at = Vector2(89.9, 35.6)
+picture = "res://assets/painted/academy/brambles.webp"
+frames = 1

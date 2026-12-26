@@ -6,9 +6,13 @@ extends Resource
 ## Its top left tile in the world, and how many tiles it has.
 @export var at: Vector2i
 @export var size: Vector2i
-## Left empty while a region is only a place on the map.
+## Left empty while a region is only a place on the map, behind a closed gate.
 @export var ground: PackedStringArray
 @export var things: PackedStringArray
+
+
+func is_closed() -> bool:
+	return ground.is_empty()
 
 
 func area() -> Rect2i:

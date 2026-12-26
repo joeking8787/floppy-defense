@@ -26,6 +26,8 @@ const vec3 INK = vec3(0.27, 0.19, 0.14);
 const float SOFT = 0.03;
 // The grass is painted in sharp strokes, so a calm ground loses more detail than the things on it.
 const float BLUR = 0.65;
+// How much each of the three layers of a wash counts. Together they are as strong as one alone.
+const float EACH = 0.58;
 
 varying highp vec2 at;
 
@@ -35,6 +37,16 @@ void vertex() {
 
 vec3 painted(sampler2D ground, highp vec2 uv) {
 	return mix(texture(ground, uv).rgb, texture(ground, uv, 3.0).rgb, BLUR * calm);
+}
+
+// A wash laid over itself at two other sizes, so the same patch never comes back in rows. `across` and `down` are how far
+// `uv` moves from one pixel to the next: it can't tell by itself, because it is only asked where the wash shows.
+vec3 washed(sampler2D ground, highp vec2 uv, vec2 across, vec2 down) {
+	vec3 average = textureLod(ground, uv, 12.0).rgb;
+	vec3 sum = textureGrad(ground, uv, across, down).rgb
+		+ textureGrad(ground, uv * 0.737 + vec2(0.31, 0.57), across * 0.737, down * 0.737).rgb
+		+ textureGrad(ground, uv * 0.541 + vec2(0.83, 0.19), across * 0.541, down * 0.541).rgb;
+	return average + (sum - average * 3.0) * EACH;
 }
 
 float inside(float share) {
@@ -54,9 +66,20 @@ void fragment() {
 	vec2 up = texture(high, spot).rg;
 	float land_above = texture(low, spot - vec2(0.0, 20.0) / size).r;
 
+	// Only the calm washes: the painted grounds have lines, which would show twice where they fade.
+	bool is_wash = ink < 0.5;
+	vec2 across = dFdx(at) * fine / 640.0;
+	vec2 down = dFdy(at) * fine / 640.0;
+
 	float t = TIME * flow;
 	vec2 drift = vec2(sin(at.y * 0.02 + t * 0.9) * 5.0 - t * 9.0, sin(at.x * 0.015 + t * 0.7) * 4.0);
-	vec3 color = texture(water, (at + drift) * fine / 640.0).rgb * vec3(0.82, 0.95, 1.0);
+	vec3 color = vec3(0.5);
+	if (!is_wash) {
+		color = texture(water, (at + drift) * fine / 640.0).rgb;
+	} else if (here.r < 0.6) {
+		color = washed(water, (at + drift) * fine / 640.0, across, down);
+	}
+	color *= vec3(0.82, 0.95, 1.0);
 	// Deeper away from the shore, and a pale line where it laps.
 	color *= mix(vec3(0.86, 0.93, 0.97), vec3(1.0), smoothstep(0.0, 0.4, here.r));
 	float lap = here.r + 0.03 * sin(t * 1.3 + at.x * 0.02);
@@ -67,15 +90,31 @@ void fragment() {
 
 	// A slow change of light, so the repeats don't show.
 	float light = 0.5 + 0.25 * sin(at.x * 0.0041 + 1.7 * sin(at.y * 0.0033)) + 0.25 * sin(at.y * 0.0057 - at.x * 0.0019);
-	vec3 meadow = painted(grass, at * fine / 640.0);
+	vec3 meadow = color;
+	if (!is_wash) {
+		meadow = painted(grass, at * fine / 640.0);
+	} else if (here.r > 0.4 && max(here.g, here.b) < 0.6 || up.g > 0.4) {
+		meadow = washed(grass, at * fine / 640.0, across, down);
+	}
 	meadow = mix(meadow, vec3(0.66, 0.76, 0.36), 0.25) * mix(vec3(0.88, 0.95, 0.88), vec3(1.04, 1.02, 0.94), light);
 	color = mix(color, meadow, inside(here.r));
 	color = mix(color, INK, ink * 0.7 * line(here.r, 0.045));
 
-	vec3 dirt = painted(path, at * fine / 640.0);
+	vec3 dirt = color;
+	if (!is_wash) {
+		dirt = painted(path, at * fine / 640.0);
+	} else if (here.g > 0.4) {
+		dirt = washed(path, at * fine / 640.0, across, down);
+	}
 	color = mix(color, color * 0.8, mix(0.3, 1.0, ink) * 0.8 * smoothstep(0.34, 0.5, here.g));
 	color = mix(color, dirt, inside(here.g));
-	vec3 stones = painted(cobbles, at * fine / 410.0) * 0.97;
+	vec3 stones = color;
+	if (!is_wash) {
+		stones = painted(cobbles, at * fine / 410.0);
+	} else if (here.b > 0.4) {
+		stones = washed(cobbles, at * fine / 410.0, across * 640.0 / 410.0, down * 640.0 / 410.0);
+	}
+	stones *= 0.97;
 	color = mix(color, color * 0.75, mix(0.3, 1.0, ink) * smoothstep(0.36, 0.5, here.b));
 	color = mix(color, stones, inside(here.b));
 	color = mix(color, INK, ink * 0.45 * line(here.b, 0.035));

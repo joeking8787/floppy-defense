@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"south_gate"
+display_name = "The south gate"
+job = 0
+about = "The bridge is broken. We can mend it together one day!"
+foot = Vector2(64.5, 94.4)
+footprint = Rect2i(62, 88, 5, 6)
+door = Vector2(64.5, 87)
+is_flat = true
+picture = "res://assets/painted/academy/bridge-cracked.webp"
+frames = 1

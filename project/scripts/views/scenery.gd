@@ -21,6 +21,10 @@ const THINGS: Dictionary[String, Array] = {
 	"1": [SMALL + "stall-teal.webp"],
 	"2": [SMALL + "stall-purple.webp"],
 	"3": [SMALL + "stall-gold.webp"],
+	"W": [ACADEMY + "waterfall.webp"],
+	"V": [ACADEMY + "waterfall.webp"],
+	# The far wall with the deck, and the near wall.
+	MapData.BRIDGE: [ACADEMY + "bridge-across.webp", ACADEMY + "bridge-across-near.webp"],
 }
 ## These join up with their neighbours, and have a frame for each way they can.
 const JOINED: Dictionary[String, String] = {
@@ -33,6 +37,16 @@ const SPARE_BED := SMALL + "bed.webp"
 const SPARE_BED_LETTER := "P"
 ## Trees stand and grow a little differently from each other.
 const TREES := "tp"
+## These lie on the ground, so nobody walks behind them.
+const FLAT := "WV" + MapData.BRIDGE
+## A waterfall comes over the top edge of the map, and its letter stands where it meets the water. One is narrower.
+const FALLING := preload("res://scenes/waterfall.gdshader")
+const FALLS: Dictionary[String, float] = {"W": 1.0, "V": 0.875}
+## From the top left corner of a bridge's deck to that of its picture.
+const BRIDGE_STEP := Vector2(-12, -94)
+## How far below the deck the near wall stands, in the world.
+const NEAR_WALL_BELOW := 126.0
+const NEAR_WALL_TOP := 340.0
 
 
 ## Every picture this region's letters need.
@@ -58,7 +72,14 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 	# The same mix every time, but no rows of twins.
 	var pick := x * 7 + y * 3
 	var thing: Sprite2D
-	if letter in THINGS:
+	if letter in FALLS:
+		return _waterfall(letter, x)
+	elif letter == MapData.BRIDGE:
+		thing = Art.sprite(load(THINGS[letter][0]))
+		thing.centered = false
+		thing.position = Vector2(x, y) * TILE + BRIDGE_STEP
+		return thing
+	elif letter in THINGS:
 		thing = Art.sprite(load(THINGS[letter][pick % THINGS[letter].size()]))
 	elif letter in JOINED:
 		thing = Art.sprite(load(JOINED[letter]), 8)
@@ -74,6 +95,25 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 	var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
 	thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
 	return thing
+
+
+## The wall of a bridge that Floppy walks behind.
+static func near_wall(x: int, y: int) -> Sprite2D:
+	var wall := Art.sprite(load(THINGS[MapData.BRIDGE][1]))
+	wall.centered = false
+	wall.offset.y = -NEAR_WALL_TOP
+	wall.position = Vector2(x * TILE + BRIDGE_STEP.x, (y + MapData.BRIDGE_DECK.y) * TILE + NEAR_WALL_BELOW)
+	return wall
+
+
+static func _waterfall(letter: String, x: int) -> Sprite2D:
+	var fall := Art.sprite(load(THINGS[letter][0]))
+	fall.centered = false
+	fall.scale *= FALLS[letter]
+	fall.position.x = x * TILE
+	fall.material = ShaderMaterial.new()
+	(fall.material as ShaderMaterial).shader = FALLING
+	return fall
 
 
 ## Fences and hedges join up: 1 for a neighbour on the left, 2 on the right, 4 below.

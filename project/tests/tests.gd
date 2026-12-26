@@ -753,11 +753,104 @@ func test_every_place_and_picture_belongs_to_a_region() -> void:
 		var region := Catalog.map.region_at(data.foot)
 		same(region != null and data.picture in loader.pictures(region), true)
 	for region in Catalog.map.regions:
+		if region.is_closed():
+			continue
 		same([region.ground.size(), region.things.size()], [region.size.y, region.size.y])
 		for y in region.size.y:
 			same([region.ground[y].length(), region.things[y].length()], [region.size.x, region.size.x])
 		for picture in loader.pictures(region):
 			same(ResourceLoader.exists(picture), true)
+
+
+func test_a_closed_region_is_only_mist() -> void:
+	var map := Catalog.map
+	same([map.size(), map.closed_regions().size()], [Vector2i(96, 96), 2])
+	var loader := RegionLoader.new(map)
+	loader.look(Vector2(90, 32.5), true)
+	same(map.closed_regions().any(loader.has), false)
+	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+	add_child(world)
+	same(world._world.get_children().filter(func(one: Node) -> bool: return one is MistView).size(), 2)
+	same(world._camera.bounds.size, (Vector2(96, 96) + Vector2.ONE * AcademyWorld.PEEK) * AcademyWorld.TILE)
+	world.free()
+
+
+func test_the_academy_has_wide_roads_and_plenty_of_free_ground() -> void:
+	var map := Catalog.map
+	for y in range(35, 62):
+		same([map.ground[y].substr(30, 5).replace("=", ":"), map.ground[y].substr(62, 5)], [":::::", ":::::"])
+	for y: int in [30, 31, 32, 33, 34, 62, 63, 64, 65, 66]:
+		same(map.ground[y].substr(2, 90).replace("=", ":"), ":".repeat(90))
+	var taken := map.solid()
+	for data in Catalog.buildings():
+		taken.append(data.footprint)
+	var free := 0
+	for y in 96:
+		for x in 96:
+			if map.ground[y][x] == "." and not taken.any(func(patch: Rect2i) -> bool: return patch.has_point(Vector2i(x, y))):
+				free += 1
+	print("      %d%% of the Academy is empty grass" % roundi(free * 100.0 / (96 * 96)))
+	same(free * 3 > 96 * 96, true)
+
+
+func test_every_door_faces_south() -> void:
+	for data in Catalog.buildings():
+		if data.footprint.has_area() and data.id not in [&"east_gate", &"south_gate"]:
+			same([data.id, data.door.y > data.footprint.end.y - 0.01 and data.door.y < data.foot.y + 1.5], [data.id, true])
+
+
+func test_nobody_gets_past_the_gates() -> void:
+	var walker := AcademyWalker.new()
+	walker.position = Catalog.map.start
+	for id: StringName in [&"east_gate", &"south_gate"]:
+		var gate := Catalog.building(id)
+		same([gate.job, walker.can_reach(gate.door), gate.about.ends_with("together one day!")], [BuildingData.Job.LATER, true, true])
+	for y in 96:
+		for x in 96:
+			if y > 87 and x > 45 or x > 91:
+				same(walker.can_reach(Vector2(x + 0.5, y + 0.5)) and not (y < 89 and x < 92), false)
+
+
+func test_a_tapped_gate_says_what_is_in_the_way() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	var says: Dictionary[StringName, String] = {
+		&"east_gate": "The east gate: Brambles are in the way. We will clear them together one day!",
+		&"south_gate": "The south gate: The bridge is broken. We can mend it together one day!",
+	}
+	for id in says:
+		var gate := Catalog.building(id)
+		var walker := GameState.academy.walker
+		walker.position = gate.door - (Vector2(3, 0) if id == &"east_gate" else Vector2(0, 3))
+		var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+		add_child(world)
+		world._camera.force_update_scroll()
+		world._tap(world._world.get_global_transform_with_canvas() * (Rect2(gate.footprint).get_center() * AcademyWorld.TILE))
+		same([world._wanted.data.id if world._wanted else &"", world._hud.hints._words.text == says[id]], [id, false])
+		walker.advance(20)
+		same(walker.position, gate.door)
+		world._arrive()
+		same([world._hud.hints._words.text, world._hud.hints._note_left > 0], [says[id], true])
+		world.free()
+	GameState.start_new_game()
+
+
+func test_a_bridge_is_only_walked_between_its_walls() -> void:
+	var walker := AcademyWalker.new()
+	var bridges := 0
+	for y in 96:
+		for x in 96:
+			if Catalog.map.things[y][x] != MapData.BRIDGE:
+				continue
+			bridges += 1
+			walker.position = Vector2(x - 0.5, y + 1.5)
+			same(walker.can_reach(Vector2(x + 9.5, y + 1.5)), true)
+			for i in 9:
+				var open: Array[bool] = []
+				for down in range(-1, 4):
+					open.append(walker.is_open(Vector2(x + i + 0.5, y + down + 0.5)))
+				same(open, [false, true, true, true, false] as Array[bool])
+	same(bridges, 3)
 
 
 func test_the_slim_top_bar_holds_a_full_basket() -> void:
@@ -774,45 +867,46 @@ func test_the_slim_top_bar_holds_a_full_basket() -> void:
 	GameState.start_new_game()
 
 
-func test_the_cracked_bridge_closes_the_west_bank() -> void:
+func test_the_cracked_bridge_closes_the_northwest_block() -> void:
 	var walker := AcademyWalker.new()
 	walker.position = Catalog.map.start
-	for id: StringName in [&"mill", &"barn", &"owl_post", &"manor"]:
+	for id: StringName in [&"barn", &"owl_post", &"manor"]:
 		same(walker.can_reach(Catalog.building(id).door), false)
+	same(walker.can_reach(Catalog.building(&"mill").door), true)
 
 
 func test_floppy_walks_around_the_hall() -> void:
 	var walker := AcademyWalker.new()
 	var hall := Catalog.building(&"hall").footprint
-	walker.position = Vector2(50.5, 28.5)
-	walker.go_to(Vector2(80.5, 20.5))
+	walker.position = Vector2(48.5, 29.5)
+	walker.go_to(Vector2(48.5, 12.5))
 	var seconds := 0.0
 	while walker.is_running() and seconds < 60:
 		walker.advance(Catalog.academy.walk_speed * STEP)
 		seconds += STEP
 		same(Rect2(hall).has_point(walker.position), false)
-	same(walker.position, Vector2(80.5, 20.5))
+	same(walker.position, Vector2(48.5, 12.5))
 
 
 func test_crossing_the_academy_takes_a_quarter_of_a_minute() -> void:
 	var walker := AcademyWalker.new()
-	walker.position = Vector2(2.5, 52.5)
-	walker.go_to(Vector2(94.5, 48.5))
+	walker.position = Vector2(2.5, 64.5)
+	walker.go_to(Vector2(90.5, 32.5))
 	var seconds := 0.0
 	while walker.is_running():
 		walker.advance(Catalog.academy.walk_speed * STEP)
 		seconds += STEP
-	same(walker.position, Vector2(94.5, 48.5))
+	same(walker.position, Vector2(90.5, 32.5))
 	same(seconds > 12 and seconds < 17, true)
 
 
 func test_a_joystick_slides_along_walls() -> void:
 	var walker := AcademyWalker.new()
 	# Just below the Hall, pushing up into it and to the right.
-	walker.position = Vector2(56.5, 26.5)
+	walker.position = Vector2(38.5, 28.5)
 	for i in 10:
 		walker.push(Vector2(0.7, -0.7), 0.2)
-	same(walker.position.y >= 26 and walker.position.x > 57.5, true)
+	same(walker.position.y >= 28 and walker.position.x > 39.5, true)
 	same(walker.is_running(), true)
 	walker.push(Vector2.ZERO, 0)
 	same(walker.is_running(), false)
@@ -1182,7 +1276,7 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 9.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 10.0)
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
 
@@ -1552,6 +1646,61 @@ func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
 	same([academy.bricks, academy.stars, academy.count(&"glow_gear"), academy.spot(&"plot_1").decoration, academy.spare[&"flowers"]], [41, 12, 1, &"lamp", 1])
 	same([GameState.kinds, GameState.map_stars[&"clover_path"], GameState.battle.wave], [[&"twinkle", &"unicorn"] as Array[StringName], 3, 2])
 	same([GameState.expedition, GameState.rescued.size(), GameState.gentle, GameState.helps_themselves], [null, 0, true, true])
+
+
+## From the last build with the small map, with everything there was built, named, planted and decorated. Never change this
+## text: it stands for saves already on iPads.
+func test_a_version_9_save_finds_everything_in_its_new_place() -> void:
+	_write_save(
+		'{"academy":{"basket":{"dino_pebble":3,"glow_moss":8,"star_sap":3,"thorn_timber":3},"bricks":123,"orders":[{"from":"mushy","needs":{"glow_moss":2}},{"from":"olivia","needs":{"glow_moss":3,'
+		+ '"star_sap":2}},{"from":"fox","needs":{"star_sap":1}}],"places":{"alchemy":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"barn":{"decoration":"","left":0.0,'
+		+ '"planted":false,"queue":[],"ready":[],"stage":0},"cafe":{"decoration":"","left":16.0,"planted":false,"queue":["moss_muffin","moss_muffin"],"ready":[],"stage":2},"cottage":{"decoration":"",'
+		+ '"left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"crystal_bed":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"dorm_1":{"decoration":"","left":0.0,'
+		+ '"planted":false,"queue":[],"ready":[],"stage":2},"dorm_2":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"greenhouse":{"decoration":"","left":14.0,'
+		+ '"planted":true,"queue":[],"ready":[],"stage":2},"hall":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"library":{"decoration":"","left":0.0,"planted":false,'
+		+ '"queue":[],"ready":["glow_gear"],"stage":2},"manor":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"market":{"decoration":"","left":0.0,"planted":false,'
+		+ '"queue":[],"ready":[],"stage":0},"mill":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"moss_bed_1":{"decoration":"","left":14.0,"planted":true,"queue":[],'
+		+ '"ready":[],"stage":2},"moss_bed_2":{"decoration":"","left":14.0,"planted":true,"queue":[],"ready":[],"stage":2},"observatory":{"decoration":"","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":2},"order_board":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"owl_post":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":0},"plot_1":{"decoration":"banner","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_2":{"decoration":"blossom","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":2},"plot_3":{"decoration":"flowers","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_4":{"decoration":"glowcaps","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":2},"plot_5":{"decoration":"lamp","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_6":{"decoration":"table","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":2},"portal":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"sap_tree":{"decoration":"","left":29.0,"planted":true,"queue":[],"ready":[],"stage":2},'
+		+ '"west_bridge":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0}},"sent":14,"spare":{"lamp":2},"stars":16},"asked":["academy","dorm_1","dorm_2","greenhouse",'
+		+ '"observatory","library","level:2","level:3"],"battle":{"beaten":0,"glows":[-1,-1,-1,-1,-1,-1,-1,-1],"lights":20,"map":"clover_path","retried":false,"scooped":0,"stardust":200,"towers":[],'
+		+ '"wave":0},"best_wave":0,"defeated":{},"expedition":{},"found":[],"friends":[],"gentle":true,"helps_themselves":true,"joystick":false,"kinds":["twinkle"],"lesson":0,"map_stars":{},'
+		+ '"moved_bricks":-1,"names":{"dorm_1":"Acorn House","dorm_2":"Star Cottage","family:badgers":"The Stripes","stardust":"Sparkles"},"played_at":1798285170.82124,"rescued":["badgers"],'
+		+ '"save_version":9,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	for one in academy.spots:
+		same([one.data.id, one.stage == Academy.Stage.BUILT], [one.data.id, one.data.job != BuildingData.Job.LATER])
+	same([academy.bricks, academy.stars, academy.sent, academy.basket], [123, 16, 14, {&"dino_pebble": 3, &"glow_moss": 8, &"star_sap": 3, &"thorn_timber": 3}])
+	var stands: Array[StringName] = []
+	for i in 6:
+		stands.append(academy.spot(StringName("plot_%d" % (i + 1))).decoration)
+	same([stands, academy.spare], [[&"banner", &"blossom", &"flowers", &"glowcaps", &"lamp", &"table"] as Array[StringName], {&"lamp": 2}])
+	for id: StringName in [&"moss_bed_1", &"moss_bed_2", &"greenhouse", &"sap_tree"]:
+		same([academy.spot(id).is_planted, academy.spot(id).left], [true, 29.0 if id == &"sap_tree" else 14.0])
+	same([academy.spot(&"cafe").queue.size(), academy.spot(&"cafe").left, academy.spot(&"library").ready], [2, 16.0, [&"glow_gear"] as Array[StringName]])
+	same([GameState.place_name(Catalog.building(&"dorm_1")), GameState.place_name(Catalog.building(&"dorm_2")), GameState.rescued], ["Acorn House", "Star Cottage", [&"badgers"] as Array[StringName]])
+	same([academy.orders.size(), academy.orders[1].needs], [3, {&"glow_moss": 3, &"star_sap": 2}])
+	# Nobody wrote down where she stood.
+	same(academy.walker.position, Catalog.map.start)
+
+
+func test_floppy_stands_where_she_left_off() -> void:
+	GameState.start_new_game()
+	GameState.academy.walker.position = Vector2(83.4, 56.6)
+	SaveManager.save_game()
+	GameState.start_new_game()
+	same([SaveManager.load_game(), GameState.academy.walker.position], [true, Vector2(83.4, 56.6)])
+	# In the river, behind the cracked bridge, in the brambles, off the map, and nonsense.
+	for at: Variant in [[27.0, 40.0], [12.5, 18.5], [93.5, 32.5], [1e30, -5.0], [3.0], ["a", "b"], "plaza", null]:
+		var academy := make_academy()
+		academy.from_save({"at": at})
+		same(academy.walker.position, Catalog.map.start)
 
 
 ## The game from before there were three places is the first one, and is still there after another is started.

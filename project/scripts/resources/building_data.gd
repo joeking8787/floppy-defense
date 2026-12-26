@@ -21,6 +21,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var door: Vector2
 ## Lies on the ground, so nobody walks behind it.
 @export var is_flat := false
+## Where the sign of something she can't use yet stands. Nothing puts it beside the door.
+@export var sign_at: Vector2
 
 @export_group("Look")
 ## Side by side: cracked and built. A bed or a tree has its growth instead, and others one picture.

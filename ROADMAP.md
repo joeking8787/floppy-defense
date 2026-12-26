@@ -48,7 +48,7 @@ The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_S
 
 ## The building world
 
-Designed 2026-12-26 from the owner's brief. Built so far: G1 and the first half of G2. Names of regions are working names, prices are first guesses, and what the owner decided is under [What the owner answered](#what-the-owner-answered).
+Designed 2026-12-26 from the owner's brief. Built so far: G1 and G2. Names of regions are working names, prices are first guesses, and what the owner decided is under [What the owner answered](#what-the-owner-answered).
 
 ### The grid
 
@@ -184,7 +184,8 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | Step | Slice | She can | Ready when |
 | --- | --- | --- | --- |
 | **G1**, built | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
-| **G2**, first of two parts built | [The big grid](docs/plans/2026-12-26-big-grid.md). G2a, the engine, is built. G2b, the new layout with its gates, is next | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
+| **G2**, built | [The big grid](docs/plans/2026-12-26-big-grid.md): the engine (G2a), then the new layout with its gates (G2b) | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
+| **Living ground**, next | Small painted details on the calm ground: tufts, clover, leaves, pebbles, water lilies. They gather at edges and in little scenes, and sway | Find small things to look at everywhere, and still see everyone at once | Agree it with the owner first |
 | **G3** | Moving buildings | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
@@ -197,7 +198,7 @@ The jobs still missing in region 1 come where they are needed: the Market with G
 
 **Groundwork the code needs:** today places are fixed in data files, the paths are worked out once at the start, and the ground is five textures from letters in one file.
 
-- **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn, and a region's pictures load when she comes near and are let go when she leaves. The Academy's screen already uses about 190 MB of picture memory (measured on a computer, 2026-12-26), so four regions at once would be too much for Safari to be trusted with. Done in G2a: `RegionData` and `RegionLoader`. Measured again on a computer, counting everything the game has loaded, before and after: main menu 242 and 163 MB, Academy 244 and 244 MB, battle 253 and 174 MB, Expedition 290 and 210 MB.
+- **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn, and a region's pictures load when she comes near and are let go when she leaves. The Academy's screen already uses about 190 MB of picture memory (measured on a computer, 2026-12-26), so four regions at once would be too much for Safari to be trusted with. Done in G2a: `RegionData` and `RegionLoader`. Measured again on a computer, counting everything the game has loaded, before and after: main menu 242 and 163 MB, Academy 244 and 244 MB, battle 253 and 174 MB, Expedition 290 and 210 MB. The new layout (G2b) takes no more: the Academy alone, counted without the menu, went from 189 to 186 MB.
 - **G3:** where a building stands moves from `BuildingData` into the save, and the walking grid can change while she plays.
 - **G4:** ground and paths are two layers, a number for each tile. The save keeps only the tiles she changed.
 - **G2 to G5** each change the save, so each needs a new `save_version`, a migration and a test with an older save.
@@ -274,7 +275,7 @@ Nothing is marked 5 until the owner says so.
 | Orders | 4 | Three at a time, swapping, Bricks and stars | |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
 | The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
-| The big grid (G2) | 2 | [The plan](docs/plans/2026-12-26-big-grid.md) with the agreed layout. G2a: the map is made of regions, only scenery near the screen is drawn, and a region's pictures load when she comes near and go when she leaves | G2b: the new layout, the gates and save version 10 |
+| The big grid (G2) | 4 | [The plan](docs/plans/2026-12-26-big-grid.md) with the agreed layout. G2a: the map is made of regions, only scenery near the screen is drawn, and a region's pictures load when she comes near and go when she leaves. G2b: nine blocks, wide roads, three bridges, two closed gates with mist behind them, and the game remembers where she stood | The owner's look at it on the iPad |
 | Moving buildings (G3) | 0 | The design above | Code |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
 | Building and taking down (G5) | 0 | The design above | Code |
@@ -327,15 +328,16 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Main menu | 4 | Continue, New Game and up to three saved games, over a painting that follows the clock. The way back is in Settings at the Academy |
 | Playing offline | 4 | Works with no internet after the first visit |
 | Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
-| Saving | 4 | Version 9, with older saves brought up to date |
+| Saving | 4 | Version 10, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 100 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 108 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-26 | The big grid, second part (G2b): the Academy in nine neat blocks, the east and south gates, and Floppy starts where she left off |
 | 2026-12-26 | The big grid, first part (G2a): the Academy is a region of a larger world, and its pictures are let go in battles |
 | 2026-12-26 | The calm look (G1): the Academy's ground without ink lines, five new props, softer outlines and a slimmer top bar |
 | 2026-12-26 | The newest game arrives by itself at every start, and an Updates button on the main menu |
@@ -352,7 +354,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **The groundwork for the building world, G2 to G5**, in that order. Building is the part of the game she enjoys most.
-3. **R1**, the Quest Book and the West Bridge.
-4. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
-5. Sydney joins the squad, the first portal mission and the first Lumari helper group.
+2. **Living ground**: small details, so the calm ground isn't plain. The owner asked for it on 2026-12-26, after G2 and before G3. The washes themselves stay lineless.
+3. **The groundwork for the building world, G3 to G5**, in that order. Building is the part of the game she enjoys most.
+4. **R1**, the Quest Book and the West Bridge.
+5. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
+6. Sydney joins the squad, the first portal mission and the first Lumari helper group.

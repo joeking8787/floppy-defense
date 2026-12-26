@@ -26,11 +26,11 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 `scenes/ground.gdshader` paints it from the letters of the map: textures that repeat, with uneven edges where they meet. The script makes them repeat without a seam.
 
-**Nothing she walks on has an ink line** (the owner's choice, 2026-12-26). The Academy uses calm washes, `ground/wash-*`, which `wash()` makes from the paintings in `art/academy/ground/`; `WASHES` says how much colour and light each keeps. Stone and dirt have 15 to 25% less colour and are 5% darker and a little cooler. Flagstones are told apart by pigment alone. The shader's `ink` is 0 here and 1 on an Expedition, which keeps the painted grounds.
+**Nothing she walks on has an ink line** (the owner's choice, 2026-12-26). The Academy uses calm washes, `ground/wash-*`, which `wash()` makes from the paintings in `art/academy/ground/`; `WASHES` says how much colour and light each keeps. Stone and dirt have 15 to 25% less colour and are 5% darker and a little cooler. Flagstones are told apart by pigment alone. The shader lays each wash over itself at three sizes, so no repeat shows, and only paints a wash where it can be seen. The shader's `ink` is 0 here and 1 on an Expedition, which keeps the painted grounds.
 
 **Buildings and scenery** get softer ink as they are packed: `soft_ink()` turns thin dark lines into a warm brown close to the colour beside them. Add a new Academy thing to `SOFT_SCENERY`. The trees and bushes that also grow on an Expedition have a second, untouched copy there, `small/woods-*`.
 
-**The bridge that goes across** is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut.
+**Bridges and waterfalls** stand where the map's letters say (`Scenery`). The bridge that goes across is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut.
 
 Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 
@@ -86,7 +86,7 @@ Floppy and Gregory are puppets: separate painted pieces in `art/puppets/`, moved
 ## Expeditions
 
 - The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
-- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and brambles in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
+- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
 ## Spells
 

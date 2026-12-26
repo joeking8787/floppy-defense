@@ -123,7 +123,7 @@ SOFT_SCENERY = [
     "academy/library", "academy/observatory", "academy/greenhouse", "academy/dorm", "academy/hall", "academy/cafe",
     "academy/cottage", "academy/manor", "academy/alchemy", "academy/owl-post", "academy/barn", "academy/mill",
     "academy/scaffold", "academy/benches", "academy/circle", "academy/fountain", "academy/bridge-down",
-    "academy/bridge-cracked", "academy/bridge-across", "academy/bridge-across-near",
+    "academy/bridge-cracked", "academy/brambles", "academy/bridge-across", "academy/bridge-across-near",
     "small/tree-round", "small/tree-small", "small/tree-blossom", "small/tree-pine", "small/bush", "small/bush-flower",
     "small/boulder", "small/glowcaps", "small/lamp", "small/banner-blue", "small/banner-purple", "small/banner-red",
     "small/order-board", "small/plot", "small/bed", "small/bed-crystal", "small/sap-tree", "small/table", "small/sign",
@@ -495,6 +495,15 @@ def broken_bridge() -> Image.Image:
     return made
 
 
+def brambles() -> Image.Image:
+    """Right across a road five tiles deep, the furthest first."""
+    made = Image.new("RGBA", (400, 430))
+    for name, width, left, bottom in ((1, 330, 40, 200), (2, 270, 0, 300), (3, 190, 205, 290), (1, 350, 45, 370), (3, 200, 0, 428), (3, 180, 200, 424)):
+        part = wide(load(f"expedition/things/brambles-{name}"), width * BIG)
+        over(made, part, left, bottom - part.height)
+    return made
+
+
 def bridge_across(near: bool) -> Image.Image:
     """Floppy walks between the far side with the deck and the near wall, so they are two pictures. The deck is
     stretched to be as deep as the path she walks on, and the near wall is placed that much lower."""
@@ -603,6 +612,7 @@ def recipes() -> dict:
         "academy/mill": mill,
         "academy/bridge-down": lambda: bridge("upright", 330, 500),
         "academy/bridge-cracked": broken_bridge,
+        "academy/brambles": brambles,
         "academy/bridge-across": lambda: bridge_across(False),
         "academy/bridge-across-near": lambda: bridge_across(True),
         "academy/waterfall": lambda: load("academy/ground/waterfall").crop((300, 0, 880, 1160)).resize((320, 640), Image.LANCZOS).convert("RGB"),
