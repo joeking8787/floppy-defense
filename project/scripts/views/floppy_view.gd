@@ -57,6 +57,9 @@ var _cast_sec := 0.0
 ## From then on they may walk, which cuts the last pictures short.
 var _cast_lands_sec := 0.0
 var _body := Node2D.new()
+## The shadow under their feet. Set it before they join the scene.
+var shade := Art.SHADE
+
 var _puppet: HeroPuppet
 var _tired: Sprite2D
 ## The magic growing in their paw, and the streak it leaves.
@@ -81,7 +84,7 @@ func _init(hero: HeroData = FLOPPY) -> void:
 
 func _ready() -> void:
 	var shadow := Art.sprite(SHADOW)
-	shadow.modulate = Art.SHADE
+	shadow.modulate = shade
 	shadow.scale *= 1.2
 	add_child(shadow)
 	add_child(_body)

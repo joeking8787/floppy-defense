@@ -99,6 +99,38 @@ BUBBLES = {
 GROUNDS = ["grass", "path", "cobbles", "water", "cliff"]
 GROUND_SIZE = 640
 SEAM = 60
+# The Academy's own grounds, in calm washes with no ink. What is painted from what, how far each colour goes on, across
+# and down, and how much of it is left: saturation, brightness, and how strong its light and dark pools are.
+WASHES = {
+    "grass": ("grass", (26, 26), 0.92, 1.0, 0.9), "path": ("path", (30, 24), 0.80, 0.955, 0.8),
+    "stone": ("cobbles", (30, 30), 0.92, 0.95, 0.5), "water": ("water", (70, 12), 0.95, 1.0, 0.9),
+    "bank": ("cliff", (16, 24), 0.8, 1.4, 0.4),
+}
+# Stone and dirt are a little cooler too, red to blue.
+COOLER = np.array([0.995, 1.0, 1.012])
+FLAGSTONES = 34
+# The bridge that goes across, in shares of its picture: where its deck starts, the near wall and its posts, and how wide
+# a post is. Then how deep its deck is in the world.
+ACROSS_DECK_TOP = 0.262
+ACROSS_WALL_TOP = 0.555
+ACROSS_POST_TOP = 0.5
+ACROSS_POST = 0.082
+ACROSS_DECK = 230
+# Everything that stands at the Academy and isn't alive gets softer ink: warm brown, mixed with the colour beside it.
+SOFT_BROWN = np.array([150, 112, 84])
+SOFT_INK = 0.62
+SOFT_SCENERY = [
+    "academy/library", "academy/observatory", "academy/greenhouse", "academy/dorm", "academy/hall", "academy/cafe",
+    "academy/cottage", "academy/manor", "academy/alchemy", "academy/owl-post", "academy/barn", "academy/mill",
+    "academy/scaffold", "academy/benches", "academy/circle", "academy/fountain", "academy/bridge-down",
+    "academy/bridge-cracked", "academy/bridge-across", "academy/bridge-across-near",
+    "small/tree-round", "small/tree-small", "small/tree-blossom", "small/tree-pine", "small/bush", "small/bush-flower",
+    "small/boulder", "small/glowcaps", "small/lamp", "small/banner-blue", "small/banner-purple", "small/banner-red",
+    "small/order-board", "small/plot", "small/bed", "small/bed-crystal", "small/sap-tree", "small/table", "small/sign",
+    "small/stall-red", "small/stall-teal", "small/stall-purple", "small/stall-gold", "small/fence", "small/wall", "small/hedge",
+]
+# These also grow in the woods of an Expedition, which keeps them as they were painted.
+WOODS_TOO = ["tree-round", "tree-small", "tree-blossom", "tree-pine", "bush", "bush-flower", "glowcaps"]
 
 
 def load(name: str) -> Image.Image:
@@ -153,6 +185,21 @@ def soft(picture: Image.Image, blur: float) -> Image.Image:
     picture = ImageEnhance.Color(picture.convert("RGB")).enhance(COLOR_LEFT)
     picture = Image.blend(picture, picture.filter(ImageFilter.GaussianBlur(blur)), BLUR)
     return Image.blend(picture, Image.new("RGB", picture.size, PALE), PALER)
+
+
+def soft_ink(picture: Image.Image, reach=9) -> Image.Image:
+    """Thin dark lines become a warm brown close to the colour beside them. Broad shadows stay as they are."""
+    pixels = np.asarray(picture).astype(float)
+    solid = pixels[..., 3:] > 0
+    # What the picture would be without its thin dark lines: grown lighter, then shrunk back.
+    grown = Image.fromarray(np.where(solid, pixels[..., :3], 0).astype(np.uint8)).filter(ImageFilter.MaxFilter(reach))
+    grown = np.where(solid, np.asarray(grown), 255).astype(np.uint8)
+    beside = np.asarray(Image.fromarray(grown).filter(ImageFilter.MinFilter(reach))).astype(float)
+    darker = (beside - pixels[..., :3]).max(axis=2, keepdims=True)
+    share = np.clip((darker - 12) / 50, 0, 1) * SOFT_INK
+    brown = np.minimum(beside, 0.5 * beside + 0.5 * SOFT_BROWN)
+    pixels[..., :3] += (np.maximum(brown, pixels[..., :3]) - pixels[..., :3]) * share
+    return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
 
 
 def middle(picture: Image.Image) -> float:
@@ -302,6 +349,60 @@ def ground(name: str) -> Image.Image:
     return Image.fromarray(np.ascontiguousarray(pixels))
 
 
+def spread(field: np.ndarray, across: float, down: float) -> np.ndarray:
+    """Blurred, running on over the edges, so what repeats still repeats."""
+    y, x = np.fft.fftfreq(field.shape[0]), np.fft.fftfreq(field.shape[1])
+    soft = np.exp(-2 * np.pi ** 2 * ((down * y[:, None]) ** 2 + (across * x[None, :]) ** 2))
+    return np.fft.ifft2(np.fft.fft2(field, axes=(0, 1)) * (soft[..., None] if field.ndim == 3 else soft), axes=(0, 1)).real
+
+
+def pools(random: np.random.Generator, across: float, down: float) -> np.ndarray:
+    """Soft clouds of light and dark, about -1 to 1."""
+    cloud = spread(random.standard_normal((GROUND_SIZE, GROUND_SIZE)), across, down)
+    return cloud / (2.5 * cloud.std())
+
+
+def flagstones(random: np.random.Generator) -> np.ndarray:
+    """A shade for each broad stone, told apart by pigment alone, with soft joins."""
+    side = np.arange(GROUND_SIZE)
+    at = np.stack(np.meshgrid(side, side), axis=2) + 5 * np.stack([pools(random, 14, 14), pools(random, 14, 14)], axis=2)
+    middles = np.empty((0, 2))
+    while len(middles) < FLAGSTONES:
+        # Of a few places, the one furthest from the stones that are there.
+        tries = random.uniform(0, GROUND_SIZE, (12, 2))
+        if len(middles):
+            apart = np.abs(tries[:, None] - middles[None])
+            tries = tries[np.hypot(*np.minimum(apart, GROUND_SIZE - apart).transpose(2, 0, 1)).min(axis=1).argmax()][None]
+        middles = np.concatenate([middles, tries[:1]])
+    apart = np.abs(at[:, :, None] - middles) % GROUND_SIZE
+    nearest = np.hypot(*np.minimum(apart, GROUND_SIZE - apart).transpose(3, 0, 1, 2)).argmin(axis=2)
+    return spread(random.permutation(np.linspace(-1, 1, FLAGSTONES))[nearest], 2.2, 2.2)
+
+
+def wash(name: str) -> Image.Image:
+    """A ground as a watercolour wash: the colours of the painting without its ink, strokes and pebbles."""
+    painting, (across, down), color_left, light_left, depth = WASHES[name]
+    random = np.random.default_rng(len(name) * 7 + ord(name[0]))
+    pixels = np.asarray(ground(painting)).astype(float)
+    average = pixels.mean(axis=(0, 1))
+    light = pixels.mean(axis=2)
+    # Dark lines don't count, so they leave no smudge behind.
+    counts = np.clip((light - spread(light, 12, 12)) / 30 + 0.6, 0.02, 1)
+    made = spread(pixels * counts[..., None], across, down) / spread(counts, across, down)[..., None]
+    made = average + (made - made.mean(axis=(0, 1))) * depth
+    shade = 0.022 * pools(random, across * 1.6, down * 1.6) + 0.012 * pools(random, across / 3, down / 3)
+    # The grain of the paper.
+    shade += 0.006 * pools(random, 0.8, 0.8)
+    if name == "stone":
+        shade += 0.045 * flagstones(random)
+    made *= 1 + shade[..., None]
+    grey = made.mean(axis=2, keepdims=True)
+    made = (grey + (made - grey) * color_left) * light_left
+    if name in ("stone", "path"):
+        made *= COOLER
+    return Image.fromarray(made.clip(0, 255).round().astype(np.uint8))
+
+
 def fence(name: str) -> Image.Image:
     """Eight frames a tile wide, adding up their neighbours: 1 left, 2 right, 4 below."""
     tile, seam = int(TILE * SMALL), 18
@@ -381,14 +482,16 @@ def bridge(name: str, width: int, height: int) -> Image.Image:
 
 
 def broken_bridge() -> Image.Image:
-    """Shorter at both ends, but with all of its gap."""
+    """Shorter at both ends, but with all of its gap and both planks."""
     picture = wide(load("academy/bridges/bridge-broken"), 330)
-    split = picture.height // 2
-    ends = [squeezed(picture.crop(part), 235, 20, True) for part in ((0, 0, 330, split - 60), (0, split + 90, 330, picture.height))]
-    gap = picture.crop((0, split - 60, 330, split + 90))
-    made = Image.new("RGBA", (330, 235 * 2 + gap.height))
-    for part, top in ((ends[0], 0), (gap, 235), (ends[1], 235 + gap.height)):
-        made.paste(part, (0, top))
+    top, bottom = 218, 490
+    parts = [squeezed(picture.crop((0, 0, 330, top)), 190, 20, True), picture.crop((0, top, 330, bottom)),
+             squeezed(picture.crop((0, bottom, 330, picture.height)), 158, 20, True)]
+    made = Image.new("RGBA", (330, sum(part.height for part in parts)))
+    at = 0
+    for part in parts:
+        made.paste(part, (0, at))
+        at += part.height
     return made
 
 
@@ -396,14 +499,20 @@ def bridge_across(near: bool) -> Image.Image:
     """Floppy walks between the far side with the deck and the near wall, so they are two pictures. The deck is
     stretched to be as deep as the path she walks on, and the near wall is placed that much lower."""
     picture = wide(load("academy/bridges/bridge-across"), 600 * BIG)
-    pixels = np.asarray(picture).copy()
-    # The near wall's top edge is an arch.
-    x = np.linspace(-1, 1, picture.width)
-    edge = picture.height * (0.525 + 0.07 * x ** 2)
-    rows = np.arange(picture.height)[:, None]
-    pixels[..., 3] = np.where((rows >= edge) == near, pixels[..., 3], 0)
-    made = Image.fromarray(pixels)
-    return made if near else resized(made, made.width, made.height * 1.45)
+    if near:
+        pixels = np.asarray(picture).copy()
+        # The near wall is level, with a higher post at each end.
+        post = np.abs(np.linspace(-1, 1, picture.width)) > 1 - 2 * ACROSS_POST
+        edge = picture.height * np.where(post, ACROSS_POST_TOP, ACROSS_WALL_TOP)
+        pixels[..., 3] = np.where(np.arange(picture.height)[:, None] >= edge, pixels[..., 3], 0)
+        return Image.fromarray(pixels)
+    # Only the plain deck is stretched. The far wall keeps its shape.
+    wall, end = round(picture.height * ACROSS_DECK_TOP), round(picture.height * ACROSS_POST_TOP) - 2
+    deck = resized(picture.crop((0, wall, picture.width, end)), picture.width, ACROSS_DECK)
+    made = Image.new("RGBA", (picture.width, wall + deck.height))
+    made.paste(picture.crop((0, 0, picture.width, wall)), (0, 0))
+    made.paste(deck, (0, wall))
+    return made
 
 
 def words(text: str, size: int, color=INK) -> Image.Image:
@@ -551,6 +660,12 @@ def recipes() -> dict:
         all_of_them[f"small/{name}"] = lambda name=name: fence(name)
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)
+    for name in WASHES:
+        all_of_them[f"ground/wash-{name}"] = lambda name=name: wash(name)
+    for name in WOODS_TOO:
+        all_of_them[f"small/woods-{name}"] = all_of_them[f"small/{name}"]
+    for name in SOFT_SCENERY:
+        all_of_them[name] = lambda make=all_of_them[name]: soft_ink(make())
     return all_of_them
 
 

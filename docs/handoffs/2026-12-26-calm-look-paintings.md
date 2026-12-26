@@ -1,5 +1,7 @@
 # Handoff: the calm look paintings
 
+**Used on 2026-12-26.** The five cut-outs moved from `art/calm-look/` over the old ones in `art/academy/`. What came next is in `2026-12-26-calm-look-built.md`.
+
 **Done:** the five props of `docs/plans/2026-12-26-calm-look.md` (pictures 6 to 10) are painted. The game doesn't use them yet, and nothing that was in `art/` changed.
 
 - `art/calm-look/*.webp`: cut out and ready to use. `art/originals/calm-look/*.jpeg`: as painted, on magenta.

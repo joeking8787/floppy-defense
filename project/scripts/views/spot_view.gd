@@ -27,6 +27,8 @@ const BUBBLE_SIZE := 132.0 * AcademyWorld.LARGER
 ## The least a place takes up for a finger, about 64 on the screen.
 const LEAST_AREA := 170.0
 const KEEPER_SEES := 330.0
+## Someone shorter than this has a smaller shadow.
+const GROWN_UP := 200.0
 ## How far above the front edge of a plot its decoration stands.
 const PLOT_SOIL := 26.0
 
@@ -184,4 +186,9 @@ func _show_bubble() -> void:
 static func _person(texture: Texture2D, at: Vector2, frames := Person.FRAMES) -> Person:
 	var person := Person.make(texture, frames)
 	person.position = at * TILE
+	var shadow := Art.academy_shadow()
+	# The picture it hangs from is made smaller, so this makes up for it. Little ones have a little shadow.
+	shadow.scale *= minf(1, Art.size(texture, frames).y / GROWN_UP) / Art.unit(texture)
+	shadow.show_behind_parent = true
+	person.add_child(shadow)
 	return person

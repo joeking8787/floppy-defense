@@ -4,12 +4,23 @@ extends Node2D
 
 const SHADER := preload("res://scenes/ground.gdshader")
 const TILE := 64.0
-const TEXTURES: Dictionary[StringName, Texture2D] = {
+## The painted grounds, with their ink. Expeditions use these.
+const PAINTED: Dictionary[StringName, Texture2D] = {
 	&"grass": preload("res://assets/painted/ground/grass.webp"),
 	&"path": preload("res://assets/painted/ground/path.webp"),
 	&"cobbles": preload("res://assets/painted/ground/cobbles.webp"),
 	&"water": preload("res://assets/painted/ground/water.webp"),
 	&"cliff": preload("res://assets/painted/ground/cliff.webp"),
+	&"bank": preload("res://assets/painted/ground/cliff.webp"),
+}
+## The Academy's calm washes, without a line on anything she can walk on.
+const WASHES: Dictionary[StringName, Texture2D] = {
+	&"grass": preload("res://assets/painted/ground/wash-grass.webp"),
+	&"path": preload("res://assets/painted/ground/wash-path.webp"),
+	&"cobbles": preload("res://assets/painted/ground/wash-stone.webp"),
+	&"water": preload("res://assets/painted/ground/wash-water.webp"),
+	&"cliff": preload("res://assets/painted/ground/cliff.webp"),
+	&"bank": preload("res://assets/painted/ground/wash-bank.webp"),
 }
 ## The letters each ground covers, in the order the shader reads them. What is left is water.
 const LOW: Array[String] = [".:#%^", ":", "#"]
@@ -24,7 +35,7 @@ var _soft := false
 
 
 ## `fine` is how much larger than the Academy's it will be drawn, so the brush strokes stay the same size.
-## `soft` calms it down, so whoever stands on it is seen first.
+## `soft` is for an Expedition: the painted grounds, calmed down so whoever stands on them is seen first.
 static func make(map: MapData, fine := 1.0, soft := false) -> GroundView:
 	var view := GroundView.new()
 	view._fine = fine
@@ -36,8 +47,10 @@ static func make(map: MapData, fine := 1.0, soft := false) -> GroundView:
 func _ready() -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = SHADER
-	for texture in TEXTURES:
-		paint.set_shader_parameter(texture, TEXTURES[texture])
+	var textures := PAINTED if _soft else WASHES
+	for texture in textures:
+		paint.set_shader_parameter(texture, textures[texture])
+	paint.set_shader_parameter(&"ink", 1.0 if _soft else 0.0)
 	paint.set_shader_parameter(&"low", _where(LOW, Image.FORMAT_RGB8))
 	paint.set_shader_parameter(&"high", _where(HIGH, Image.FORMAT_RG8))
 	paint.set_shader_parameter(&"size", _map.size() * TILE)

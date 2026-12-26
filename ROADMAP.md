@@ -183,7 +183,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 
 | Step | Slice | She can | Ready when |
 | --- | --- | --- | --- |
-| **G1** | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
+| **G1**, built | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
 | **G2** | The big grid | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
 | **G3** | Moving buildings | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
@@ -273,7 +273,7 @@ Nothing is marked 5 until the owner says so.
 | Making | 4 | Moss Muffins at the Café, Glow Gear at the Workshop | More recipes |
 | Orders | 4 | Three at a time, swapping, Bricks and stars | |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
-| The calm look (G1) | 1 | Tried out on a copy of the game | Five paintings (three bridges, fountain, benches), then code |
+| The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
 | The big grid (G2) | 0 | [The region file](docs/plans/2026-12-26-world-regions.json) and the design above | The opening region's exact layout, code |
 | Moving buildings (G3) | 0 | The design above | Code |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
@@ -329,13 +329,14 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
 | Saving | 4 | Version 9, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 94 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 96 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-26 | The calm look (G1): the Academy's ground without ink lines, five new props, softer outlines and a slimmer top bar |
 | 2026-12-26 | The newest game arrives by itself at every start, and an Updates button on the main menu |
 | 2026-12-26 | A new main menu: Continue, New Game, three saved games, and a day and a night painting |
 | 2026-12-25 | Floppy and Gregory move smoothly and throw their magic, which lands harder |
@@ -350,7 +351,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **The groundwork for the building world, G1 to G5**, in that order. Building is the part of the game she enjoys most.
+2. **The groundwork for the building world, G2 to G5**, in that order. Building is the part of the game she enjoys most.
 3. **R1**, the Quest Book and the West Bridge.
 4. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
 5. Sydney joins the squad, the first portal mission and the first Lumari helper group.

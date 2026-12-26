@@ -23,7 +23,15 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 ## The Academy's ground
 
-`scenes/ground.gdshader` paints it from the letters of the map: five textures that repeat, with uneven edges and an ink line where they meet. The script makes the textures repeat without a seam. Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
+`scenes/ground.gdshader` paints it from the letters of the map: textures that repeat, with uneven edges where they meet. The script makes them repeat without a seam.
+
+**Nothing she walks on has an ink line** (the owner's choice, 2026-12-26). The Academy uses calm washes, `ground/wash-*`, which `wash()` makes from the paintings in `art/academy/ground/`; `WASHES` says how much colour and light each keeps. Stone and dirt have 15 to 25% less colour and are 5% darker and a little cooler. Flagstones are told apart by pigment alone. The shader's `ink` is 0 here and 1 on an Expedition, which keeps the painted grounds.
+
+**Buildings and scenery** get softer ink as they are packed: `soft_ink()` turns thin dark lines into a warm brown close to the colour beside them. Add a new Academy thing to `SOFT_SCENERY`. The trees and bushes that also grow on an Expedition have a second, untouched copy there, `small/woods-*`.
+
+**The bridge that goes across** is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut.
+
+Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 
 ## A battle
 
@@ -44,10 +52,10 @@ This is the richest look in the game: gouache, ink only on what is near, and lay
 
 The owner chose this on 2026-12-24, because characters blended into the maps. The finished plan is `docs/archive/2026-12-25-stand-out.md`.
 
-- **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none.
+- **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none, only the soft brown lines they are painted with.
 - **Battle maps are softened** as they are packed (`soft`): a little less colour, paler, less fine detail. Put every new map through it.
 - **An Expedition's ground and scenery** get the same from `scenes/ground.gdshader` (`calm`) and `scenes/soft.gdshader`. What she uses keeps its full colour: lanterns, crates, the hideout.
-- **The Academy's scenery keeps its colours**, because exploring it is the point.
+- **The Academy's scenery keeps its colours**, because exploring it is the point. Its ground is calm instead, so a shadow of 0.30 (`Art.ACADEMY_SHADE`) is enough there; battles and Expeditions use 0.55.
 
 To check a new character or map, turn a screenshot grey and blur it a little. You should still find everyone.
 
