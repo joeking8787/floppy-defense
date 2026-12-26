@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/small/plot.webp" id="plot"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-flower.webp" id="bubble-flower"]
 
 [resource]
@@ -13,7 +12,7 @@ about = ""
 foot = Vector2(48, 42)
 footprint = Rect2i(47, 41, 2, 1)
 door = Vector2(48, 40.6)
-sprite_texture = ExtResource("plot")
+picture = "res://assets/painted/small/plot.webp"
 frames = 1
 bubble = ExtResource("bubble-flower")
 starts_built = true

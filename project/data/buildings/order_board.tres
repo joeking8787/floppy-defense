@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/small/order-board.webp" id="academy-order-board"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-parcel.webp" id="academy-bubble-parcel"]
 [ext_resource type="Texture2D" path="res://assets/painted/small/gregory.webp" id="academy-gregory-bear"]
 
@@ -14,7 +13,7 @@ about = "Friends ask for things here"
 foot = Vector2(54.5, 33)
 footprint = Rect2i(53, 32, 3, 1)
 door = Vector2(54.5, 34)
-sprite_texture = ExtResource("academy-order-board")
+picture = "res://assets/painted/small/order-board.webp"
 frames = 1
 bubble = ExtResource("academy-bubble-parcel")
 keeper_texture = ExtResource("academy-gregory-bear")

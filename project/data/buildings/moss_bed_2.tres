@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/small/bed.webp" id="academy-bed"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-glow-moss.webp" id="academy-bubble-glow-moss"]
 
 [resource]
@@ -13,7 +12,7 @@ about = ""
 foot = Vector2(36, 33)
 footprint = Rect2i(34, 31, 4, 2)
 door = Vector2(36, 33.7)
-sprite_texture = ExtResource("academy-bed")
+picture = "res://assets/painted/small/bed.webp"
 frames = 4
 bubble = ExtResource("academy-bubble-glow-moss")
 starts_built = true

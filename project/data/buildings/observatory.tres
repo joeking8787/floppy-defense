@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/observatory.webp" id="observatory"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-book.webp" id="bubble-book"]
 
 [resource]
@@ -13,7 +12,7 @@ about = "The Lumari Book has a home up here, and new Lumari can be invited"
 foot = Vector2(42, 21.4)
 footprint = Rect2i(39, 18, 6, 3)
 door = Vector2(42, 22.6)
-sprite_texture = ExtResource("observatory")
+picture = "res://assets/painted/academy/observatory.webp"
 frames = 2
 bubble = ExtResource("bubble-book")
 build_cost = 30

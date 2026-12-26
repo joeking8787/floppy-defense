@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/library.webp" id="library"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-gear.webp" id="bubble-gear"]
 [ext_resource type="Texture2D" path="res://assets/painted/small/sydney.webp" id="sydney"]
 
@@ -14,7 +13,7 @@ about = "Sydney will make Glow Gears here"
 foot = Vector2(82.5, 40.3)
 footprint = Rect2i(73, 33, 20, 7)
 door = Vector2(86.4, 41.6)
-sprite_texture = ExtResource("library")
+picture = "res://assets/painted/academy/library.webp"
 frames = 2
 bubble = ExtResource("bubble-gear")
 keeper_texture = ExtResource("sydney")

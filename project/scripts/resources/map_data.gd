@@ -1,6 +1,6 @@
 class_name MapData
 extends Resource
-## The Academy's grounds, drawn in letters: one letter for each tile. The same letters are the picture and the walls.
+## The world: its regions side by side, drawn in letters, one for each tile. The same letters are the picture and the walls.
 ## Points count tiles from the top left corner, so the middle of the first tile is (0.5, 0.5).
 
 ## Ground letters she can walk on: grass, dirt, paving and bridges. The rest is water, cliffs and what lies above them.
@@ -13,10 +13,25 @@ const COVERS: Dictionary[String, Vector2i] = {
 	"3": Vector2i(4, 1), "P": Vector2i(4, 2),
 }
 
-@export var ground: PackedStringArray
-@export var things: PackedStringArray
+## What lies where no region is drawn yet: rock nobody can climb.
+const BLANK := "^"
+const NOTHING := "."
+
+@export var regions: Array[RegionData] = []
 ## Where Floppy stands when she arrives.
 @export var start: Vector2
+
+## The letters of the whole world, a row for each row of tiles. An Expedition fills in the ground itself.
+var ground := PackedStringArray():
+	get:
+		if ground.is_empty():
+			ground = _joined_rows(func(region: RegionData) -> PackedStringArray: return region.ground, BLANK)
+		return ground
+var things := PackedStringArray():
+	get:
+		if things.is_empty():
+			things = _joined_rows(func(region: RegionData) -> PackedStringArray: return region.things, NOTHING)
+		return things
 
 
 func size() -> Vector2i:
@@ -34,3 +49,26 @@ func solid() -> Array[Rect2i]:
 			if covers:
 				all.append(Rect2i(Vector2i(x - (covers.x - 1) / 2, y + 1 - covers.y), covers))
 	return all
+
+
+## The region this tile or point is in, or null.
+func region_at(point: Vector2) -> RegionData:
+	for region in regions:
+		if region.area().has_point(Vector2i(point.floor())):
+			return region
+	return null
+
+
+func _joined_rows(letters_of: Callable, blank: String) -> PackedStringArray:
+	var world := Vector2i.ZERO
+	for region in regions:
+		world = world.max(region.area().end)
+	var rows := PackedStringArray()
+	for y in world.y:
+		var row := blank.repeat(world.x)
+		for region in regions:
+			var letters: PackedStringArray = letters_of.call(region)
+			if letters and y >= region.at.y and y < region.area().end.y:
+				row = row.left(region.at.x) + letters[y - region.at.y] + row.substr(region.area().end.x)
+		rows.append(row)
+	return rows

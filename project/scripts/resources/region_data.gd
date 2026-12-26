@@ -1,0 +1,20 @@
+class_name RegionData
+extends Resource
+## One region of the world, in letters. MapData puts the regions side by side.
+
+@export var id: StringName
+## Its top left tile in the world, and how many tiles it has.
+@export var at: Vector2i
+@export var size: Vector2i
+## Left empty while a region is only a place on the map.
+@export var ground: PackedStringArray
+@export var things: PackedStringArray
+
+
+func area() -> Rect2i:
+	return Rect2i(at, size)
+
+
+## How many tiles a point is from here, 0 inside.
+func distance_to(point: Vector2) -> float:
+	return point.distance_to(point.clamp(at, at + size))

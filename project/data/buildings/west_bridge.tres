@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/bridge-cracked.webp" id="academy-bridge-cracked"]
 
 [resource]
 script = ExtResource("script")
@@ -13,5 +12,5 @@ foot = Vector2(20.5, 28.4)
 footprint = Rect2i(18, 22, 5, 6)
 door = Vector2(20.5, 29.2)
 is_flat = true
-sprite_texture = ExtResource("academy-bridge-cracked")
+picture = "res://assets/painted/academy/bridge-cracked.webp"
 frames = 1

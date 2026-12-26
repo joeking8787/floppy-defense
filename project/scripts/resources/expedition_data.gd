@@ -65,10 +65,12 @@ func solid() -> Array[Rect2i]:
 
 ## The same letters the Academy's ground is painted from.
 func ground() -> MapData:
-	var map := MapData.new()
+	var painted_rows := PackedStringArray()
 	for row in rows:
 		var painted := ""
 		for letter in row:
 			painted += letter if letter in GROUNDS else painted[-1] if painted else "."
-		map.ground.append(painted)
+		painted_rows.append(painted)
+	var map := MapData.new()
+	map.ground = painted_rows
 	return map

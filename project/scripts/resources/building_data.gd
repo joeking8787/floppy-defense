@@ -24,7 +24,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 
 @export_group("Look")
 ## Side by side: cracked and built. A bed or a tree has its growth instead, and others one picture.
-@export var sprite_texture: Texture2D
+## Only where it is, so a building far away takes no picture memory.
+@export_file("*.webp") var picture := ""
 @export var frames := 1
 @export var bubble: Texture2D
 @export var keeper_texture: Texture2D
@@ -51,3 +52,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var grows: StringName
 @export var grow_sec := 30.0
 @export var harvest := 1
+
+## The picture itself. RegionLoader has it ready when Floppy is near, and otherwise it is loaded now.
+var sprite_texture: Texture2D:
+	get:
+		return load(picture)
