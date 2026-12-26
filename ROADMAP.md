@@ -48,7 +48,7 @@ The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_S
 
 ## The building world
 
-Designed 2026-12-26 from the owner's brief. Nothing here is built yet. Names of regions are working names, prices are first guesses, and lines marked **(owner)** wait for an answer under [Waiting for the owner](#waiting-for-the-owner).
+Designed 2026-12-26 from the owner's brief. Nothing here is built yet. Names of regions are working names, prices are first guesses, and what the owner decided is under [What the owner answered](#what-the-owner-answered).
 
 ### The grid
 
@@ -69,7 +69,7 @@ Designed 2026-12-26 from the owner's brief. Nothing here is built yet. Names of 
 3. The road south crosses that river without a bridge. That crossing becomes the south gate.
 4. Doors there face southwest or southeast. Our paintings face the viewer, so every door faces south.
 5. Regions 2 to 4 are empty. Each gets its own layout when it is built.
-6. It has sheep, goats and calves as livestock. In the books the animals of Verdantis are people, so the paddocks are the Lumari Meadow instead. **(owner)**
+6. It has sheep, goats and calves as livestock. In the books the animals of Verdantis are people, so the paddocks are the Lumari Meadow instead.
 
 ### The opening region: nine neat blocks
 
@@ -117,7 +117,7 @@ This is only how it begins. She can move all of it.
 
 - Anywhere that isn't locked ground. Trees, bushes and paths in the way go back to her tray by themselves.
 - Nothing may shut in Floppy, or block a door, a gate or a bridge. A small picture of feet shows why it doesn't fit.
-- Four places can be moved but never taken down, because the game needs them: the Hall, the Portal Circle, the Order Board and the Café. **(owner)**
+- Four places can be moved but never taken down, because the game needs them: the Hall, the Portal Circle, the Order Board and the Café.
 - Dirt paths are free. Others cost one small thing a tile, and each pattern is learned once.
 - Every ground and path is painted in the calm, lineless look.
 
@@ -129,7 +129,7 @@ Each region has its own thing to do, its own material and its own family. Thorn 
 | --- | --- | --- | --- | --- |
 | **1. The Academy** | Northwest | From the start | Orders, making things, the story, the portal, most homes | Bricks, and everything made from the other regions' finds |
 | **2. The Forest** | East | Chapter 2 | Gathering on foot | Thorn Timber for building; mushrooms, berries and honey for the Café |
-| **3. River and Beach** | South | Chapter 3 | Fishing and beachcombing | Shell Tiles, sand and driftwood; the fish pages of the Book |
+| **3. River and Beach** | South | Chapter 3 | Fishing and beachcombing | Shell Tiles, sand and driftwood; small fish for the Café; the fish pages of the Book |
 | **4. The Farmland** | Southeast | Chapter 4 | Large fields and an orchard | Moonwheat, fruit and vegetables for the Café, the Mill and battle treats |
 
 The regions feed each other in a circle: forest timber mends the bridge to the beach, beach shells help to clear the farm, the farm fills the Café's kitchen, treats help in battle, and battles bring the families who open the next gate.
@@ -143,9 +143,9 @@ The regions feed each other in a circle: forest timber mends the bridge to the b
 **3. River and Beach: fish and find**
 - **A visit:** shells and driftwood wash up along the shore, rock pools hide small creatures, and shadows of fish move in the water.
 - **Fishing, a small game:** tap near a shadow to cast. The float bobs, and she taps when it dips. Then she holds and lets go to keep the fish in a wide green band. A fish that gets away just swims off, and nothing is lost. A Calm setting skips the last part. Different fish come by place, by day or evening, and by weather.
-- **Fish are friends, not food:** she meets each one, it gets a page in the Book, and it swims in her pond or goes back. **(owner)**
+- **Small fish are food:** they go in the basket, and the Café cooks them. Every kind gets a page in the Book. Big and rare fish swim in her pond or go back.
 - **Buildings:** the **Fishing Dock** (the only building that has to touch water), the **Tide-Pool House** to show what she has found, a pond she can place anywhere.
-- **Family:** otters. The dossier has a water realm of otters and seals, the Tide-Court of Pelagia. They need painting. **(owner)**
+- **Family:** otters. The dossier has a water realm of otters and seals, the Tide-Court of Pelagia. They need painting.
 - **Tried and true:** fishing, beach finds and the broken beach bridge in Stardew Valley; the museum in Animal Crossing.
 
 **4. The Farmland: grow a lot**
@@ -153,7 +153,7 @@ The regions feed each other in a circle: forest timber mends the bridge to the b
 - **Lumari helpers:** Lumari from the Meadow live in a small hut and bring in what is ripe around it, while the game is open.
 - **Nothing withers.** No watering chore, no seasons that spoil a crop.
 - **Buildings:** the **Farmhouse** (seeds, and a harvest table where friends eat together), the **Lumari Hut**, an orchard, a barn for storing.
-- **Family:** a farming family the owner chooses. They need painting. **(owner)**
+- **Family:** a farming family the owner chooses. They need painting.
 - **Tried and true:** the farm itself and the [Junimo Hut](https://stardewvalleywiki.com/Junimo_Hut) in Stardew Valley.
 
 **Why farming is the fourth, and not a mine:** the owner's brief names a farming region, and rescues and battles already do what a mine does in Stardew Valley: go down, face something, bring back stone.
@@ -197,7 +197,7 @@ The jobs still missing in region 1 come where they are needed: the Market with G
 
 **Groundwork the code needs:** today places are fixed in data files, the paths are worked out once at the start, and the ground is five textures from letters in one file.
 
-- **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn.
+- **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn, and a region's pictures load when she comes near and are let go when she leaves. The Academy's screen already uses about 190 MB of picture memory (measured on a computer, 2026-12-26), so four regions at once would be too much for Safari to be trusted with.
 - **G3:** where a building stands moves from `BuildingData` into the save, and the walking grid can change while she plays.
 - **G4:** ground and paths are two layers, a number for each tile. The save keeps only the tiles she changed.
 - **G2 to G5** each change the save, so each needs a new `save_version`, a migration and a test with an older save.
@@ -219,18 +219,19 @@ The jobs still missing in region 1 come where they are needed: the Market with G
 | 9 to 12. Student Rooms, Café Day, Secret Rooms, Festival | After the regions |
 | "The big buildings stay put" | No longer true: decision 21 |
 
-### Waiting for the owner
+### What the owner answered
 
-Each has the answer this plan assumes, so nothing stands still.
+On 2026-12-26 the owner read this plan and changed one thing, the fish.
 
-| Question | Assumed |
+| Question | Answer |
 | --- | --- |
-| Which opens first, the Forest or River and Beach? The draft listed the river first | The Forest: its timber mends the bridge, and its family and gate are painted |
+| Which opens first, the Forest or River and Beach? | The Forest: its timber mends the bridge, and its family and gate are painted |
 | May the four places the game needs be moved but not taken down? | Yes |
-| Which families come? | Hedgehogs to the Forest, otters to the beach. Goats would suit the farm: the dossier has them in the Highland Aerie of Cragspire |
-| Fish as friends, never food? | Yes, because the game is gentle |
-| No livestock, because animals are people? | Yes. Lumari live in the paddocks |
-| What are the regions called? | Working names until the owner or the player names them |
+| Hedgehogs for the Forest, otters for the beach? | Yes |
+| Fish as friends, never food? | No: small fish are food |
+| Livestock, when animals are people? | None. Lumari live in the paddocks |
+
+Still open: which family comes to the Farmland, and what the regions are called.
 
 ## Where things stand
 
