@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy — Game Spine
 
-Last updated 2026-12-25. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
+Last updated 2026-12-26. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
 
 ## The game in one sentence
 
@@ -25,9 +25,11 @@ Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks
 | Glow Weather (in battles) | Shimmers that last one battle, and their Book pages | Later, forecasts from the Observatory |
 | Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
 | Lumari Book, at the Observatory | New kinds of Lumari to call in battle | Kinds and glows met in battles, shimmers from weather, Bricks for an invitation |
+| Floppy's Cottage (proposed) | A home to grow and furnish, and outfits Floppy wears in every mode | Rescued families and their crafts, Bricks, Stomp Stones, Thorn Timbers, later Shell Tiles; trophies from battles |
 
 - **Everything starts at the Academy.** Battles and rescues from the Portal Circle, the Book at the Observatory, the Quest Book at Olivia's Hall. No hidden shortcuts.
 - **Stardust** stays inside a battle. **Bricks** buy rebuilding and decorations. **Materials** go to orders now, crafting later. Families and the heroes' own Lumari are never spent.
+- **Rescued families shape Floppy's home** (proposed). Each family brings a craft: furniture, walls and floors, or outfits for Floppy.
 
 ## The story
 
@@ -38,18 +40,21 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
 | Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
-| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere | The book of lost tactics | Ember |
-| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
-| 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow | Slip-stones (charging boss skids back) | First Siege at the gate |
-| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
-| After the story | Replays, decorating, Cozy Nook | — | Harder maps, new Dragons |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; Floppy's Cottage and its first wing | The book of lost tactics | Ember |
+| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory; the hedgehogs bring the cottage's second wing and the first tailors | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, west bridge, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | First Siege at the gate |
+| 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower; the cottage's loft and the last outfits | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
+| After the story | Replays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
 
 One short line from a friend, with a picture, at each beat.
+
+**Floppy's Cottage is a proposal** until the owner approves decisions 26 and 27 in `ROADMAP.md`. It takes the place of the Cozy Nook, which stood under "After the story" here and after R1 in the roadmap. [The plan](plans/2026-12-26-floppy-cottage.md) has the rest.
 
 **Open story questions (owner to decide):**
 - Does the player name the Dragons that come after Ember?
 - Is the Black Dragon cleansed and freed, or driven back?
 - Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books? (In the dossier, Floppy and Sydney already stopped it in the Great Hall in Year 1.)
+- Which family brings which craft to Floppy's Cottage? Suggested: badgers build, hedgehogs do carpentry and sew, otters work with shells. The farming family of chapter 4 is not chosen yet.
 
 ## Spine section for every spec
 
