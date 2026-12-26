@@ -29,16 +29,208 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 17 | Saves survive updates: every shape change gets a save_version bump, a migration and an old-save test | Her progress must never be lost | Dec 23 |
 | 18 | Three saved games, side by side. Continue opens the last one played, at the Academy; New Game takes a free place, and only replaces a game after a clear warning | A tap on New Game must not cost her an Academy | Dec 26 |
 | 19 | The main menu shows one place by two lights: day from 6am and twilight from 6pm by the iPad's clock. Both paintings line up exactly | The owner asked for it | Dec 26 |
+| 20 | The Academy becomes a much larger world on a square grid: four big regions in one map, based on [the owner's region file](docs/plans/2026-12-26-world-regions.json). She starts in the first, and the others open later | Room to grow, and somewhere new to go | Dec 26 |
+| 21 | Every building can be moved, and can stand anywhere except on locked ground such as rivers and lakes | The town is hers to arrange | Dec 26 |
+| 22 | Buildings can be taken down | The owner asked for it. Row 9 still holds: only she does it, and everything comes back to her | Dec 26 |
+| 23 | She can lay paths and repaint the ground itself, such as cobblestone or grassland, much as in Stardew Valley | Redecorating is part of building | Dec 26 |
+| 24 | Each region opens when a new family arrives and everyone works together: mending a bridge, clearing old ruins | Families give each chapter a purpose | Dec 26 |
+| 25 | Every building has a job in the game, and new features borrow from well-loved building games before inventing anything | Proven ideas are safer than new ones | Dec 26 |
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
 ## Phases
 
-- **Phase 1 (now), town building:** Garland Academy is the heart of the game. Rebuild and decorate it, the Cozy Nook, habitats, gathering, the lost anti-Dragon tactics.
+- **Phase 1 (now), the building world:** Garland Academy is the heart of the game. First the groundwork (the calm look, the big grid, moving, laying paths, taking down), then the regions one by one. [The building world](#the-building-world) has the design and the order.
 - **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
 The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_SPINE.md) tells the same journey as chapters of the story.
+
+## The building world
+
+Designed 2026-12-26 from the owner's brief. Nothing here is built yet. Names of regions are working names, prices are first guesses, and lines marked **(owner)** wait for an answer under [Waiting for the owner](#waiting-for-the-owner).
+
+### The grid
+
+| | Today | The new world |
+| --- | --- | --- |
+| Whole map | 96 x 54 tiles | 192 x 192 tiles, about seven times as much ground |
+| One region | | 96 x 96 tiles: two screens wide, three tall, 14 seconds to cross |
+| Building grid | None, everything is fixed | One tile, for buildings, pieces, paths and ground alike |
+
+- **One cell in the region file is 1.5 tiles here.** Its buildings then come out about as wide as their paintings already are (the castle 25 tiles, the greenhouse 13), so the art keeps its size.
+- **One map without loading screens.** Any building can go to any open region, and she can walk the whole way.
+- **Two kinds of ground.** Locked: rivers, lakes, sea, waterfalls, cliffs, bridges and gates. Free: everything else, roads and plazas too.
+
+**What to change in the region file before building from it:**
+
+1. The main road east runs straight through the Library Manor. The Library moves off the road.
+2. The river is one large box that covers the market, the plaza and part of the greenhouse. It needs a real course, along the edges of blocks and not through them.
+3. The road south crosses that river without a bridge. That crossing becomes the south gate.
+4. Doors there face southwest or southeast. Our paintings face the viewer, so every door faces south.
+5. Regions 2 to 4 are empty. Each gets its own layout when it is built.
+6. It has sheep, goats and calves as livestock. In the books the animals of Verdantis are people, so the paddocks are the Lumari Meadow instead. **(owner)**
+
+### The opening region: nine neat blocks
+
+Three by three blocks of 32 tiles, each small enough to see on one screen, with roads five tiles wide between them. The cracked buildings stand here from the start, in rows, each with free ground beside it. At least a third of the region stays empty for her.
+
+| | West | Middle | East |
+| --- | --- | --- | --- |
+| **North** | Lumari Meadow, Owl Post, Senior Dorm | Academy Hall | Star Observatory, first dorm |
+| **Centre** | Mill, Greenhouse, garden beds, Star Sap tree | Fountain plaza, Order Board | Workshop and Library, and **the east gate** |
+| **South** | Mushy's Café, Alchemy Shop, Market | Portal Circle, amphitheater, and **the south gate** | Second dorm, cottage |
+
+This is only how it begins. She can move all of it.
+
+### What every building is for
+
+| Building | Its job | Works today? |
+| --- | --- | --- |
+| Academy Hall | The story, Olivia's Quest Book, and the list of what she can build | Olivia is there |
+| Portal Circle | The way to battles and rescues | Yes |
+| Order Board | Friends ask for things and pay Bricks | Yes |
+| Mushy's Café | Cooks what she grows and gathers | Yes |
+| Garden beds, Star Sap tree | First crops, close to home | Yes |
+| Workshop and Library | Glow Gear; later paint colours, furniture and the lost tactics | Glow Gear |
+| Greenhouse | Grows any crop from any region; one more light in battles | Glow Moss only |
+| Star Observatory | The Lumari Book, inviting Lumari, later the weather forecast | Yes, without the forecast |
+| Dorms, Senior Dorm, cottage | Homes: every family and student needs one, and each brings a wish | Two dorms |
+| Moonwheat Mill | Turns Moonwheat into flour | No |
+| Alchemy Shop | Makes the treats she packs for battles | No |
+| Market | Sells spare goods, seeds and patterns for paths | No |
+| Owl Post | Letters with wishes, and quick travel between regions | No |
+| Lumari Meadow | Home for her Lumari friends, who then help in the fields | No |
+
+### Placing, moving and taking down
+
+| She can | How it works | Tried and true in |
+| --- | --- | --- |
+| **Move** a building | Drag it, green where it fits, amber where it doesn't, tick to finish, undo. Free and instant. Keepers, residents and whatever is growing go along | [Stardew Valley](https://stardewvalleywiki.com/Carpenter%27s_Shop), where moving is free too |
+| **Take down** a building | It folds up with a puff of dust, and all its Bricks and materials come back. Residents stay at the Hall until there is a home. Its name and upgrades are kept for when she builds it again | Stardew Valley, with everything given back |
+| **Build** more | From a list at the Hall: another dorm, more garden beds, small buildings. One of each special building | Stardew Valley |
+| **Lay paths** | Drag to paint, tile by tile: dirt, gravel, cobblestone, flagstone, brick, planks, stepping stones. Edges join by themselves. Lifting one gives it back. Floppy walks a little faster on them | [Stardew Valley's floors and paths](https://stardewvalleywiki.com/Flooring) |
+| **Change the ground** | The same brush for what lies under everything: grassland, flower meadow, clover, moss, bare earth, sand, cobblestone. Free | [Animal Crossing's Island Designer](https://www.nookipedia.com/wiki/Terraforming) |
+| **Place pieces** | Trees, bushes, hedges, fences, walls, lamps, banners, tables. Move, copy or put away | Both |
+
+**Rules for all of it:**
+
+- Anywhere that isn't locked ground. Trees, bushes and paths in the way go back to her tray by themselves.
+- Nothing may shut in Floppy, or block a door, a gate or a bridge. A small picture of feet shows why it doesn't fit.
+- Four places can be moved but never taken down, because the game needs them: the Hall, the Portal Circle, the Order Board and the Café. **(owner)**
+- Dirt paths are free. Others cost one small thing a tile, and each pattern is learned once.
+- Every ground and path is painted in the calm, lineless look.
+
+### The four regions
+
+Each region has its own thing to do, its own material and its own family. Each material can also be won in battle, so a player who loves building never has to fight for it, and the other way round.
+
+| Region | Where | Opens | What only this region has | It gives the rest of the game |
+| --- | --- | --- | --- | --- |
+| **1. The Academy** | Northwest | From the start | Orders, making things, the story, the portal, most homes | Bricks, and everything made from the other regions' finds |
+| **2. The Forest** | East | Chapter 2 | Gathering on foot | Thorn Timber for building; mushrooms, berries and honey for the Café |
+| **3. River and Beach** | South | Chapter 3 | Fishing and beachcombing | Shell Tiles, sand and driftwood; the fish pages of the Book |
+| **4. The Farmland** | Southeast | Chapter 4 | Large fields and an orchard | Moonwheat, fruit and vegetables for the Café, the Mill and battle treats |
+
+The regions feed each other in a circle: forest timber mends the bridge to the beach, beach shells help to clear the farm, the farm fills the Café's kitchen, treats help in battle, and battles bring the families who open the next gate.
+
+**2. The Forest: gather**
+- **A visit:** she follows winding paths and picks what has grown: branches, mushrooms, berries. Things grow back while she plays, never while the game is closed. Rare finds hide in clearings she opens later.
+- **Buildings:** the **Carpenter's Lodge** (planks, fences, furniture sets), beehives, a treehouse.
+- **Family:** the hedgehogs, already painted.
+- **Tried and true:** foraging, tree tapping and beehives in Stardew Valley.
+
+**3. River and Beach: fish and find**
+- **A visit:** shells and driftwood wash up along the shore, rock pools hide small creatures, and shadows of fish move in the water.
+- **Fishing, a small game:** tap near a shadow to cast. The float bobs, and she taps when it dips. Then she holds and lets go to keep the fish in a wide green band. A fish that gets away just swims off, and nothing is lost. A Calm setting skips the last part. Different fish come by place, by day or evening, and by weather.
+- **Fish are friends, not food:** she meets each one, it gets a page in the Book, and it swims in her pond or goes back. **(owner)**
+- **Buildings:** the **Fishing Dock** (the only building that has to touch water), the **Tide-Pool House** to show what she has found, a pond she can place anywhere.
+- **Family:** otters. The dossier has a water realm of otters and seals, the Tide-Court of Pelagia. They need painting. **(owner)**
+- **Tried and true:** fishing, beach finds and the broken beach bridge in Stardew Valley; the museum in Animal Crossing.
+
+**4. The Farmland: grow a lot**
+- **A visit:** she draws a field with her finger, sows a row with one drag and harvests the same way. A few beds at the Academy teach it; here it gets big.
+- **Lumari helpers:** Lumari from the Meadow live in a small hut and bring in what is ripe around it, while the game is open.
+- **Nothing withers.** No watering chore, no seasons that spoil a crop.
+- **Buildings:** the **Farmhouse** (seeds, and a harvest table where friends eat together), the **Lumari Hut**, an orchard, a barn for storing.
+- **Family:** a farming family the owner chooses. They need painting. **(owner)**
+- **Tried and true:** the farm itself and the [Junimo Hut](https://stardewvalleywiki.com/Junimo_Hut) in Stardew Valley.
+
+**Why farming is the fourth, and not a mine:** the owner's brief names a farming region, and rescues and battles already do what a mine does in Stardew Valley: go down, face something, bring back stone.
+
+### How a region opens
+
+The same five steps each time, so she learns them once. Stardew Valley does this with [its broken beach bridge](https://stardewvalleywiki.com/The_beach) and the Community Center.
+
+1. **She sees it early.** The gate stands at the end of a road from the first day, with a glimpse of what lies behind.
+2. **A family is rescued** on an Expedition and moves in.
+3. **They know what to do.** The gate becomes a page in the Quest Book, with pictures of what is needed.
+4. **She brings it bit by bit.** Everything she gives stays given, with no deadline.
+5. **Everyone builds together,** in a short scene. The region opens for good, with a quick-travel post.
+
+| Gate | In the way | Family | She brings | Art |
+| --- | --- | --- | --- | --- |
+| Practice: the **West Bridge**, inside region 1, to the northwest block | A cracked bridge | The Badgers, who live there already | Bricks, Stomp Stones | Painted |
+| **East**, to the Forest | Blight brambles | Hedgehogs | Glow Moss, which clears Blight | Brambles and hedgehogs are painted |
+| **South**, to River and Beach | A broken bridge | Otters | Thorn Timber, Stomp Stones | Bridge painted, otters not |
+| **Southeast**, to the Farmland | Old ruins on both roads in | A farming family | Shell Tiles, Thorn Timber, Bricks | Not painted |
+
+This fits the chapters in the game spine as they are: Starlight brings the Forest, Across the River brings River and Beach, and the last families home bring the Farmland.
+
+### The order to build it
+
+Each step is one slice she can play. Agree the finish line of each with the owner before its code.
+
+| Step | Slice | She can | Ready when |
+| --- | --- | --- | --- |
+| **G1** | The calm look | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
+| **G2** | The big grid | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
+| **G3** | Moving buildings | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
+| **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
+| **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
+| **R1** | The Quest Book and the first gate | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
+| **R2** | The Forest | Rescue the hedgehogs, clear the brambles, gather, build the Carpenter's Lodge | |
+| **R3** | River and Beach | Mend the bridge, fish, comb the beach, fill the Tide-Pool House | |
+| **R4** | The Farmland | Clear the ruins, farm big fields, get help from Lumari | |
+
+The jobs still missing in region 1 come where they are needed: the Market with G4 (it sells patterns), the Owl Post with R2 (quick travel), the Alchemy Shop and the Mill by R4, and the Lumari Meadow just before R4 (the helpers).
+
+**Groundwork the code needs:** today places are fixed in data files, the paths are worked out once at the start, and the ground is five textures from letters in one file.
+
+- **G2:** `MapData` holds regions with locked and free ground. Only what is near the screen is drawn.
+- **G3:** where a building stands moves from `BuildingData` into the save, and the walking grid can change while she plays.
+- **G4:** ground and paths are two layers, a number for each tile. The save keeps only the tiles she changed.
+- **G2 to G5** each change the save, so each needs a new `save_version`, a migration and a test with an older save.
+
+### Where the earlier plan went
+
+[The twelve slices from Dec 24](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H) still hold most of the details. This is how they fit now:
+
+| Earlier slice | Now |
+| --- | --- |
+| 1. Decorate Anywhere | G3 and G4 |
+| 2. The Fetch List, West Bridge | G5 and R1 |
+| 3. The Cozy Nook | After R1, once buildings can move with a room inside |
+| 4. Paint and Carpentry | R2, at the Carpenter's Lodge |
+| 5. Build Your Own | G5. Its brambles moved to the east gate |
+| 6. Moonwheat Farm | More beds in G5; Moonwheat and the Mill by R4 |
+| 7. Pack the Hamper | The Alchemy Shop, by R4 |
+| 8. Lumari Meadow | Just before R4 |
+| 9 to 12. Student Rooms, Café Day, Secret Rooms, Festival | After the regions |
+| "The big buildings stay put" | No longer true: decision 21 |
+
+### Waiting for the owner
+
+Each has the answer this plan assumes, so nothing stands still.
+
+| Question | Assumed |
+| --- | --- |
+| Which opens first, the Forest or River and Beach? The draft listed the river first | The Forest: its timber mends the bridge, and its family and gate are painted |
+| May the four places the game needs be moved but not taken down? | Yes |
+| Which families come? | Hedgehogs to the Forest, otters to the beach. Goats would suit the farm: the dossier has them in the Highland Aerie of Cragspire |
+| Fish as friends, never food? | Yes, because the game is gentle |
+| No livestock, because animals are people? | Yes. Lumari live in the paddocks |
+| What are the regions called? | Working names until the owner or the player names them |
 
 ## Where things stand
 
@@ -80,12 +272,19 @@ Nothing is marked 5 until the owner says so.
 | Making | 4 | Moss Muffins at the Café, Glow Gear at the Workshop | More recipes |
 | Orders | 4 | Three at a time, swapping, Bricks and stars | |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
-| Garden plots | 3 | Six plots, six decorations | Decorating anywhere |
+| The calm look (G1) | 1 | Tried out on a copy of the game | Five paintings (three bridges, fountain, benches), then code |
+| The big grid (G2) | 0 | [The region file](docs/plans/2026-12-26-world-regions.json) and the design above | The opening region's exact layout, code |
+| Moving buildings (G3) | 0 | The design above | Code |
+| Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
+| Building and taking down (G5) | 0 | The design above | Code |
+| The Forest (R2) | 0 | Hedgehogs, brambles, logs and ferns are painted | Layout, art, code |
+| River and Beach (R3), with fishing | 0 | The broken bridge is painted | Layout, otters, fish, code |
+| The Farmland (R4) | 0 | The design above | Everything |
+| Garden plots | 3 | Six plots, six decorations | They become free pieces in G4 |
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, more families |
 | Olivia's Quest Book | 0 | In the game spine: one page of 4 to 6 picture tasks for each chapter | Design, art, code |
-| Decorate Anywhere | 0 | [Designed](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H) as the next Academy slice | Icons, code |
-| Inside the Cozy Nook | 0 | In the same design | Furniture art, code |
+| Inside the Cozy Nook | 0 | [Slice 3 of the earlier plan](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H) | Furniture art, code |
 
 ## Expeditions: the hero squad
 
@@ -150,6 +349,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Decorate Anywhere**, the part of the game she enjoys most.
-3. A second rescue with a new idea, and the first portal mission.
-4. Sydney joins the squad, with the first Lumari helper group.
+2. **The groundwork for the building world, G1 to G5**, in that order. Building is the part of the game she enjoys most.
+3. **R1**, the Quest Book and the West Bridge.
+4. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
+5. Sydney joins the squad, the first portal mission and the first Lumari helper group.

@@ -1,0 +1,371 @@
+{
+  "map_metadata": {
+    "total_grid_width": 128,
+    "total_grid_height": 128,
+    "region_size_wh": [64, 64],
+    "recommended_tile_size_px": 32
+  },
+  "regions": [
+    {
+      "id": "region_01_opening",
+      "name": "Arcane Academy & Village Center",
+      "bounds_xywh": [0, 0, 64, 64],
+      "status": "populated",
+      "connection_points": [
+        { "direction": "east", "target_region": "region_02_open", "coord_xy": [63, 30], "width_tiles": 3 },
+        { "direction": "south", "target_region": "region_03_open", "coord_xy": [30, 63], "width_tiles": 3 }
+      ]
+    },
+    {
+      "id": "region_02_open",
+      "name": "Eastern Highlands Expansion Plot",
+      "bounds_xywh": [64, 0, 64, 64],
+      "status": "open_expansion_plot",
+      "connection_points": [
+        { "direction": "west", "target_region": "region_01_opening", "coord_xy": [64, 30], "width_tiles": 3 },
+        { "direction": "south", "target_region": "region_04_open", "coord_xy": [94, 63], "width_tiles": 3 }
+      ]
+    },
+    {
+      "id": "region_03_open",
+      "name": "Southern Valley Expansion Plot",
+      "bounds_xywh": [0, 64, 64, 64],
+      "status": "open_expansion_plot",
+      "connection_points": [
+        { "direction": "north", "target_region": "region_01_opening", "coord_xy": [30, 64], "width_tiles": 3 },
+        { "direction": "east", "target_region": "region_04_open", "coord_xy": [63, 94], "width_tiles": 3 }
+      ]
+    },
+    {
+      "id": "region_04_open",
+      "name": "Southeastern Frontier Expansion Plot",
+      "bounds_xywh": [64, 64, 64, 64],
+      "status": "open_expansion_plot",
+      "connection_points": [
+        { "direction": "north", "target_region": "region_02_open", "coord_xy": [94, 64], "width_tiles": 3 },
+        { "direction": "west", "target_region": "region_03_open", "coord_xy": [64, 94], "width_tiles": 3 }
+      ]
+    }
+  ],
+  "legend": {
+    "building": { "category": "building", "walkable": false, "layer": "buildings", "description": "Solid architectural structures with collision." },
+    "path": { "category": "path", "walkable": true, "layer": "ground", "description": "Dirt roads, cobblestone plazas, and bridges." },
+    "terrain_water": { "category": "terrain", "walkable": false, "layer": "ground", "description": "Rivers, ponds, and waterfall pools." },
+    "terrain_cliff": { "category": "terrain", "walkable": false, "layer": "props", "description": "Elevated rock walls and natural cliff borders." },
+    "prop_foliage": { "category": "prop", "walkable": false, "layer": "props", "description": "Tree clusters, hedges, and large rocks." },
+    "prop_interactive": { "category": "prop", "walkable": false, "layer": "props", "description": "Fountains, market stalls, crop beds, and fences." }
+  },
+  "placements": [
+    {
+      "id": "cliff_border_north",
+      "name": "Northern Cliff Ridge",
+      "category": "terrain",
+      "region_id": "region_01_opening",
+      "origin_xy": [0, 0],
+      "size_wh": [64, 6],
+      "layer": "props",
+      "notes": "Continuous elevated cliff framing the northern edge with two waterfall cutouts."
+    },
+    {
+      "id": "waterfall_west",
+      "name": "Western Waterfall & Basin",
+      "category": "terrain",
+      "region_id": "region_01_opening",
+      "origin_xy": [31, 3],
+      "size_wh": [5, 7],
+      "layer": "ground",
+      "notes": "Flows south out of the northern cliff wall toward the central academy river."
+    },
+    {
+      "id": "waterfall_east",
+      "name": "Eastern Waterfall & Basin",
+      "category": "terrain",
+      "region_id": "region_01_opening",
+      "origin_xy": [52, 5],
+      "size_wh": [5, 8],
+      "layer": "ground",
+      "notes": "Feeds the river running behind the main academy castle."
+    },
+    {
+      "id": "river_main_channel",
+      "name": "Winding Village River",
+      "category": "terrain",
+      "region_id": "region_01_opening",
+      "origin_xy": [0, 26],
+      "size_wh": [32, 38],
+      "layer": "ground",
+      "notes": "Diagonal river flowing from northeast behind the castle, past the watermill, and exiting southwest."
+    },
+    {
+      "id": "bridge_farm_to_greenhouse",
+      "name": "Northern Stone Bridge",
+      "category": "path",
+      "region_id": "region_01_opening",
+      "origin_xy": [10, 24],
+      "size_wh": [5, 4],
+      "layer": "ground",
+      "notes": "Connects the northwest farm/watermill road to the greenhouse garden."
+    },
+    {
+      "id": "bridge_market_to_fountain",
+      "name": "Southern Stone Bridge",
+      "category": "path",
+      "region_id": "region_01_opening",
+      "origin_xy": [21, 44],
+      "size_wh": [5, 4],
+      "layer": "ground",
+      "notes": "Connects the southwest cobblestone market plaza to the central fountain courtyard."
+    },
+    {
+      "id": "main_castle_01",
+      "name": "Grand Arcane Academy Castle",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [34, 8],
+      "size_wh": [17, 15],
+      "layer": "buildings",
+      "notes": "Primary focal structure with twin clock tower and turrets; main entrance faces southwest toward the fountain plaza."
+    },
+    {
+      "id": "observatory_tower_01",
+      "name": "Astronomer's Observatory Tower",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [25, 10],
+      "size_wh": [6, 10],
+      "layer": "buildings",
+      "notes": "Tall cylindrical tower with spiral stairs and telescope dome; entrance faces southeast toward main dirt road."
+    },
+    {
+      "id": "greenhouse_01",
+      "name": "Magical Glass Greenhouse",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [16, 22],
+      "size_wh": [9, 7],
+      "layer": "buildings",
+      "notes": "Glass botanical structure with glowing smoke vents; doorway faces southeast toward garden plots."
+    },
+    {
+      "id": "garden_plots_cluster",
+      "name": "Herb & Crystal Garden Beds",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [14, 30],
+      "size_wh": [14, 8],
+      "layer": "props",
+      "notes": "Cluster of raised beds with glowing mushrooms, crystals, and herbs flanking the greenhouse."
+    },
+    {
+      "id": "central_fountain_01",
+      "name": "Courtyard Fountain",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [28, 34],
+      "size_wh": [4, 4],
+      "layer": "props",
+      "notes": "Centerpiece of the paved circular courtyard; surrounded by walkable cobblestone tiles."
+    },
+    {
+      "id": "plaza_fountain_ground",
+      "name": "Central Cobblestone Plaza",
+      "category": "path",
+      "region_id": "region_01_opening",
+      "origin_xy": [25, 31],
+      "size_wh": [10, 10],
+      "layer": "ground",
+      "notes": "Walkable stone plaza radiating paths north to the observatory, east to the castle, and south to the amphitheater."
+    },
+    {
+      "id": "amphitheater_01",
+      "name": "Outdoor Rune Amphitheater",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [32, 43],
+      "size_wh": [14, 12],
+      "layer": "buildings",
+      "notes": "Curved stone seating enclosing a walkable glowing summoning circle; open entrance faces north."
+    },
+    {
+      "id": "farm_barn_01",
+      "name": "Livestock Barn & Shed",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [2, 8],
+      "size_wh": [7, 5],
+      "layer": "buildings",
+      "notes": "Wooden barn opening southeast into the fenced livestock paddock."
+    },
+    {
+      "id": "farm_paddock_01",
+      "name": "Fenced Livestock Paddocks",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [2, 13],
+      "size_wh": [14, 7],
+      "layer": "props",
+      "notes": "Cluster of two fenced enclosures containing sheep, goats, and calves."
+    },
+    {
+      "id": "farm_watchtower_01",
+      "name": "Stone Silo & Turret",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [10, 6],
+      "size_wh": [4, 6],
+      "layer": "buildings",
+      "notes": "Small cylindrical stone tower with conical roof adjacent to the farmhouse."
+    },
+    {
+      "id": "farmhouse_01",
+      "name": "Northwestern Farmhouse",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [14, 6],
+      "size_wh": [8, 7],
+      "layer": "buildings",
+      "notes": "Timber-framed residence facing south toward the paddocks and dirt path."
+    },
+    {
+      "id": "watermill_01",
+      "name": "River Watermill",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [3, 24],
+      "size_wh": [7, 6],
+      "layer": "buildings",
+      "notes": "Positioned directly against the river bank with spinning waterwheel on the east side."
+    },
+    {
+      "id": "east_cottage_01",
+      "name": "Eastern Gatehouse Cottage",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [54, 15],
+      "size_wh": [7, 7],
+      "layer": "buildings",
+      "notes": "Two-story cottage north of the east road leading into region_02_open."
+    },
+    {
+      "id": "east_library_manor_01",
+      "name": "Scholar's Library Manor",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [47, 29],
+      "size_wh": [12, 12],
+      "layer": "buildings",
+      "notes": "Large timber-framed manor with porch and stacked books; entrance faces southwest."
+    },
+    {
+      "id": "southeast_houses_cluster",
+      "name": "Southeastern Townhouses",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [49, 46],
+      "size_wh": [12, 14],
+      "layer": "buildings",
+      "notes": "Pair of residential houses framing the southeastern corner near the southern exit."
+    },
+    {
+      "id": "market_shops_row",
+      "name": "Potion & Bakery Shopfront Row",
+      "category": "building",
+      "region_id": "region_01_opening",
+      "origin_xy": [1, 42],
+      "size_wh": [15, 11],
+      "layer": "buildings",
+      "notes": "Connected row of three timber-framed shops facing southeast onto the market square."
+    },
+    {
+      "id": "market_plaza_ground",
+      "name": "Market Square Cobblestone",
+      "category": "path",
+      "region_id": "region_01_opening",
+      "origin_xy": [3, 49],
+      "size_wh": [21, 13],
+      "layer": "ground",
+      "notes": "Open walkable town square accommodating stalls, tables, and player traffic."
+    },
+    {
+      "id": "market_stalls_cluster",
+      "name": "Outdoor Market Stalls",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [11, 52],
+      "size_wh": [11, 6],
+      "layer": "props",
+      "notes": "Group of four striped awning stalls arranged around the southern market square."
+    },
+    {
+      "id": "forest_border_nw",
+      "name": "Northwest Pine Cluster",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [0, 0],
+      "size_wh": [10, 7],
+      "layer": "props",
+      "notes": "Dense natural pine tree border framing the top-left corner."
+    },
+    {
+      "id": "forest_border_east",
+      "name": "Eastern Forest Border",
+      "category": "prop",
+      "region_id": "region_01_opening",
+      "origin_xy": [59, 0],
+      "size_wh": [5, 15],
+      "layer": "props",
+      "notes": "Tree cluster along the northeast border north of the east exit road."
+    }
+  ],
+  "inter_region_paths": [
+    {
+      "id": "road_r1_to_r2",
+      "name": "Main East-West Academy Road",
+      "width_tiles": 3,
+      "surface": "packed_dirt",
+      "waypoints_xy": [
+        [35, 34],
+        [45, 29],
+        [63, 30],
+        [64, 30],
+        [120, 30]
+      ]
+    },
+    {
+      "id": "road_r1_to_r3",
+      "name": "Main North-South Market Road",
+      "width_tiles": 3,
+      "surface": "cobblestone_to_dirt",
+      "waypoints_xy": [
+        [30, 41],
+        [30, 63],
+        [30, 64],
+        [30, 120]
+      ]
+    },
+    {
+      "id": "road_r2_to_r4",
+      "name": "Eastern Expansion North-South Road",
+      "width_tiles": 3,
+      "surface": "packed_dirt",
+      "waypoints_xy": [
+        [94, 30],
+        [94, 63],
+        [94, 64],
+        [94, 94]
+      ]
+    },
+    {
+      "id": "road_r3_to_r4",
+      "name": "Southern Expansion East-West Road",
+      "width_tiles": 3,
+      "surface": "packed_dirt",
+      "waypoints_xy": [
+        [30, 94],
+        [63, 94],
+        [64, 94],
+        [94, 94]
+      ]
+    }
+  ]
+}
