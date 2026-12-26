@@ -73,6 +73,7 @@ python3 tools/make_battle_art.py                                       # packs t
 ## Layout
 
 ```text
+.claude/skills/      gemini-pictures: how to paint in Gemini through the owner's Chrome
 art/                 the paintings, cut out, at full size
 docs/                GAME_SPINE.md, game-lore-sheet.md, story-dossier.md, painted-art.md, plans/, archive/, art/ (the owner's concept art), screenshots/
 project/             Godot root (res://)
@@ -81,7 +82,7 @@ project/             Godot root (res://)
   scenes/
   scripts/           autoload/, resources/ (data types), grove/, academy/ and expedition/ (rules), views/ (drawing), ui/ (counters and cards)
   tests/, tools/     never exported
-tools/               build_web.py, install_godot.sh, make_painted_art.py, make_battle_art.py, make_sounds.py
+tools/               build_web.py, install_godot.sh, make_painted_art.py, make_battle_art.py, make_sounds.py, paint-with-gemini.cmd
 web_template/        index.html, manifest.webmanifest, sw.js, icons/, familiars/ (the old address)
 ```
 
@@ -90,6 +91,8 @@ Scripts, scenes and data files are `snake_case`; pictures are `kebab-case` (`pip
 ## Art
 
 New pictures are painted storybook art. Read `docs/painted-art.md` before adding or placing one: it has the look, the sizes the owner chose, the fonts and the packing steps. Change the painting in `art/`, never the packed picture in `project/assets/painted/`.
+
+**Painting in Gemini:** use the skill `gemini-pictures` (`.claude/skills/`). Claude works the owner's own Chrome, which a **Local** session on their laptop and a thread in the Floppy Defense project can reach. A cloud session started on its own can't, so say that at once instead of trying other ways.
 
 ## Architecture
 
