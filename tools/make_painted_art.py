@@ -67,6 +67,28 @@ ITEMS = {
 }
 # What stands about on an Expedition: how wide it is, in the same units as at the Academy.
 WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
+# Small things on the calm ground, in the order of DetailsView.LETTERS and then what it strews: what each is cut from, and how wide it is.
+DETAILS = [
+    ("expedition/things/tall-grass", 112), ("expedition/things/tall-grass", 70), ("expedition/things/ferns", 116),
+    ("expedition/things/stump", 156), ("academy/things/boulders", 92), ("pebbles", 74),
+    ("academy/things/mushrooms", 62), ("academy/things/flower-bush", 76),
+    ("academy/garden/clover", 132), ("academy/garden/clover-few", 112), ("academy/garden/flowers", 128),
+    ("academy/garden/flowers-white", 112), ("academy/garden/flowers-few", 90), ("academy/garden/daisies", 90),
+    ("academy/garden/toadstools", 88), ("academy/garden/leaves", 170), ("academy/garden/watering-can", 84),
+    ("academy/garden/basket", 82), ("academy/garden/pot", 40),
+    ("academy/garden/step-1", 84), ("academy/garden/step-2", 72), ("academy/garden/step-3", 90), ("academy/garden/step-4", 66),
+    ("academy/garden/lily", 58), ("academy/garden/lily-pads", 72), ("academy/garden/lily-bud", 84),
+    ("academy/garden/reeds", 66), ("academy/garden/water-stone", 48),
+    ("blades", 40), ("expedition/things/rock", 17),
+    ("academy/garden/strokes-dark", 64), ("academy/garden/strokes-pale", 72), ("academy/garden/strokes-flecks", 150),
+]
+# How many of them lie side by side. Keep in step with DetailsView.COLUMNS.
+DETAIL_COLUMNS = 8
+# The dry woodland grass and ferns turn this green beside the calm lawn, by this much.
+LAWN = np.array([0.93, 1.12, 0.5])
+GREENER = 0.7
+# A few stones together: how wide each is, and how far right and up it lies.
+PEBBLES = [("expedition/things/rock", 34, 0, 5), ("academy/things/boulders", 26, 46, 9), ("expedition/things/rock", 20, 31, 0)]
 # Heroes who are puppets: every piece of them, and how big one pixel of it is. The units are the puppet's own, where Floppy
 # stands 610 tall. Where the pieces go and how they turn is in project/scripts/views/puppet_rig.gd.
 PUPPETS = {
@@ -126,7 +148,7 @@ SOFT_SCENERY = [
     "academy/bridge-cracked", "academy/brambles", "academy/bridge-across", "academy/bridge-across-near",
     "small/tree-round", "small/tree-small", "small/tree-blossom", "small/tree-pine", "small/bush", "small/bush-flower",
     "small/boulder", "small/glowcaps", "small/lamp", "small/banner-blue", "small/banner-purple", "small/banner-red",
-    "small/order-board", "small/plot", "small/bed", "small/bed-crystal", "small/sap-tree", "small/table", "small/sign",
+    "small/order-board", "small/plot", "small/bed", "small/bed-flowers", "small/wheelbarrow", "small/bed-crystal", "small/sap-tree", "small/table", "small/sign",
     "small/stall-red", "small/stall-teal", "small/stall-purple", "small/stall-gold", "small/fence", "small/wall", "small/hedge",
 ]
 # These also grow in the woods of an Expedition, which keeps them as they were painted.
@@ -592,6 +614,57 @@ def pointer() -> Image.Image:
     return resized(made, *size)
 
 
+def pebbles() -> Image.Image:
+    made = Image.new("RGBA", (round(74 * SMALL), round(34 * SMALL)))
+    for name, width, right, up in PEBBLES:
+        stone = wide(load(name), width * SMALL)
+        over(made, stone, right * SMALL, made.height - stone.height - up * SMALL)
+    return made
+
+
+def fresh(picture: Image.Image) -> Image.Image:
+    """Dry leaves in the green of the lawn. Pink seed heads and brown roots stay as they are."""
+    pixels = np.asarray(picture).astype(float)
+    light = pixels[..., :3].mean(axis=2, keepdims=True)
+    leaf = np.clip((pixels[..., 1:2] - pixels[..., 0:1] + 22) / 16, 0, 1) * GREENER
+    pixels[..., :3] += (np.clip(light * LAWN * 1.12, 0, 255) - pixels[..., :3]) * leaf
+    return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
+
+
+def blades() -> Image.Image:
+    """Tall grass without the pale earth it is painted on."""
+    grass = load("expedition/things/tall-grass")
+    return wide(grass.crop((60, 0, grass.width - 60, round(grass.height * 0.86))), 40 * SMALL)
+
+
+def details() -> Image.Image:
+    """Every small thing side by side in one picture, so the game draws all of them at once."""
+    made = []
+    for name, width in DETAILS:
+        picture = {"pebbles": pebbles, "blades": blades}.get(name, lambda: wide(load(name), width * SMALL))()
+        picture = soft_ink(picture, 5)
+        made.append(fresh(picture) if name.endswith(("grass", "ferns", "blades")) else picture)
+    # In rows, because a picture may not be wider than 4096 on an older iPad.
+    row = centered(made)
+    cell = row.width // len(made)
+    rows = -(-len(made) // DETAIL_COLUMNS)
+    grid = Image.new("RGBA", (cell * DETAIL_COLUMNS, row.height * rows))
+    for i in range(rows):
+        grid.paste(row.crop((cell * DETAIL_COLUMNS * i, 0, cell * DETAIL_COLUMNS * (i + 1), row.height)), (0, row.height * i))
+    return grid
+
+
+def blue_flowers() -> Image.Image:
+    """A bed full of blue flowers: the empty bed, with the flowers standing in its soil."""
+    bed = wide(squeezed(load("academy/beds/bed-empty"), 860, 60), 256 * SMALL)
+    flowers = wide(load("academy/garden/blue-flowers"), 168 * SMALL)
+    rise = round(flowers.height - bed.height * 0.44)
+    made = Image.new("RGBA", (bed.width, bed.height + rise))
+    over(made, bed, 0, rise)
+    over(made, flowers, (bed.width - flowers.width) / 2, 0)
+    return made
+
+
 def recipes() -> dict:
     """Every picture the game loads, and how to make it."""
     all_of_them = {
@@ -617,6 +690,8 @@ def recipes() -> dict:
         "academy/bridge-across-near": lambda: bridge_across(True),
         "academy/waterfall": lambda: load("academy/ground/waterfall").crop((300, 0, 880, 1160)).resize((320, 640), Image.LANCZOS).convert("RGB"),
         "small/bed": beds,
+        "small/bed-flowers": blue_flowers,
+        "small/wheelbarrow": lambda: wide(load("academy/garden/wheelbarrow"), 150 * SMALL),
         "small/bed-crystal": lambda: wide(squeezed(load("academy/beds/bed-crystals"), 860, 60), 264 * SMALL),
         "small/sap-tree": lambda: centered([wide(load(f"academy/things/{name}"), 336 * SMALL) for name in ("sap-tree", "sap-tree-ready")]),
         "small/table": table,
@@ -668,6 +743,7 @@ def recipes() -> dict:
         all_of_them[f"ui/bubble-{name}"] = lambda painting=painting: bubble(load(f"academy/{painting}"))
     for name in ("fence", "wall", "hedge"):
         all_of_them[f"small/{name}"] = lambda name=name: fence(name)
+    all_of_them["small/details"] = details
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)
     for name in WASHES:

@@ -26,8 +26,13 @@ const vec3 INK = vec3(0.27, 0.19, 0.14);
 const float SOFT = 0.03;
 // The grass is painted in sharp strokes, so a calm ground loses more detail than the things on it.
 const float BLUR = 0.65;
+// How far the calm paths fray into the grass, where a tile is 1, and how soft that edge is.
+const float FRAY = 1.05;
+const float FEATHER = 0.05;
 // How much each of the three layers of a wash counts. Together they are as strong as one alone.
 const float EACH = 0.58;
+// How strongly the light glints on the calm water.
+const float GLINT = 0.5;
 
 varying highp vec2 at;
 
@@ -53,6 +58,19 @@ float inside(float share) {
 	return smoothstep(0.5 - SOFT, 0.5 + SOFT, share);
 }
 
+// Soft random hills, 0 to 1. Without sin(), which an iPad works out too roughly for this.
+float hash(highp vec2 cell) {
+	highp vec3 p = fract(vec3(cell.xyx) * 0.1031);
+	p += dot(p, p.yzx + 33.33);
+	return fract((p.x + p.y) * p.z);
+}
+
+float hills(highp vec2 p) {
+	highp vec2 cell = floor(p);
+	vec2 part = smoothstep(0.0, 1.0, p - cell);
+	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
+}
+
 float line(float share, float width) {
 	return 1.0 - smoothstep(width * 0.4, width, abs(share - 0.5));
 }
@@ -71,6 +89,15 @@ void fragment() {
 	vec2 across = dFdx(at) * fine / 640.0;
 	vec2 down = dFdy(at) * fine / 640.0;
 
+	// A trodden path has no clean edge. It keeps one against paving, which lies on top of it.
+	float trod = here.g;
+	if (is_wash && here.g > 0.02 && here.g < 0.98) {
+		// Wide bays, then clumps, then upright blades that hang over the dirt.
+		float frayed = 0.43 * hills(at / 52.0) + 0.29 * hills(at / 19.0) + 0.28 * hills(at / vec2(5.5, 12.0)) - 0.5;
+		trod += frayed * FRAY * clamp(1.0 - 2.0 * here.b, 0.0, 1.0);
+	}
+	float feather = is_wash ? FEATHER : SOFT;
+
 	float t = TIME * flow;
 	vec2 drift = vec2(sin(at.y * 0.02 + t * 0.9) * 5.0 - t * 9.0, sin(at.x * 0.015 + t * 0.7) * 4.0);
 	vec3 color = vec3(0.5);
@@ -80,6 +107,12 @@ void fragment() {
 		color = washed(water, (at + drift) * fine / 640.0, across, down);
 	}
 	color *= vec3(0.82, 0.95, 1.0);
+	// Glints of light, drifting with the water.
+	if (is_wash && here.r < 0.3) {
+		highp vec2 glint = (at + drift * 1.5) / vec2(58.0, 11.0);
+		float bright = hills(glint) * 0.7 + hills(glint * vec2(2.3, 1.7) + 7.0) * 0.3;
+		color = mix(color, vec3(0.86, 0.95, 0.98), GLINT * smoothstep(0.72, 0.84, bright));
+	}
 	// Deeper away from the shore, and a pale line where it laps.
 	color *= mix(vec3(0.86, 0.93, 0.97), vec3(1.0), smoothstep(0.0, 0.4, here.r));
 	float lap = here.r + 0.03 * sin(t * 1.3 + at.x * 0.02);
@@ -93,7 +126,7 @@ void fragment() {
 	vec3 meadow = color;
 	if (!is_wash) {
 		meadow = painted(grass, at * fine / 640.0);
-	} else if (here.r > 0.4 && max(here.g, here.b) < 0.6 || up.g > 0.4) {
+	} else if (here.r > 0.4 && max(trod, here.b) < 0.62 || up.g > 0.4) {
 		meadow = washed(grass, at * fine / 640.0, across, down);
 	}
 	meadow = mix(meadow, vec3(0.66, 0.76, 0.36), 0.25) * mix(vec3(0.88, 0.95, 0.88), vec3(1.04, 1.02, 0.94), light);
@@ -103,11 +136,11 @@ void fragment() {
 	vec3 dirt = color;
 	if (!is_wash) {
 		dirt = painted(path, at * fine / 640.0);
-	} else if (here.g > 0.4) {
+	} else if (trod > 0.38) {
 		dirt = washed(path, at * fine / 640.0, across, down);
 	}
-	color = mix(color, color * 0.8, mix(0.3, 1.0, ink) * 0.8 * smoothstep(0.34, 0.5, here.g));
-	color = mix(color, dirt, inside(here.g));
+	color = mix(color, color * 0.8, mix(0.3, 1.0, ink) * 0.8 * smoothstep(0.34, 0.5, trod));
+	color = mix(color, dirt, smoothstep(0.5 - feather, 0.5 + feather, trod));
 	vec3 stones = color;
 	if (!is_wash) {
 		stones = painted(cobbles, at * fine / 410.0);

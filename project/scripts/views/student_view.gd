@@ -42,7 +42,7 @@ static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WH
 
 
 func _ready() -> void:
-	add_child(Art.academy_shadow())
+	add_child(ContactShadow.make(Person.SHADOW))
 	add_child(_picture)
 	_bubble.scale *= AcademyWorld.LARGER
 	_bubble.position.y = -Art.size(_picture.texture).y - 126

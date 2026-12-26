@@ -9,6 +9,8 @@ const BLINK := 1
 const WAVE := 2
 const BLINK_SEC := 0.14
 const BREATH := 0.008
+## How wide the shadow of someone grown up is.
+const SHADOW := 170.0
 
 ## Waves at Floppy when she comes this close, in the parent's units. 0 is never.
 var waves_within := 0.0
