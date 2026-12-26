@@ -35,6 +35,15 @@ Start a spec from `docs/plans/TEMPLATE.md`, which has the Spine section. When a 
 
 Leave room for later phases, but don't build for them early: no empty folders, unused fields or managers with nothing to manage.
 
+### Which session does what
+
+The owner agreed this on 2026-12-26. It keeps each session small, which makes it cheaper and more accurate.
+
+- **One roadmap step, one new thread** in the Floppy Defense project. A bug in that step stays in the same thread. A small, unrelated fix can be a single Claude Code session. Ideas and wording can be talked over in any chat, and code comes from a thread.
+- **One step at a time.** The next step starts after the owner merges the last one, because new threads start from `main`.
+- **Write it down here.** A new thread can't see older chats. Decisions go in `ROADMAP.md`, and a step's brief goes in `docs/plans/`: the goal, the files, what the owner decided and the finish line.
+- **Match the model to the job:** the strongest for hard steps such as the big grid (G2) and moving buildings (G3), a smaller one for simple work.
+
 ### Done means
 
 - [ ] It plays from start to finish, and the project check and tests below pass.
