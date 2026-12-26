@@ -14,6 +14,7 @@ The scenery and poses are made with an AI picture tool from the owner's own char
 2. Add it to `tools/make_painted_art.py`, or `tools/make_battle_art.py` for the battle, with the size it has in the world, and run that (it needs Pillow and NumPy; a word after it packs only the pictures with that word in their name). Change the painting or the script, not the packed picture.
 3. The script writes import settings for a new picture: **mipmaps on**, so it doesn't shimmer when it is drawn small, and lossy compression.
 4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
+5. A building or a piece of scenery at the Academy is named by its path (`BuildingData.picture`, `Scenery.THINGS`), never preloaded. `RegionLoader` loads it when Floppy is near and lets it go when she leaves, so a preload anywhere would keep it in memory for good.
 
 Smooth filtering is the project's default.
 

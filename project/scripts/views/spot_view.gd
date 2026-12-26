@@ -55,13 +55,15 @@ static func make(for_spot: Academy.Spot) -> SpotView:
 	return view
 
 
-## Its other parts stand beside it, so Floppy can walk between them.
-func add_parts(things: Node2D, above: Node2D) -> void:
+## Its other parts stand beside it, so Floppy can walk between them. Whoever takes it away takes them too.
+func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
+	var parts: Array[Node] = [bubble]
 	var data := spot.data
 	if data.keeper_texture:
 		_keeper = _person(data.keeper_texture, data.keeper_at)
 		_keeper.waves_within = KEEPER_SEES
 		things.add_child(_keeper)
+		parts.append(_keeper)
 	if not data.starts_built:
 		_sign = Art.sprite(SIGN, 2)
 		_sign.offset.y = -SIGN.get_height() / 2.0
@@ -69,6 +71,7 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 		if data.footprint.size.x <= NARROW:
 			_sign.position.x = (data.footprint.end.x + 0.8) * TILE
 		things.add_child(_sign)
+		parts.append(_sign)
 		if data.job != BuildingData.Job.LATER:
 			for i in CAKEYS.size():
 				var builder := _person(CAKEYS[i], data.foot + Vector2(-3.2 + 6.4 * i, 0.5), 2)
@@ -76,9 +79,11 @@ func add_parts(things: Node2D, above: Node2D) -> void:
 				builder.work_sec = 0.32 + 0.06 * i
 				things.add_child(builder)
 				_builders.append(builder)
+				parts.append(builder)
 	bubble.scale *= AcademyWorld.LARGER
 	bubble.hide()
 	above.add_child(bubble)
+	return parts
 
 
 func _ready() -> void:

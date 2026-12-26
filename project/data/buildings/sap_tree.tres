@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/small/sap-tree.webp" id="academy-sap-tree"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-star-sap.webp" id="academy-bubble-star-sap"]
 
 [resource]
@@ -13,7 +12,7 @@ about = ""
 foot = Vector2(48, 21.8)
 footprint = Rect2i(47, 20, 2, 1)
 door = Vector2(48, 22.7)
-sprite_texture = ExtResource("academy-sap-tree")
+picture = "res://assets/painted/small/sap-tree.webp"
 frames = 2
 bubble = ExtResource("academy-bubble-star-sap")
 starts_built = true

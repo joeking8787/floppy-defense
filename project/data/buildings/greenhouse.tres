@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/greenhouse.webp" id="greenhouse"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-seed.webp" id="bubble-seed"]
 
 [resource]
@@ -13,7 +12,7 @@ about = "Two pots of Glow Moss, and moss to keep the Glow Lantern bright"
 foot = Vector2(31.5, 28)
 footprint = Rect2i(25, 23, 13, 5)
 door = Vector2(31.5, 28.9)
-sprite_texture = ExtResource("greenhouse")
+picture = "res://assets/painted/academy/greenhouse.webp"
 frames = 2
 bubble = ExtResource("bubble-seed")
 build_cost = 60

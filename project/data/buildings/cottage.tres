@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/cottage.webp" id="academy-cottage"]
 
 [resource]
 script = ExtResource("script")
@@ -12,5 +11,5 @@ about = "More students will live here one day"
 foot = Vector2(4.3, 50)
 footprint = Rect2i(0, 46, 8, 4)
 door = Vector2(5.4, 51)
-sprite_texture = ExtResource("academy-cottage")
+picture = "res://assets/painted/academy/cottage.webp"
 frames = 1

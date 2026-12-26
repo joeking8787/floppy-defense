@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/barn.webp" id="academy-barn"]
 
 [resource]
 script = ExtResource("script")
@@ -12,5 +11,5 @@ about = "Resting Lumari will play here one day"
 foot = Vector2(8, 14.5)
 footprint = Rect2i(4, 10, 8, 4)
 door = Vector2(8, 15.3)
-sprite_texture = ExtResource("academy-barn")
+picture = "res://assets/painted/academy/barn.webp"
 frames = 1

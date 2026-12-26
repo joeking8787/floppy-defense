@@ -27,40 +27,17 @@ const SMALL_PORTRAIT := Vector2(200, 150)
 const OLIVIA := preload("res://assets/painted/small/olivia.webp")
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
-## Letters of the map, and the pictures one of them can have.
-const THINGS: Dictionary[String, Array] = {
-	"t": [preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-small.webp"),
-		preload("res://assets/painted/small/tree-round.webp"), preload("res://assets/painted/small/tree-blossom.webp")],
-	"p": [preload("res://assets/painted/small/tree-pine.webp")],
-	"b": [preload("res://assets/painted/small/bush.webp")],
-	"B": [preload("res://assets/painted/small/bush-flower.webp")],
-	"l": [preload("res://assets/painted/small/lamp.webp")],
-	"r": [preload("res://assets/painted/small/boulder.webp")],
-	"m": [preload("res://assets/painted/small/glowcaps.webp")],
-	"T": [preload("res://assets/painted/small/table.webp")],
-	"n": [preload("res://assets/painted/small/banner-blue.webp"), preload("res://assets/painted/small/banner-purple.webp"),
-		preload("res://assets/painted/small/banner-red.webp")],
-	"F": [preload("res://assets/painted/academy/fountain.webp")],
-	"Z": [preload("res://assets/painted/academy/benches.webp")],
-	"1": [preload("res://assets/painted/small/stall-teal.webp")],
-	"2": [preload("res://assets/painted/small/stall-purple.webp")],
-	"3": [preload("res://assets/painted/small/stall-gold.webp")],
-}
-## These join up with their neighbours, and have a frame for each way they can.
-const JOINED: Dictionary[String, Texture2D] = {
-	"f": preload("res://assets/painted/small/fence.webp"),
-	"w": preload("res://assets/painted/small/wall.webp"),
-	"h": preload("res://assets/painted/small/hedge.webp"),
-}
-## An empty garden bed nobody plants yet.
-const SPARE_BED := preload("res://assets/painted/small/bed.webp")
-const SPARE_BED_LETTER := "P"
-## Trees stand and grow a little differently from each other.
-const TREES := "tp"
+## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
+const BEYOND_SCREEN := 8.0
 
 var _academy: Academy
 var _floppy := FloppyView.new()
-var _views: Array[SpotView] = []
+## Only of the regions she is near.
+var _views: Dictionary[Academy.Spot, SpotView] = {}
+var _shown: Dictionary[RegionData, Shown] = {}
+var _loader := RegionLoader.new(Catalog.map)
+## The tiles around the screen that were drawn last.
+var _seen := Rect2i()
 var _panel: SidePanel
 var _popup: PaperPopup
 ## The place she was sent to, to use it when she gets there.
@@ -84,17 +61,9 @@ func _ready() -> void:
 	_academy = GameState.academy
 	_world.add_child(GroundView.make(Catalog.map))
 	_world.move_child(_world.get_child(-1), 0)
-	_place_things()
-	for spot in _academy.spots:
-		var view := SpotView.make(spot)
-		(_flat if spot.data.is_flat else _things).add_child(view)
-		view.add_parts(_things, _effects)
-		_views.append(view)
-		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT:
-			_move_in(spot)
-	for map in Catalog.expeditions():
-		if map.family in GameState.rescued:
-			_welcome_family(map)
+	_loader.came.connect(_show_region)
+	_loader.went.connect(_hide_region)
+	_loader.look(_academy.walker.position, true)
 	_floppy.walker = _academy.walker
 	_floppy.shade = Art.ACADEMY_SHADE
 	_floppy.position = _academy.walker.position * TILE
@@ -106,12 +75,13 @@ func _ready() -> void:
 	_camera.target = _floppy.position
 	_camera.make_current()
 	_camera.jump()
+	_hide_what_is_far()
 
 	_hud.settings_pressed.connect(_open_settings)
 	_hud.act_pressed.connect(_act)
 	_hud.debug_pressed.connect(_open_debug)
 	_academy.planted.connect(_on_planted)
-	_academy.ripened.connect(func(spot: Academy.Spot) -> void: _view(spot).hop())
+	_academy.ripened.connect(_hop)
 	_academy.collected.connect(_on_collected)
 	_academy.made.connect(_on_made)
 	_academy.order_sent.connect(_on_order_sent)
@@ -136,6 +106,8 @@ func _process(delta: float) -> void:
 			walker.advance(distance)
 	_floppy.position = walker.position * TILE
 	_camera.target = _floppy.position + Vector2(0, -140)
+	_loader.look(walker.position)
+	_hide_what_is_far()
 	_arrive()
 	_look_around()
 	_teach()
@@ -174,7 +146,7 @@ func _open_settings() -> void:
 
 func _tap(at: Vector2) -> void:
 	var point := _to_world(at)
-	for view in _views:
+	for view: SpotView in _views.values():
 		if view.is_bubble_tapped(point):
 			_send_to(view.spot)
 			return
@@ -215,14 +187,20 @@ func _to_world(at: Vector2) -> Vector2:
 ## What is drawn at this point, the front one first.
 func _view_at(point: Vector2) -> SpotView:
 	var front: SpotView
-	for view in _views:
+	for view: SpotView in _views.values():
 		if view.area().has_point(point) and (not front or view.position.y > front.position.y):
 			front = view
 	return front
 
 
+## Null while she is far away from its region.
 func _view(spot: Academy.Spot) -> SpotView:
-	return _views[_academy.spots.find(spot)]
+	return _views.get(spot)
+
+
+func _hop(spot: Academy.Spot) -> void:
+	if _view(spot):
+		_view(spot).hop()
 
 
 func _send_to(spot: Academy.Spot) -> void:
@@ -251,7 +229,7 @@ func _act() -> void:
 ## Bubbles show at the door she stands at, and a panel closes once she walks off.
 func _look_around() -> void:
 	var near := _academy.spot_at(_academy.walker.position)
-	for view in _views:
+	for view: SpotView in _views.values():
 		view.is_near = view.spot == near and not _panel
 	_hud.offer(_view(near).bubble.texture if near and not _panel and near.data.job != BuildingData.Job.LATER else null)
 	if _panel and _academy.walker.position.distance_to(_panel.spot.data.door) > Catalog.academy.leave_reach:
@@ -537,11 +515,12 @@ func _on_scaffolded(spot: Academy.Spot) -> void:
 
 func _on_built(spot: Academy.Spot) -> void:
 	_sounds.play(&"built")
-	_view(spot).hop()
 	_floppy.cheer()
-	_effects.add_child(Burst.make(_view(spot).position + Vector2(0, -200), GOLD, 40))
-	for student in _move_in(spot):
-		student.greet()
+	if _view(spot):
+		_hop(spot)
+		_effects.add_child(Burst.make(_view(spot).position + Vector2(0, -200), GOLD, 40))
+		for student in _move_in(spot):
+			student.greet()
 	EventBus.progress_made.emit()
 
 
@@ -551,13 +530,16 @@ func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 		var fur := spot.data.student_furs[i] if i < spot.data.student_furs.size() else Color.WHITE
 		var student := StudentView.make(spot.data.students[i], spot.data.door, i, fur)
 		_things.add_child(student)
+		_shown[Catalog.map.region_at(spot.data.foot)].nodes.append(student)
 		moved.append(student)
 	return moved
 
 
-func _welcome_family(map: ExpeditionData) -> void:
+func _welcome_family(map: ExpeditionData, shown: Shown) -> void:
 	for i in map.members.size():
-		_things.add_child(StudentView.make(map.members[i], map.home, i))
+		var member := StudentView.make(map.members[i], map.home, i)
+		_things.add_child(member)
+		shown.nodes.append(member)
 
 
 # Effects
@@ -777,7 +759,8 @@ func _teach() -> void:
 	# At the door its bubble says enough.
 	_arrow.visible = to != null and not _popup and not _panel and _academy.spot_at(_academy.walker.position) != to
 	if to and _arrow.visible:
-		_point_at(_view(to).top() + Vector2(0, -260 if _view(to).bubble.visible else 0))
+		var view := _view(to)
+		_point_at(view.top() + Vector2(0, -260 if view.bubble.visible else 0) if view else to.data.door * TILE)
 
 
 ## At the edge of the screen the arrow turns towards what she can't see yet.
@@ -802,39 +785,62 @@ func _point_at(at: Vector2) -> void:
 # The map
 
 
-func _place_things() -> void:
+## What stands in one region while she is near it.
+class Shown:
+	var nodes: Array[Node] = []
+	## What never moves, and the room each takes up in the world. It is only drawn near the screen.
+	var still: Array[CanvasItem] = []
+	var rooms: Array[Rect2] = []
+
+	func add_still(node: Node2D, room: Rect2) -> void:
+		nodes.append(node)
+		still.append(node)
+		rooms.append(room)
+
+
+func _show_region(region: RegionData) -> void:
+	var shown := Shown.new()
+	_shown[region] = shown
 	var map := Catalog.map
-	for y in map.things.size():
-		for x in map.things[y].length():
-			var letter := map.things[y][x]
-			# The same mix every time, but no rows of twins.
-			var pick := x * 7 + y * 3
-			var thing: Sprite2D
-			if letter in THINGS:
-				thing = Art.sprite(THINGS[letter][pick % THINGS[letter].size()])
-			elif letter in JOINED:
-				thing = Art.sprite(JOINED[letter], 8)
-				thing.frame = _joined(map, x, y, letter)
-			elif letter == SPARE_BED_LETTER:
-				thing = Art.sprite(SPARE_BED, 4)
-			else:
-				continue
-			if letter in TREES:
-				thing.scale *= 0.9 + 0.06 * (pick % 4)
-				thing.flip_h = pick % 5 < 2
-			thing.offset.y = -thing.texture.get_height() / 2.0
-			var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
-			thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
-			_things.add_child(thing)
+	for y in range(region.area().position.y, region.area().end.y):
+		for x in range(region.area().position.x, region.area().end.x):
+			var thing := Scenery.make(map, x, y)
+			if thing:
+				_things.add_child(thing)
+				shown.add_still(thing, thing.transform * thing.get_rect())
+	for spot in _academy.spots:
+		if map.region_at(spot.data.foot) != region:
+			continue
+		var view := SpotView.make(spot)
+		(_flat if spot.data.is_flat else _things).add_child(view)
+		shown.nodes.append_array(view.add_parts(_things, _effects))
+		shown.add_still(view, view.area())
+		_views[spot] = view
+		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT:
+			_move_in(spot)
+	for mission in Catalog.expeditions():
+		if mission.family in GameState.rescued and map.region_at(mission.home) == region:
+			_welcome_family(mission, shown)
+	_seen = Rect2i()
 
 
-## Fences and hedges join up: 1 for a neighbour on the left, 2 on the right, 4 below.
-func _joined(map: MapData, x: int, y: int, letter: String) -> int:
-	var sum := 0
-	if x > 0 and map.things[y][x - 1] == letter:
-		sum += 1
-	if x + 1 < map.things[y].length() and map.things[y][x + 1] == letter:
-		sum += 2
-	if y + 1 < map.things.size() and map.things[y + 1][x] == letter:
-		sum += 4
-	return sum
+func _hide_region(region: RegionData) -> void:
+	for node in _shown[region].nodes:
+		node.queue_free()
+	_shown.erase(region)
+	for spot: Academy.Spot in _views.keys():
+		if Catalog.map.region_at(spot.data.foot) == region:
+			_views.erase(spot)
+
+
+## Hides the scenery that is nowhere near the screen, whenever the camera has moved a tile.
+func _hide_what_is_far() -> void:
+	var size := get_viewport_rect().size / _world.scale
+	var around := Rect2(_camera.position - size / 2, size).grow(BEYOND_SCREEN * TILE)
+	var seen := Rect2i(around.position / TILE, around.size / TILE)
+	if seen == _seen:
+		return
+	_seen = seen
+	for shown: Shown in _shown.values():
+		for i in shown.still.size():
+			shown.still[i].visible = around.intersects(shown.rooms[i])

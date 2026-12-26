@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/owl-post.webp" id="academy-owl-post"]
 
 [resource]
 script = ExtResource("script")
@@ -12,5 +11,5 @@ about = "The owls will carry big parcels one day"
 foot = Vector2(17.5, 10.5)
 footprint = Rect2i(16, 8, 3, 2)
 door = Vector2(17.5, 11.3)
-sprite_texture = ExtResource("academy-owl-post")
+picture = "res://assets/painted/academy/owl-post.webp"
 frames = 1

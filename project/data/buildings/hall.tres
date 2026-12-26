@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/painted/academy/hall.webp" id="academy-hall"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-talk.webp" id="academy-bubble-talk"]
 [ext_resource type="Texture2D" path="res://assets/painted/small/olivia.webp" id="academy-olivia"]
 
@@ -14,7 +13,7 @@ about = "Headmistress Olivia lives here"
 foot = Vector2(65.5, 26.4)
 footprint = Rect2i(52, 18, 27, 8)
 door = Vector2(65.5, 27.6)
-sprite_texture = ExtResource("academy-hall")
+picture = "res://assets/painted/academy/hall.webp"
 frames = 1
 bubble = ExtResource("academy-bubble-talk")
 keeper_texture = ExtResource("academy-olivia")

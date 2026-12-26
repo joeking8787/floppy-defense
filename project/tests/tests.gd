@@ -664,6 +664,102 @@ func test_only_the_academy_has_a_calm_ground() -> void:
 	woods.free()
 
 
+## Two small regions far apart, in letters. Buildings stay out of it.
+func _two_regions() -> MapData:
+	var map := MapData.new()
+	for at: Vector2i in [Vector2i(0, 60), Vector2i(150, 60)]:
+		var region := RegionData.new()
+		region.id = &"west" if at.x == 0 else &"east"
+		region.at = at
+		region.size = Vector2i(4, 2)
+		region.ground = PackedStringArray([".:.:", "...."])
+		region.things = PackedStringArray(["F...", "f..."]) if at.x == 0 else PackedStringArray(["n...", "...."])
+		map.regions.append(region)
+	return map
+
+
+func test_regions_stand_side_by_side_in_one_world() -> void:
+	var map := _two_regions()
+	same(map.size(), Vector2i(154, 62))
+	same([map.ground[60].left(5), map.ground[60].right(5), map.ground[0][0]], [".:.:^", "^.:.:", "^"])
+	same([map.things[60][0], map.things[61][0], map.things[60][150], map.things[60][80]], ["F", "f", "n", "."])
+	same([map.region_at(Vector2(3.9, 61.5)), map.region_at(Vector2(4.1, 61)), map.region_at(Vector2(150, 60))], [map.regions[0], null, map.regions[1]])
+	same([map.regions[0].distance_to(Vector2(2, 61)), map.regions[0].distance_to(Vector2(14, 61))], [0.0, 10.0])
+	# Nobody walks where nothing is drawn yet.
+	same(Rect2i(80, 60, 1, 1) in map.solid(), true)
+
+
+func test_a_region_far_away_lets_go_of_its_pictures() -> void:
+	var map := _two_regions()
+	var loader := RegionLoader.new(map)
+	var told: Array[String] = []
+	loader.came.connect(func(region: RegionData) -> void: told.append("+" + region.id))
+	loader.went.connect(func(region: RegionData) -> void: told.append("-" + region.id))
+	var fountain := Scenery.ACADEMY + "fountain.webp"
+	same(ResourceLoader.has_cached(fountain), false)
+	loader.look(Vector2(2, 61), true)
+	same([told, ResourceLoader.has_cached(fountain)], [["+west"] as Array[String], true])
+	# Between coming and going nothing changes.
+	loader.look(Vector2(4 + RegionLoader.COMES + 5, 61))
+	same(told.size(), 1)
+	# One picture a frame: the east has three banners.
+	var by_the_east := Vector2(150 - RegionLoader.COMES + 1, 61)
+	loader.look(by_the_east)
+	same([told, ResourceLoader.has_cached(fountain), loader.has(map.regions[1])], [["+west", "-west"] as Array[String], false, false])
+	loader.look(by_the_east)
+	loader.look(by_the_east)
+	same([told.back(), loader.has(map.regions[1])], ["+east", true])
+	# Turning round before it was all there says nothing, because nobody ever showed it.
+	var early := RegionLoader.new(map)
+	early.look(by_the_east)
+	early.went.connect(func(_region: RegionData) -> void: told.append("wrong"))
+	early.look(Vector2(75, 0))
+	same(told.back(), "+east")
+
+
+func test_a_region_can_go_and_come_back_whole() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	GameState.rescued.append(&"badgers")
+	var academy := GameState.academy
+	academy.spot(&"dorm_1").stage = Academy.Stage.BUILT
+	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+	add_child(world)
+	var region := Catalog.map.regions[0]
+	var count := func() -> Array[int]: return [world._things.get_child_count(), world._flat.get_child_count(), world._effects.get_child_count(), world._views.size()]
+	var before: Array[int] = count.call()
+	same(before[3], academy.spots.size())
+	# Only what is near the screen is drawn, and that is never everything.
+	var drawn: int = world._shown[region].still.filter(func(one: CanvasItem) -> bool: return one.visible).size()
+	same(drawn > 20 and drawn < world._shown[region].still.size(), true)
+	var gone: Array[Node] = world._shown[region].nodes.duplicate()
+	world._hide_region(region)
+	same(gone.all(func(node: Node) -> bool: return node.is_queued_for_deletion()), true)
+	for node in gone:
+		node.free()
+	same(world._views.size(), 0)
+	# Something that ripens or is finished far away is no trouble.
+	academy.ripened.emit(academy.spot(&"moss_bed_1"))
+	academy.built.emit(academy.spot(&"dorm_1"))
+	world._show_region(region)
+	same(count.call(), before)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_every_place_and_picture_belongs_to_a_region() -> void:
+	var loader := RegionLoader.new(Catalog.map)
+	for data in Catalog.buildings():
+		var region := Catalog.map.region_at(data.foot)
+		same(region != null and data.picture in loader.pictures(region), true)
+	for region in Catalog.map.regions:
+		same([region.ground.size(), region.things.size()], [region.size.y, region.size.y])
+		for y in region.size.y:
+			same([region.ground[y].length(), region.things[y].length()], [region.size.x, region.size.x])
+		for picture in loader.pictures(region):
+			same(ResourceLoader.exists(picture), true)
+
+
 func test_the_slim_top_bar_holds_a_full_basket() -> void:
 	GameState.start_new_game()
 	for item in Catalog.items():
