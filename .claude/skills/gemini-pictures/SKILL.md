@@ -15,6 +15,7 @@ Claude paints by working the owner's own Chrome, where they are signed in to Gem
 | What happened | What to do |
 | --- | --- |
 | It lists tabs | Chrome works. Go to step 2 |
+| "Claude in Chrome requires permission" | The connection is fine. Ask the owner to approve the question on screen, for the whole session. A run without a window (`claude -p`) can't ask, so use a normal session |
 | The tools are there, but no browser is connected | Ask the owner to open Chrome, with the Claude extension on and signed in to the same Claude account and organization. In a terminal, `/chrome` > Reconnect extension. Then try once more |
 | There are no such tools, and this runs on the owner's computer | In a terminal: leave, and start again with `claude --chrome`, or double-click `tools/paint-with-gemini.cmd` on Windows. In the desktop app: turn on Claude in Chrome for the session |
 | There are no such tools, and this runs in the cloud (`CLAUDE_CODE_REMOTE` is `true`) | This session can never reach it. Do the handover below |
