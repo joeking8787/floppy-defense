@@ -24,7 +24,7 @@ Claude paints by working the owner's own Chrome, where they are signed in to Gem
 
 Say in the first line that this is a cloud session and can't use their Chrome. Then give the owner these two ways, and a message to paste that holds the whole task:
 
-- **On the laptop:** a new Code session in the Claude desktop app with **Local** chosen as the place it runs, before the first message, and the `floppy-defense` folder. Or `tools/paint-with-gemini.cmd`.
+- **On the laptop:** a new Code session in the Claude desktop app with the `floppy-defense` folder and **Runs on** set to **Local**, both before the first message. Or `tools/paint-with-gemini.cmd`.
 - **From any device:** a new thread in the Floppy Defense project, while the laptop is awake with Chrome open.
 
 Push the batch file and references to a branch if they took work to make, and name the branch in the message to paste. The new session can't see this one's files.
