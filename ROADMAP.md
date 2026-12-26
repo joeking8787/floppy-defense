@@ -123,7 +123,7 @@ This is only how it begins. She can move all of it.
 
 ### The four regions
 
-Each region has its own thing to do, its own material and its own family. Each material can also be won in battle, so a player who loves building never has to fight for it, and the other way round.
+Each region has its own thing to do, its own material and its own family. Thorn Timber and Shell Tiles can be gathered in a region or won in battle, whichever she likes better. Stomp Stones still come only from battles and rescues, and every new region starts with a rescue.
 
 | Region | Where | Opens | What only this region has | It gives the rest of the game |
 | --- | --- | --- | --- | --- |
