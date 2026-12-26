@@ -394,6 +394,7 @@ func to_save() -> Dictionary:
 		"basket": basket,
 		"spare": spare,
 		"places": places,
+		"at": [walker.position.x, walker.position.y],
 		"orders": orders.map(func(order: Order) -> Dictionary: return {"from": order.from, "needs": order.needs}),
 	}
 
@@ -410,6 +411,7 @@ func from_save(saved: Dictionary) -> void:
 		var place: Variant = places.get(String(one.data.id)) if places is Dictionary else null
 		if place is Dictionary:
 			_read_place(one, place)
+	_read_where(saved.get("at"))
 	orders.clear()
 	var waiting: Variant = saved.get("orders")
 	if waiting is Array:
@@ -418,6 +420,15 @@ func from_save(saved: Dictionary) -> void:
 			if needs and StringName(str(order.get("from"))) in FRIENDS:
 				orders.append(_order(StringName(str(order["from"])), needs))
 	fill_orders()
+
+
+## Where she stood, or the plaza if she couldn't have walked there.
+func _read_where(at: Variant) -> void:
+	walker.position = Catalog.map.start
+	if at is Array and at.size() == 2 and at[0] is float and at[1] is float:
+		var where := Vector2(at[0], at[1])
+		if Rect2(Vector2.ZERO, Catalog.map.size()).has_point(where) and walker.can_reach(where):
+			walker.position = where
 
 
 func _read_place(one: Spot, place: Dictionary) -> void:

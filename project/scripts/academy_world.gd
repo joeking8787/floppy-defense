@@ -16,7 +16,7 @@ const FOLLOW_EVERY_SEC := 0.12
 ## The arrow stays this far from the edges of the screen.
 const ARROW_MARGIN := Rect2(90, 220, 180, 330)
 const NEARLY_SEEN := 110.0
-const FOUNTAIN := Vector2(48, 33.4)
+const FOUNTAIN := Vector2(48, 47.4)
 const FIRST_DORM := &"dorm_1"
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const LEAF: Array[Color] = [Color("9be08a"), Color("d8ffd0"), Color.WHITE]
@@ -29,6 +29,8 @@ const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
 const BEYOND_SCREEN := 8.0
+## How many tiles of a closed region she sees past its gate, before the mist hides it.
+const PEEK := 6.0
 
 var _academy: Academy
 var _floppy := FloppyView.new()
@@ -61,6 +63,12 @@ func _ready() -> void:
 	_academy = GameState.academy
 	_world.add_child(GroundView.make(Catalog.map))
 	_world.move_child(_world.get_child(-1), 0)
+	_camera.bounds = Rect2(Vector2.ZERO, Catalog.map.size() * TILE)
+	for region in Catalog.map.closed_regions():
+		_world.add_child(MistView.make(region))
+		_world.move_child(_world.get_child(-1), _things.get_index() + 1)
+		# Right of the world, or below it.
+		_camera.bounds.size += Vector2(region.at.sign()) * PEEK * TILE
 	_loader.came.connect(_show_region)
 	_loader.went.connect(_hide_region)
 	_loader.look(_academy.walker.position, true)
@@ -71,7 +79,6 @@ func _ready() -> void:
 	_things.add_child(_floppy)
 
 	_arrow.scale *= LARGER
-	_camera.bounds = Rect2(Vector2.ZERO, Catalog.map.size() * TILE)
 	_camera.target = _floppy.position
 	_camera.make_current()
 	_camera.jump()
@@ -806,8 +813,12 @@ func _show_region(region: RegionData) -> void:
 		for x in range(region.area().position.x, region.area().end.x):
 			var thing := Scenery.make(map, x, y)
 			if thing:
-				_things.add_child(thing)
+				(_flat if map.things[y][x] in Scenery.FLAT else _things).add_child(thing)
 				shown.add_still(thing, thing.transform * thing.get_rect())
+			if map.things[y][x] == MapData.BRIDGE:
+				var wall := Scenery.near_wall(x, y)
+				_things.add_child(wall)
+				shown.add_still(wall, wall.transform * wall.get_rect())
 	for spot in _academy.spots:
 		if map.region_at(spot.data.foot) != region:
 			continue

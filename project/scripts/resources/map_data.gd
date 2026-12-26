@@ -12,8 +12,11 @@ const COVERS: Dictionary[String, Vector2i] = {
 	"f": Vector2i(1, 1), "F": Vector2i(6, 3), "Z": Vector2i(18, 4), "1": Vector2i(4, 1), "2": Vector2i(4, 1),
 	"3": Vector2i(4, 1), "P": Vector2i(4, 2),
 }
+## The bridge that goes across. Its letter stands in the top left corner of its deck.
+const BRIDGE := "A"
+const BRIDGE_DECK := Vector2i(9, 3)
 
-## What lies where no region is drawn yet: rock nobody can climb.
+## What lies between the regions: rock nobody can climb.
 const BLANK := "^"
 const NOTHING := "."
 
@@ -48,6 +51,10 @@ func solid() -> Array[Rect2i]:
 			var covers: Vector2i = COVERS.get(things[y][x], Vector2i.ZERO)
 			if covers:
 				all.append(Rect2i(Vector2i(x - (covers.x - 1) / 2, y + 1 - covers.y), covers))
+			if things[y][x] == BRIDGE:
+				# Its two walls, so she comes onto it from the ends.
+				all.append(Rect2i(x, y - 1, BRIDGE_DECK.x, 1))
+				all.append(Rect2i(x, y + BRIDGE_DECK.y, BRIDGE_DECK.x, 1))
 	return all
 
 
@@ -59,14 +66,21 @@ func region_at(point: Vector2) -> RegionData:
 	return null
 
 
+## The regions with a gate that is still closed. They are only places on the map, so nobody can walk there.
+func closed_regions() -> Array[RegionData]:
+	return regions.filter(func(region: RegionData) -> bool: return region.is_closed())
+
+
+## The walkable world ends where the last open region does.
 func _joined_rows(letters_of: Callable, blank: String) -> PackedStringArray:
 	var world := Vector2i.ZERO
-	for region in regions:
+	var open := regions.filter(func(region: RegionData) -> bool: return not region.is_closed())
+	for region: RegionData in open:
 		world = world.max(region.area().end)
 	var rows := PackedStringArray()
 	for y in world.y:
 		var row := blank.repeat(world.x)
-		for region in regions:
+		for region: RegionData in open:
 			var letters: PackedStringArray = letters_of.call(region)
 			if letters and y >= region.at.y and y < region.area().end.y:
 				row = row.left(region.at.x) + letters[y - region.at.y] + row.substr(region.area().end.x)

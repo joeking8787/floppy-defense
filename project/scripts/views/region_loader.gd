@@ -29,7 +29,7 @@ func look(from: Vector2, at_once := false) -> void:
 		if region in _held:
 			if far > GOES:
 				_let_go(region)
-		elif far <= COMES and region.ground:
+		elif far <= COMES and not region.is_closed():
 			_held[region] = []
 			_waiting[region] = pictures(region)
 	while _waiting:

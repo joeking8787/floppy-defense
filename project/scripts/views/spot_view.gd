@@ -70,6 +70,8 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 		_sign.position = (data.door + SIGN_STEP) * TILE
 		if data.footprint.size.x <= NARROW:
 			_sign.position.x = (data.footprint.end.x + 0.8) * TILE
+		if data.sign_at:
+			_sign.position = data.sign_at * TILE
 		things.add_child(_sign)
 		parts.append(_sign)
 		if data.job != BuildingData.Job.LATER:

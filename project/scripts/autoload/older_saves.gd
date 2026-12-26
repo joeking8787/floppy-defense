@@ -55,6 +55,11 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		saved["academy"] = saved.get("academy", {})
 		saved["played_at"] = 0.0
 		saved["save_version"] = 9.0
+	if saved["save_version"] < 10:
+		# Before the big grid nobody wrote down where Floppy stood. The old map is gone, so she starts on the plaza.
+		saved["academy"] = saved.get("academy", {})
+		saved["academy"]["at"] = []
+		saved["save_version"] = 10.0
 	return saved
 
 
