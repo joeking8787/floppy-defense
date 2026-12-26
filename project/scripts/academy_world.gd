@@ -816,6 +816,9 @@ func _show_region(region: RegionData) -> void:
 	var shadows := ShadowsView.new()
 	_flat.add_child(shadows)
 	shown.nodes.append(shadows)
+	var pools := WarmLight.on_ground()
+	_flat.add_child(pools)
+	shown.nodes.append(pools)
 	for y in range(region.area().position.y, region.area().end.y):
 		for x in range(region.area().position.x, region.area().end.x):
 			var thing := Scenery.make(map, x, y)
@@ -824,6 +827,8 @@ func _show_region(region: RegionData) -> void:
 				shown.add_still(thing, thing.transform * thing.get_rect())
 				if map.things[y][x] not in Scenery.SHADELESS:
 					shadows.add(thing, thing.position)
+				if map.things[y][x] == Scenery.LAMP:
+					pools.add_pool(thing.position)
 			if map.things[y][x] == MapData.BRIDGE:
 				var wall := Scenery.near_wall(x, y)
 				_things.add_child(wall)

@@ -8,6 +8,9 @@ const DATA := "res://data/feet.tres"
 const LOWEST := 0.08
 ## Fainter than this is only a soft edge.
 const SEEN := 0.4
+## The edge of a building is measured this often, and what ends higher than this hangs over the ground. In pixels.
+const EVERY := 8
+const HANGS := 72
 
 static var _data: FeetData
 
@@ -22,6 +25,61 @@ static func of(texture: Texture2D) -> Vector3:
 static func stand(sprite: Sprite2D) -> void:
 	sprite.centered = true
 	sprite.offset.y = of(sprite.texture).z - sprite.texture.get_height() / 2.0 / sprite.vframes
+
+
+## Where a building's walls meet the ground in this frame: points from left to right, in the world and seen from its foot.
+## A gap between walls begins a new line. Empty for what has no edge measured.
+static func edge(texture: Texture2D, frames := 1, frame := 0) -> Array[PackedVector2Array]:
+	var lines: Array[PackedVector2Array] = []
+	var below := of(texture).z
+	var all: PackedFloat32Array = _data.edges.get(texture.resource_path, PackedFloat32Array())
+	var number := all.size() / frames
+	var line := PackedVector2Array()
+	for i in number:
+		var high := all[frame * number + i]
+		if high >= 0:
+			line.append(Vector2(i * EVERY + EVERY / 2.0 - texture.get_width() / frames / 2.0, below - high) * Art.unit(texture))
+		if (high < 0 or i == number - 1) and line:
+			lines.append(line)
+			line = PackedVector2Array()
+	return lines
+
+
+## Slow, so only for tools and tests.
+static func measure_edge(texture: Texture2D, frames := 1) -> PackedFloat32Array:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	var wide := image.get_width() / frames
+	var tall := image.get_height()
+	var all := PackedFloat32Array()
+	for frame in frames:
+		var found: Array[float] = []
+		for i in wide / EVERY:
+			# The middle one of a few columns, so a painted blade of grass doesn't count.
+			var highs: Array[float] = []
+			for x in range(i * EVERY, (i + 1) * EVERY):
+				var high := 0
+				while high <= HANGS and image.get_pixel(frame * wide + x, tall - 1 - high).a <= SEEN:
+					high += 1
+				highs.append(high)
+			highs.sort()
+			found.append(highs[EVERY / 2])
+		for i in found.size():
+			var near := found.slice(maxi(0, i - 2), i + 3)
+			near.sort()
+			var high: float = near[near.size() / 2]
+			all.append(high if high <= HANGS else -1.0)
+	return all
+
+
+## The pictures of buildings, whose shadow follows their edge.
+static func grounded() -> Array[String]:
+	var all: Array[String] = []
+	for building in Catalog.buildings():
+		if not building.is_flat and building.picture.begins_with(Scenery.ACADEMY) and building.picture not in all:
+			all.append(building.picture)
+	return all
 
 
 ## Slow, so only for tools and tests.

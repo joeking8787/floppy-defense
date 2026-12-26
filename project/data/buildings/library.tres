@@ -15,6 +15,7 @@ footprint = Rect2i(70, 48, 20, 7)
 door = Vector2(83.4, 56.6)
 picture = "res://assets/painted/academy/library.webp"
 frames = 2
+lights = Array[Rect2]([Rect2(316, 271, 180, 210), Rect2(952, 271, 180, 210), Rect2(285, 495, 220, 250), Rect2(602, 500, 220, 250), Rect2(938, 495, 220, 250), Rect2(230, 740, 360, 290), Rect2(862, 740, 360, 290), Rect2(515, 773, 150, 190), Rect2(767, 773, 150, 190)])
 bubble = ExtResource("bubble-gear")
 keeper_texture = ExtResource("sydney")
 keeper_at = Vector2(81, 56.7)

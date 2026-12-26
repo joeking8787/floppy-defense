@@ -17,6 +17,9 @@ func _measure() -> void:
 		data.feet[picture] = feet.measure(load(picture), pictures[picture])
 		if data.feet[picture].z > 1:
 			print("%s has %d empty pixels below its foot, so it stands that much lower now." % [picture, data.feet[picture].z])
+	for picture: String in feet.grounded():
+		data.edges[picture] = feet.measure_edge(load(picture), pictures[picture])
+	data.edges.sort()
 	data.feet.sort()
 	ResourceSaver.save(data, feet.DATA)
 	print("Measured %d pictures." % pictures.size())

@@ -14,6 +14,7 @@ footprint = Rect2i(69, 23, 7, 3)
 door = Vector2(72.5, 27)
 picture = "res://assets/painted/academy/observatory.webp"
 frames = 2
+lights = Array[Rect2]([Rect2(53, 125, 430, 190), Rect2(70, 352, 150, 210), Rect2(190, 342, 160, 220), Rect2(326, 352, 140, 210), Rect2(67, 517, 150, 210), Rect2(190, 510, 160, 220), Rect2(331, 735, 150, 210), Rect2(107, 861, 130, 170)])
 bubble = ExtResource("bubble-book")
 build_cost = 30
 news = "From up here we can call new Lumari!\nCome and see who is waiting."
