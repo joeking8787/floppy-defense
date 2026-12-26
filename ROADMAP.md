@@ -35,17 +35,9 @@ Decisions the owner has made. A build may not undo one without the owner's word;
 | 23 | She can lay paths and repaint the ground itself, such as cobblestone or grassland, much as in Stardew Valley | Redecorating is part of building | Dec 26 |
 | 24 | Each region opens when a new family arrives and everyone works together: mending a bridge, clearing old ruins | Families give each chapter a purpose | Dec 26 |
 | 25 | Every building has a job in the game, and new features borrow from well-loved building games before inventing anything | Proven ideas are safer than new ones | Dec 26 |
-
-### Waiting for the owner's yes
-
-Proposed on 2026-12-26 with [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md). They are not locked, and nothing is built on them yet. Once approved, they move into the table above.
-
-| # | Proposal | Why |
-| --- | --- | --- |
-| 26 | The cottage is Floppy's own home. It grows in stages, and she chooses what each room is: bedroom, kitchen, bathroom, living area, study, dressing room or plant room. Changing a room never loses anything | Gives "Floppy is me" a place of its own in the town |
-| 27 | Each rescued family brings a craft for Floppy's home: furniture, walls and floors, or outfits. Outfits show in every mode and are only for looks | Every rescue brings something for her, too |
-
-### Rows that are harder to change
+| 26 | The cottage is Floppy's own home. It grows room by room, inside and outside, with new art for each part. She chooses what each room is, and changing one never loses anything. It can be moved but not taken down | Gives "Floppy is me" a place of its own in the town | Dec 26 |
+| 27 | Each rescued family brings a craft for Floppy's home: furniture, walls and floors, or outfits. Outfits show in every mode and are only for looks | Every rescue brings something for her, too | Dec 26 |
+| 28 | Decorating inside is one of the main loops: many pieces that mean something, from every part of the game, and more with later updates | It is what the player loves | Dec 26 |
 
 Two rows take more than the owner's word to change. **Row 1** also needs a plan for rebuilding what exists and carrying saves over. **Row 3** also needs both looks side by side in the game, and new art for everything on screen.
 
@@ -106,8 +98,8 @@ This is only how it begins. She can move all of it.
 | Workshop and Library | Glow Gear; later paint colours, furniture and the lost tactics | Glow Gear |
 | Greenhouse | Grows any crop from any region; one more light in battles | Glow Moss only |
 | Star Observatory | The Lumari Book, inviting Lumari, later the weather forecast | Yes, without the forecast |
-| Dorms, Senior Dorm | Homes: every family and student needs one, and each brings a wish. Families bring a craft too (proposed) | Two dorms |
-| Floppy's Cottage | Her own home, with rooms she chooses and a wardrobe ([proposed](docs/plans/2026-12-26-floppy-cottage.md)) | No, it is still cracked |
+| Dorms, Senior Dorm | Homes: every family and student needs one, and each brings a wish. Families bring a craft too | Two dorms |
+| Floppy's Cottage | Her own home to grow, decorate and dress up in ([the plan](docs/plans/2026-12-26-floppy-cottage.md)) | No, it is still cracked |
 | Moonwheat Mill | Turns Moonwheat into flour | No |
 | Alchemy Shop | Makes the treats she packs for battles | No |
 | Market | Sells spare goods, seeds and patterns for paths | No |
@@ -129,7 +121,7 @@ This is only how it begins. She can move all of it.
 
 - Anywhere that isn't locked ground. Trees, bushes and paths in the way go back to her tray by themselves.
 - Nothing may shut in Floppy, or block a door, a gate or a bridge. A small picture of feet shows why it doesn't fit.
-- Four places can be moved but never taken down, because the game needs them: the Hall, the Portal Circle, the Order Board and the Café. Whether Floppy's Cottage joins them is for the owner to decide.
+- Five places can be moved but never taken down: the Hall, the Portal Circle, the Order Board and the Café, because the game needs them, and Floppy's Cottage, because it is hers.
 - Dirt paths are free. Others cost one small thing a tile, and each pattern is learned once.
 - Every ground and path is painted in the calm, lineless look.
 
@@ -202,9 +194,9 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
 | **R1** | The Quest Book and the first gate | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
-| **C1 and C2**, proposed | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): her front door, then more rooms | Walk into her own house, furnish it, add a room and choose what it is | Moving the house or changing a room loses nothing |
+| **C1 and C2** | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): her front door, then more rooms | Walk into her own house, decorate it, add a room and see the house grow outside | Moving the house or changing a room loses nothing, and a new wing never lands on something else |
 | **R2** | The Forest | Rescue the hedgehogs, clear the brambles, gather, build the Carpenter's Lodge | |
-| **C3 and C4**, proposed, beside R2 | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): furniture and outfits from the families | Ask the Badgers and hedgehogs to make things for her house, and change Floppy's clothes | The outfit shows in every mode, also in a spell |
+| **C3 and C4**, beside R2 | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): furniture and outfits from the families | Ask the Badgers and hedgehogs to make things for her house, and change Floppy's clothes | The outfit shows in every mode, also in a spell |
 | **R3** | River and Beach | Mend the bridge, fish, comb the beach, fill the Tide-Pool House | |
 | **R4** | The Farmland | Clear the ruins, farm big fields, get help from Lumari | |
 
@@ -246,7 +238,7 @@ On 2026-12-26 the owner read this plan and changed one thing, the fish.
 | Fish as friends, never food? | No: small fish are food |
 | Livestock, when animals are people? | None. Lumari live in the paddocks |
 
-Still open: which family comes to the Farmland, what the regions are called, and [the questions about Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md#questions-for-the-owner).
+Still open: which family comes to the Farmland, and what the regions are called.
 
 ## Where things stand
 
@@ -264,7 +256,7 @@ Still open: which family comes to the Farmland, what the regions are called, and
 | --- | --- |
 | Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
-| Floppy has a cottage of her own from chapter 1 (proposed) | It is a cracked "Student Cottage" that can't be mended yet |
+| Floppy has a cottage of her own from chapter 1 | It is a cracked "Student Cottage" that can't be mended yet |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
 
 ## How mature is it?
@@ -301,11 +293,11 @@ Nothing is marked 5 until the owner says so.
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, crafts (C3), more families |
 | Olivia's Quest Book | 0 | In the game spine: one page of 4 to 6 picture tasks for each chapter | Design, art, code |
-| Floppy's Cottage: her front door (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), and the mended cottage is painted | The owner's answers, room and furniture art, code |
-| Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Art of the bigger house, code |
-| Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family | Furniture art, code |
+| Floppy's Cottage: her front door (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), and the mended cottage is painted | Room art, the first 27 pieces, code |
+| Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Two wings to paint (the other parts follow with R3 and R4), 8 pieces for each kind of room, code |
+| Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family, colours, keepsakes and trophies | Two sets of 12 pieces, code |
 | Floppy's Cottage: new clothes (C4) | 0 | In the plan: outfits that show in every mode | Up to 20 pictures for each outfit, code |
-| Floppy's Cottage: visitors and trophies (C5) | 0 | In the plan | Art, code |
+| Floppy's Cottage: visitors (C5) | 0 | In the plan | Art, code |
 
 ## Expeditions: the hero squad
 
@@ -376,6 +368,6 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 2. **Living ground**: small details, so the calm ground isn't plain. The owner asked for it on 2026-12-26, after G2 and before G3. The washes themselves stay lineless.
 3. **The groundwork for the building world, G3 to G5**, in that order. Building is the part of the game she enjoys most.
 4. **R1**, the Quest Book and the West Bridge.
-5. **Floppy's Cottage, C1 and C2**, if the owner says yes. C3 and C4 come beside R2.
+5. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
 6. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
 7. Sydney joins the squad, the first portal mission and the first Lumari helper group.

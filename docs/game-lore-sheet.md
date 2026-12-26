@@ -59,7 +59,7 @@ New for the game, not from the books. Now and then a gentle weather sweeps the b
 
 Floppy, Sydney and Mushy are always drawn the same height, side by side as equal friends. Gregory is clearly bigger, and Cakey and Cakey are small enough to ride in Mushy’s hamper. Olivia is a grown-up, taller than all the students.
 
-Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, Sydney and the other girls wear the pinafore.
+Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, Sydney and the other girls wear the pinafore. Planned, and agreed with the owner: Floppy can also wear outfits that rescued families make for her, starting with a Cozy Home Apron, a Woodland Cloak and a Berry Scarf.
 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 
 - **Works now:** Academy Hall (Olivia), the fountain plaza with the Order Board (Gregory), two Glow Moss beds, the Star Sap tree, Mushy's Café, and the Portal Circle. She rebuilds two Student Dorms (and names them), Sydney's Workshop and Library, the Bio-Arcana Greenhouse and the Star Observatory, and decorates six garden plots.
 - **Cracked for now:** Moonwheat Mill, Lumari Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, a cottage, and the west bridge.
+- **Planned:** the cottage becomes Floppy's own home and grows with every chapter. This is new for the game, not from the books.
 - **Things she carries:** Glow Moss, Star Sap, Moss Muffins, Glow Gear, and Dino Pebbles, which only beaten dinosaurs leave behind.
 - Bricks pay for rebuilding. Cakey and Cakey do the hammering, and Twinkle flies the parcels.
 
@@ -88,6 +89,7 @@ Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory 
 
 - **Works now:** Badger Hollow, where a badger mum, dad and child hide in a hollow stump. She gives them their family name.
 - **The badgers are a suggestion,** and so are the hedgehogs and owls painted for later. The owner may choose other families from the books. In the dossier, badgers come from the Highland Aerie of Cragspire, with goats and eagles.
+- **Planned:** each family brings a craft to Floppy's home. Badgers build, hedgehogs do carpentry and sew, otters work with shells. New for the game.
 - Dinosaurs come through **Blight portals**, dark stone with violet cracks, which are not the Academy's own friendly portals.
 
 ## Named Familiars and gear
