@@ -36,7 +36,7 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 
 **Path edges** fray into the grass by themselves (`FRAY` and `FEATHER` in the shader). They stay clean against paving, and an Expedition's paths don't fray.
 
-**Small details** are letters too: `details` in the region file, drawn by `DetailsView` from one picture (`DETAILS` in `make_painted_art.py`). They lie flat under everyone, block nobody, stay off the roads, and are left out under a building. `strewn` is the part of the region where blades and pebbles gather along the paths. Edges and corners are busy; roads stay calm and lawns stay open.
+**Small details** are letters too: `details` in the region file, drawn by `DetailsView` from one picture (`DETAILS` in `make_painted_art.py`). They lie flat under everyone, block nobody, stay off the roads, and are left out under a building. `strewn` is the part of the region where blades and pebbles gather along the paths. Edges and corners are busy; roads stay calm and lawns stay open. Stumps and glowcaps are the finds: keep them rare, but one on every screen (a test checks it).
 
 **Shadows** are made in code (`ContactShadow`): a soft oval in dark olive. Whoever walks carries one as a child. What stands still is drawn by `ShadowsView` on the ground under everyone, because a shadow hanging from a tree would fall over Floppy's feet when she stands behind it.
 

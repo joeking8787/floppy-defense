@@ -826,9 +826,30 @@ func test_strewn_blades_and_pebbles_stay_at_the_edge_of_a_path() -> void:
 			var near := Rect2(tile - Vector2.ONE * 0.6, Vector2.ONE * 1.2)
 			var is_at_edge := false
 			for corner: Vector2 in [near.position, near.end, Vector2(near.end.x, near.position.y), Vector2(near.position.x, near.end.y), Vector2(tile.x, near.position.y), Vector2(tile.x, near.end.y), Vector2(near.position.x, tile.y), Vector2(near.end.x, tile.y)]:
-				is_at_edge = is_at_edge or Catalog.map.ground[int(corner.y)][int(corner.x)] == ":"
+				var there := Vector2i(corner.floor())
+				if Rect2i(Vector2i.ZERO, Catalog.map.size()).has_point(there):
+					is_at_edge = is_at_edge or Catalog.map.ground[there.y][there.x] == ":"
 			same([tile, is_at_edge], [tile, true])
 		strewn.free()
+
+
+func test_every_screen_has_something_small_to_find() -> void:
+	# What an iPad shows of the Academy, less a tile at each edge.
+	var screen := Vector2i((Vector2(1180, 820) / 0.38 / AcademyWorld.TILE).floor()) - Vector2i.ONE * 2
+	for region in Catalog.map.regions:
+		var finds: Array[Vector2i] = []
+		for spot in DetailsView.spots(region):
+			if region.details[spot.y - region.at.y][spot.x - region.at.x] in "uc":
+				finds.append(spot)
+		if finds.is_empty():
+			continue
+		var bare := 0
+		for y in region.size.y - screen.y:
+			for x in region.size.x - screen.x:
+				var seen := Rect2i(region.at + Vector2i(x, y), screen)
+				if not finds.any(func(spot: Vector2i) -> bool: return seen.has_point(spot)):
+					bare += 1
+		same([region.id, bare], [region.id, 0])
 
 
 ## When this fails, run tools/measure_feet.gd.
