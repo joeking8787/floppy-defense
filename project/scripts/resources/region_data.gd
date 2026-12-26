@@ -11,6 +11,8 @@ extends Resource
 @export var things: PackedStringArray
 ## Small things to look at on the ground, which nobody bumps into. DetailsView knows the letters. May be left empty.
 @export var details: PackedStringArray
+## Where blades and pebbles are strewn along the edges of the paths, in tiles of this region.
+@export var strewn: Rect2i
 
 
 func is_closed() -> bool:

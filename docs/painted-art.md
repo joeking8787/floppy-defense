@@ -34,6 +34,14 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 
+**Path edges** fray into the grass by themselves (`FRAY` and `FEATHER` in the shader). They stay clean against paving, and an Expedition's paths don't fray.
+
+**Small details** are letters too: `details` in the region file, drawn by `DetailsView` from one picture (`DETAILS` in `make_painted_art.py`). They lie flat under everyone, block nobody, stay off the roads, and are left out under a building. `strewn` is the part of the region where blades and pebbles gather along the paths. Edges and corners are busy; roads stay calm and lawns stay open.
+
+**Shadows** are made in code (`ContactShadow`): a soft oval in dark olive. Whoever walks carries one as a child. What stands still is drawn by `ShadowsView` on the ground under everyone, because a shadow hanging from a tree would fall over Floppy's feet when she stands behind it.
+
+**Who stands in front** is decided by the painted foot. `Feet.stand` puts a picture's position there as the map is read, and shadows are as wide as the foot. After adding or repainting something that stands at the Academy, run `godot --headless --path project --script res://tools/measure_feet.gd`; a test fails if you forget. For a scene put together by hand, `tools/stand_on_feet.gd` does the same from the editor.
+
 ## A battle
 
 - `art/battle/clover-path.webp` is a ground put together from painted grass, path and trees, so that its path follows the map's data exactly. If one changes, change the other.
@@ -56,7 +64,7 @@ The owner chose this on 2026-12-24, because characters blended into the maps. Th
 - **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none, only the soft brown lines they are painted with.
 - **Battle maps are softened** as they are packed (`soft`): a little less colour, paler, less fine detail. Put every new map through it.
 - **An Expedition's ground and scenery** get the same from `scenes/ground.gdshader` (`calm`) and `scenes/soft.gdshader`. What she uses keeps its full colour: lanterns, crates, the hideout.
-- **The Academy's scenery keeps its colours**, because exploring it is the point. Its ground is calm instead, so a shadow of 0.30 (`Art.ACADEMY_SHADE`) is enough there; battles and Expeditions use 0.55.
+- **The Academy's scenery keeps its colours**, because exploring it is the point. Its ground is calm instead, and everyone has a soft olive shadow (below). Battles and Expeditions use `Art.SHADE`.
 
 To check a new character or map, turn a screenshot grey and blur it a little. You should still find everyone.
 

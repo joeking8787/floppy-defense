@@ -73,7 +73,7 @@ func _ready() -> void:
 	_loader.went.connect(_hide_region)
 	_loader.look(_academy.walker.position, true)
 	_floppy.walker = _academy.walker
-	_floppy.shade = Art.ACADEMY_SHADE
+	_floppy.shadow = ContactShadow.make(Person.SHADOW)
 	_floppy.position = _academy.walker.position * TILE
 	_floppy.carry(BackBasket.new())
 	_things.add_child(_floppy)
@@ -812,14 +812,18 @@ func _show_region(region: RegionData) -> void:
 	if region.details:
 		var details := DetailsView.make(region)
 		_flat.add_child(details)
-		_flat.move_child(details, 0)
 		shown.nodes.append(details)
+	var shadows := ShadowsView.new()
+	_flat.add_child(shadows)
+	shown.nodes.append(shadows)
 	for y in range(region.area().position.y, region.area().end.y):
 		for x in range(region.area().position.x, region.area().end.x):
 			var thing := Scenery.make(map, x, y)
 			if thing:
 				(_flat if map.things[y][x] in Scenery.FLAT else _things).add_child(thing)
 				shown.add_still(thing, thing.transform * thing.get_rect())
+				if map.things[y][x] not in Scenery.SHADELESS:
+					shadows.add(thing, thing.position)
 			if map.things[y][x] == MapData.BRIDGE:
 				var wall := Scenery.near_wall(x, y)
 				_things.add_child(wall)
@@ -831,6 +835,7 @@ func _show_region(region: RegionData) -> void:
 		(_flat if spot.data.is_flat else _things).add_child(view)
 		shown.nodes.append_array(view.add_parts(_things, _effects))
 		shown.add_still(view, view.area())
+		view.cast(shadows)
 		_views[spot] = view
 		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT:
 			_move_in(spot)

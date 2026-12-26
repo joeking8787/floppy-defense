@@ -814,6 +814,53 @@ func test_small_things_stay_off_the_roads_and_give_way_to_buildings() -> void:
 		region.details = details
 
 
+func test_strewn_blades_and_pebbles_stay_at_the_edge_of_a_path() -> void:
+	for region in Catalog.map.regions:
+		if not region.strewn.has_area():
+			continue
+		var strewn := DetailsView.make(region)
+		var pieces := strewn._strewn()
+		same(pieces.is_empty(), false)
+		for piece in pieces:
+			var tile := piece.foot / AcademyWorld.TILE
+			var near := Rect2(tile - Vector2.ONE * 0.6, Vector2.ONE * 1.2)
+			var is_at_edge := false
+			for corner: Vector2 in [near.position, near.end, Vector2(near.end.x, near.position.y), Vector2(near.position.x, near.end.y), Vector2(tile.x, near.position.y), Vector2(tile.x, near.end.y), Vector2(near.position.x, tile.y), Vector2(near.end.x, tile.y)]:
+				is_at_edge = is_at_edge or Catalog.map.ground[int(corner.y)][int(corner.x)] == ":"
+			same([tile, is_at_edge], [tile, true])
+		strewn.free()
+
+
+## When this fails, run tools/measure_feet.gd.
+func test_everything_stands_on_its_painted_foot() -> void:
+	var pictures := Feet.standing()
+	same((load(Feet.DATA) as FeetData).feet.size(), pictures.size())
+	for picture in pictures:
+		var texture: Texture2D = load(picture)
+		same([picture, Feet.of(texture)], [picture, Feet.measure(texture, pictures[picture])])
+	for y in Catalog.map.things.size():
+		for x in Catalog.map.things[y].length():
+			var letter := Catalog.map.things[y][x]
+			if letter in Scenery.FLAT or letter in Scenery.JOINED or letter == ".":
+				continue
+			var thing := Scenery.make(Catalog.map, x, y)
+			same([letter, thing.position.y], [letter, (y + 1) * AcademyWorld.TILE])
+			var painted_to := (thing.offset.y + thing.texture.get_height() / 2.0 - Feet.of(thing.texture).z) * thing.scale.y
+			same([letter, absf(painted_to) < 0.01], [letter, true])
+			thing.free()
+
+
+func test_a_shadow_never_falls_over_anyone() -> void:
+	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+	add_child(world)
+	same(world._things.y_sort_enabled, true)
+	same(world._flat.get_index() < world._things.get_index(), true)
+	same(world._flat.get_children().any(func(node: Node) -> bool: return node is ShadowsView and not node._feet.is_empty()), true)
+	same(world._things.find_children("*", "ShadowsView", true, false).size(), 0)
+	same(world._floppy.shadow is ContactShadow and world._floppy.shadow.show_behind_parent, true)
+	world.free()
+
+
 func test_every_door_faces_south() -> void:
 	for data in Catalog.buildings():
 		if data.footprint.has_area() and data.id not in [&"east_gate", &"south_gate"]:

@@ -39,6 +39,8 @@ const SPARE_BED_LETTER := "P"
 const TREES := "tp"
 ## These lie on the ground, so nobody walks behind them.
 const FLAT := "WV" + MapData.BRIDGE
+## These cast no shadow: what joins would darken twice, and the benches only touch the ground at their two ends.
+const SHADELESS := FLAT + "fwhZ"
 ## A waterfall comes over the top edge of the map, and its letter stands where it meets the water. One is narrower.
 const FALLING := preload("res://scenes/waterfall.gdshader")
 const FALLS: Dictionary[String, float] = {"W": 1.0, "V": 0.875}
@@ -91,7 +93,7 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 	if letter in TREES:
 		thing.scale *= 0.9 + 0.06 * (pick % 4)
 		thing.flip_h = pick % 5 < 2
-	thing.offset.y = -thing.texture.get_height() / 2.0
+	Feet.stand(thing)
 	var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
 	thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
 	return thing

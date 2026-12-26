@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FeetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/feet_data.gd" id="1_8rjru"]
+
+[resource]
+script = ExtResource("1_8rjru")
+feet = Dictionary[String, Vector3]({
+"res://assets/painted/academy/alchemy.webp": Vector3(9, 618, 0),
+"res://assets/painted/academy/barn.webp": Vector3(41, 520, 0),
+"res://assets/painted/academy/benches.webp": Vector3(3, 1148, 1),
+"res://assets/painted/academy/brambles.webp": Vector3(7, 379, 2),
+"res://assets/painted/academy/cafe.webp": Vector3(139, 500, 0),
+"res://assets/painted/academy/cottage.webp": Vector3(36, 554, 0),
+"res://assets/painted/academy/dorm.webp": Vector3(28, 547, 0),
+"res://assets/painted/academy/fountain.webp": Vector3(59, 371, 0),
+"res://assets/painted/academy/greenhouse.webp": Vector3(3, 862, 0),
+"res://assets/painted/academy/hall.webp": Vector3(21, 1579, 1),
+"res://assets/painted/academy/library.webp": Vector3(2, 1273, 1),
+"res://assets/painted/academy/manor.webp": Vector3(34, 765, 1),
+"res://assets/painted/academy/mill.webp": Vector3(36, 580, 0),
+"res://assets/painted/academy/observatory.webp": Vector3(12, 562, 0),
+"res://assets/painted/academy/owl-post.webp": Vector3(27, 263, 0),
+"res://assets/painted/small/banner-blue.webp": Vector3(65, 73, 0),
+"res://assets/painted/small/banner-purple.webp": Vector3(65, 73, 0),
+"res://assets/painted/small/banner-red.webp": Vector3(65, 73, 0),
+"res://assets/painted/small/bed-crystal.webp": Vector3(5, 390, 0),
+"res://assets/painted/small/bed.webp": Vector3(7, 380, 0),
+"res://assets/painted/small/boulder.webp": Vector3(85, 166, 0),
+"res://assets/painted/small/bush-flower.webp": Vector3(18, 159, 0),
+"res://assets/painted/small/bush.webp": Vector3(19, 173, 1),
+"res://assets/painted/small/glowcaps.webp": Vector3(31, 115, 0),
+"res://assets/painted/small/lamp.webp": Vector3(20, 85, 0),
+"res://assets/painted/small/order-board.webp": Vector3(42, 364, 0),
+"res://assets/painted/small/plot.webp": Vector3(6, 219, 0),
+"res://assets/painted/small/sap-tree.webp": Vector3(120, 382, 0),
+"res://assets/painted/small/stall-gold.webp": Vector3(28, 378, 0),
+"res://assets/painted/small/stall-purple.webp": Vector3(28, 378, 0),
+"res://assets/painted/small/stall-red.webp": Vector3(28, 378, 0),
+"res://assets/painted/small/stall-teal.webp": Vector3(28, 378, 0),
+"res://assets/painted/small/table.webp": Vector3(40, 253, 0),
+"res://assets/painted/small/tree-blossom.webp": Vector3(151, 218, 1),
+"res://assets/painted/small/tree-pine.webp": Vector3(111, 173, 0),
+"res://assets/painted/small/tree-round.webp": Vector3(126, 281, 1),
+"res://assets/painted/small/tree-small.webp": Vector3(124, 164, 0)
+})

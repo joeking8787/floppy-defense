@@ -10,6 +10,20 @@ const TILE := 64.0
 ## How far one may stand from the middle of its tile, in tiles, so no rows show.
 const STRAY := Vector2(0.34, 0.26)
 const SIZES := Vector2(0.86, 1.14)
+## After the letters come a few blades of grass and one pebble, which nobody places: they are strewn along the paths.
+const BLADES := 8
+const PEBBLE := 9
+const FRAMES := 10
+## They come in little bunches with bare edge between: how many in one, how wide it is in tiles, and how many tiles have one.
+const BUNCH := Vector2i(3, 5)
+const BUNCH_WIDE := 0.32
+const BUNCHES := 0.4
+const PEBBLES := 0.25
+## How far from the edge of the path they lie, in tiles: from just on it to well into the grass.
+const FROM_EDGE := Vector2(-0.12, 0.42)
+## What stands firmly enough for a shadow, and how wide that is.
+const SHADED: Dictionary[String, float] = {"u": 150, "r": 96, "c": 50, "b": 78, "f": 70}
+const LIGHTER := 0.42
 
 var _region: RegionData
 
@@ -22,30 +36,88 @@ static func make(region: RegionData) -> DetailsView:
 
 func _draw() -> void:
 	var picture: Texture2D = load(PICTURE)
-	var cell := Vector2(picture.get_width() / float(LETTERS.length()), picture.get_height())
+	var cell := Vector2(picture.get_width() / float(FRAMES), picture.get_height())
+	var pieces: Array[Piece] = _strewn()
 	for spot in spots(_region):
 		var random := RandomNumberGenerator.new()
 		# The same every time she comes.
 		random.seed = hash(spot)
-		var size := cell * Art.unit(picture) * random.randf_range(SIZES.x, SIZES.y)
-		var foot := Vector2(spot) + Vector2(0.5, 0.75) + STRAY * Vector2(random.randf_range(-1, 1), random.randf_range(-1, 1))
-		var at := Rect2(foot * TILE - Vector2(size.x / 2, size.y), size)
-		if random.randf() < 0.5:
+		var piece := Piece.new()
+		piece.size = random.randf_range(SIZES.x, SIZES.y)
+		piece.foot = (Vector2(spot) + Vector2(0.5, 0.75) + STRAY * Vector2(random.randf_range(-1, 1), random.randf_range(-1, 1))) * TILE
+		piece.is_turned = random.randf() < 0.5
+		piece.frame = LETTERS.find(_region.details[spot.y - _region.at.y][spot.x - _region.at.x])
+		pieces.append(piece)
+	pieces.sort_custom(func(a: Piece, b: Piece) -> bool: return a.foot.y < b.foot.y)
+	# All the shadows first: two pictures in turns would be drawn one by one.
+	for piece in pieces:
+		var letter := LETTERS[piece.frame] if piece.frame < LETTERS.length() else ""
+		if letter in SHADED:
+			ContactShadow.paint(self, piece.foot - Vector2(0, 4), SHADED[letter] * piece.size, Color(ContactShadow.OLIVE, LIGHTER))
+	for piece in pieces:
+		var size := cell * Art.unit(picture) * piece.size
+		var at := Rect2(piece.foot - Vector2(size.x / 2, size.y), size)
+		if piece.is_turned:
 			# A negative width draws it the other way round.
 			at.size.x *= -1
-		var letter := _region.details[spot.y - _region.at.y][spot.x - _region.at.x]
-		draw_texture_rect_region(picture, at, Rect2(Vector2(LETTERS.find(letter) * cell.x, 0), cell))
+		draw_texture_rect_region(picture, at, Rect2(Vector2(piece.frame * cell.x, 0), cell))
+
+
+class Piece:
+	var frame := 0
+	var foot := Vector2.ZERO
+	var size := 1.0
+	var is_turned := false
+
+
+## Blades and pebbles where grass meets a path.
+func _strewn() -> Array[Piece]:
+	var all: Array[Piece] = []
+	var ground := _region.ground
+	var taken := _taken()
+	for y in range(_region.strewn.position.y, _region.strewn.end.y):
+		for x in range(_region.strewn.position.x, _region.strewn.end.x):
+			if ground[y][x] != "." or _is_in(taken, _region.at + Vector2i(x, y)):
+				continue
+			var random := RandomNumberGenerator.new()
+			random.seed = hash(Vector3i(x, y, 1))
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var beside := Vector2i(x, y) + side
+				if not Rect2i(Vector2i.ZERO, _region.size).has_point(beside) or ground[beside.y][beside.x] != ":":
+					continue
+				if random.randf() > BUNCHES:
+					continue
+				var middle := random.randf_range(-0.5, 0.5)
+				for i in random.randi_range(BUNCH.x, BUNCH.y):
+					var piece := Piece.new()
+					piece.frame = PEBBLE if random.randf() < PEBBLES else BLADES
+					piece.size = random.randf_range(0.6, 1.3)
+					piece.is_turned = random.randf() < 0.5
+					var inward := 0.5 - random.randf_range(FROM_EDGE.x, FROM_EDGE.y)
+					var along := Vector2(side.y, side.x) * (middle + random.randf_range(-BUNCH_WIDE, BUNCH_WIDE))
+					piece.foot = (Vector2(_region.at + Vector2i(x, y)) + Vector2(0.5, 0.5) + Vector2(side) * inward + along) * TILE
+					all.append(piece)
+	return all
 
 
 ## The tiles of the world with something small on them. What she builds takes its place.
 static func spots(region: RegionData) -> Array[Vector2i]:
-	var taken: Array[Rect2i] = []
-	for building in Catalog.buildings():
-		taken.append(building.footprint)
+	var taken := _taken()
 	var all: Array[Vector2i] = []
 	for y in region.details.size():
 		for x in region.details[y].length():
 			var tile := region.at + Vector2i(x, y)
-			if region.details[y][x] in LETTERS and not taken.any(func(patch: Rect2i) -> bool: return patch.has_point(tile)):
+			if region.details[y][x] in LETTERS and not _is_in(taken, tile):
 				all.append(tile)
 	return all
+
+
+static func _taken() -> Array[Rect2i]:
+	var all: Array[Rect2i] = []
+	for building in Catalog.buildings():
+		all.append(building.footprint)
+	return all
+
+
+static func _is_in(patches: Array[Rect2i], tile: Vector2i) -> bool:
+	return patches.any(func(patch: Rect2i) -> bool: return patch.has_point(tile))

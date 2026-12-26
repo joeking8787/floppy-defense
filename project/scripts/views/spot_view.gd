@@ -72,6 +72,8 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 			_sign.position.x = (data.footprint.end.x + 0.8) * TILE
 		if data.sign_at:
 			_sign.position = data.sign_at * TILE
+		var shadow := ContactShadow.make(SIGN.get_width() / 2.0)
+		_sign.add_child(shadow)
 		things.add_child(_sign)
 		parts.append(_sign)
 		if data.job != BuildingData.Job.LATER:
@@ -90,7 +92,7 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 
 func _ready() -> void:
 	Art.dress(_picture, spot.data.sprite_texture, spot.data.frames)
-	_picture.offset.y = -spot.data.sprite_texture.get_height() / 2.0
+	Feet.stand(_picture)
 	add_child(_picture)
 	if spot.data.job == BuildingData.Job.PLOT:
 		_decoration = Sprite2D.new()
@@ -138,6 +140,12 @@ func area() -> Rect2:
 func top() -> Vector2:
 	var tall := HIGHEST_BUBBLE if spot.data.is_flat else minf(HIGHEST_BUBBLE, Art.size(_picture.texture).y)
 	return spot.data.door * TILE + Vector2(0, -tall - 72)
+
+
+## Its own shadow is drawn with everything else that stands still.
+func cast(shadows: ShadowsView) -> void:
+	if not spot.data.is_flat:
+		shadows.add(_picture, position)
 
 
 func is_bubble_tapped(point: Vector2) -> bool:
@@ -193,9 +201,8 @@ func _show_bubble() -> void:
 static func _person(texture: Texture2D, at: Vector2, frames := Person.FRAMES) -> Person:
 	var person := Person.make(texture, frames)
 	person.position = at * TILE
-	var shadow := Art.academy_shadow()
+	var shadow := ContactShadow.make(Person.SHADOW)
 	# The picture it hangs from is made smaller, so this makes up for it. Little ones have a little shadow.
 	shadow.scale *= minf(1, Art.size(texture, frames).y / GROWN_UP) / Art.unit(texture)
-	shadow.show_behind_parent = true
 	person.add_child(shadow)
 	return person

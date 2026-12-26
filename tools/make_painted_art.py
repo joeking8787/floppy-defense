@@ -67,11 +67,12 @@ ITEMS = {
 }
 # What stands about on an Expedition: how wide it is, in the same units as at the Academy.
 WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
-# Small things on the calm ground, in the order of DetailsView.LETTERS: what each is cut from, and how wide it is.
+# Small things on the calm ground, in the order of DetailsView.LETTERS and then what it strews: what each is cut from, and how wide it is.
 DETAILS = [
     ("expedition/things/tall-grass", 112), ("expedition/things/tall-grass", 70), ("expedition/things/ferns", 116),
     ("expedition/things/stump", 156), ("academy/things/boulders", 92), ("pebbles", 74),
     ("academy/things/mushrooms", 62), ("academy/things/flower-bush", 76),
+    ("blades", 40), ("expedition/things/rock", 17),
 ]
 # The dry woodland grass and ferns turn this green beside the calm lawn, by this much.
 LAWN = np.array([0.93, 1.12, 0.5])
@@ -620,12 +621,19 @@ def fresh(picture: Image.Image) -> Image.Image:
     return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
 
 
+def blades() -> Image.Image:
+    """Tall grass without the pale earth it is painted on."""
+    grass = load("expedition/things/tall-grass")
+    return wide(grass.crop((60, 0, grass.width - 60, round(grass.height * 0.86))), 40 * SMALL)
+
+
 def details() -> Image.Image:
     """Every small thing side by side in one picture, so the game draws all of them at once."""
     made = []
     for name, width in DETAILS:
-        picture = soft_ink(pebbles() if name == "pebbles" else wide(load(name), width * SMALL), 5)
-        made.append(fresh(picture) if name.endswith(("grass", "ferns")) else picture)
+        picture = {"pebbles": pebbles, "blades": blades}.get(name, lambda: wide(load(name), width * SMALL))()
+        picture = soft_ink(picture, 5)
+        made.append(fresh(picture) if name.endswith(("grass", "ferns", "blades")) else picture)
     return centered(made)
 
 
