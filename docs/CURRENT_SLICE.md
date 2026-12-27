@@ -1,6 +1,6 @@
 # Current slice: The first Foray
 
-Status: draft
+Status: agreed by the owner on 2026-12-27
 Roadmap step: F2 of Seal-Light Forays (`docs/plans/2026-12-27-forays-steps.md`). Size: one coding session.
 
 ## Goal
