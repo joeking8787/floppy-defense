@@ -1,5 +1,7 @@
 # Seal-Light Forays, Ward Pylons, Sydney & Milestone-Gated Battles
 
+[Split into steps](2026-12-27-forays-steps.md), which wins where the two differ.
+
 ## Why
 Currently, **Clover Path** (tower defense) and **Expeditions** (rescues) are repeatable on-demand modes used to farm Bricks, Dino Pebbles, and Stomp Stones. That breaks the story: the player can repeatedly "rescue" the same Badger family and re-fight a desperate gate defense on a whim.
 
