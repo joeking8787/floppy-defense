@@ -1,6 +1,6 @@
 # Current slice: buildings can stand anywhere (the rules under moving)
 
-Status: draft
+Status: agreed by the owner on 2026-12-27
 Roadmap step: G3a, the first half of G3. Size: one coding session.
 
 ## Goal
