@@ -42,17 +42,22 @@ const ARROW_MARGIN := Rect2(90, 220, 180, 400)
 const NEARLY_SEEN := 110.0
 const FAMILY_IDEAS: Array[String] = ["Bramble", "Clover", "Acorn", "Hazel", "Fern", "Thistle", "Willow", "Barley"]
 const SEEN := "expedition"
+## How far above what she goes to the arrow floats.
+const ARROW_LIFT := 250.0
+const ARROW_OVER_PORTAL := 390.0
 
 var _expedition: Expedition
 var _heroes: Dictionary[Expedition.Member, FloppyView] = {}
 var _rings: Dictionary[Expedition.Member, Node2D] = {}
 var _beasts: Dictionary[Expedition.Beast, BeastView] = {}
 var _stops: Dictionary[Expedition.Stop, StopView] = {}
+var _portals: Dictionary[WardPylon, PortalView] = {}
 ## The casting and the magic pictures of each hero.
 var _spells: Dictionary[Expedition.Member, Array] = {}
 ## The same for all scenery, so it is still drawn in one go.
 var _soft := ShaderMaterial.new()
-var _hideout := Art.sprite(HIDEOUT, 2)
+## Null on a Foray.
+var _hideout: Sprite2D
 var _popup: PaperPopup
 var _is_ending := false
 ## She has moved, so the first hint can go.
@@ -96,11 +101,13 @@ func _ready() -> void:
 		_add_stop(lantern, false)
 	for crate in _expedition.crates:
 		_add_stop(crate, true)
-	for beast in _expedition.beasts:
-		var view := BeastView.of(beast)
-		view.position = beast.walker.position * TILE
-		_beasts[beast] = view
+	for pylon in _expedition.pylons:
+		var view := PortalView.make(pylon, TILE, map.placing_reach)
+		_portals[pylon] = view
+		_flat.add_child(view.ring)
 		_things.add_child(view)
+	for beast in _expedition.beasts:
+		_add_beast(beast)
 	for hero in _expedition.heroes:
 		_add_hero(hero)
 	# Higher than the map, so what stands at its top isn't under the hint.
@@ -109,6 +116,8 @@ func _ready() -> void:
 	_camera.make_current()
 	_camera.jump()
 	_hud.menu_pressed.connect(_open_menu)
+	_hud.home_pressed.connect(_ask_to_leave)
+	_hud.place_pressed.connect(_place_pylon)
 	_hud.hero_pressed.connect(func(hero: Expedition.Member) -> void: _hud.chosen = null if _hud.chosen == hero or hero.is_dizzy else hero)
 	_hud.skill_pressed.connect(func(hero: Expedition.Member) -> void: _expedition.use(hero))
 	_expedition.dinosaur_woke.connect(_on_woke)
@@ -123,9 +132,15 @@ func _ready() -> void:
 	_expedition.hero_up.connect(func(hero: Expedition.Member) -> void: _heroes[hero].cheer())
 	_expedition.lantern_lit.connect(_on_lantern_lit)
 	_expedition.crate_opened.connect(_on_crate_opened)
+	_expedition.pylon_placed.connect(_on_pylon_placed)
+	_expedition.portal_swirled.connect(_on_portal_swirled)
+	_expedition.stepped_out.connect(_on_stepped_out)
+	_expedition.builders_bumped.connect(func(pylon: WardPylon) -> void: _portals[pylon].wobble())
+	_expedition.portal_shut.connect(_on_portal_shut)
 	_expedition.started_again.connect(_on_started_again)
-	_expedition.ended.connect(_on_ended)
-	_hud.announce(map.display_name)
+	_expedition.ended.connect(_on_foray_won if map.is_foray() else _on_ended)
+	_expedition.retreated.connect(_on_retreated)
+	_hud.announce("Seal-Light Foray" if map.is_foray() else map.display_name)
 
 
 func _process(delta: float) -> void:
@@ -146,7 +161,10 @@ func _process(delta: float) -> void:
 		_beasts[beast].position = _beasts[beast].position.move_toward(there, SLIDE_SPEED * TILE * delta) if is_near else there
 	if _hud.chosen and _hud.chosen.is_dizzy:
 		_hud.chosen = null
-	_hideout.frame = 1 if _expedition.is_hideout_open() else 0
+	if _hideout:
+		_hideout.frame = 1 if _expedition.is_hideout_open() else 0
+	for pylon in _portals:
+		_portals[pylon].ring.visible = pylon.stage == WardPylon.Stage.OPEN and not _expedition.building()
 	_camera.target = _middle() + LOOK_UP
 	_teach()
 
@@ -173,6 +191,12 @@ func _tap(point: Vector2) -> void:
 		return
 	_expedition.go(point / TILE, _hud.chosen)
 	_effects.add_child(Burst.make(point, GOLD, 5))
+
+
+func _place_pylon() -> void:
+	var pylon := _expedition.placeable()
+	if pylon and not _popup and not _is_ending:
+		_expedition.place(pylon)
 
 
 ## Where the camera looks: between those who can walk.
@@ -205,6 +229,9 @@ func _place_things(map: ExpeditionData) -> void:
 		for x in map.size().x:
 			var pick := posmod(x * 7 + y * 13, 30)
 			_add_thing(TREES[pick % TREES.size()], x, y, TREE_SCALE, pick % 5 < 2)
+	if not map.has_hideout():
+		return
+	_hideout = Art.sprite(HIDEOUT, 2)
 	_hideout.scale *= FRIEND_SCALE
 	_hideout.offset.y = -HIDEOUT.get_height() / 2.0
 	_hideout.position = (map.hideout() + Vector2(0, 0.6)) * TILE
@@ -226,6 +253,14 @@ func _add_stop(stop: Expedition.Stop, is_crate: bool) -> void:
 	view.position = stop.at * TILE
 	_stops[stop] = view
 	_things.add_child(view)
+
+
+func _add_beast(beast: Expedition.Beast) -> BeastView:
+	var view := BeastView.of(beast)
+	view.position = beast.walker.position * TILE
+	_beasts[beast] = view
+	_things.add_child(view)
+	return view
 
 
 func _add_hero(hero: Expedition.Member) -> void:
@@ -287,6 +322,7 @@ func _on_beaten(beast: Expedition.Beast) -> void:
 func _on_pebble_found(beast: Expedition.Beast) -> void:
 	_sounds.play(&"egg")
 	_rise("Dino Pebble!", beast.walker.position * TILE + Vector2(0, -60))
+	EventBus.progress_made.emit()
 
 
 func _on_skill_used(hero: Expedition.Member) -> void:
@@ -355,6 +391,42 @@ func _on_crate_opened(crate: Expedition.Stop) -> void:
 	EventBus.progress_made.emit()
 
 
+func _on_pylon_placed(pylon: WardPylon) -> void:
+	_sounds.play(&"place")
+	_portals[pylon].build(TILE)
+
+
+func _on_portal_swirled(pylon: WardPylon, _kind: EnemyData, _count: int) -> void:
+	_sounds.play(&"weather")
+	_portals[pylon].swirl(_expedition.map.swirl_sec)
+
+
+## It slides out of the portal to where the rules have it already.
+func _on_stepped_out(beast: Expedition.Beast, pylon: WardPylon) -> void:
+	var view := _add_beast(beast)
+	view.position = pylon.at * TILE
+	view.modulate.a = 0
+	view.create_tween().tween_property(view, "modulate:a", 1.0, 0.25)
+
+
+## The Bricks are hers already.
+func _on_portal_shut(pylon: WardPylon) -> void:
+	_sounds.play(&"built")
+	var view := _portals[pylon]
+	view.send_off()
+	_effects.add_child(Burst.make(view.crystal(), SEAL_LIGHT, 34))
+	_effects.add_child(Burst.make(view.position + Vector2(0, -170), SEAL_LIGHT, 40))
+	_grow_ring(pylon.stand * TILE, _expedition.map.placing_reach, PylonView.LIGHT_COLOR)
+	for hero in _expedition.standing():
+		_heroes[hero].cheer()
+	_hud.announce("The portal is shut!")
+	# She knows how it goes now.
+	if SEEN not in GameState.asked:
+		GameState.asked.append(SEEN)
+	_rise("+%d Bricks" % GameState.portal_bricks, view.position + Vector2(0, -150))
+	EventBus.progress_made.emit()
+
+
 func _on_started_again() -> void:
 	_sounds.play(&"over")
 	_hud.chosen = null
@@ -394,6 +466,70 @@ func _on_ended() -> void:
 		_show_result()
 	else:
 		_name_family()
+
+
+func _on_foray_won() -> void:
+	_end_foray()
+	_sounds.play(&"cheer")
+	for hero in _heroes:
+		_heroes[hero].cheer()
+	await get_tree().create_timer(2.2).timeout
+	_show_finds("You did it!")
+
+
+func _on_retreated() -> void:
+	_end_foray()
+	_sounds.play(&"over")
+	_portals[_expedition.building()].send_off()
+	await get_tree().create_timer(1.2).timeout
+	_show_finds("Time to go home!", "Cakey and Cakey are safe in the hamper,\nand you keep everything you found.")
+
+
+func _end_foray() -> void:
+	_is_ending = true
+	EventBus.progress_made.emit()
+	for hero in _heroes:
+		hero.walker.stop()
+
+
+func _show_finds(title: String, details := "") -> void:
+	var popup := ChoicePopup.new(title, details)
+	_add_find(popup, OrdersPanel.BRICK, "+%d Bricks", GameState.foray_bricks)
+	var pebble := Catalog.item(GameState.PEBBLE)
+	_add_find(popup, pebble.icon, "+%d " + pebble.in_words(GameState.foray_pebbles), GameState.foray_pebbles)
+	popup.add_answer("Go home", _leave_foray)
+	popup.add_answer(
+		"Go again",
+		func() -> void:
+			GameState.start_foray(_expedition.map)
+			again_pressed.emit()
+	)
+	_open(popup)
+
+
+func _add_find(popup: PaperPopup, icon: Texture2D, words: String, count: int) -> void:
+	if not count:
+		return
+	var row := popup.add_row()
+	row.add_child(PaperPopup.picture(icon, 1, 4))
+	row.add_child(PaperPopup.line(words % count, 42))
+
+
+func _ask_to_leave() -> void:
+	if _popup or _is_ending:
+		return
+	var popup := ChoicePopup.new("Go home now?", "You keep everything you found.")
+	popup.add_answer("Go home", _leave_foray)
+	popup.add_answer("Keep going")
+	_open(popup)
+
+
+func _leave_foray() -> void:
+	# Nothing more happens while the screen darkens.
+	_is_ending = true
+	set_process(false)
+	GameState.leave_foray()
+	academy_pressed.emit()
 
 
 func _family_picture() -> HBoxContainer:
@@ -464,11 +600,19 @@ func _open_menu() -> void:
 
 func _teach() -> void:
 	var text := ""
+	var is_foray := _expedition.map.is_foray()
+	var is_placing := _expedition.building() != null or _expedition.placeable() != null
 	var busy := _expedition.is_busy()
 	if _expedition.beasts.any(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.WARN) and SEEN not in GameState.asked:
 		text = "Tap outside the circle to step away!"
+	elif _expedition.building():
+		text = "Keep Cakey and Cakey safe while they build!"
+	elif _expedition.placeable():
+		text = "This is a good place for a Ward Pylon"
 	elif busy:
 		text = "" if SEEN in GameState.asked else "They help by themselves. Tap a dinosaur to choose it"
+	elif is_foray:
+		text = "Walk up to the Blight Portal"
 	elif _expedition.is_hideout_open():
 		text = "The way is lit! Walk up to the little door"
 	elif not _has_moved and _expedition.lit() == 0:
@@ -478,9 +622,9 @@ func _teach() -> void:
 	if _expedition.lit() >= 2 and SEEN not in GameState.asked:
 		GameState.asked.append(SEEN)
 	_hud.hints.hint("" if _popup or _is_ending else text)
-	_arrow.visible = not busy and not _popup and not _is_ending
+	_arrow.visible = not busy and not is_placing and not _popup and not _is_ending
 	if _arrow.visible:
-		_point_at(_expedition.next_goal() * TILE + Vector2(0, -250))
+		_point_at(_expedition.next_goal() * TILE + Vector2(0, -ARROW_OVER_PORTAL if is_foray else -ARROW_LIFT))
 
 
 ## At the edge of the screen the arrow turns towards what she can't see yet.

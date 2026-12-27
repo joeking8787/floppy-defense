@@ -182,8 +182,13 @@ func is_hideout_open() -> bool:
 	return lit() == lanterns.size() and are_portals_shut()
 
 
+## How many portals are shut.
+func shut() -> int:
+	return pylons.filter(func(pylon: WardPylon) -> bool: return pylon.stage == WardPylon.Stage.SHUT).size()
+
+
 func are_portals_shut() -> bool:
-	return pylons.all(func(pylon: WardPylon) -> bool: return pylon.stage == WardPylon.Stage.SHUT)
+	return shut() == pylons.size()
 
 
 ## The pylon being built now, or null. There is never more than one.
@@ -196,6 +201,14 @@ func building() -> WardPylon:
 
 func can_place(pylon: WardPylon) -> bool:
 	return not is_over and pylon.stage == WardPylon.Stage.OPEN and not building() and _is_someone_near(pylon.at, map.placing_reach)
+
+
+## The portal where she can place a pylon now, or null.
+func placeable() -> WardPylon:
+	for pylon in pylons:
+		if can_place(pylon):
+			return pylon
+	return null
 
 
 func nearest(at: Vector2, reach: float, only_awake := true) -> Beast:
@@ -296,8 +309,8 @@ func place(pylon: WardPylon) -> bool:
 	up.sort_custom(func(a: Member, b: Member) -> bool: return a.walker.position.distance_to(pylon.at) < b.walker.position.distance_to(pylon.at))
 	var from := up[0].walker.position
 	var tiles := _open_beside(pylon.at)
-	# Not on someone's toes.
-	var free := tiles.filter(func(tile: Vector2) -> bool: return not up.any(func(hero: Member) -> bool: return hero.walker.position.distance_to(tile) < 0.5))
+	# Not on someone's toes, and not right behind the portal, where she couldn't see the builders.
+	var free := tiles.filter(func(tile: Vector2) -> bool: return tile != pylon.at + Vector2.UP and not up.any(func(hero: Member) -> bool: return hero.walker.position.distance_to(tile) < 0.5))
 	if free:
 		tiles.assign(free)
 	tiles.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(from) < b.distance_to(from))

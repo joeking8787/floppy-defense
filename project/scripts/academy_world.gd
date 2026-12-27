@@ -26,6 +26,7 @@ const PORTRAIT := Vector2(420, 300)
 const SMALL_PORTRAIT := Vector2(200, 150)
 const OLIVIA := preload("res://assets/painted/small/olivia.webp")
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
+const FORAY := preload("res://data/forays/clearing.tres")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
 const BEYOND_SCREEN := 8.0
@@ -570,20 +571,29 @@ func _short_name(data: BuildingData) -> String:
 
 
 func _open_portal(spot: Academy.Spot) -> void:
-	var shown := PaperPopup.picture(TWINKLE, 1, 3)
 	var battle := GameState.battle
-	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Where shall we go?")
+	var panel := TalkPanel.new(spot, "Portal Circle", null, "Where shall we go?")
 	panel.add_line("%s: defend the Ward Pylon and look for Dino Pebbles." % battle.map.display_name)
 	panel.add_button("Back to the battle!" if battle.wave else "Defend", func() -> void: grove_pressed.emit())
 	var map: ExpeditionData = GameState.expedition.map if GameState.is_on_expedition() else Catalog.expeditions()[0]
 	panel.add_line("%s: %s" % [map.display_name, "play it again for more building materials." if map.family in GameState.rescued else "a family is hiding there. Lead them home!"])
 	panel.add_button("Back to the Expedition!" if GameState.is_on_expedition() else "Go again" if map.family in GameState.rescued else "Rescue a family", _set_out)
+	panel.add_line("Seal-Light Foray: shut the Blight Portals and bring home what you find.")
+	panel.add_button("Go on a Foray", _set_out_on_foray)
+	# Three of them only fit when they are a little lower.
+	for made: Button in panel.find_children("*", "Button", true, false):
+		made.custom_minimum_size.y = 72
 	_open_panel(panel)
 
 
 func _set_out() -> void:
 	if not GameState.is_on_expedition():
 		GameState.start_expedition(Catalog.expeditions()[0])
+	expedition_pressed.emit()
+
+
+func _set_out_on_foray() -> void:
+	GameState.start_foray(FORAY)
 	expedition_pressed.emit()
 
 

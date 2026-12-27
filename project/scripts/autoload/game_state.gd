@@ -10,12 +10,19 @@ const PEBBLE := &"dino_pebble"
 ## The battle she is in, or about to start.
 var battle: Battle
 var academy: Academy
-## The Expedition she is on, or null.
+## The Expedition or Foray she is on, or null. A Foray is never saved.
 var expedition: Expedition
+## The rescue she is in the middle of while she is on a Foray, or null.
+var waiting_rescue: Expedition
 ## Families who live at the Academy now.
 var rescued: Array[StringName] = []
 ## What the last Expedition she finished paid.
 var expedition_bricks := 0
+## What this Foray has paid so far. She has it already.
+var foray_bricks := 0
+var foray_pebbles := 0
+## What the last portal paid.
+var portal_bricks := 0
 ## Dinosaurs on Expeditions bump softly.
 var gentle := true
 ## Friends use their skills by themselves.
@@ -60,6 +67,7 @@ func start_new_game() -> void:
 	academy = Academy.new(Catalog.academy)
 	academy.built.connect(_on_built)
 	expedition = null
+	waiting_rescue = null
 	rescued.clear()
 	gentle = true
 	helps_themselves = true
@@ -107,13 +115,8 @@ func start_battle(map: BattleMapData) -> void:
 
 
 func start_expedition(map: ExpeditionData) -> void:
-	expedition = Expedition.new(Catalog.balance, map, Catalog.heroes())
-	expedition.is_gentle = gentle
-	expedition.helps_themselves = helps_themselves
-	# Paid here and right away, so closing the game a moment later loses nothing.
-	expedition.beaten.connect(func(beast: Expedition.Beast) -> void: defeated[beast.kind.id] = defeated.get(beast.kind.id, 0) + 1)
-	expedition.pebble_found.connect(func(_beast: Expedition.Beast) -> void: academy.add(PEBBLE))
-	expedition.crate_opened.connect(func(crate: Expedition.Stop) -> void: academy.add(map.crates[crate.index], map.crate_count))
+	waiting_rescue = null
+	_set_out(map)
 	expedition.ended.connect(
 		func() -> void:
 			expedition_bricks = map.again_bricks if map.family in rescued else map.first_bricks
@@ -124,9 +127,48 @@ func start_expedition(map: ExpeditionData) -> void:
 	)
 
 
-## An Expedition she can go back to.
+## A rescue she is in the middle of waits until leave_foray().
+func start_foray(map: ExpeditionData) -> void:
+	waiting_rescue = unfinished_rescue()
+	_set_out(map)
+	foray_bricks = 0
+	foray_pebbles = 0
+	expedition.pebble_found.connect(func(_beast: Expedition.Beast) -> void: foray_pebbles += 1)
+	expedition.portal_shut.connect(
+		func(_pylon: WardPylon) -> void:
+			# Together the shares are always the whole, whatever the number of portals.
+			var all := expedition.pylons.size()
+			var shut := expedition.shut()
+			portal_bricks = map.again_bricks * shut / all - map.again_bricks * (shut - 1) / all
+			foray_bricks += portal_bricks
+			academy.bricks += portal_bricks
+	)
+
+
+## Back to the rescue she was in the middle of, if there is one.
+func leave_foray() -> void:
+	expedition = waiting_rescue
+	waiting_rescue = null
+
+
+## The rescue she can go back to, or null.
+func unfinished_rescue() -> Expedition:
+	var rescue := waiting_rescue if expedition and expedition.map.is_foray() else expedition
+	return rescue if rescue and not rescue.is_over else null
+
+
 func is_on_expedition() -> bool:
-	return expedition != null and not expedition.is_over
+	return unfinished_rescue() != null
+
+
+func _set_out(map: ExpeditionData) -> void:
+	expedition = Expedition.new(Catalog.balance, map, Catalog.heroes())
+	expedition.is_gentle = gentle
+	expedition.helps_themselves = helps_themselves
+	# Paid here and right away, so closing the game a moment later loses nothing.
+	expedition.beaten.connect(func(beast: Expedition.Beast) -> void: defeated[beast.kind.id] = defeated.get(beast.kind.id, 0) + 1)
+	expedition.pebble_found.connect(func(_beast: Expedition.Beast) -> void: academy.add(PEBBLE))
+	expedition.crate_opened.connect(func(crate: Expedition.Stop) -> void: academy.add(map.crates[crate.index], map.crate_count))
 
 
 func family_name(map: ExpeditionData) -> String:
@@ -195,7 +237,7 @@ func to_save() -> Dictionary:
 		"defeated": defeated,
 		"best_wave": best_wave,
 		"academy": academy_saved,
-		"expedition": expedition.to_save() if is_on_expedition() else {},
+		"expedition": unfinished_rescue().to_save() if is_on_expedition() else {},
 		"rescued": rescued,
 		"gentle": gentle,
 		"helps_themselves": helps_themselves,

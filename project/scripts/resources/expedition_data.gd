@@ -67,6 +67,11 @@ func start() -> Vector2:
 	return places("S")[0]
 
 
+## A rescue has a family in a hideout, a Foray doesn't.
+func is_foray() -> bool:
+	return not has_hideout()
+
+
 func has_hideout() -> bool:
 	return not places("H").is_empty()
 
