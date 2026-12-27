@@ -29,7 +29,7 @@ The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. Sh
 
 Long ago the Dragons invaded, and Biorn the Titan-Sleeper of the Bear Clan gave his magic to lock the doorways between worlds with the Sovereign Seals. The Seals keep the Dragons out. Where they weaken, a rift can open. Rifts are closed with Bear Mathematica and the Word of TRUTH together.
 
-- **Ward Pylons, Lanterns and Seal-Light *(pending owner confirmation)*:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a warm dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut.
+- **Ward Pylons, Lanterns and Seal-Light:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a soft, pale blue dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut.
 
 ## Familiars and portal-eggs
 

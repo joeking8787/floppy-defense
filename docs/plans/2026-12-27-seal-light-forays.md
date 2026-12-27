@@ -17,15 +17,16 @@ This slice separates **one-time story milestones** from **on-demand resource gat
    - *Seal-Light Forays:* Bricks, Dino Pebbles, Stomp Stones, Thorn Timber, and (later) Shell Tiles & Ember Glass.
    - *Expeditions:* One named family moving into the Academy + their unique craft/furniture/outfit.
    - *Clover Path / Sieges:* Chapter completion, anti-Dragon tactics, new region/map unlocks, and big keepsakes for Floppy's Cottage.
-5. **Story:** Restructures Prologue and Chapter 1 so Badger Hollow is a one-time rescue and Clover Path is the Chapter 1 finale. *(Pending owner confirmation on Ward Pylon / Seal-Light lore below.)*
+5. **Story:** Restructures Prologue and Chapter 1 so Badger Hollow is a one-time rescue and Clover Path is the Chapter 1 finale.
 6. **Where she finds it:** All three launch from the **Portal Circle** with three distinct picture cards (*Seal-Light Foray*, *Rescue Expedition*, *Chapter Defense*). Sydney unlocks once her **Workshop and Library** is rebuilt at the Academy.
 7. **Decisions:** Respects Locked Decisions #1–#28 in `ROADMAP.md`, refining #11 and #13 so TD and Expeditions are milestone-gated while Seal-Light Forays handle repeatable gathering.
 
-## Proposed Lore: Lanterns, Ward Pylons & Seal-Light (Owner to Confirm)
-In `story-dossier.md` and `game-lore-sheet.md`, the ancient Sovereign Seals—originally anchored by Biorn the Titan-Sleeper using Bear Mathematica and the Word of TRUTH—hold back Dragons, and full rifts require synchronized Bear Mathematica + TRUTH to close permanently. This slice proposes how **small, localized Blight Portals** (hairline fractures left in the wake of the Dragon breach) are sealed during Expeditions and Forays:
+## Lore: Lanterns, Ward Pylons & Seal-Light (confirmed by the owner on 2026-12-27)
+In `story-dossier.md` and `game-lore-sheet.md`, the ancient Sovereign Seals—originally anchored by Biorn the Titan-Sleeper using Bear Mathematica and the Word of TRUTH—hold back Dragons, and full rifts require synchronized Bear Mathematica + TRUTH to close permanently. This is how **small, localized Blight Portals** (hairline fractures left in the wake of the Dragon breach) are sealed during Expeditions and Forays:
 - **Star-Sap Ward Pylons & Lanterns:** Ward Pylons and Lanterns are Garland Academy field beacons charged with purified **Star-Sap** (the golden essence harvested from the Academy's Star Sap tree) and **Glow Moss resonance**, the Bio-Arcana counteragent to Dragon-Blight.
+- **How a Ward Pylon looks:** a pale blue crystal held in a dark metal ring with claws, as in the owner's painting ("Magic Pylon" is the painting's name; in the game it is a Ward Pylon). Its Seal-Light is pale blue.
 - **Why Cakey & Cakey Build Them:** Big Cakey and Little Cakey are native extra-dimensional entities whose home plane lies beyond Verdantis's portals. Because they are naturally attuned to dimensional thresholds, they can pop out of **Mushy's insulated leather hamper** in a puff of sparkles and set a Ward Pylon's Star-Sap core directly beside an open Blight Portal without suffering Blight-shock.
-- **Seal-Light & Blight Attraction:** As the Ward Pylon chimes during assembly, its Star-Sap resonance irritates the brittle UNTRUTH / Dragon-Blight frenzy driving nearby dinosaurs, drawing them toward the beacon. Once completed, the Pylon emits a warm dome of **Seal-Light** that calms the creeping charcoal-violet cracks and stitches the hairline breach shut.
+- **Seal-Light & Blight Attraction:** As the Ward Pylon chimes during assembly, its Star-Sap resonance irritates the brittle UNTRUTH / Dragon-Blight frenzy driving nearby dinosaurs, drawing them toward the beacon. Once completed, the Pylon emits a soft, pale blue dome of **Seal-Light** that calms the creeping charcoal-violet cracks and stitches the hairline breach shut.
 
 ## New Core Mechanic: Ward Pylon Construction & Defense
 During **Expeditions** (and repeatable **Seal-Light Forays**), heroes close active Blight Portals using **Ward Pylons**:
@@ -34,7 +35,7 @@ During **Expeditions** (and repeatable **Seal-Light Forays**), heroes close acti
 3. **Attracted Blight Waves:** The construction chimes draw nearby Blight-maddened dinosaurs toward the Pylon in short, telegraphed waves (1.5s swirl + chime before spawning from the portal).
 4. **Defend the Builders:** Cakey and Cakey share a visible **Power Bar** (no harsh terms—gentle framing). If a dinosaur bumps them, their bar dips. The heroes must hold the line and beat the dinosaurs until construction finishes.
 5. **Resolution:**
-   - **Success:** When the build bar fills, the Ward Pylon flares with golden Seal-Light, snaps the Blight Portal shut, and Cakey and Cakey cheer and pop back into the hamper.
+   - **Success:** When the build bar fills, the Ward Pylon flares with pale blue Seal-Light, snaps the Blight Portal shut, and Cakey and Cakey cheer and pop back into the hamper.
    - **Retreat (Gentle Loss):** If Cakey and Cakey's power bar empties, the extra-dimensional duo safely slip back into Mushy's insulated hamper unhurt, and the squad executes a **gentle retreat** to the Portal Circle. The player keeps all Bricks, Dino Pebbles, and materials already gathered—nothing owned is ever lost.
 
 ## New Unlockable Hero: Sydney (with Mariposa)
@@ -70,7 +71,7 @@ All tuning numbers live in `project/data/forays/foray_balance.tres` (never hardc
   - **Big Cakey:** *"Stand back, everyone! Master builders at work! Keep those grumpy lizards away from the frosting while we set the Star-Sap core—precision, Little Cakey, precision!"*
   - **Little Cakey:** *"I'm hammering, I'm hammering! Look at the Seal-Light shimmer, Mushy—it's humming in B-flat major!"*
 - **Sydney (Joining the squad after her building is rebuilt):** *"Oh! The Workshop and Library are finished! If we calibrate Mariposa's prismatic refraction grid at thirty-two degrees, we can clear Blighted shells from way across the meadow without... oh dear. I'm rambling about light vectors again, aren't I? Please don't stare—I'm terrible at getting bumped, so I'll just stay in the back and aim carefully!"*
-- **Mushy (Returning from a Foray):** *"WHOA! Did you see that golden flash?! Bricks! Stomp Stones! Dino Pebbles! You stitched a whole breach shut—wait, did I leave the moon-berry tarts in the oven?! Quick, back to the Café!"*
+- **Mushy (Returning from a Foray):** *"WHOA! Did you see that blue flash?! Bricks! Stomp Stones! Dino Pebbles! You stitched a whole breach shut—wait, did I leave the moon-berry tarts in the oven?! Quick, back to the Café!"*
 - **Headmistress Olivia (Unlocking Clover Path Finale):** *"Our families are safe inside Garland's walls. Now the last great Blight-wave marches toward Clover Path. Light the Glow Lantern, trust your Oath-Partners, and let us finish this chapter together."*
 
 ## UX & UI Impact (Portal Circle Picker & In-Mission HUD)
