@@ -1,6 +1,6 @@
 # Current slice: Ward Pylon rules
 
-Status: draft
+Status: agreed by the owner on 2026-12-27
 Roadmap step: F1, the first step of Seal-Light Forays (`docs/plans/2026-12-27-forays-steps.md`). Size: one coding session.
 
 ## Goal
