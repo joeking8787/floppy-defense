@@ -2327,6 +2327,246 @@ func test_pretend_players_always_bring_the_family_home() -> void:
 	one.free()
 
 
+# Seal-Light Forays
+
+
+## The first clearing without its resting dinosaurs. Its heroes stand beside the first portal.
+func make_foray() -> Expedition:
+	var balance: BalanceData = Catalog.balance.duplicate()
+	balance.pebble_chance = 0
+	var foray := Expedition.new(balance, load("res://data/forays/clearing.tres"), Catalog.heroes())
+	foray.random.seed = 7
+	foray.helps_themselves = false
+	foray.beasts.clear()
+	stand_by(foray, foray.pylons[0])
+	foray.portal_swirled.connect(func(_p: WardPylon, _k: EnemyData, count: int) -> void: _events.append("swirl %d" % count))
+	foray.stepped_out.connect(func(_b: Expedition.Beast, _p: WardPylon) -> void: _events.append("out"))
+	foray.portal_shut.connect(func(_p: WardPylon) -> void: _events.append("shut"))
+	foray.ended.connect(func() -> void: _events.append("won"))
+	foray.retreated.connect(func() -> void: _events.append("retreat"))
+	return foray
+
+
+func stand_by(foray: Expedition, pylon: WardPylon) -> void:
+	for i in foray.heroes.size():
+		foray.heroes[i].walker.stop()
+		foray.heroes[i].walker.position = foray._open_beside(pylon.at)[i]
+
+
+## Heroes far away, at the start of the path.
+func keep_away(foray: Expedition) -> void:
+	for hero in foray.heroes:
+		hero.walker.stop()
+		hero.walker.position = Vector2(1.5, 12.5)
+
+
+func test_every_foray_can_be_played() -> void:
+	for file in ResourceLoader.list_directory("res://data/forays"):
+		var map: ExpeditionData = load("res://data/forays/" + file)
+		var width := map.rows[0].length()
+		same(Array(map.rows).all(func(row: String) -> bool: return row.length() == width), true)
+		same([map.places("S").size(), map.has_hideout(), map.waves.size()], [1, false, map.places("P").size()])
+		same(map.crates.size(), map.places("C").size())
+		var foray := Expedition.new(Catalog.balance, map, Catalog.heroes())
+		var walker := foray.heroes[0].walker
+		same(foray.pylons.is_empty(), false)
+		for pylon in foray.pylons:
+			var tiles := foray._open_beside(pylon.at)
+			same([tiles.size() > 3, tiles.all(walker.can_reach)], [true, true])
+			# Everyone in its line has time to step out.
+			var written := 0
+			for part in map.waves[pylon.index].split(","):
+				var words := part.strip_edges().split(" ")
+				written += 0 if words[0] == "wait" else int(words[0])
+			pylon.place(tiles[0], Catalog.balance.group_gap_sec)
+			same(pylon._arrivals.size(), written)
+		for beast in foray.beasts:
+			same(walker.can_reach(beast.home), true)
+
+
+func test_a_pylon_needs_a_hero_close_by_and_only_one_is_built_at_a_time() -> void:
+	var foray := make_foray()
+	var first := foray.pylons[0]
+	var second := foray.pylons[1]
+	same([foray.can_place(first), foray.can_place(second)], [true, false])
+	foray.heroes[0].walker.position = first.at + Vector2(-3.1, 0)
+	foray.heroes[1].is_dizzy = true
+	same([foray.can_place(first), foray.place(first), first.stage], [false, false, WardPylon.Stage.OPEN])
+	foray.heroes[0].walker.position = first.at + Vector2(-2.9, 0)
+	same([foray.place(first), first.stage, first.puff], [true, WardPylon.Stage.BUILDING, 100.0])
+	# Beside the portal, on their side of it.
+	same(first.stand, first.at + Vector2(-1, 0))
+	foray.heroes[0].walker.position = second.at + Vector2(-2, 0)
+	same([foray.can_place(second), foray.can_place(first)], [false, false])
+	first.shut()
+	same([foray.can_place(second), foray.can_place(first)], [true, false])
+
+
+func test_each_group_is_announced_before_it_steps_out() -> void:
+	var foray := make_foray()
+	var told: Array[float] = []
+	var came: Array[float] = []
+	foray.portal_swirled.connect(func(_p: WardPylon, _k: EnemyData, count: int) -> void:
+		for i in count:
+			told.append(foray.seconds + i * Catalog.enemy(&"pip_raptor").spacing_sec))
+	foray.stepped_out.connect(func(_b: Expedition.Beast, _p: WardPylon) -> void: came.append(foray.seconds))
+	pass_time(foray, 5)
+	same(_events.size(), 0)
+	foray.place(foray.pylons[0])
+	foray.pylons[0].puff = INF
+	pass_time(foray, 25.9)
+	same([told.size(), came.size()], [8, 8])
+	for i in came.size():
+		same(absf(came[i] - told[i] - foray.map.swirl_sec) < STEP * 1.5, true)
+	same(_events.has("shut"), false)
+	pass_time(foray, 0.2)
+	same(_events.back(), "shut")
+	_events.clear()
+	foray.beasts.clear()
+	pass_time(foray, 20)
+	same(_events.size(), 0)
+
+
+func test_a_portal_never_swirls_for_someone_who_would_be_late() -> void:
+	var map: ExpeditionData = load("res://data/forays/clearing.tres").duplicate()
+	map.waves = PackedStringArray(["1 pip_raptor, wait 40, 2 pip_raptor"])
+	var pylon := WardPylon.new(map, 0, Vector2.ZERO)
+	pylon.place(Vector2.ONE, 2)
+	pylon.seconds = 100
+	same([pylon.take_groups().size(), pylon.take_arrivals().size()], [1, 1])
+
+
+func test_a_foray_is_won_when_every_portal_is_shut_and_it_is_calm() -> void:
+	var foray := make_foray()
+	for pylon in foray.pylons:
+		same([foray.next_goal(), foray.is_over], [pylon.at, false])
+		stand_by(foray, pylon)
+		same(foray.place(pylon), true)
+		pylon.seconds = foray.map.build_sec
+		foray.step(STEP)
+		same([pylon.stage, pylon.share()], [WardPylon.Stage.SHUT, 1.0])
+		if pylon == foray.pylons[0]:
+			foray.step(STEP)
+			same(foray.is_over, false)
+			# One is still about when the last portal shuts.
+			meet(foray, &"shellback", Vector2(3, 0))
+	same([_events, foray.is_over], [["shut", "shut"] as Array[String], false])
+	pass_time(foray, 1)
+	same(foray.is_over, false)
+	foray.beasts.clear()
+	foray.step(STEP)
+	same([_events.back(), foray.is_over, foray.has_retreated], ["won", true, false])
+
+
+func test_dinosaurs_go_for_the_builders_unless_a_hero_is_in_the_way() -> void:
+	var foray := make_foray()
+	var pylon := foray.pylons[0]
+	foray.place(pylon)
+	keep_away(foray)
+	foray._let_out(Catalog.enemy(&"pip_raptor"), pylon)
+	var beast: Expedition.Beast = foray.beasts.back()
+	foray._choose(beast)
+	same([beast.wants_builders, beast.target], [true, null])
+	var gregory := foray.heroes[1]
+	gregory.walker.position = beast.walker.position + Vector2(1, 0)
+	foray._choose(beast)
+	same([beast.wants_builders, beast.target], [false, gregory])
+	# Once the portal is shut, those who are left go for the heroes.
+	keep_away(foray)
+	foray._choose(beast)
+	pylon.shut()
+	foray._chase(beast, STEP)
+	same([beast.wants_builders, beast.target != null], [false, true])
+
+
+func test_dinosaurs_reach_the_builders_from_every_side_of_a_portal() -> void:
+	for number in 8:
+		var foray := make_foray()
+		var pylon := foray.pylons[0]
+		foray.place(pylon)
+		keep_away(foray)
+		pylon._groups.clear()
+		pylon._arrivals.clear()
+		foray._beast_count = number
+		foray._let_out(Catalog.enemy(&"pip_raptor"), pylon)
+		pass_time(foray, 8)
+		same(pylon.puff < 100, true)
+
+
+func test_a_bump_takes_puff_from_the_builders_and_the_next_ones_are_fresh() -> void:
+	var foray := make_foray()
+	var pylon := foray.pylons[0]
+	foray.place(pylon)
+	keep_away(foray)
+	var beast := meet(foray, &"pip_raptor")
+	beast.aim = pylon.stand
+	foray._bump(beast)
+	same([pylon.puff, foray.heroes[0].puff], [100 - 12 * 0.6, 100.0])
+	foray.is_gentle = false
+	foray._bump(beast)
+	same(pylon.puff, 100 - 12 * 1.6)
+	beast.aim = pylon.stand + Vector2(3, 0)
+	foray._bump(beast)
+	same(pylon.puff, 100 - 12 * 1.6)
+	pylon.shut()
+	stand_by(foray, foray.pylons[1])
+	foray.place(foray.pylons[1])
+	same(foray.pylons[1].puff_share(), 1.0)
+
+
+func test_builders_nobody_helps_end_in_a_retreat() -> void:
+	for is_dizzy: bool in [false, true]:
+		_events.clear()
+		var foray := make_foray()
+		foray.balance.pebble_chance = 1
+		foray.beaten.connect(func(_b: Expedition.Beast) -> void: _events.append("beaten"))
+		foray.pebble_found.connect(func(_b: Expedition.Beast) -> void: _events.append("pebble"))
+		foray.place(foray.pylons[0])
+		# What is found is told right away, long before the end.
+		foray._wear(meet(foray, &"pip_raptor"), 999)
+		same(_events, ["beaten", "pebble"] as Array[String])
+		keep_away(foray)
+		for hero in foray.heroes:
+			hero.is_dizzy = is_dizzy
+		pass_time(foray, 60)
+		same([foray.is_over, foray.has_retreated, foray.times_started_again], [true, true, 0])
+		same([_events.back(), _events.count("retreat"), "won" in _events, "shut" in _events], ["retreat", 1, false, false])
+
+
+func test_the_chimes_wake_dinosaurs_who_rest_close_by() -> void:
+	var foray := make_foray()
+	var pylon := foray.pylons[0]
+	keep_away(foray)
+	for far: float in [7, 12]:
+		foray._add_beast(Catalog.enemy(&"pip_raptor"), pylon.at + Vector2(far, 2))
+	pass_time(foray, 1)
+	same(foray.is_busy(), false)
+	stand_by(foray, pylon)
+	foray.place(pylon)
+	foray.step(STEP)
+	same(foray.beasts.map(func(beast: Expedition.Beast) -> Expedition.Mood: return beast.mood), [Expedition.Mood.CHASE, Expedition.Mood.REST])
+
+
+func test_someone_who_cut_a_corner_can_still_walk_on() -> void:
+	var foray := make_foray()
+	var walker := foray.heroes[0].walker
+	# Just inside the portal's tile.
+	walker.position = foray.pylons[0].at + Vector2(-0.4, 0.46)
+	var to := Vector2(5.5, 7.5)
+	same([walker.is_open(walker.position), walker.can_reach(to)], [false, true])
+	foray.go(to, foray.heroes[0])
+	pass_time(foray, 4)
+	same(walker.position, to)
+
+
+func test_pretend_players_shut_every_portal() -> void:
+	var one: Node = load("res://tests/expedition_balance.gd").new()
+	for number in 3:
+		var foray: Expedition = one._play_one(load("res://data/forays/clearing.tres"), "gentle", "slow", number)
+		same([foray.is_over, foray.has_retreated, foray.seconds < 240], [true, false, true])
+	one.free()
+
+
 ## From the build with garden plots, before Expeditions. Never change this text: it stands for saves already on iPads.
 func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
 	_write_save(

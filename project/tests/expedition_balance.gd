@@ -1,5 +1,5 @@
 extends Node
-## Pretend players on every Expedition, to see how hard each one is. It fails when a result leaves its target, and so
+## Pretend players on every Expedition and Foray, to see how hard each one is. It fails when a result leaves its target, and so
 ## do the checks on GitHub. Under a minute for each setting; name one to play only that:
 ##   godot --headless --path project res://tests/expedition_balance.tscn -- gentle
 
@@ -24,6 +24,23 @@ const TARGETS: Dictionary[String, Dictionary] = {
 		"no skills": [Vector2(0, 100), Vector2(1, 3.5)],
 	},
 }
+## For a Foray: the lowest and highest share who shut every portal, then the fewest and most minutes in the middle.
+const FORAY_TARGETS: Dictionary[String, Dictionary] = {
+	"gentle": {
+		"careful": [Vector2(90, 100), Vector2(1, 4)],
+		"one group": [Vector2(90, 100), Vector2(1, 4)],
+		"slow": [Vector2(90, 100), Vector2(1, 4)],
+		"no skills": [Vector2(90, 100), Vector2(1, 4)],
+	},
+	"brave": {
+		"careful": [Vector2(70, 100), Vector2(1, 4)],
+		"one group": [Vector2(70, 100), Vector2(1, 4)],
+		"slow": [Vector2(75, 100), Vector2(1, 4)],
+		# Without any skills nobody wins on Brave.
+		"no skills": [Vector2(0, 100), Vector2(0, 4)],
+	},
+}
+const FORAYS: Array[String] = ["res://data/forays/clearing.tres"]
 
 var _reports := 0
 var _misses := 0
@@ -40,6 +57,10 @@ func _ready() -> void:
 		for setting: String in asked if asked else PackedStringArray(TARGETS.keys()):
 			for player: String in TARGETS[setting]:
 				_report(map, setting, player)
+	for path in FORAYS:
+		for setting: String in asked if asked else PackedStringArray(FORAY_TARGETS.keys()):
+			for player: String in FORAY_TARGETS[setting]:
+				_report_foray(load(path), setting, player)
 	print("%d results, %d outside their target" % [_reports, _misses])
 	get_tree().quit(1 if _misses or _reports == 0 else 0)
 
@@ -49,13 +70,7 @@ func _report(map: ExpeditionData, setting: String, player: String) -> void:
 	var finished := 0
 	var clean := 0
 	for number in GAMES:
-		var expedition := Expedition.new(Catalog.balance, map, Catalog.heroes())
-		expedition.random.seed = number
-		expedition.is_gentle = setting == "gentle"
-		expedition.helps_themselves = player != "no skills"
-		var random := RandomNumberGenerator.new()
-		random.seed = number
-		_play(expedition, player, random)
+		var expedition := _play_one(map, setting, player, number)
 		finished += int(expedition.is_over)
 		clean += int(expedition.is_over and expedition.times_started_again == 0)
 		times.append(expedition.seconds)
@@ -71,6 +86,35 @@ func _report(map: ExpeditionData, setting: String, player: String) -> void:
 	_expect("minutes", times[GAMES / 2] / 60, target[1])
 
 
+func _report_foray(map: ExpeditionData, setting: String, player: String) -> void:
+	var times: Array[float] = []
+	var won := 0
+	for number in GAMES:
+		var foray := _play_one(map, setting, player, number)
+		won += int(foray.is_over and not foray.has_retreated)
+		times.append(foray.seconds)
+	times.sort()
+	var middle := times[GAMES / 2]
+	print("%s, %-6s, %-9s: shut every portal %3d%%, %d:%02d in the middle" % [
+		map.display_name, setting, player, won * 100 / GAMES, int(middle) / 60, int(middle) % 60,
+	])
+	var target: Array = FORAY_TARGETS[setting][player]
+	_reports += 1
+	_expect("shut every portal, %", 100.0 * won / GAMES, target[0])
+	_expect("minutes", middle / 60, target[1])
+
+
+func _play_one(map: ExpeditionData, setting: String, player: String, number: int) -> Expedition:
+	var expedition := Expedition.new(Catalog.balance, map, Catalog.heroes())
+	expedition.random.seed = number
+	expedition.is_gentle = setting == "gentle"
+	expedition.helps_themselves = player != "no skills"
+	var random := RandomNumberGenerator.new()
+	random.seed = number
+	_play(expedition, player, random)
+	return expedition
+
+
 func _expect(what: String, result: float, target: Vector2) -> void:
 	if result < target.x or result > target.y:
 		_misses += 1
@@ -78,6 +122,7 @@ func _expect(what: String, result: float, target: Vector2) -> void:
 
 
 ## Walks from goal to goal, stops for dinosaurs, and may step out of a circle or use Floppy's skill.
+## At a portal they place a pylon, and stay by it while it is built.
 func _play(expedition: Expedition, player: String, random: RandomNumberGenerator) -> void:
 	var is_slow := player != "careful"
 	var pause := 1.0
@@ -95,6 +140,10 @@ func _play(expedition: Expedition, player: String, random: RandomNumberGenerator
 		if not busy:
 			noticed.clear()
 			if pause <= 0 and not expedition.heroes.any(func(hero: Expedition.Member) -> bool: return hero.walker.is_running()):
+				var near := expedition.pylons.filter(expedition.can_place)
+				if near:
+					expedition.place(near[0])
+					continue
 				expedition.go(expedition.next_goal())
 				pause = random.randf_range(2, 5) if is_slow else 1.0
 			continue
