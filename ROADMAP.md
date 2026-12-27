@@ -245,8 +245,8 @@ Still open: which family comes to the Farmland, and what the regions are called.
 ## Where things stand
 
 - **Floppy Tales: Garland Academy** (called Familiars until 2026-12-24; the creatures are still Familiars) is the Godot game in `project/`, built one slice at a time and published at `/floppy-defense/`. The old address, `/floppy-defense/familiars/`, leads there (`web_template/familiars/`).
-- The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Glow Lantern are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
-- **Expeditions** are the second kind of battle: Floppy and Gregory walk through Badger Hollow as a squad, light five lanterns and bring a family home to the Academy. The way in is the Portal Circle. The rules are in `scripts/expedition/expedition.gd` and the plan is `docs/plans/2026-12-25-expeditions.md`. Clover Path will become the first Siege.
+- The battle is **Clover Path**, the first of nine planned maps. She hatches unnamed Lumari on tower stones, grows them through three tiers with Stardust, and calls five waves when she is ready. Floppy goes where she is tapped and holds a dinosaur in her way until she is out of puff. Lights left in the Ward Pylon are worth up to 3 stars, and stars pay Bricks. If it goes out she tries the same wave again. In some waves Glow Weather drops wishing stars that make a tower shimmer. The plan is `docs/plans/2026-12-24-new-battle.md`.
+- **Expeditions** are the second kind of battle: Floppy and Gregory walk through Badger Hollow as a squad, light five Ward Pylons and bring a family home to the Academy. The way in is the Portal Circle. The rules are in `scripts/expedition/expedition.gd` and the plan is `docs/plans/2026-12-25-expeditions.md`. Clover Path will become the first Siege.
 - **Every battle starts fresh.** What lasts belongs to the heroes and the Academy. Lumari from older saves are friends in the Lumari Book.
 - Prism Lumari can be invited at the Observatory once Clover Path is won. Built but not met yet: Frost and Sunbeam Lumari, Floppy's skills, Shellbacks, Thornbacks and the Dragon. The test panel (three quick taps on the Stardust total) opens the Lumari and the skills.
 - Beside it is **Garland Academy**: a map to walk, garden beds, Mushy's Café, orders, five buildings to rebuild, six garden plots to decorate, and the Portal Circle to the battle. Dinosaurs drop Dino Pebbles for it. Stars from orders raise the Academy to level 3, which opens more buildings. Once rebuilt, the Workshop adds Stardust and the Greenhouse adds a light to every new battle. The design and what is left are in `docs/plans/2026-12-24-academy.md`.
@@ -310,7 +310,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Feature | Level | What is there | What is missing |
 | --- | --- | --- | --- |
-| The rescue mission | 4 | Badger Hollow: five lanterns, two crates, a hideout, starting again at the last lantern | More maps, each with one new idea |
+| The rescue mission | 4 | Badger Hollow: five Ward Pylons, two crates, a hideout, starting again at the last lit pylon | More maps, each with one new idea |
 | Moving the squad | 4 | Everyone together, one hero alone, or everyone on one dinosaur | Dragging from a hero to a place |
 | Heroes | 3 | Floppy and Gregory, one skill each | Sydney (her walking art is painted), Mushy |
 | Spell-casting animations | 3 | Floppy's golden lioness and Gregory's ice bear. Dinosaurs stop at the tap, and the spell works when the magic lands | Sydney, Mushy, Twinkle, Grizzla and Mariposa (all painted), and the Word on Clover Path |
@@ -318,7 +318,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
 | Gentle and Brave | 4 | In the Expedition's menu, gentle at first | |
 | Building materials | 3 | Stomp Stone and Thorn Timber, wanted by orders | Shell Tile, Ember Glass (painted), things to build with them |
-| Seal-Light Forays and Ward Pylons | 1 | [The plan](docs/plans/2026-12-27-seal-light-forays.md), [split into steps F1 to F7](docs/plans/2026-12-27-forays-steps.md). The Blight portal is painted | Code |
+| Seal-Light Forays and Ward Pylons | 2 | [The plan](docs/plans/2026-12-27-seal-light-forays.md), [split into steps F1 to F7](docs/plans/2026-12-27-forays-steps.md). F1: the rules for closing a Blight Portal, a first clearing, and pretend players who win it. The Ward Pylon and the Blight portal are painted | F2: the way in and everything on screen |
 | Lumari helper groups | 0 | In the design | Code |
 | Charms and treats | 1 | Six charms and three treats are painted | Code |
 | Hero levels and traits | 1 | Six trait pictures are painted | Code |
@@ -346,13 +346,15 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
 | Saving | 4 | Version 11, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 133 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 145 tests, pretend players for battles, Expeditions and Forays |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-27 | Ward Pylons replace the lanterns in every battle, with their own painting |
+| 2026-12-27 | Ward Pylon rules (F1): the squad can close a Blight Portal. Nothing to see yet |
 | 2026-12-27 | Moving buildings (G3a and G3b): she drags them with a finger, and the game keeps every door reachable |
 | 2026-12-26 | The big grid, second part (G2b): the Academy in nine neat blocks, the east and south gates, and Floppy starts where she left off |
 | 2026-12-26 | The big grid, first part (G2a): the Academy is a region of a larger world, and its pictures are let go in battles |
@@ -371,7 +373,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Seal-Light Forays, F1 to F4**: they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
+2. **Seal-Light Forays, F2 to F4** (F1 is built): they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
 3. **The groundwork for the building world, G4 and G5**, in that order. Building is the part of the game she enjoys most. Then **R1**, the Quest Book and the West Bridge, and **F7**, Clover Path as the finale.
 4. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
 5. The hedgehog rescue, a second Expedition with a Ward Pylon as its new idea (F6), and then **R2**, the Forest.
