@@ -34,7 +34,7 @@
 - One hand-made clearing with two portals and Pip-Raptors, reached by a new button at the Portal Circle.
 - On screen: the placement ring, one big button to place the pylon, the build ring, the Cakeys' bar and Go Home. The portal swirls and chimes 1.5 seconds before anyone steps out.
 - Everything is paid the moment she picks it up. Closing the game in a Foray brings her back to the Academy with all of it, so nothing new is saved.
-- **Done when:** a Foray plays from the Academy and back in 2 to 4 minutes, by touch and offline; going home early or retreating keeps every find; the Cakeys are never shown hurt.
+- **Done when:** a Foray plays from the Academy and back, by touch and offline; going home early or retreating keeps every find; the Cakeys are never shown hurt.
 
 ### F3. A new Foray every time
 - `ForayGenerator` picks the portals, dinosaurs and crates from a seed, with all its numbers in `foray_balance.tres`. A few hand-made clearings are shuffled, rather than inventing the ground.
