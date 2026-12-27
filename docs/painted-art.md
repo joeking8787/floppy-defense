@@ -104,7 +104,7 @@ Floppy and Gregory are puppets: separate painted pieces in `art/puppets/`, moved
 ## Expeditions
 
 - The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
-- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
+- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and the Ward Pylon (`ward-pylon.webp`) in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
 ## Spells
 
