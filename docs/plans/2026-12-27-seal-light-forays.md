@@ -108,7 +108,7 @@ All tuning numbers live in `project/data/forays/foray_balance.tres` (never hardc
 ## Done means
 - Seal-Light Forays launch on demand, spawn dinosaurs from random swirling Blight Portals, require placing & defending a Ward Pylon built by Cakey and Cakey to close each portal, and return gathered materials on completion or retreat.
 - Badger Hollow Expedition is playable once; afterwards it shows **Home Safe!**.
-- Clover Path TD is locked until its chapter milestone is met, and shows **Defended!** after victory.
+- Clover Path TD is locked until its chapter milestone is met, and shows **Defended!** after victory. *(Decided by the owner on 2026-12-27: this holds even while Clover Path is the only map, and also for older saves with a star there.)*
 - Sydney (+ Mariposa) unlocks once her Workshop & Library building project is complete and functions as a long-range, high-power, low-power-bar sniper.
 - Save `v11 → v12` migrates cleanly with zero lost progress.
 - `check_project.gd` and `tests.tscn` pass (using kind words only: `beat`, `blight`, `power`, `crumble`).
