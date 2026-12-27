@@ -44,7 +44,7 @@ Two rows take more than the owner's word to change. **Row 1** also needs a plan 
 ## Phases
 
 - **Phase 1 (now), the building world:** Garland Academy is the heart of the game. First the groundwork (the calm look, the big grid, moving, laying paths, taking down), then the regions one by one. [The building world](#the-building-world) has the design and the order.
-- **Phase 2, battles that feed the town:** Expeditions and Sieges are how she fetches Bricks, materials and families for the Academy. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
+- **Phase 2, battles that feed the town:** Seal-Light Forays fetch Bricks and materials as often as she likes, each Expedition brings one family home, and a tower battle ends each chapter. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
 The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_SPINE.md) tells the same journey as chapters of the story.
@@ -255,6 +255,9 @@ Still open: which family comes to the Farmland, and what the regions are called.
 | The spine says | The game today |
 | --- | --- |
 | Olivia's Quest Book leads each chapter | Not built. Hints and orders lead the way |
+| The first battle is a Seal-Light Foray, and Forays bring the materials | Not built. Clover Path is the first battle, and it and Badger Hollow can be played again and again |
+| Clover Path is chapter 1's finale, won once | It is open from the start |
+| Sydney joins the squad once her Workshop and Library is mended | Not built |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
 | Floppy has a cottage of her own from chapter 1 | It is a cracked "Student Cottage" that can't be mended yet |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
@@ -313,7 +316,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
 | Gentle and Brave | 4 | In the Expedition's menu, gentle at first | |
 | Building materials | 3 | Stomp Stone and Thorn Timber, wanted by orders | Shell Tile, Ember Glass (painted), things to build with them |
-| Portal missions | 1 | The Blight portal and brambles are painted | Code |
+| Seal-Light Forays and Ward Pylons | 1 | [The plan](docs/plans/2026-12-27-seal-light-forays.md). The Blight portal is painted | Code |
 | Lumari helper groups | 0 | In the design | Code |
 | Charms and treats | 1 | Six charms and three treats are painted | Code |
 | Hero levels and traits | 1 | Six trait pictures are painted | Code |

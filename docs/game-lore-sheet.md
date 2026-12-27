@@ -93,10 +93,10 @@ Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The
 
 | Chapter | What happens | Opens | Family | Recovers, and the big fight |
 | --- | --- | --- | --- | --- |
-| Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs on Clover Path | 1. The Academy (northwest) | None yet | First pages in the Lumari Book; the first Clover Path battle |
-| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics; Ember |
-| 2. Starlight | Glow Moss clears the Blight brambles at the east gate. Sydney joins the squad, and they go on their first portal mission | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
-| 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. The first Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; the first Siege |
+| Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs. Floppy and Gregory close the first small Blight Portals on a Seal-Light Foray | 1. The Academy (northwest) | None yet | Nothing yet, and no big fight |
+| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library, and joins the squad. The chapter ends when Clover Path is defended | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics and the first pages in the Lumari Book; Clover Path |
+| 2. Starlight | Glow Moss clears the Blight brambles at the east gate | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
+| 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. A Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; a Siege |
 | 4. The Black Dragon | Shell Tiles, Thorn Timber and Bricks clear the old ruins in the southeast. Every region helps the Academy get ready | 4. The Farmland (southeast) | A farming family, not chosen yet | Mirror Wards; the Black Dragon. The Word of TRUTH and Bear Mathematica close the rift together |
 | After the story | Peace returns. A few pockets of Blight are left for new challenges | Everything is open | Everyone has a home | Decorating, more furniture and outfits, harder maps, new Dragons |
 
@@ -122,7 +122,7 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 
 - **Five places always stay:** Academy Hall (looking after everyone), the Portal Circle (keeping the realm safe), the Order Board (helping each other), Mushy's Café (good food) and Floppy's Cottage (her own home). She can move them, but never take them down.
 - **Nothing is lost by changing her mind:** moving a building is free. Taking one down gives back all its Bricks and materials, and its name and upgrades are kept for when she builds it again.
-- **A farm, not a mine:** battles and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
+- **A farm, not a mine:** Forays and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
 - **No livestock:** the animals of Verdantis are people. Lumari live in the Meadow and the Lumari Hut instead, as friends and never as pets, and help bring in ripe crops while she plays.
 - **Small fish are food:** Mushy cooks them at the Café. Big and rare fish swim in her pond or go back to the water.
 
@@ -190,6 +190,7 @@ Some story material from the books stays in the books, because the game doesn't 
 
 ## Still open, for the owner to decide
 
+- **Ember's place in the story:** it was chapter 1's big fight until Clover Path became the finale (2026-12-27).
 - **Dragons after Ember:** does the player name the Red and Black Dragons, or do they have names of their own?
 - **The Black Dragon:** is it cleansed of the Blight and freed, or driven back before the rift closes?
 - **Chapter 3's Siege boss:** a huge Blight-maddened dinosaur, or the volcanic golem? In the dossier, Floppy and Sydney already stopped the golem in Year 1, so it would need a reason to be back.
