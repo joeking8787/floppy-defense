@@ -2,7 +2,7 @@ extends Node
 ## Keeps up to three games in user://, which is IndexedDB in the browser. The first is in save.json, where the only
 ## game used to be, so whoever played before finds it there.
 
-const SAVE_VERSION := 10
+const SAVE_VERSION := 11
 const PLACES := 3
 
 ## Where the game she is playing is kept, or empty while the title is up and there is nothing to save.

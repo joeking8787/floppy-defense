@@ -15,7 +15,7 @@ const HOP_SEC := 0.34
 const HOP_HEIGHT := 12.0
 const TILE := AcademyWorld.TILE
 
-var walker := AcademyWalker.new()
+var walker := GameState.academy.make_walker()
 
 var _home: Vector2
 var _next := 0

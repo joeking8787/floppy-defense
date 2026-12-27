@@ -10,6 +10,7 @@ job = 0
 about = "Brambles are in the way. We will clear them together one day!"
 foot = Vector2(93.5, 35)
 footprint = Rect2i(91, 30, 5, 5)
+is_fixed = true
 door = Vector2(90, 32.5)
 sign_at = Vector2(89.9, 35.6)
 picture = "res://assets/painted/academy/brambles.webp"

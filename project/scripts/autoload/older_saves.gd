@@ -60,6 +60,10 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		saved["academy"] = saved.get("academy", {})
 		saved["academy"]["at"] = []
 		saved["save_version"] = 10.0
+	if saved["save_version"] < 11:
+		# Before places could be moved, each stood where the game put it. One without a foot of its own still does.
+		saved["academy"] = saved.get("academy", {})
+		saved["save_version"] = 11.0
 	return saved
 
 
