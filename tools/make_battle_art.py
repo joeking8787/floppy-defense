@@ -8,7 +8,7 @@ import math
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from make_painted_art import FINE, INK, ROOT, fitted, load, outlined, over, pack, resized, snooze, soft, square, standing, wide
 
@@ -41,7 +41,7 @@ FRIEND = 130
 # By how lucky they are. Nobody knows yet when it is pearl.
 EGGS = {"egg": "pearl", "egg-common": "leaf", "egg-rare": "sky", "egg-epic": "violet", "egg-legendary": "gold"}
 SKILLS = {"hop": "leap", "twins": "twin-stars", "word": "sun-heart", "stomp": "frost-stomp"}
-LANTERN = 256
+PYLON = 256
 
 
 def side_by_side(folder: str, poses: list[str], height: float, line=LINE * BATTLE) -> Image.Image:
@@ -64,6 +64,24 @@ def ember() -> Image.Image:
         cell = Image.new("RGBA", (picture.width, tall))
         over(cell, picture, 0, (tall - picture.height) / 2 if pose.startswith("fly") else tall - picture.height)
         frames.append(outlined(resized(cell, cell.width * shrink, cell.height * shrink), LINE * BIG))
+    return standing(frames, [frame.width / 2 for frame in frames], ROOM)
+
+
+def ward_pylon() -> Image.Image:
+    """Bright, dim and dark. The painting is the bright one, and only its crystal loses its light."""
+    painting = load("expedition/ward-pylon")
+    bright = resized(painting, painting.width * PYLON * BATTLE / painting.height, PYLON * BATTLE)
+    colors = np.asarray(bright).astype(float)
+    # The crystal is the pale and blue part. The claws are dark, with thin blue edges.
+    light = colors[..., 1:3].mean(axis=2)
+    crystal = np.asarray(Image.fromarray((((light - 95) / 60).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)))[..., None] / 255
+    grey = colors[..., :3].mean(axis=2, keepdims=True)
+    frames = [bright]
+    for color_left, brightness in ((0.6, 0.78), (0.12, 0.46)):
+        faded = colors.copy()
+        paler = (grey + (colors[..., :3] - grey) * color_left) * brightness
+        faded[..., :3] = colors[..., :3] * (1 - crystal) + paler * crystal
+        frames.append(Image.fromarray(faded.round().clip(0, 255).astype(np.uint8), "RGBA"))
     return standing(frames, [frame.width / 2 for frame in frames], ROOM)
 
 
@@ -190,7 +208,7 @@ def recipes() -> dict:
         "battle-big/ember": ember,
         "battle-big/portal": lambda: resized(load("battle/portal"), 300 * 1223 / 1714, 300),
         "battle/stone": lambda: wide(load("battle/stone"), 148 * BATTLE),
-        "battle/lantern": lambda: side_by_side("", ["lantern-bright", "lantern-dim", "lantern-out"], LANTERN * BATTLE, 0),
+        "battle/ward-pylon": ward_pylon,
         "battle/shadow": shadow,
         "battle/glow": lambda: soft_spot(154, 154, 0.6),
         "battle/aura": lambda: soft_ring(192, 0.8, 0.14, 86),

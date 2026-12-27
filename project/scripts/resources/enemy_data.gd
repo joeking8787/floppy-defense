@@ -12,7 +12,7 @@ const POSES := 9
 @export var tiles_per_sec := 1.0
 ## Stardust it drops when defeated.
 @export var stardust_dropped := 10
-## Lights it puts out in the Glow Lantern if it gets there.
+## Lights it puts out in the Ward Pylon if it gets there.
 @export var lights_dimmed := 1
 
 @export_group("Behaviour")

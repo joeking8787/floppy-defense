@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5ag7g1i442ec"
-path="res://.godot/imported/lantern.webp-da1ff77105deeb0e35eeba4d48f10642.ctex"
+uid="uid://cwmbq08jm2bxu"
+path="res://.godot/imported/ward-pylon.webp-1150bcb23366cc8a340c83ab5f2c70e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/painted/battle/lantern.webp"
-dest_files=["res://.godot/imported/lantern.webp-da1ff77105deeb0e35eeba4d48f10642.ctex"]
+source_file="res://assets/painted/battle/ward-pylon.webp"
+dest_files=["res://.godot/imported/ward-pylon.webp-1150bcb23366cc8a340c83ab5f2c70e6.ctex"]
 
 [params]
 

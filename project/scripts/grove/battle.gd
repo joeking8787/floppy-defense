@@ -2,9 +2,9 @@ class_name Battle
 extends RefCounted
 ## The rules of one battle, with no drawing in them. Signals say what happened so the scene can show it.
 ##
-## Dinosaurs follow the path from the portal to the Glow Lantern. Towers and Floppy take the Blight off them, and
+## Dinosaurs follow the path from the portal to the Ward Pylon. Towers and Floppy take the Blight off them, and
 ## they crumble into dust and drop Stardust, which pays for more towers. A wave only comes when she calls it. If the
-## Lantern goes out she can try the same wave again, with everything as it was when that wave began.
+## pylon goes dark she can try the same wave again, with everything as it was when that wave began.
 
 signal wave_called(bonus: int)
 signal dinosaur_arrived(dinosaur: Dinosaur)
@@ -18,7 +18,7 @@ signal sparkle_sent(tower: Tower, dinosaur: Dinosaur)
 signal sparkle_landed(dinosaur: Dinosaur)
 signal burst(at: Vector2, tower: Tower)
 signal defeated(dinosaur: Dinosaur)
-signal reached_lantern(dinosaur: Dinosaur)
+signal reached_pylon(dinosaur: Dinosaur)
 signal stardust_dropped(drop: Drop)
 ## `caught` is false when it flew to the total by itself.
 signal stardust_landed(drop: Drop, worth: int, caught: bool)
@@ -88,7 +88,7 @@ var pebble_random := RandomNumberGenerator.new()
 
 var stardust := 0
 var lights := 0
-## The Lantern's 20, and what the Academy adds.
+## The Ward Pylon's 20, and what the Academy adds.
 var most_lights := 0
 var towers: Array[Tower] = []
 var dinosaurs: Array[Dinosaur] = []
@@ -128,7 +128,7 @@ func _init(with_balance: BalanceData, on_map: BattleMapData, with_skills: Array[
 	stones = map.stones_in_tiles()
 	hero = Hero.new(balance, curve, stones)
 	stardust = map.purse
-	most_lights = balance.lantern_lights
+	most_lights = balance.pylon_lights
 	lights = most_lights
 	_glows.resize(stones.size())
 	_glows.fill(-1)
@@ -268,7 +268,7 @@ func _end(won: bool) -> void:
 	is_over = true
 	has_won = won
 	if won:
-		# What is left pours into the Lantern. The next battle has a purse of its own.
+		# What is left pours into the Ward Pylon. The next battle has a purse of its own.
 		stardust = 0
 	weather.stop()
 	hero.grip.let_go()
@@ -441,7 +441,7 @@ func _walk(delta: float) -> void:
 		if dinosaur.along >= curve.get_baked_length():
 			dinosaurs.erase(dinosaur)
 			lights = maxi(0, lights - dinosaur.kind.lights_dimmed)
-			reached_lantern.emit(dinosaur)
+			reached_pylon.emit(dinosaur)
 
 
 func _breathe_fire(dragon: Dinosaur) -> void:
@@ -562,7 +562,7 @@ func speak_word() -> bool:
 	return true
 
 
-## Those within reach that are out of the portal, closest to the Lantern first.
+## Those within reach that are out of the portal, closest to the Ward Pylon first.
 func in_reach(center: Vector2, reach: float, with_flyers := true) -> Array[Dinosaur]:
 	var found := dinosaurs.filter(
 		func(dinosaur: Dinosaur) -> bool:

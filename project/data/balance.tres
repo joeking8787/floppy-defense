@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("script")
-lantern_lights = 20
+pylon_lights = 20
 three_star_lights = 17
 two_star_lights = 10
 retry_lights = 10

@@ -8,7 +8,7 @@ Currently, **Clover Path** (tower defense) and **Expeditions** (rescues) are rep
 This slice separates **one-time story milestones** from **on-demand resource gathering**, and adds two core squad features:
 - **Expeditions** become one-time rescue events per family, featuring a **Ward Pylon** build-and-defend portal objective with **Cakey and Cakey**.
 - **Clover Path / Sieges** become chapter-ending milestone battles (one-time victory per map).
-- **Seal-Light Forays** (the new 3rd mode) becomes the repeatable, on-demand gathering mode using random Blight-portal breaches and **Ward Pylons / Lanterns**.
+- **Seal-Light Forays** (the new 3rd mode) becomes the repeatable, on-demand gathering mode using random Blight-portal breaches and **Ward Pylons**.
 - **Sydney** (with **Mariposa**) joins as an unlockable long-range, high-power, low-stamina hero once her building project is complete.
 
 ## Spine
@@ -74,13 +74,13 @@ All tuning numbers live in `project/data/forays/foray_balance.tres` (never hardc
   - **Little Cakey:** *"I'm hammering, I'm hammering! Look at the Seal-Light shimmer, Mushy—it's humming in B-flat major!"*
 - **Sydney (Joining the squad after her building is rebuilt):** *"Oh! The Workshop and Library are finished! If we calibrate Mariposa's prismatic refraction grid at thirty-two degrees, we can clear Blighted shells from way across the meadow without... oh dear. I'm rambling about light vectors again, aren't I? Please don't stare—I'm terrible at getting bumped, so I'll just stay in the back and aim carefully!"*
 - **Mushy (Returning from a Foray):** *"WHOA! Did you see that blue flash?! Bricks! Stomp Stones! Dino Pebbles! You stitched a whole breach shut—wait, did I leave the moon-berry tarts in the oven?! Quick, back to the Café!"*
-- **Headmistress Olivia (Unlocking Clover Path Finale):** *"Our families are safe inside Garland's walls. Now the last great Blight-wave marches toward Clover Path. Light the Glow Lantern, trust your Oath-Partners, and let us finish this chapter together."*
+- **Headmistress Olivia (Unlocking Clover Path Finale):** *"Our families are safe inside Garland's walls. Now the last great Blight-wave marches toward Clover Path. Light the Ward Pylon, trust your Oath-Partners, and let us finish this chapter together."*
 
 ## UX & UI Impact (Portal Circle Picker & In-Mission HUD)
 - **Portal Circle Picker:** Replaces direct launch buttons with 3 picture-first cards (every tappable target ≥ 64×64 logical pixels):
   1. **Seal-Light Foray** *(Always Open)* — Tier badge (I / II / III), drop icon row, **Go** button.
   2. **Rescue Expedition** *(One-Time Milestone)* — **Locked** (Quest Book icon), **Ready** (gold glow + family silhouette), or **Home Safe!** (green check, disabled).
-  3. **Chapter Defense** *(One-Time Finale per Map)* — **Locked** (chapter pip progress, e.g., `3/4`), **Ready** (glowing shield/lantern), or **Defended!** (crown badge).
+  3. **Chapter Defense** *(One-Time Finale per Map)* — **Locked** (chapter pip progress, e.g., `3/4`), **Ready** (glowing shield/pylon), or **Defended!** (crown badge).
 - **Squad Selector:** Adds a **Sydney + Mariposa** hero slot (locked with a Workshop/Library icon until built; selectable alongside Floppy and Gregory once complete).
 - **In-Mission HUD:** Adds a clean world-space **Build Progress Ring** and **Cakey & Cakey Power Bar** above an active Ward Pylon during construction, plus a clear **placement ring** when heroes approach a Blight Portal.
 

@@ -2,7 +2,7 @@
 
 A cosy town-building game for iPad with battles and rescues, in painted storybook art, set in the world of the Floppy Tales storybook. Built in Godot 4 and published at `/floppy-defense/`.
 
-Floppy walks around Garland Academy, grows and bakes things, and rebuilds what the Dragon cracked. On Clover Path she and the Lumari on the tower stones keep the Glow Lantern lit against Blight-maddened dinosaurs, which crumble into dust. On Expeditions she and Gregory light the way home for families hiding in the woods. Battles and rescues bring back what the Academy needs.
+Floppy walks around Garland Academy, grows and bakes things, and rebuilds what the Dragon cracked. On Clover Path she and the Lumari on the tower stones keep the Ward Pylon lit against Blight-maddened dinosaurs, which crumble into dust. On Expeditions she and Gregory light the way home for families hiding in the woods. Battles and rescues bring back what the Academy needs.
 
 Start with [the game spine](docs/GAME_SPINE.md) for what the game is, and [the roadmap](ROADMAP.md) for what is built and what comes next.
 

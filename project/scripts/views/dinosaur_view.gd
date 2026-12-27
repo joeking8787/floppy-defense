@@ -147,7 +147,7 @@ func crumble() -> void:
 	tween.tween_callback(queue_free)
 
 
-## The wave is over, or it reached the Lantern: it turns round and runs home.
+## The wave is over, or it reached the Ward Pylon: it turns round and runs home.
 func run_home() -> void:
 	set_process(false)
 	_bar.hide()

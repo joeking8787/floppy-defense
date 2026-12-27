@@ -1,6 +1,6 @@
 class_name Hud
 extends Node2D
-## What is always on screen in a battle: the Lantern's lights, Stardust, the wave, the way to the Academy and the Book.
+## What is always on screen in a battle: the Ward Pylon's lights, Stardust, the wave, the way to the Academy and the Book.
 
 signal word_pressed
 signal book_pressed
@@ -8,7 +8,7 @@ signal academy_pressed
 signal debug_pressed
 
 const STARDUST := preload("res://assets/painted/ui/item-star.webp")
-const LANTERN := preload("res://assets/painted/battle/lantern.webp")
+const PYLON := preload("res://assets/painted/battle/ward-pylon.webp")
 const BOOK := preload("res://assets/painted/ui/icon-book.webp")
 const GATE := preload("res://assets/painted/ui/icon-gate.webp")
 const WORD := preload("res://assets/painted/ui/skill-word.webp")
@@ -70,10 +70,10 @@ func _ready() -> void:
 	_shown_total = GameState.battle.stardust
 
 	_panel(Rect2(8, 8, 252, 92))
-	var lantern := PaperPopup.picture(LANTERN, 3, 1)
-	lantern.custom_minimum_size = Vector2(60, 76)
-	lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_place_picture(lantern, Vector2(24, 16))
+	var pylon := PaperPopup.picture(PYLON, 3, 1)
+	pylon.custom_minimum_size = Vector2(60, 76)
+	pylon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_place_picture(pylon, Vector2(24, 16))
 	_place(_lights, Rect2(98, 17, 150, 44), 44)
 	var lights_note := Label.new()
 	lights_note.text = "lights"

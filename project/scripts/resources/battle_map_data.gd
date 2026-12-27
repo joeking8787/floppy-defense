@@ -13,7 +13,7 @@ const TILE := 64.0
 @export_group("Layout")
 ## Drawn with its middle in the middle of the screen, so it can be wider than the screen.
 @export var ground: Texture2D
-## From the portal to the Glow Lantern.
+## From the portal to the Ward Pylon.
 @export var path: PackedVector2Array
 @export var stones: PackedVector2Array
 ## The middle of the bubble that calls a wave.

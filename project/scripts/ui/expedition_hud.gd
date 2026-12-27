@@ -1,6 +1,6 @@
 class_name ExpeditionHud
 extends CanvasLayer
-## What is always on screen on an Expedition: lanterns lit, a portrait and a skill for each hero, and the menu.
+## What is always on screen on an Expedition: Ward Pylons lit, a portrait and a skill for each hero, and the menu.
 
 signal menu_pressed
 signal hero_pressed(hero: Expedition.Member)
@@ -33,7 +33,7 @@ func _ready() -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(page)
 	_expedition = GameState.expedition
-	_add_lanterns()
+	_add_pylons()
 	var gear := PaperPopup.button("", func() -> void: menu_pressed.emit(), Vector2(108, 92))
 	gear.position = Vector2(1064, 8)
 	page.add_child(gear)
@@ -78,21 +78,21 @@ func announce(text: String, color := Color("fff3a0")) -> void:
 	_banner_tween.tween_callback(_banner.hide)
 
 
-func _add_lanterns() -> void:
+func _add_pylons() -> void:
 	var panel := Panel.new()
 	panel.position = Vector2(8, 8)
 	panel.size = Vector2(262, 92)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(panel)
-	var lantern := PaperPopup.picture(LanternView.LANTERN, LanternView.FRAMES, 1)
-	lantern.position = Vector2(16, 8)
-	lantern.size = Vector2(60, 76)
-	lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	panel.add_child(lantern)
+	var pylon := PaperPopup.picture(PylonView.PYLON, PylonView.FRAMES, 1)
+	pylon.position = Vector2(16, 8)
+	pylon.size = Vector2(60, 76)
+	pylon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel.add_child(pylon)
 	_lit.position = Vector2(84, 8)
 	_lit.size = Vector2(166, 46)
 	panel.add_child(_lit)
-	var note := PaperPopup.line("lanterns lit", 24)
+	var note := PaperPopup.line("pylons lit", 24)
 	note.position = Vector2(84, 48)
 	note.size = Vector2(166, 32)
 	panel.add_child(note)

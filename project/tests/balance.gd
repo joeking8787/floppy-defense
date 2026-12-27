@@ -109,7 +109,7 @@ func _play(battle: Battle, player: Vector3, is_still: bool, kinds: Array[StringN
 	return time
 
 
-## In the way of whoever is closest to the Lantern, unless she is holding someone already.
+## In the way of whoever is closest to the Ward Pylon, unless she is holding someone already.
 func _wanted(battle: Battle) -> Vector2:
 	var walking := battle.in_reach(Vector2.ZERO, INF, false)
 	if battle.hero.grip.held:

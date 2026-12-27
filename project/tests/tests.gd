@@ -44,7 +44,7 @@ func make_battle(skills: Array[StringName] = []) -> Battle:
 	battle.random.seed = 7
 	battle.hero.position = AWAY
 	battle.defeated.connect(func(_d: Battle.Dinosaur) -> void: _events.append("defeated"))
-	battle.reached_lantern.connect(func(_d: Battle.Dinosaur) -> void: _events.append("reached"))
+	battle.reached_pylon.connect(func(_d: Battle.Dinosaur) -> void: _events.append("reached"))
 	battle.out_of_puff.connect(func(_t: Tower) -> void: _events.append("puffed"))
 	battle.wave_cleared.connect(func() -> void: _events.append("cleared"))
 	battle.ended.connect(func(won: bool) -> void: _events.append("won" if won else "lost"))
@@ -180,7 +180,7 @@ func test_lasting_every_wave_wins() -> void:
 	same([battle.has_won, battle.stars(), battle.stardust, battle.can_call()], [true, 3, 0, false])
 
 
-func test_a_dinosaur_that_gets_through_dims_the_lantern() -> void:
+func test_a_dinosaur_that_gets_through_dims_the_pylon() -> void:
 	var battle := make_battle()
 	battle.arrive(Catalog.enemy(&"stomposaur")).along = 99
 	battle.step(STEP)
@@ -620,7 +620,7 @@ func test_a_pebble_goes_to_the_academy_and_pays_no_stardust() -> void:
 	battle.hero.position = battle.stones[5]
 	run(battle, STEP)
 	same([GameState.academy.count(&"dino_pebble"), battle.stardust, battle.scooped], [1, 200, 0])
-	# One still on the ground when the Lantern goes out is hers too.
+	# One still on the ground when the Ward Pylon goes dark is hers too.
 	battle._drop_pebble(battle.stones[0])
 	battle._end(false)
 	same(GameState.academy.count(&"dino_pebble"), 2)
