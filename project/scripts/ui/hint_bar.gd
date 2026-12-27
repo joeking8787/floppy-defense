@@ -52,6 +52,11 @@ func note(text: String) -> void:
 	_note_left = NOTE_SEC
 
 
+## The note has said enough.
+func hush() -> void:
+	_note_left = 0
+
+
 func _write(text: String) -> void:
 	visible = not text.is_empty()
 	if _words.text != text:

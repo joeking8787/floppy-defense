@@ -153,4 +153,5 @@ func is_usable(saved: Variant) -> bool:
 ## The iPad may close the game behind other apps without a word, so it saves as soon as it is hidden.
 func _page_shown_or_hidden() -> void:
 	if JavaScriptBridge.eval("document.visibilityState", true) == "hidden":
+		EventBus.page_hidden.emit()
 		save_game()

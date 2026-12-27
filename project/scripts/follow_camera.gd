@@ -36,11 +36,23 @@ func jump() -> void:
 	reset_smoothing()
 
 
+## The point nearest to this one where nothing outside the bounds shows.
+func inside(at: Vector2) -> Vector2:
+	return _keep(at, bounds)
+
+
+## What lies under this point of the screen.
+func point_at(on_screen: Vector2) -> Vector2:
+	return position + (on_screen - get_viewport_rect().size / 2) / zoom / (get_parent() as Node2D).global_scale
+
+
 func _wanted() -> Vector2:
+	return _keep(target + Vector2(_covered_now / 2, 0), bounds.grow_side(SIDE_RIGHT, _covered_now))
+
+
+func _keep(at: Vector2, area: Rect2) -> Vector2:
 	var half := get_viewport_rect().size / zoom / (get_parent() as Node2D).global_scale / 2
-	var area := bounds.grow_side(SIDE_RIGHT, _covered_now)
 	var middle := area.get_center()
-	var at := target + Vector2(_covered_now / 2, 0)
 	# A screen larger than the world shows its middle.
 	if area.size.x > half.x * 2:
 		middle.x = clampf(at.x, area.position.x + half.x, area.end.x - half.x)

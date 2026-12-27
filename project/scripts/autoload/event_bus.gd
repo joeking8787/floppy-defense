@@ -4,3 +4,5 @@ extends Node
 @warning_ignore_start("unused_signal")
 ## Something happened that she would hate to lose, so the game should save now.
 signal progress_made
+## She went to another app or tab, so no finger is on the game any more.
+signal page_hidden

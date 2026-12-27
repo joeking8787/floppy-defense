@@ -190,9 +190,19 @@ func _has_room(one: Spot, by := Vector2i.ZERO) -> bool:
 	return one.moved + by == Vector2i.ZERO or AcademyGround.is_free(space)
 
 
-func _keeps_ways_open(one: Spot, by: Vector2i) -> bool:
+## This point if Floppy can walk there, or else the nearest tile where she can.
+func way_near(point: Vector2) -> Vector2:
+	_look_around()
+	return point if AcademyGround.is_in(_reached, point) else AcademyGround.nearest(_reached, point)
+
+
+func _look_around() -> void:
 	if _reached.is_empty() or not AcademyGround.is_in(_reached, walker.position):
 		_reached = AcademyGround.reach(walker.position, _footprints())
+
+
+func _keeps_ways_open(one: Spot, by: Vector2i) -> bool:
+	_look_around()
 	var stood := one.moved
 	one.stand(stood + by)
 	var after := AcademyGround.reach(walker.position, _footprints())

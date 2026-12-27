@@ -86,6 +86,24 @@ static func is_in(reached: PackedByteArray, point: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, Catalog.map.size()).has_point(point) and reached[_index(Vector2i(point))] == REACHED
 
 
+## The middle of the nearest tile that was reached, or the point itself if none was.
+static func nearest(reached: PackedByteArray, point: Vector2) -> Vector2:
+	var closest := point
+	var least := INF
+	var world := Catalog.map.size()
+	for y in world.y:
+		var row := _index(Vector2i(0, y))
+		for x in world.x:
+			if reached[row + x] != REACHED:
+				continue
+			var middle := Vector2(x + 0.5, y + 0.5)
+			var far := middle.distance_squared_to(point)
+			if far < least:
+				least = far
+				closest = middle
+	return closest
+
+
 static func _walls_with(footprints: Array[Rect2i]) -> PackedByteArray:
 	_read_land()
 	var walls := _bare.duplicate()

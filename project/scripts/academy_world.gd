@@ -48,6 +48,7 @@ var _is_held := false
 var _held_at := Vector2.ZERO
 var _held_sec := 0.0
 var _next_teleport := 0
+var _move := MoveMode.new()
 
 @onready var _world: Node2D = $World
 @onready var _things: Node2D = $World/Things
@@ -78,6 +79,11 @@ func _ready() -> void:
 	_floppy.carry(BackBasket.new())
 	_things.add_child(_floppy)
 
+	_move.academy = _academy
+	_move.camera = _camera
+	_world.add_child(_move)
+	_world.move_child(_move, _things.get_index())
+
 	_arrow.scale *= LARGER
 	_camera.target = _floppy.position
 	_camera.make_current()
@@ -87,6 +93,13 @@ func _ready() -> void:
 	_hud.settings_pressed.connect(_open_settings)
 	_hud.act_pressed.connect(_act)
 	_hud.debug_pressed.connect(_open_debug)
+	_hud.move_pressed.connect(_start_moving)
+	_hud.undo_pressed.connect(_move.undo)
+	_hud.done_pressed.connect(_stop_moving)
+	_move.lifted.connect(_on_lifted)
+	_move.stood.connect(_on_stood)
+	_move.said.connect(_hud.hints.note)
+	EventBus.page_hidden.connect(_move.give_back)
 	_academy.planted.connect(_on_planted)
 	_academy.ripened.connect(_hop)
 	_academy.collected.connect(_on_collected)
@@ -100,7 +113,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var walker := _academy.walker
-	if _popup:
+	if _popup or _move.is_on:
 		walker.push(Vector2.ZERO, 0)
 	else:
 		_follow_finger(delta)
@@ -112,22 +125,36 @@ func _process(delta: float) -> void:
 		else:
 			walker.advance(distance)
 	_floppy.position = walker.position * TILE
-	_camera.target = _floppy.position + Vector2(0, -140)
+	if not _move.is_on:
+		_camera.target = _floppy.position + Vector2(0, -140)
 	_loader.look(walker.position)
 	_hide_what_is_far()
 	_arrive()
 	_look_around()
+	_hud.can_undo = _move.can_undo()
+	if _move.is_on:
+		return
 	_teach()
 	_tell_news()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_move.give_back()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _popup:
 		return
+	var touch := event as InputEventScreenTouch
+	if _move.is_on:
+		if touch and touch.pressed and touch.index == 0:
+			_move.settle()
+			_move.take(touch.position, _view_at(_to_world(touch.position)))
+		return
 	if event.is_action_pressed(&"act"):
 		_act()
 		return
-	var touch := event as InputEventScreenTouch
 	if touch and touch.pressed and touch.index == 0:
 		_tap(touch.position)
 	var drag := event as InputEventScreenDrag
@@ -137,15 +164,103 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Seen before any button can take it, so a finger lifted over a panel counts too.
 func _input(event: InputEvent) -> void:
+	var drag := event as InputEventScreenDrag
+	if drag and drag.index == 0:
+		_move.drag(drag.position)
 	var touch := event as InputEventScreenTouch
 	if touch and not touch.pressed and touch.index == 0:
 		_is_held = false
+		if touch.canceled or _hud.is_on_button(touch.position):
+			_move.give_back()
+		else:
+			_move.drag(touch.position)
+			_move.let_go()
 
 
 func _open_settings() -> void:
 	var settings := SettingsPopup.new()
 	settings.title_pressed.connect(title_pressed.emit)
 	_open_popup(settings)
+
+
+# Moving her buildings
+
+
+func _start_moving() -> void:
+	if _popup or _move.is_on:
+		return
+	if _panel:
+		_panel.close()
+	_is_held = false
+	_wanted = null
+	_academy.walker.stop()
+	_arrow.hide()
+	_let_go_of_joystick()
+	_hud.is_moving = true
+	_hud.hints.hint("Drag a building to move it")
+	_move.start()
+
+
+func _stop_moving() -> void:
+	_move.finish()
+	_hud.is_moving = false
+	_let_go_of_joystick()
+
+
+## It is hidden, so it wouldn't notice when a finger leaves it, and Floppy would go on walking.
+func _let_go_of_joystick() -> void:
+	for way: StringName in [&"walk_left", &"walk_right", &"walk_up", &"walk_down"]:
+		Input.action_release(way)
+
+
+func _on_lifted(view: SpotView) -> void:
+	_hud.hints.hush()
+	_sounds.play(&"place")
+	var shown := _shown_with(view)
+	shown.drop_still(view)
+	view.drop_shadow(shown.shadows)
+
+
+func _on_stood(spot: Academy.Spot, has_moved: bool) -> void:
+	_redraw(spot)
+	if not has_moved:
+		return
+	for shown: Shown in _shown.values():
+		if shown.details:
+			# Flowers give way, and come back where nothing stands any more.
+			shown.details.queue_redraw()
+		for node in shown.nodes:
+			if node is StudentView:
+				node.make_way()
+	_sounds.play(&"built")
+	if _view(spot):
+		_hop(spot)
+		_effects.add_child(Burst.make(spot.data.foot * TILE, SpotView.DUST, 20))
+	EventBus.progress_made.emit()
+
+
+## The old view and its parts go, and new ones come where the place stands now.
+func _redraw(spot: Academy.Spot) -> void:
+	var view := _view(spot)
+	if view:
+		var shown := _shown_with(view)
+		shown.drop_still(view)
+		view.drop_shadow(shown.shadows)
+		for node: Node in [view] + view.parts():
+			shown.nodes.erase(node)
+			node.queue_free()
+		_views.erase(spot)
+	var region := Catalog.map.region_at(spot.data.foot)
+	if region in _shown:
+		_show_spot(spot, _shown[region])
+	_seen = Rect2i()
+
+
+func _shown_with(view: SpotView) -> Shown:
+	for shown: Shown in _shown.values():
+		if view in shown.nodes:
+			return shown
+	return null
 
 
 # Walking and using things
@@ -235,9 +350,10 @@ func _act() -> void:
 
 ## Bubbles show at the door she stands at, and a panel closes once she walks off.
 func _look_around() -> void:
-	var near := _academy.spot_at(_academy.walker.position)
+	var near := _academy.spot_at(_academy.walker.position) if not _move.is_on else null
 	for view: SpotView in _views.values():
 		view.is_near = view.spot == near and not _panel
+		view.is_quiet = _move.is_on
 	_hud.offer(_view(near).bubble.texture if near and not _panel and near.data.job != BuildingData.Job.LATER else null)
 	if _panel and _academy.walker.position.distance_to(_panel.spot.data.door) > Catalog.academy.leave_reach:
 		_panel.close()
@@ -433,7 +549,7 @@ func _open_hall(spot: Academy.Spot) -> void:
 func _advice() -> String:
 	var dorm := _academy.spot(FIRST_DORM)
 	if _academy.can_rebuild(dorm):
-		return "You have enough Bricks to rebuild the dorm. It's past the Hall, by the trees!"
+		return "You have enough Bricks to rebuild the dorm!"
 	if dorm.stage == Academy.Stage.CRACKED:
 		return "Friends pay with Bricks. Send %s, and we can rebuild the dorm!" % ("one more order" if _academy.sent else "your first order")
 	if _academy.count(GameState.PEBBLE) == 0 and _academy.sent < 4:
@@ -535,7 +651,7 @@ func _move_in(spot: Academy.Spot) -> Array[StudentView]:
 	var moved: Array[StudentView] = []
 	for i in spot.data.students.size():
 		var fur := spot.data.student_furs[i] if i < spot.data.student_furs.size() else Color.WHITE
-		var student := StudentView.make(spot.data.students[i], spot.data.door, i, fur)
+		var student := StudentView.make(spot.data.students[i], spot.data.door, i, fur, spot)
 		_things.add_child(student)
 		_shown[Catalog.map.region_at(spot.data.foot)].nodes.append(student)
 		moved.append(student)
@@ -795,6 +911,9 @@ func _point_at(at: Vector2) -> void:
 ## What stands in one region while she is near it.
 class Shown:
 	var nodes: Array[Node] = []
+	## Null where nothing small grows.
+	var details: DetailsView
+	var shadows: ShadowsView
 	## What never moves, and the room each takes up in the world. It is only drawn near the screen.
 	var still: Array[CanvasItem] = []
 	var rooms: Array[Rect2] = []
@@ -803,6 +922,14 @@ class Shown:
 		nodes.append(node)
 		still.append(node)
 		rooms.append(room)
+
+	## From now on it is always drawn. She has it in her hand, or it is going away.
+	func drop_still(node: Node2D) -> void:
+		var i := still.find(node)
+		if i >= 0:
+			still.remove_at(i)
+			rooms.remove_at(i)
+			node.show()
 
 
 func _show_region(region: RegionData) -> void:
@@ -813,9 +940,11 @@ func _show_region(region: RegionData) -> void:
 		var details := DetailsView.make(region)
 		_flat.add_child(details)
 		shown.nodes.append(details)
+		shown.details = details
 	var shadows := ShadowsView.new()
 	_flat.add_child(shadows)
 	shown.nodes.append(shadows)
+	shown.shadows = shadows
 	var pools := WarmLight.on_ground()
 	_flat.add_child(pools)
 	shown.nodes.append(pools)
@@ -836,18 +965,22 @@ func _show_region(region: RegionData) -> void:
 	for spot in _academy.spots:
 		if map.region_at(spot.data.foot) != region:
 			continue
-		var view := SpotView.make(spot)
-		(_flat if spot.data.is_flat else _things).add_child(view)
-		shown.nodes.append_array(view.add_parts(_things, _effects))
-		shown.add_still(view, view.area())
-		view.cast(shadows)
-		_views[spot] = view
+		_show_spot(spot, shown)
 		if spot.data.job == BuildingData.Job.HOME and spot.stage == Academy.Stage.BUILT:
 			_move_in(spot)
 	for mission in Catalog.expeditions():
 		if mission.family in GameState.rescued and map.region_at(mission.home) == region:
 			_welcome_family(mission, shown)
 	_seen = Rect2i()
+
+
+func _show_spot(spot: Academy.Spot, shown: Shown) -> void:
+	var view := SpotView.make(spot)
+	(_flat if spot.data.is_flat else _things).add_child(view)
+	shown.nodes.append_array(view.add_parts(_things, _effects))
+	shown.add_still(view, view.area())
+	view.cast(shown.shadows)
+	_views[spot] = view
 
 
 func _hide_region(region: RegionData) -> void:

@@ -15,7 +15,7 @@ const BEHIND := 10.0
 const CORNER := 22.0
 
 ## Where each one's foot is, and how wide its shadow is.
-var _feet: Array[Vector3] = []
+var _feet: Dictionary[Sprite2D, Vector3] = {}
 ## The pictures of buildings, and where they stand.
 var _buildings: Dictionary[Sprite2D, Vector2] = {}
 
@@ -32,12 +32,20 @@ func add(sprite: Sprite2D, at: Vector2) -> void:
 	var full := sprite.texture.get_width() / float(sprite.hframes)
 	var wide := lerpf(foot.y - foot.x, full, SPREAD) * LARGER
 	var middle := (foot.x + foot.y - full) / 2 * (-1 if sprite.flip_h else 1)
-	_feet.append(Vector3(at.x + middle * sprite.scale.x, at.y, wide * sprite.scale.x))
+	_feet[sprite] = Vector3(at.x + middle * sprite.scale.x, at.y, wide * sprite.scale.x)
+	queue_redraw()
+
+
+## It is being lifted, or goes away while the rest stays.
+func drop(sprite: Sprite2D) -> void:
+	_feet.erase(sprite)
+	if _buildings.erase(sprite):
+		sprite.frame_changed.disconnect(queue_redraw)
 	queue_redraw()
 
 
 func _draw() -> void:
-	for foot in _feet:
+	for foot: Vector3 in _feet.values():
 		var deep := minf(foot.z * ContactShadow.DEPTH, ContactShadow.MOST_DEPTH)
 		ContactShadow.paint(self, Vector2(foot.x, foot.y - deep * BACK), foot.z, Color(ContactShadow.OLIVE, ContactShadow.OPACITY))
 	var points := PackedVector2Array()

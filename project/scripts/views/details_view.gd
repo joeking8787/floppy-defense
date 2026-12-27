@@ -140,7 +140,7 @@ func _strokes() -> Array[Piece]:
 			random.seed = hash(Vector3i(x, y, 2))
 			if not _region.strewn.has_point(Vector2i(x, y)) or random.randf() > STROKED:
 				continue
-			if not _is_lawn(Vector2i(x, y)) or not _is_lawn(Vector2i(x - 1, y)) or not _is_lawn(Vector2i(x + 1, y)) or _is_in(taken, _region.at + Vector2i(x, y)):
+			if not _is_lawn(Vector2i(x, y)) or not _is_lawn(Vector2i(x - 1, y)) or not _is_lawn(Vector2i(x + 1, y)) or taken.has(_region.at + Vector2i(x, y)):
 				continue
 			var piece := Piece.new()
 			var kind := random.randf()
@@ -164,7 +164,7 @@ func _strewn() -> Array[Piece]:
 	var taken := _taken()
 	for y in range(_region.strewn.position.y, _region.strewn.end.y):
 		for x in range(_region.strewn.position.x, _region.strewn.end.x):
-			if ground[y][x] != "." or _is_in(taken, _region.at + Vector2i(x, y)):
+			if ground[y][x] != "." or taken.has(_region.at + Vector2i(x, y)):
 				continue
 			var random := RandomNumberGenerator.new()
 			random.seed = hash(Vector3i(x, y, 1))
@@ -194,17 +194,17 @@ static func spots(region: RegionData) -> Array[Vector2i]:
 	for y in region.details.size():
 		for x in region.details[y].length():
 			var tile := region.at + Vector2i(x, y)
-			if region.details[y][x] in LETTERS and not _is_in(taken, tile):
+			if region.details[y][x] in LETTERS and not taken.has(tile):
 				all.append(tile)
 	return all
 
 
-static func _taken() -> Array[Rect2i]:
-	var all: Array[Rect2i] = []
+## Every tile something stands on. Looked up for each tile of the region, so it has to be quick.
+static func _taken() -> Dictionary[Vector2i, bool]:
+	var all: Dictionary[Vector2i, bool] = {}
 	for spot in GameState.academy.spots:
-		all.append(spot.space())
+		var space := spot.space()
+		for y in range(space.position.y, space.end.y):
+			for x in range(space.position.x, space.end.x):
+				all[Vector2i(x, y)] = true
 	return all
-
-
-static func _is_in(patches: Array[Rect2i], tile: Vector2i) -> bool:
-	return patches.any(func(patch: Rect2i) -> bool: return patch.has_point(tile))
