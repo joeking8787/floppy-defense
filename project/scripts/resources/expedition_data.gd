@@ -1,13 +1,14 @@
 class_name ExpeditionData
 extends Resource
 ## One Expedition: its map in letters, the family who hides there, and what it pays. Points count tiles.
+## A Seal-Light Foray is one too: it has Blight Portals, and no hideout or family.
 ##
-## . grass  : path  ~ water  T tree  o boulder  b bush  S start  L lantern  C crate  H hideout
+## . grass  : path  ~ water  T tree  o boulder  b bush  S start  L lantern  C crate  H hideout  P Blight Portal
 ## p Pip-Raptor  s Stomposaur  k Shellback
 ## The ground under a thing is the same as the tile on its left.
 
 const GROUNDS := ".:~"
-const SOLID := "~TobLCH"
+const SOLID := "~TobLCHP"
 const DINOSAURS: Dictionary[String, StringName] = {"p": &"pip_raptor", "s": &"stomposaur", "k": &"shellback"}
 
 @export var id: StringName
@@ -30,6 +31,23 @@ const DINOSAURS: Dictionary[String, StringName] = {"p": &"pip_raptor", "s": &"st
 @export var crates: Array[StringName]
 @export var crate_count := 2
 
+@export_group("Ward Pylons")
+## A line for each portal, from left to right: "2 pip_raptor, wait 4, 3 pip_raptor". Each group waits for the one
+## before it. The first comes as soon as the pylon is placed.
+@export var waves: PackedStringArray
+## How long Cakey and Cakey build at one pylon.
+@export var build_sec := 26.0
+## How long a portal swirls before a group steps out.
+@export var swirl_sec := 1.5
+## How close to a portal a hero has to be to place a pylon.
+@export var placing_reach := 3.0
+## The chimes of the building wake dinosaurs this close to it.
+@export var chime_reach := 8.0
+## How much the builders can take at one pylon.
+@export var builders_puff := 100.0
+## Like a hero's pull: with less, dinosaurs go for the builders from farther away.
+@export var builder_pull := 0.8
+
 
 func size() -> Vector2i:
 	return Vector2i(rows[0].length(), rows.size())
@@ -47,6 +65,10 @@ func places(letter: String) -> PackedVector2Array:
 
 func start() -> Vector2:
 	return places("S")[0]
+
+
+func has_hideout() -> bool:
+	return not places("H").is_empty()
 
 
 func hideout() -> Vector2:

@@ -26,7 +26,7 @@ static func make_grid(area: Rect2i, cell: float, middle := Vector2.ZERO) -> ASta
 
 
 func go_to(point: Vector2) -> void:
-	var from := _cell(position)
+	var from := _start_cell()
 	var to := _cell(point)
 	if from == to:
 		_way = [point]
@@ -41,7 +41,7 @@ func go_to(point: Vector2) -> void:
 
 
 func can_reach(point: Vector2) -> bool:
-	return not _grid.is_point_solid(_cell(point)) and not _grid.get_id_path(_cell(position), _cell(point)).is_empty()
+	return not _grid.is_point_solid(_cell(point)) and not _grid.get_id_path(_start_cell(), _cell(point)).is_empty()
 
 
 func is_open(point: Vector2) -> bool:
@@ -91,6 +91,26 @@ func advance(distance: float) -> void:
 
 func _cell(point: Vector2) -> Vector2i:
 	return Vector2i(((point - _grid.offset) / _grid.cell_size).round()).clamp(_grid.region.position, _grid.region.end - Vector2i.ONE)
+
+
+## Where a way starts. Someone cutting a corner can be just inside something solid, and no way starts there, so it is
+## the closest open cell instead.
+func _start_cell() -> Vector2i:
+	var here := _cell(position)
+	if not _grid.is_point_solid(here):
+		return here
+	var best := here
+	var least := INF
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var cell := here + Vector2i(x, y)
+			if not _grid.region.has_point(cell) or _grid.is_point_solid(cell):
+				continue
+			var far := position.distance_to(_grid.get_point_position(cell))
+			if far < least:
+				least = far
+				best = cell
+	return best
 
 
 ## Skips corners they can cut, so they don't walk like a chess piece.

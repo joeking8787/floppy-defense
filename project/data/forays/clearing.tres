@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ExpeditionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/expedition_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"clearing"
+display_name = "Clearing"
+number = 1
+rows = PackedStringArray(
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTT.....TTTT......TTTT....TTTT",
+"T.........................b...T",
+"T....b......P:....o...........T",
+"T..........::::...........p...T",
+"T.....:::::::::..........p....T",
+"T..S:::::...:::::.......::::..T",
+"T:::::.......:::::::::::::P...T",
+"T::.....o........:::::::::::..T",
+"T....................:::......T",
+"T......~~~~....b..............T",
+"T.b....~~~~.........o......b..T",
+"TTT..........TTT.......TTT...TT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+)
+waves = PackedStringArray("2 pip_raptor, wait 4, 3 pip_raptor, wait 4, 3 pip_raptor", "3 pip_raptor, wait 4, 3 pip_raptor, wait 4, 4 pip_raptor")
+build_sec = 26.0
+swirl_sec = 1.5
+placing_reach = 3.0
+chime_reach = 8.0
+builders_puff = 100.0
+builder_pull = 0.8

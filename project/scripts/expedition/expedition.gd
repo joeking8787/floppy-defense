@@ -5,6 +5,9 @@ extends RefCounted
 ## The heroes go where she taps and help by themselves with whatever is near. Lanterns light when someone stands by
 ## them. When all are lit the hideout opens and the family comes home. If everyone is dizzy, the squad starts again
 ## at the last lantern, and dinosaurs that were beaten stay beaten. Nothing here runs on a clock.
+##
+## On a Foray there are Blight Portals instead of a hideout. A hero places a Ward Pylon beside one, and everyone keeps
+## its builders safe until the portal shuts. If the builders run out of puff, it ends in a retreat.
 
 signal dinosaur_woke(beast: Beast)
 signal sparkle_sent(hero: Member, beast: Beast)
@@ -19,8 +22,17 @@ signal hero_dizzy(hero: Member)
 signal hero_up(hero: Member)
 signal lantern_lit(lantern: Stop)
 signal crate_opened(crate: Stop)
+signal pylon_placed(pylon: WardPylon)
+## Dinosaurs of this kind step out in a moment.
+signal portal_swirled(pylon: WardPylon, kind: EnemyData, count: int)
+signal stepped_out(beast: Beast, pylon: WardPylon)
+signal builders_bumped(pylon: WardPylon)
+signal portal_shut(pylon: WardPylon)
 signal started_again
+## It is won.
 signal ended
+## The builders ran out of puff, so everyone goes home. Never comes together with `ended`.
+signal retreated
 
 enum Mood { REST, CHASE, WARN, TIRED, DAZED }
 
@@ -64,7 +76,9 @@ class Beast:
 	var think_left := 0.0
 	## The middle of its circle while it warns.
 	var aim: Vector2
+	## The hero it goes for. Empty while it goes for the builders.
 	var target: Member
+	var wants_builders := false
 
 	func share() -> float:
 		return blight / kind.expedition_blight
@@ -85,12 +99,14 @@ var heroes: Array[Member] = []
 var beasts: Array[Beast] = []
 var lanterns: Array[Stop] = []
 var crates: Array[Stop] = []
+var pylons: Array[WardPylon] = []
 ## The dinosaur she asked everyone to help with, or null.
 var focus: Beast
 ## Set by the scene from her settings.
 var is_gentle := true
 var helps_themselves := true
 var is_over := false
+var has_retreated := false
 var seconds := 0.0
 var times_started_again := 0
 var random := RandomNumberGenerator.new()
@@ -111,6 +127,8 @@ func _init(balance_data: BalanceData, map_data: ExpeditionData, team: Array[Hero
 		lanterns.append(_make_stop(at, lanterns.size()))
 	for at in map.places("C"):
 		crates.append(_make_stop(at, crates.size()))
+	for at in map.places("P"):
+		pylons.append(WardPylon.new(map, pylons.size(), at))
 	for letter in ExpeditionData.DINOSAURS:
 		for at in map.places(letter):
 			_add_beast(Catalog.enemy(ExpeditionData.DINOSAURS[letter]), at)
@@ -134,9 +152,13 @@ func step(delta: float) -> void:
 	for beast: Beast in beasts.duplicate():
 		if beast.blight > 0:
 			_step_beast(beast, delta)
-	if standing().is_empty():
+		if is_over:
+			return
+	# While a pylon is being built, the builders are all that counts.
+	if standing().is_empty() and not building():
 		_start_again()
 		return
+	_step_pylon(delta)
 	_step_stops(delta)
 
 
@@ -157,7 +179,23 @@ func lit() -> int:
 
 
 func is_hideout_open() -> bool:
-	return lit() == lanterns.size()
+	return lit() == lanterns.size() and are_portals_shut()
+
+
+func are_portals_shut() -> bool:
+	return pylons.all(func(pylon: WardPylon) -> bool: return pylon.stage == WardPylon.Stage.SHUT)
+
+
+## The pylon being built now, or null. There is never more than one.
+func building() -> WardPylon:
+	for pylon in pylons:
+		if pylon.is_building():
+			return pylon
+	return null
+
+
+func can_place(pylon: WardPylon) -> bool:
+	return not is_over and pylon.stage == WardPylon.Stage.OPEN and not building() and _is_someone_near(pylon.at, map.placing_reach)
 
 
 func nearest(at: Vector2, reach: float, only_awake := true) -> Beast:
@@ -180,12 +218,15 @@ func aim_of(hero: Member) -> Beast:
 	return nearest(at, hero.data.reach)
 
 
-## Where she should go next: the first dark lantern, then the hideout.
+## Where she should go next: the first dark lantern, then the first portal that isn't shut, then the hideout.
 func next_goal() -> Vector2:
 	for lantern in lanterns:
 		if not lantern.done:
 			return lantern.at
-	return door()
+	for pylon in pylons:
+		if pylon.stage != WardPylon.Stage.SHUT:
+			return pylon.at
+	return door() if map.has_hideout() else map.start()
 
 
 ## In front of the hideout.
@@ -244,6 +285,24 @@ func use(hero: Member) -> bool:
 	for beast in _in_skill_reach(hero):
 		_daze(beast, hero.data.skill_lands_sec + hero.data.skill_daze_sec)
 	skill_used.emit(hero)
+	return true
+
+
+## Stands a pylon beside a portal, on the side of the closest hero.
+func place(pylon: WardPylon) -> bool:
+	if not can_place(pylon):
+		return false
+	var up := standing()
+	up.sort_custom(func(a: Member, b: Member) -> bool: return a.walker.position.distance_to(pylon.at) < b.walker.position.distance_to(pylon.at))
+	var from := up[0].walker.position
+	var tiles := _open_beside(pylon.at)
+	# Not on someone's toes.
+	var free := tiles.filter(func(tile: Vector2) -> bool: return not up.any(func(hero: Member) -> bool: return hero.walker.position.distance_to(tile) < 0.5))
+	if free:
+		tiles.assign(free)
+	tiles.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(from) < b.distance_to(from))
+	pylon.place(tiles[0], balance.group_gap_sec)
+	pylon_placed.emit(pylon)
 	return true
 
 
@@ -351,62 +410,95 @@ func _step_beast(beast: Beast, delta: float) -> void:
 func _wake(group: int) -> void:
 	for beast in beasts:
 		if beast.group == group and beast.mood == Mood.REST:
-			beast.mood = Mood.CHASE
-			# Not all in the same moment.
-			beast.think_left = random.randf_range(0, THINK_SEC)
-			dinosaur_woke.emit(beast)
+			_wake_one(beast)
+
+
+func _wake_one(beast: Beast) -> void:
+	beast.mood = Mood.CHASE
+	# Not all in the same moment.
+	beast.think_left = random.randf_range(0, THINK_SEC)
+	dinosaur_woke.emit(beast)
 
 
 func _chase(beast: Beast, delta: float) -> void:
 	if beast.walker.position.distance_to(beast.home) > GIVES_UP:
 		beast.mood = Mood.REST
 		beast.target = null
+		beast.wants_builders = false
 		beast.walker.go_to(beast.home)
 		return
 	beast.think_left -= delta
-	if beast.think_left <= 0 or not beast.target or beast.target.is_dizzy:
+	if beast.think_left <= 0 or not _is_after_someone(beast):
 		beast.think_left = THINK_SEC
-		beast.target = _choose(beast)
-		if beast.target:
+		_choose(beast)
+		if _is_after_someone(beast):
 			# Each comes from its own side, so they don't stand inside each other.
-			var side := Vector2.from_angle(beast.index * 2.4) * 0.7
-			beast.walker.go_to(beast.target.walker.position + side)
-	if not beast.target:
+			var goal := _quarry(beast) + Vector2.from_angle(beast.index * 2.4) * 0.7
+			# That side can be inside a portal, and the way to it might end behind the portal.
+			if pylons and not beast.walker.is_open(goal):
+				goal = _quarry(beast)
+			beast.walker.go_to(goal)
+	if not _is_after_someone(beast):
 		return
-	if beast.walker.position.distance_to(beast.target.walker.position) > TOUCH:
+	if beast.walker.position.distance_to(_quarry(beast)) > TOUCH:
 		beast.walker.advance(beast.kind.chase_speed * delta)
 	elif beasts.filter(func(other: Beast) -> bool: return other.mood == Mood.WARN).size() < balance.most_bumping:
 		beast.mood = Mood.WARN
 		beast.left = beast.kind.warn_sec
-		beast.aim = beast.target.walker.position
+		beast.aim = _quarry(beast)
 		beast.walker.stop()
 		warned.emit(beast)
 
 
-func _choose(beast: Beast) -> Member:
-	var best: Member
+func _is_after_someone(beast: Beast) -> bool:
+	if beast.wants_builders:
+		return building() != null
+	return beast.target != null and not beast.target.is_dizzy
+
+
+## Where the one it goes for stands.
+func _quarry(beast: Beast) -> Vector2:
+	return building().stand if beast.wants_builders else beast.target.walker.position
+
+
+## Goes for the closest hero or the builders. Whoever pulls more seems closer.
+func _choose(beast: Beast) -> void:
+	beast.target = null
+	beast.wants_builders = false
 	var least := INF
 	for hero in standing():
 		var far := hero.walker.position.distance_to(beast.walker.position) * hero.data.pull
 		if far < least:
 			least = far
-			best = hero
-	return best
+			beast.target = hero
+	var pylon := building()
+	if pylon and pylon.stand.distance_to(beast.walker.position) * map.builder_pull < least:
+		beast.target = null
+		beast.wants_builders = true
 
 
 func _bump(beast: Beast) -> void:
 	beast.mood = Mood.TIRED
 	beast.left = balance.bump_rest_sec
 	bumped.emit(beast)
+	var power := beast.kind.bump * (balance.gentle_share if is_gentle else 1.0)
 	for hero in standing():
 		if hero.walker.position.distance_to(beast.aim) > beast.kind.circle:
 			continue
-		hero.puff -= beast.kind.bump * (balance.gentle_share if is_gentle else 1.0)
+		hero.puff -= power
 		if hero.puff <= 0:
 			hero.puff = 0
 			hero.is_dizzy = true
 			hero.walker.stop()
 			hero_dizzy.emit(hero)
+	var pylon := building()
+	if pylon and pylon.stand.distance_to(beast.aim) <= beast.kind.circle:
+		pylon.puff = maxf(0, pylon.puff - power)
+		builders_bumped.emit(pylon)
+		if pylon.puff <= 0:
+			is_over = true
+			has_retreated = true
+			retreated.emit()
 
 
 func _wear(beast: Beast, power: float) -> void:
@@ -423,6 +515,49 @@ func _wear(beast: Beast, power: float) -> void:
 	beaten.emit(beast)
 	if random.randf() < balance.pebble_chance:
 		pebble_found.emit(beast)
+
+
+# Ward Pylons
+
+
+func _step_pylon(delta: float) -> void:
+	var pylon := building()
+	if not pylon:
+		return
+	pylon.seconds += delta
+	if pylon.is_built():
+		pylon.shut()
+		portal_shut.emit(pylon)
+		return
+	# The chimes go on all the time, so one that turned back comes again.
+	for beast in beasts:
+		if beast.mood == Mood.REST and beast.walker.position.distance_to(pylon.stand) <= map.chime_reach:
+			_wake_one(beast)
+	for group in pylon.take_groups():
+		portal_swirled.emit(pylon, group.kind, group.count)
+	for kind in pylon.take_arrivals():
+		_let_out(kind, pylon)
+
+
+## Each steps out on another side of the portal.
+func _let_out(kind: EnemyData, pylon: WardPylon) -> void:
+	var tiles := _open_beside(pylon.at)
+	if tiles.size() > 1:
+		tiles.erase(pylon.stand)
+	_add_beast(kind, tiles[_beast_count % tiles.size()])
+	var beast: Beast = beasts.back()
+	beast.mood = Mood.CHASE
+	stepped_out.emit(beast, pylon)
+
+
+## The middle of every open tile around this one.
+func _open_beside(at: Vector2) -> Array[Vector2]:
+	var tiles: Array[Vector2] = []
+	for i in 8:
+		var tile := at + Vector2.from_angle(i * TAU / 8).round()
+		if heroes[0].walker.is_open(tile):
+			tiles.append(tile)
+	return tiles
 
 
 # Places
@@ -444,7 +579,9 @@ func _step_stops(delta: float) -> void:
 			for hero in standing():
 				_refresh(hero, balance.lantern_puff)
 			lantern_lit.emit(lantern)
-	if is_hideout_open() and not is_busy() and _is_someone_near(door(), balance.lantern_reach):
+	if not is_hideout_open() or is_busy():
+		return
+	if not map.has_hideout() or _is_someone_near(door(), balance.lantern_reach):
 		is_over = true
 		ended.emit()
 
@@ -467,6 +604,7 @@ func _start_again() -> void:
 		beast.mood = Mood.REST
 		beast.blight = beast.kind.expedition_blight
 		beast.target = null
+		beast.wants_builders = false
 		beast.walker.stop()
 		beast.walker.position = beast.home
 	started_again.emit()
@@ -505,13 +643,17 @@ func _add_beast(kind: EnemyData, at: Vector2) -> void:
 	beast.blight = kind.expedition_blight
 	_put_on_grid(beast.walker)
 	beast.walker.position = at
-	# It belongs to the nearest lantern, or to the hideout after the last one.
-	var least := at.distance_to(map.hideout())
+	# It belongs to the nearest lantern or portal, or to the hideout after the last one.
+	var least := at.distance_to(map.hideout()) if map.has_hideout() else INF
 	beast.group = lanterns.size()
 	for lantern in lanterns:
 		if lantern.at.distance_to(at) < least:
 			least = lantern.at.distance_to(at)
 			beast.group = lantern.index
+	for pylon in pylons:
+		if pylon.at.distance_to(at) < least:
+			least = pylon.at.distance_to(at)
+			beast.group = lanterns.size() + 1 + pylon.index
 	beasts.append(beast)
 
 

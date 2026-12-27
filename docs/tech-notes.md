@@ -32,7 +32,7 @@ New pictures are painted storybook art. Read `docs/painted-art.md` before adding
 
 ```sh
 godot --headless --path project res://tests/balance.tscn -- good       # fails if a map is too hard or easy. also: clumsy, still
-godot --headless --path project res://tests/expedition_balance.tscn     # the same for Expeditions. -- gentle or -- brave plays one
+godot --headless --path project res://tests/expedition_balance.tscn     # the same for Expeditions and Forays. -- gentle or -- brave plays one
 python3 tools/build_web.py                                             # finished game in dist/
 python3 tools/make_painted_art.py                                      # packs the paintings in art/ for the game
 godot --headless --path project --script res://tools/measure_feet.gd    # after new Academy art: where things touch the ground
