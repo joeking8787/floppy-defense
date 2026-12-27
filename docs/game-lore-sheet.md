@@ -9,8 +9,9 @@ This sheet holds only the parts of the Floppy Tales world that the game uses, wr
 ## Why every mode exists
 
 - **Rebuilding Garland Academy (home base):** the Academy is the heart of the Woodland Crown, the middle kingdom of Verdantis. When a Sovereign Seal failed, a Dragon came through, cracked the Academy and scattered its families. Every dorm, workshop and hall she rebuilds gives them back shelter, and the knowledge to keep everyone safe.
-- **Clover Path battles (tower defense):** the Dragon-Blight left behind maddens the dinosaurs nearby, and they charge down Clover Path. Hero spells and Lumari light wear the Blight down until a dinosaur crumbles into dust and Dino Pebbles. Nobody is hurt.
-- **Expeditions (rescues):** the scattered families are still hiding in the woods, and someone has to light their way home.
+- **Clover Path battles (chapter-ending tower defense):** major Blight surges strike the Academy gate at the end of a chapter. Defending the Glow Lantern is a big milestone that finishes the chapter and opens the next region.
+- **Expeditions (one-time rescues):** each scattered family is hiding in the woods once. Once the heroes seal the path's Blight Portals and light their way home, they move into the Academy for good.
+- **Seal-Light Forays (on-demand gathering):** minor pockets of Dragon-Blight still flicker open in the woods. Floppy, Gregory, and (once unlocked) Sydney step through the Portal Circle to build **Ward Pylons** beside drifting rifts, protect **Cakey and Cakey** while they hammer them together, and bring back loose Bricks, Dino Pebbles, Stomp Stones, and Thorn Timber.
 - **No wands:** long ago, magic through wooden wands was far too strong for anyone to hold safely, so all of Verdantis gave them up. Now it flows through a Lumari first. The Word of TRUTH gets its power from the Lioness, and only Princess Joy can use Word Magic without a Familiar.
 - **Gentle by design:** time passes only while she plays, a wave can always be tried again, and nothing is lost for good. That is how Headmistress Olivia teaches: with patience and the truth, never by hurrying or scaring anyone.
 
@@ -27,6 +28,8 @@ The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. Sh
 ## Verdantis, the Seals and the rifts
 
 Long ago the Dragons invaded, and Biorn the Titan-Sleeper of the Bear Clan gave his magic to lock the doorways between worlds with the Sovereign Seals. The Seals keep the Dragons out. Where they weaken, a rift can open. Rifts are closed with Bear Mathematica and the Word of TRUTH together.
+
+- **Ward Pylons, Lanterns and Seal-Light *(pending owner confirmation)*:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a warm dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut.
 
 ## Familiars and portal-eggs
 
@@ -75,7 +78,7 @@ Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
 | Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Glow Lantern lit |
-| Sydney | Green caterpillar-moth scholar with glasses, Raven Clan, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop |
+| Sydney | Green caterpillar-moth scholar with glasses, Raven Clan, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop; once her **Workshop and Library** is rebuilt, joins Expeditions and Forays as a long-range sniper alongside **Mariposa** (high light power, low stamina/power bar) |
 | Mushy | Talking mushroom chef, Stag Clan | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
 | Gregory | Polar bear cub with round glasses and a large fur coat, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
 | Cakey and Cakey | Two living rainbow cakes in chef hats, from another dimension | Big Cakey bossy and grand, Little Cakey squeaky and speedy | None | Pop out of the hamper to cheer, maybe a small treat bonus |

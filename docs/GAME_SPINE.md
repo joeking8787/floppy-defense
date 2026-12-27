@@ -21,9 +21,10 @@ Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks
 | Mode | Gives to the others | Takes from the others |
 | --- | --- | --- |
 | Academy (home base) | Story beats, Quest Book; later perks for battles and the squad | Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles, rescued families |
-| Clover Path battles | Bricks for stars, Dino Pebbles, new Book pages; later the first Siege | The kinds of Lumari she has invited; later Academy perks |
+| **Clover Path / Sieges (chapter finale)** | Chapter completion, anti-Dragon tactics, new region/map unlocks, big keepsakes | Completed chapter tasks + rescued family |
 | Glow Weather (in battles) | Shimmers that last one battle, and their Book pages | Later, forecasts from the Observatory |
-| Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
+| **Expeditions (one-time rescue)** | A named family (once), their unique craft/outfit for Floppy's Cottage | Quest Book milestone trigger, Ward Pylon defense with Cakey & Cakey |
+| **Seal-Light Forays (on-demand)** | Bricks, Dino Pebbles, Stomp Stones, Thorn Timber, (later) Shell Tiles | Unlocked heroes (incl. Sydney once built), Lumari Book kinds, current chapter tier |
 | Lumari Book, at the Observatory | New kinds of Lumari to call in battle | Kinds and glows met in battles, shimmers from weather, Bricks for an invitation |
 | Floppy's Cottage | A home to grow and decorate, a reason to go out for more pieces, and outfits Floppy wears in every mode | Rescued families and their crafts, Bricks, Stomp Stones, Thorn Timbers, later Shell Tiles; trophies and keepsakes from battles, rescues and regions |
 
