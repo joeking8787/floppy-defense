@@ -5,22 +5,32 @@ extends CanvasLayer
 signal settings_pressed
 signal act_pressed
 signal debug_pressed
+signal move_pressed
+signal undo_pressed
+signal done_pressed
 
 const BRICK := preload("res://assets/painted/ui/item-brick.webp")
 const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
 const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
 const HAND := preload("res://assets/painted/ui/bubble-talk.webp")
+const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 const DESIGN_SIZE := PaperPopup.DESIGN_SIZE
 const BAR_HEIGHT := 69.0
 const BASKET_AREA := Rect2(476, 8, 578, BAR_HEIGHT)
 ## The gear can be tapped a little below its picture, so it is no harder to hit than the bar was tall.
 const GEAR_AREA := Rect2(1064, 8, 108, 92)
+## Move is in the corner. While she moves things, Undo and the tick are there instead.
+const CORNER_BUTTON := Vector2(180, 104)
+const CORNER := Vector2(8, 708)
 ## Where Bricks fly to when they are earned, in the design area.
 const BRICKS_POINT := Vector2(50, 42)
 
 var hints := HintBar.slim()
 ## Everything sits in here, centred on screens of any shape.
 var page := Control.new()
+## She is moving her buildings, so whatever is for walking about waits.
+var is_moving := false
+var can_undo := false
 
 var _bricks: Label
 var _stars: Label
@@ -32,6 +42,11 @@ var _joystick := VirtualJoystick.new()
 var _act: Button
 var _act_picture: TextureRect
 var _taps: Array[int] = []
+var _gear: Button
+var _secret: Button
+var _move: Button
+var _undo: Button
+var _done: Button
 
 
 func _ready() -> void:
@@ -47,6 +62,7 @@ func _ready() -> void:
 	secret.position = Vector2(8, 8)
 	secret.modulate.a = 0
 	page.add_child(secret)
+	_secret = secret
 
 	var basket := PanelContainer.new()
 	basket.theme_type_variation = &"SlimPaper"
@@ -69,6 +85,7 @@ func _ready() -> void:
 	var gear := PaperPopup.button("", func() -> void: settings_pressed.emit(), GEAR_AREA.size)
 	gear.position = GEAR_AREA.position
 	page.add_child(gear)
+	_gear = gear
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var box: PaintedBox = gear.get_theme_stylebox(state).duplicate()
 		box.clear_below = GEAR_AREA.size.y - BAR_HEIGHT
@@ -84,6 +101,17 @@ func _ready() -> void:
 	_act_picture = PaperPopup.picture(HAND, 1, 3)
 	_act_picture.position = Vector2(27, 16)
 	_act.add_child(_act_picture)
+	_move = _corner_button("Move", move_pressed, 0)
+	_undo = _corner_button("Undo", undo_pressed, 0)
+	_done = _corner_button("", done_pressed, 1)
+	var said := HBoxContainer.new()
+	said.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	said.alignment = BoxContainer.ALIGNMENT_CENTER
+	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	said.add_theme_constant_override("separation", 6)
+	said.add_child(PaperPopup.picture(TICK, 1, 1.9))
+	said.add_child(PaperPopup.line("Done", 34))
+	_done.add_child(said)
 	page.add_child(hints)
 	get_viewport().size_changed.connect(_centre)
 	_centre()
@@ -108,7 +136,13 @@ func _process(delta: float) -> void:
 		_items[item].custom_minimum_size.x = 28 if is_crowded else 64
 		_items[item].add_theme_font_size_override("font_size", 24 if is_crowded else 30)
 	_nothing.visible = academy.basket.is_empty()
-	_joystick.visible = GameState.joystick
+	_joystick.visible = GameState.joystick and not is_moving
+	_gear.visible = not is_moving
+	_secret.visible = not is_moving
+	_move.visible = not is_moving
+	_undo.visible = is_moving
+	_undo.disabled = not can_undo
+	_done.visible = is_moving
 
 
 ## The button for her right thumb, with what it would do now. Null hides it.
@@ -121,6 +155,18 @@ func offer(shown: Texture2D) -> void:
 ## Is this point of the screen for the joystick?
 func is_for_joystick(point: Vector2) -> bool:
 	return GameState.joystick and _joystick.get_global_rect().has_point(point)
+
+
+## Is there a button at this point of the screen while she moves things?
+func is_on_button(point: Vector2) -> bool:
+	return is_moving and (_undo.get_global_rect().has_point(point) or _done.get_global_rect().has_point(point))
+
+
+func _corner_button(text: String, pressed: Signal, place: int) -> Button:
+	var made := PaperPopup.button(text, func() -> void: pressed.emit(), CORNER_BUTTON)
+	made.position = CORNER + Vector2((CORNER_BUTTON.x + 12) * place, 0)
+	page.add_child(made)
+	return made
 
 
 func _centre() -> void:

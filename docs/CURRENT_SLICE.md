@@ -1,6 +1,6 @@
 # Current slice: she moves her buildings with a finger
 
-Status: agreed by the owner on 2026-12-27
+Status: built in PR 41 (agreed by the owner on 2026-12-27)
 Roadmap step: G3b, the second half of G3. Size: one coding session. It builds on G3a (PR 39).
 
 ## Goal

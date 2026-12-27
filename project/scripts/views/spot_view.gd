@@ -34,12 +34,19 @@ const PLOT_SOIL := 26.0
 ## Grass grows at the foot of the beds and plots.
 const TUFTED: Array[BuildingData.Job] = [BuildingData.Job.GROW, BuildingData.Job.PLOT]
 
+## While she moves it, it floats this far up, and shows a little of what is under it, over everything around.
+const LIFT := 26.0
+const SEE_THROUGH := 0.72
+const OVER_THINGS := 2
+
 ## Seconds the windows take to light up once she has mended a building.
 const LIGHT_SEC := 1.5
 
 var spot: Academy.Spot
 ## Floppy is at the door.
 var is_near := false
+## Its bubble waits while she moves things.
+var is_quiet := false
 ## In the world, not in here, so it is drawn over everything.
 var bubble := Art.sprite(SEED)
 
@@ -52,6 +59,9 @@ var _light: WarmLight
 var _decoration: Sprite2D
 var _keeper: Person
 var _builders: Array[Person] = []
+var _parts: Array[Node] = []
+## Where it and its parts stood when she lifted it.
+var _stood: Dictionary[Node2D, Vector2] = {}
 var _time := randf() * 10
 
 
@@ -94,6 +104,7 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 	bubble.scale *= AcademyWorld.LARGER
 	bubble.hide()
 	above.add_child(bubble)
+	_parts = parts
 	return parts
 
 
@@ -164,6 +175,26 @@ func cast(shadows: ShadowsView) -> void:
 		shadows.add(_picture, position)
 
 
+func drop_shadow(shadows: ShadowsView) -> void:
+	shadows.drop(_picture)
+
+
+## It and everything that belongs to it float this far from where they stand. Only a new view stands on the ground again.
+func carry(by: Vector2) -> void:
+	if _stood.is_empty():
+		for part: Node2D in [self] + _parts:
+			_stood[part] = part.position
+			part.z_index += OVER_THINGS
+			part.modulate.a *= SEE_THROUGH
+	for part in _stood:
+		part.position = _stood[part] + by + Vector2(0, -LIFT)
+
+
+## Whoever takes it away takes these too.
+func parts() -> Array[Node]:
+	return _parts
+
+
 func is_bubble_tapped(point: Vector2) -> bool:
 	return bubble.visible and bubble.position.distance_to(point) < BUBBLE_SIZE / 2 * 1.2
 
@@ -206,7 +237,7 @@ func _show_bubble() -> void:
 			pass
 		_:
 			shown = spot.data.bubble
-	bubble.visible = shown != null and (is_near or is_waiting)
+	bubble.visible = shown != null and not is_quiet and (is_near or is_waiting)
 	if not bubble.visible:
 		return
 	bubble.texture = shown

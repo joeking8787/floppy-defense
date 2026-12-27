@@ -10,6 +10,11 @@ extends Resource
 ## She has walked away once she is this far from it.
 @export var leave_reach := 2.2
 
+@export_group("Moving places")
+## How close to the edge of the screen a dragged place moves the view too, in the design's pixels, and how fast at most.
+@export var edge_width := 120.0
+@export var edge_speed := 30.0
+
 @export_group("Orders")
 @export var order_slots := 3
 ## What an order pays on top of its items.

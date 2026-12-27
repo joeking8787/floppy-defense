@@ -14,10 +14,16 @@ const NEAR := 2.6
 const HOP_SEC := 0.34
 const HOP_HEIGHT := 12.0
 const TILE := AcademyWorld.TILE
+## Tiles a second when a building comes down where they are.
+const STEP_ASIDE_SPEED := 9.0
 
 var walker := GameState.academy.make_walker()
 
+## Where they live, or null for a family.
+var _dorm: Academy.Spot
 var _home: Vector2
+## How far they still are from where they step to, in tiles.
+var _aside := Vector2.ZERO
 var _next := 0
 var _rest_left := 0.0
 var _hop := 0.0
@@ -26,12 +32,14 @@ var _bubble := Art.sprite(THOUGHTS[0])
 var _greeting_left := 0.0
 
 
-static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WHITE) -> StudentView:
+static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WHITE, dorm: Academy.Spot = null) -> StudentView:
 	var view := StudentView.new()
 	view._home = home
+	view._dorm = dorm
 	view._next = number
 	view._rest_left = 3 + number * 2.5
-	view.walker.position = home + Vector2(-2.2 + 4.2 * number, 0.7)
+	# Something may stand beside the door by now.
+	view.walker.position = GameState.academy.way_near(home + Vector2(-2.2 + 4.2 * number, 0.7))
 	view._picture = Person.make(texture)
 	if fur != Color.WHITE:
 		var painted := ShaderMaterial.new()
@@ -63,7 +71,8 @@ func _process(delta: float) -> void:
 		_rest_left -= delta
 		if _rest_left <= 0:
 			_set_out()
-	position = walker.position * TILE
+	_aside = _aside.move_toward(Vector2.ZERO, STEP_ASIDE_SPEED * delta)
+	position = (walker.position + _aside) * TILE
 	_picture.position.y = 0.0 if GameState.calm else -absf(sin(_hop / HOP_SEC * PI)) * HOP_HEIGHT
 	var is_near := walker.position.distance_to(GameState.academy.walker.position) < NEAR
 	if is_near and not _bubble.visible:
@@ -77,6 +86,19 @@ func greet() -> void:
 	_bubble.texture = THOUGHTS[0]
 	_greeting_left = 5
 	_picture.wave(3)
+
+
+## Something moved. They step out from under it, find another way to where they were going, and know their new door.
+func make_way() -> void:
+	if _dorm:
+		_home = _dorm.data.door
+	var goal := walker.goal()
+	var was_running := walker.is_running()
+	var open := GameState.academy.way_near(walker.position)
+	_aside += walker.position - open
+	walker.position = open
+	if was_running:
+		walker.go_to(goal)
 
 
 func _set_out() -> void:

@@ -1332,6 +1332,289 @@ func test_flowers_give_way_to_where_a_place_stands_now() -> void:
 	same(DetailsView.spots(region), before)
 
 
+# Moving them with a finger
+
+
+func open_academy() -> AcademyWorld:
+	GameState.asked.append("academy")
+	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+	add_child(world)
+	return world
+
+
+func touch(world: AcademyWorld, at: Vector2, pressed: bool, finger := 0, canceled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = at
+	event.pressed = pressed
+	event.canceled = canceled
+	event.index = finger
+	world._input(event)
+	if pressed:
+		world._unhandled_input(event)
+
+
+func pull(world: AcademyWorld, at: Vector2, finger := 0) -> void:
+	var event := InputEventScreenDrag.new()
+	event.position = at
+	event.index = finger
+	world._input(event)
+
+
+## Where a tile of the world is on the screen now.
+func on_screen(world: AcademyWorld, tile: Vector2) -> Vector2:
+	return (tile * AcademyWorld.TILE - world._camera.position) * world._world.scale + world.get_viewport_rect().size / 2
+
+
+## Puts the view over this tile, so a finger can take hold of what is there.
+func look_at_tile(world: AcademyWorld, tile: Vector2) -> void:
+	world._camera.target = world._camera.inside(tile * AcademyWorld.TILE)
+	world._camera.position = world._camera.target
+	world._camera.force_update_scroll()
+
+
+## A few frames of whatever moves by itself.
+func pass_frames(world: AcademyWorld, count: int) -> void:
+	for i in count:
+		world._process(1 / 60.0)
+		world._move._process(1 / 60.0)
+		world._camera._process(1 / 60.0)
+		world._hud._process(1 / 60.0)
+
+
+## Takes hold of a place as she would, and takes it this many tiles away. The finger stays down.
+func drag_place(world: AcademyWorld, one: Academy.Spot, by: Vector2i) -> void:
+	look_at_tile(world, one.data.foot)
+	var view := world._view(one)
+	world._move.settle()
+	world._move.take(on_screen(world, one.data.foot), view)
+	look_at_tile(world, one.data.foot + Vector2(by))
+	pull(world, on_screen(world, one.data.foot + Vector2(by)))
+
+
+func test_every_place_can_be_moved_with_a_finger() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	for one in academy.spots:
+		if one.data.job != BuildingData.Job.LATER:
+			one.stage = Academy.Stage.BUILT
+	var world := open_academy()
+	var count := func() -> Array[int]: return [world._things.get_child_count(), world._flat.get_child_count(), world._effects.get_child_count(), world._shown.values()[0].nodes.size(), world._shown.values()[0].still.size(), world._shown.values()[0].shadows._feet.size() + world._shown.values()[0].shadows._buildings.size()]
+	var clean := func() -> void:
+		for node: Node in world._things.get_children() + world._flat.get_children() + world._effects.get_children():
+			if node.is_queued_for_deletion() or node is Burst:
+				node.free()
+	var before: Array[int] = count.call()
+	world._start_moving()
+	var moves := 0
+	for one in movable(academy):
+		var by := somewhere_else(academy, one, 6)
+		var foot := one.data.foot
+		var bubble := world._view(one).bubble
+		drag_place(world, one, by)
+		same([one.data.id, world._move._fit, one.data.foot], [one.data.id, Academy.Fit.FITS, foot])
+		touch(world, on_screen(world, foot + Vector2(by)), false)
+		moves += 1
+		same([one.data.id, one.data.foot, world._move._moves.size()], [one.data.id, foot + Vector2(by), moves])
+		same([bubble.is_queued_for_deletion(), world._view(one).position, world._view(one).modulate.a], [true, one.data.foot * AcademyWorld.TILE, 1.0])
+		if one.data.keeper_texture:
+			same(world._view(one)._keeper.position, one.data.keeper_at * AcademyWorld.TILE)
+		# Nothing is left behind, and nothing is missing.
+		clean.call()
+		same([one.data.id, count.call()], [one.data.id, before])
+	same(shut_ways(academy), [] as Array[StringName])
+	# Every one of them goes back, the last one first.
+	while world._move.can_undo():
+		world._move.undo()
+		moves -= 1
+		same(world._move._moves.size(), moves)
+	same(moves, 0)
+	for one in academy.spots:
+		same([one.data.id, one.moved, world._view(one).position], [one.data.id, Vector2i.ZERO, one.first.foot * AcademyWorld.TILE])
+	clean.call()
+	same(count.call(), before)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_place_let_go_on_amber_goes_back() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var world := open_academy()
+	world._start_moving()
+	var plot := academy.spot(&"plot_1")
+	var door := Vector2i(academy.spot(&"library").data.door)
+	var hints := world._hud.hints
+	for way: Array in [
+		[academy.spot(&"library").space().get_center() - plot.space().position, Academy.Fit.NO_ROOM, "Something is in the way"],
+		[door - plot.space().position, Academy.Fit.BLOCKS_THE_WAY, "Floppy and her friends need to get past"],
+	]:
+		drag_place(world, plot, way[0])
+		same(world._move._fit, way[1])
+		touch(world, world._move._finger, false)
+		same([hints._words.text, plot.moved, world._move.can_undo()], [way[2], Vector2i.ZERO, false])
+		world._move.settle()
+		same(world._view(plot).position, plot.data.foot * AcademyWorld.TILE)
+	# On a good spot, but the finger is over a button, taken away, or in another app.
+	var by := somewhere_else(academy, plot, 6)
+	world._hud._process(0)
+	for how in 4:
+		drag_place(world, plot, by)
+		same(world._move._fit, Academy.Fit.FITS)
+		match how:
+			0: touch(world, world._hud._done.get_global_rect().get_center(), false)
+			1: touch(world, world._move._finger, false, 0, true)
+			2: world.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+			3: EventBus.page_hidden.emit()
+		same([how, plot.moved, world._move._is_held], [how, Vector2i.ZERO, false])
+		world._move.settle()
+	# Only the first finger counts.
+	drag_place(world, plot, by)
+	pull(world, Vector2(5, 5), 1)
+	touch(world, Vector2(5, 5), false, 1)
+	same([world._move._by, world._move._is_held], [by, true])
+	# Done in the middle of it puts it back too.
+	world._stop_moving()
+	same([plot.moved, world._view(plot).position], [Vector2i.ZERO, plot.data.foot * AcademyWorld.TILE])
+	# The gates belong to the land.
+	world._start_moving()
+	world._move.take(Vector2(300, 300), world._view(academy.spot(&"east_gate")))
+	same([hints._words.text, world._move._view], ["This one stays here for now", null])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_place_crosses_the_whole_map_in_one_drag() -> void:
+	GameState.start_new_game()
+	var world := open_academy()
+	var hall := GameState.academy.spot(&"hall")
+	world._start_moving()
+	look_at_tile(world, hall.data.foot)
+	world._move.take(on_screen(world, hall.data.foot), world._view(hall))
+	var screen := world.get_viewport_rect().size
+	# Holding still never moves the view, however near the edge.
+	var from := world._camera.position
+	pass_frames(world, 10)
+	same(world._camera.position.distance_to(from) < 1, true)
+	for corner: Vector2 in [Vector2(2, 2), screen - Vector2(2, 2)]:
+		pull(world, corner)
+		pass_frames(world, 400)
+		var seen := Rect2(world._camera.position - screen / world._world.scale / 2, screen / world._world.scale)
+		var edge := seen.position if corner.x < 9 else seen.end
+		same(edge.distance_to(world._camera.bounds.position if corner.x < 9 else world._camera.bounds.end) < 2, true)
+		# It doesn't go on pushing beyond the edge.
+		same(world._camera.target, world._camera.inside(world._camera.target))
+	same(world._move._fit, Academy.Fit.NO_ROOM)
+	touch(world, screen / 2, false)
+	world._move.settle()
+	# The ground stays under the finger.
+	world._move.take(screen / 2, null)
+	from = world._camera.position
+	pull(world, screen / 2 + Vector2(100, 50))
+	same(world._camera.position.is_equal_approx(from - Vector2(100, 50) / world._world.scale), true)
+	touch(world, screen / 2 + Vector2(100, 50), false)
+	same(hall.moved, Vector2i.ZERO)
+	world._stop_moving()
+	pass_frames(world, 300)
+	same(world._camera.target, world._floppy.position + Vector2(0, -140))
+	world.free()
+	GameState.start_new_game()
+
+
+func test_walking_and_panels_wait_while_she_moves_things() -> void:
+	GameState.start_new_game()
+	GameState.joystick = true
+	var academy := GameState.academy
+	var bed := academy.spot(&"moss_bed_1")
+	bed.is_planted = true
+	bed.left = 0
+	academy.stars = 5
+	academy.walker.position = bed.data.door
+	var world := open_academy()
+	academy.walker.go_to(Catalog.map.start)
+	world._open_orders(academy.spot(&"order_board"))
+	world._start_moving()
+	var stood := academy.walker.position
+	same([world._panel, academy.walker.is_running()], [null, false])
+	Input.action_press(&"walk_right")
+	var act := InputEventAction.new()
+	act.action = &"act"
+	act.pressed = true
+	world._unhandled_input(act)
+	look_at_tile(world, bed.data.foot)
+	touch(world, on_screen(world, Vector2(bed.space().get_center())), true)
+	same(world._move._view, world._view(bed))
+	pass_frames(world, 30)
+	touch(world, on_screen(world, Vector2(bed.space().get_center())), false)
+	pass_frames(world, 30)
+	world._view(bed)._process(0.1)
+	same([academy.walker.position, bed.is_planted, world._popup, world._panel], [stood, true, null, null])
+	same([world._hud._joystick.visible, world._hud._gear.visible, world._hud._act.visible, world._arrow.visible, world._view(bed).bubble.visible], [false, false, false, false, false])
+	same([world._hud._move.visible, world._hud._undo.visible, world._hud._undo.disabled, world._hud._done.visible], [false, true, true, true])
+	for button: Button in [world._hud._move, world._hud._undo, world._hud._done]:
+		same(button.size.x >= 92 and button.size.y >= 92, true)
+	world._stop_moving()
+	pass_frames(world, 1)
+	# And then the news comes.
+	same([Input.is_action_pressed(&"walk_right"), world._hud._joystick.visible, world._hud._gear.visible, world._popup != null], [false, true, true, true])
+	world.free()
+	GameState.joystick = false
+	GameState.start_new_game()
+
+
+func test_people_step_aside_for_a_place() -> void:
+	GameState.start_new_game()
+	GameState.rescued.append(Catalog.expeditions()[0].family)
+	var academy := GameState.academy
+	var dorm := academy.spot(&"dorm_1")
+	dorm.stage = Academy.Stage.BUILT
+	var world := open_academy()
+	var people: Array[StudentView] = []
+	for node: Node in world._things.get_children():
+		if node is StudentView:
+			people.append(node)
+	same(people.size() > dorm.data.students.size(), true)
+	world._start_moving()
+	var by := somewhere_else(academy, dorm, 8)
+	var under := Vector2(dorm.space().get_center() + by)
+	for i in people.size():
+		people[i].walker.position = under + Vector2(i * 0.3, 0)
+		if i == 0:
+			people[i].walker.go_to(Catalog.map.start)
+	drag_place(world, dorm, by)
+	touch(world, world._move._finger, false)
+	same(dorm.moved, by)
+	for one in people:
+		same([one.walker.is_open(one.walker.position), academy.walker.can_reach(one.walker.position)], [true, true])
+		# They walk there, and don't jump.
+		same((one.walker.position + one._aside).distance_to(under) < 2, true)
+		if one._dorm:
+			same(one._home, dorm.data.door)
+	same([people[0].walker.is_running(), people[0].walker.goal()], [true, Catalog.map.start])
+	people[0].walker.advance(500)
+	same(people[0].walker.position, Catalog.map.start)
+	same(academy.way_near(academy.walker.position), academy.walker.position)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_moved_place_is_saved_at_once() -> void:
+	GameState.start_new_game()
+	SaveManager.save_game()
+	var world := open_academy()
+	var plot := GameState.academy.spot(&"plot_1")
+	var by := somewhere_else(GameState.academy, plot, 6)
+	world._start_moving()
+	drag_place(world, plot, by)
+	touch(world, world._move._finger, false)
+	world.free()
+	SaveManager.load_game()
+	same(GameState.academy.spot(&"plot_1").moved, by)
+	world = open_academy()
+	same(world._view(GameState.academy.spot(&"plot_1")).position, GameState.academy.spot(&"plot_1").data.foot * AcademyWorld.TILE)
+	world.free()
+	GameState.start_new_game()
+
+
 func test_moss_grows_in_half_a_minute() -> void:
 	var academy := make_academy()
 	var bed := academy.spot(&"moss_bed_1")
