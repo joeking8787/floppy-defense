@@ -283,7 +283,7 @@ Nothing is marked 5 until the owner says so.
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
 | The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
 | The big grid (G2) | 4 | [The plan](docs/plans/2026-12-26-big-grid.md) with the agreed layout. G2a: the map is made of regions, only scenery near the screen is drawn, and a region's pictures load when she comes near and go when she leaves. G2b: nine blocks, wide roads, three bridges, two closed gates with mist behind them, and the game remembers where she stood | The owner's look at it on the iPad |
-| Moving buildings (G3) | 0 | The design above, and the brief for G3a in `docs/CURRENT_SLICE.md` | Code: G3a, then G3b |
+| Moving buildings (G3) | 2 | G3a: where each place stands is saved with her game, and the rules know where 23 of the 29 places fit without blocking a door (PR 39) | G3b, moving them with a finger: the brief is in `docs/CURRENT_SLICE.md` |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
 | Building and taking down (G5) | 0 | The design above | Code |
 | The Forest (R2) | 0 | Hedgehogs, brambles, logs and ferns are painted | Layout, art, code |
