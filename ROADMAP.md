@@ -1,6 +1,6 @@
 # Roadmap
 
-The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Update it in the same pull request as the feature.**
+The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Planning sessions keep it up to date from the merged pull requests; coding sessions don't open it.**
 
 Last updated: 2026-12-26
 

@@ -1,6 +1,6 @@
 # Floppy Tales: Garland Academy — Game Spine
 
-Last updated 2026-12-26. Read this first, before any spec or build. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
+Last updated 2026-12-26. Read this first, before any spec; coding sessions work from `docs/CURRENT_SLICE.md` instead. If a slice can't say how it fits this page, it waits. Status and locked decisions live in `ROADMAP.md`, which also lists where the game doesn't match this page yet.
 
 ## The game in one sentence
 
