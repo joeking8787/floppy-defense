@@ -1,7 +1,7 @@
 # Current slice: she moves her buildings with a finger
 
-Status: draft
-Roadmap step: G3b, the second half of G3. Size: one coding session. It builds on G3a (PR 39), which has to be on `main` first.
+Status: agreed by the owner on 2026-12-27
+Roadmap step: G3b, the second half of G3. Size: one coding session. It builds on G3a (PR 39).
 
 ## Goal
 She taps Move, drags any building to a new place and lets go. The ground shows green where it fits and amber where it doesn't. The town becomes hers to arrange, for free and as often as she likes.
