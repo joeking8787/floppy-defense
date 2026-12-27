@@ -3,7 +3,7 @@ extends Resource
 ## Numbers that shape the whole game. Times are in seconds, distances in tiles.
 
 @export_group("A battle")
-@export var lantern_lights := 20
+@export var pylon_lights := 20
 ## Lights left for 3 stars and for 2. A battle with a retry in it is worth 1.
 @export var three_star_lights := 17
 @export var two_star_lights := 10

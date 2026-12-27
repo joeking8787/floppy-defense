@@ -33,6 +33,7 @@ const SKY_ROWS := 3
 ## The heroes stand a little below the middle, because the hint covers the top.
 const LOOK_UP := Vector2(0, -240)
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
+const SEAL_LIGHT: Array[Color] = [PylonView.LIGHT_COLOR, Color.WHITE]
 ## Dinosaurs slide to where a spell pushes them this fast, in tiles each second. Further than SLIDES they are simply there.
 const SLIDE_SPEED := 14.0
 const SLIDES := 2.0
@@ -326,10 +327,10 @@ func _on_hero_dizzy(hero: Expedition.Member) -> void:
 func _on_lantern_lit(lantern: Expedition.Stop) -> void:
 	_sounds.play(&"welcome")
 	_stops[lantern].hop()
-	_effects.add_child(Burst.make(lantern.at * TILE + Vector2(0, -130), GOLD, 34))
+	_effects.add_child(Burst.make(lantern.at * TILE + PylonView.CRYSTAL * StopView.PYLON_SIZE, SEAL_LIGHT, 34))
 	for hero in _expedition.standing():
 		_heroes[hero].cheer()
-	_hud.announce("The hideout is open!" if _expedition.is_hideout_open() else "Lantern lit!")
+	_hud.announce("The hideout is open!" if _expedition.is_hideout_open() else "Ward Pylon lit!")
 	EventBus.progress_made.emit()
 
 
@@ -473,7 +474,7 @@ func _teach() -> void:
 	elif not _has_moved and _expedition.lit() == 0:
 		text = "Tap the ground. Everyone walks there together"
 	elif _expedition.lit() < 2:
-		text = "Stand by the lantern to light the way home"
+		text = "Stand by the Ward Pylon to light the way home"
 	if _expedition.lit() >= 2 and SEEN not in GameState.asked:
 		GameState.asked.append(SEEN)
 	_hud.hints.hint("" if _popup or _is_ending else text)

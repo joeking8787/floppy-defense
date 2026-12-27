@@ -4,12 +4,12 @@ Last checked against the dossier: Dec 26, 2026
 
 This sheet holds only the parts of the Floppy Tales world that the game uses, written at the level of an 8 year old player. The full story is in [the Narrative Continuity Dossier](story-dossier.md). **The dossier wins on lore.** This sheet adds only what the dossier doesn't cover: how the characters are dressed, the dinosaurs, and how the story works as a game. Ask the owner before bringing anything new from the dossier into the game.
 
-**Tone rule:** the game is gentle, never cruel. Floppy and her Lumari defend their home from Blight-maddened dinosaurs and Dragons. A beaten dinosaur crumbles into dust: no blood, no injuries. There can be a game over when the Glow Lantern goes out, but nothing she earned is ever taken away. Lumari are never the enemy.
+**Tone rule:** the game is gentle, never cruel. Floppy and her Lumari defend their home from Blight-maddened dinosaurs and Dragons. A beaten dinosaur crumbles into dust: no blood, no injuries. There can be a game over when the Ward Pylon goes dark, but nothing she earned is ever taken away. Lumari are never the enemy.
 
 ## Why every mode exists
 
 - **Rebuilding Garland Academy (home base):** the Academy is the heart of the Woodland Crown, the middle kingdom of Verdantis. When a Sovereign Seal failed, a Dragon came through, cracked the Academy and scattered its families. Every dorm, workshop and hall she rebuilds gives them back shelter, and the knowledge to keep everyone safe.
-- **Clover Path battles (chapter-ending tower defense):** major Blight surges strike the Academy gate at the end of a chapter. Defending the Glow Lantern is a big milestone that finishes the chapter and opens the next region.
+- **Clover Path battles (chapter-ending tower defense):** major Blight surges strike the Academy gate at the end of a chapter. Defending the Ward Pylon is a big milestone that finishes the chapter and opens the next region.
 - **Expeditions (one-time rescues):** each scattered family is hiding in the woods once. Once the heroes seal the path's Blight Portals and light their way home, they move into the Academy for good.
 - **Seal-Light Forays (on-demand gathering):** minor pockets of Dragon-Blight still flicker open in the woods. Floppy, Gregory, and (once unlocked) Sydney step through the Portal Circle to build **Ward Pylons** beside drifting rifts, protect **Cakey and Cakey** while they hammer them together, and bring back loose Bricks, Dino Pebbles, Stomp Stones, and Thorn Timber.
 - **No wands:** long ago, magic through wooden wands was far too strong for anyone to hold safely, so all of Verdantis gave them up. Now it flows through a Lumari first. The Word of TRUTH gets its power from the Lioness, and only Princess Joy can use Word Magic without a Familiar.
@@ -29,7 +29,7 @@ The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. Sh
 
 Long ago the Dragons invaded, and Biorn the Titan-Sleeper of the Bear Clan gave his magic to lock the doorways between worlds with the Sovereign Seals. The Seals keep the Dragons out. Where they weaken, a rift can open. Rifts are closed with Bear Mathematica and the Word of TRUTH together.
 
-- **Ward Pylons, Lanterns and Seal-Light:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a soft, pale blue dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut.
+- **Ward Pylons, Lanterns and Seal-Light:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a soft, pale blue dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut. In every battle it is a Ward Pylon that is lit and defended (the owner, 2026-12-27); lanterns belong to the Academy.
 
 ## Familiars and portal-eggs
 
@@ -77,7 +77,7 @@ Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, 
 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
-| Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Glow Lantern lit |
+| Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Ward Pylon lit |
 | Sydney | Green caterpillar-moth scholar with glasses, Raven Clan, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop; once her **Workshop and Library** is rebuilt, joins Expeditions and Forays as a long-range sniper alongside **Mariposa** (high light power, low stamina/power bar) |
 | Mushy | Talking mushroom chef, Stag Clan | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
 | Gregory | Polar bear cub with round glasses and a large fur coat, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
@@ -94,7 +94,7 @@ Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The
 | Chapter | What happens | Opens | Family | Recovers, and the big fight |
 | --- | --- | --- | --- | --- |
 | Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs. Floppy and Gregory close the first small Blight Portals on a Seal-Light Foray | 1. The Academy (northwest) | None yet | Nothing yet, and no big fight |
-| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library, and joins the squad. The chapter ends when Clover Path is defended | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics and the first pages in the Lumari Book; Clover Path |
+| 1. The Cracked Academy | Floppy and Gregory light five Ward Pylons through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library, and joins the squad. The chapter ends when Clover Path is defended | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics and the first pages in the Lumari Book; Clover Path |
 | 2. Starlight | Glow Moss clears the Blight brambles at the east gate | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
 | 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. A Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; a Siege |
 | 4. The Black Dragon | Shell Tiles, Thorn Timber and Bricks clear the old ruins in the southeast. Every region helps the Academy get ready | 4. The Farmland (southeast) | A farming family, not chosen yet | Mirror Wards; the Black Dragon. The Word of TRUTH and Bear Mathematica close the rift together |
@@ -135,7 +135,7 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 
 ## Expeditions
 
-Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory light the lanterns so that they can find the way, and they come to live at the Academy.
+Families are fleeing from the Dragons and hide in the woods. Floppy and Gregory light the Ward Pylons so that they can find the way, and they come to live at the Academy.
 
 - **Works now:** Badger Hollow, where a badger mum, dad and child hide in a hollow stump. She gives them their family name.
 - **Families so far:** badgers first, then hedgehogs for the Forest and otters for River and Beach. The owls painted for later are still a suggestion. In the dossier, badgers come from the Highland Aerie of Cragspire, with goats and eagles.
@@ -173,7 +173,7 @@ The Lumari on tower stones have no names and a plainer look of their own. They a
 Dragons are the mega bosses and the source of the Blight. The dinosaurs were made for the game and are not in the dossier, so they can be whatever fits the story.
 
 - **Dragons:** corrupted Red and Black Dragons leave Dragon-Blight behind them. In the game, a Dragon guards the last map of each region and breathes dimming fire that puts a Lumari to sleep for a little while. The first is called Ember, unless she names it something else.
-- **Dinosaurs:** maddened by the Blight, they march on the Glow Lantern in waves. Pip-Raptors run in packs, Stomposaurs and Shellbacks plod, and Thornback is the big one.
+- **Dinosaurs:** maddened by the Blight, they march on the Ward Pylon in waves. Pip-Raptors run in packs, Stomposaurs and Shellbacks plod, and Thornback is the big one.
 - **Other boss ideas from the books:** the volcanic golem that attacked the Great Hall, and the shadow-golems that tried to freeze the *Borealis Express* train.
 
 The three lost anti-Dragon tactics come from the Library's old records of the Great War. She recovers one in each of chapters 2 to 4, and they become boss upgrades she can buy:

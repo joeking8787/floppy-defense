@@ -10,9 +10,9 @@ const TILE := 128.0
 const STONE_AREA := Rect2(-84, -136, 168, 200)
 ## A tap this close to the path sends Floppy onto it, in tiles, so she stands in the way.
 const PATH_SNAP := 0.6
-## The portal stands a little behind the start of the path, and the Lantern on its end.
+## The portal stands a little behind the start of the path, and the Ward Pylon on its end.
 const PORTAL_OFFSET := Vector2(56, -70)
-const LANTERN_OFFSET := Vector2(0, 28)
+const PYLON_OFFSET := Vector2(0, 28)
 ## How tall the ground is in the world. It is mirrored past its edges by this much of itself.
 const GROUND_HEIGHT := 1640.0
 const EDGE := 0.25
@@ -36,7 +36,7 @@ const DINO_IDEAS: Array[String] = ["Chomper", "Stompy", "Zoomy", "Grumbles", "Bu
 
 var _battle: Battle
 var _floppy := FloppyView.new()
-var _lantern := LanternView.new()
+var _pylon := PylonView.new()
 var _stones: Array[StoneView] = []
 var _dinosaurs: Dictionary[Battle.Dinosaur, DinosaurView] = {}
 var _drops: Dictionary[Battle.Drop, DropView] = {}
@@ -66,7 +66,7 @@ var _weather_calls := 0
 func _ready() -> void:
 	_floppy.scale = Vector2.ONE * FLOPPY_SCALE
 	_things.add_child(_floppy)
-	_things.add_child(_lantern)
+	_things.add_child(_pylon)
 	_reach.hide()
 	_world.add_child(_reach)
 	_sky.z_index = 8
@@ -95,7 +95,7 @@ func _follow_battle() -> void:
 	_ground.region_rect = Rect2(Vector2.ZERO, map.ground.get_size()).grow(EDGE * map.ground.get_height())
 	_ground.scale = Vector2.ONE * GROUND_HEIGHT / map.ground.get_height()
 	_portal.position = _point(_battle.curve.sample_baked(0)) + PORTAL_OFFSET
-	_lantern.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + LANTERN_OFFSET
+	_pylon.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + PYLON_OFFSET
 	_floppy.walker = _battle.hero
 	_floppy.position = _point(_battle.hero.position)
 	for stone in _stones:
@@ -119,7 +119,7 @@ func _follow_battle() -> void:
 	_battle.sparkle_landed.connect(func(dinosaur: Battle.Dinosaur) -> void: _dinosaurs[dinosaur].squash())
 	_battle.burst.connect(_on_burst)
 	_battle.defeated.connect(_on_defeated)
-	_battle.reached_lantern.connect(_on_reached_lantern)
+	_battle.reached_pylon.connect(_on_reached_pylon)
 	_battle.stardust_dropped.connect(_on_stardust_dropped)
 	_battle.stardust_landed.connect(_on_stardust_landed)
 	_battle.fire_breathed.connect(_on_fire_breathed)
@@ -347,12 +347,12 @@ func _on_defeated(dinosaur: Battle.Dinosaur) -> void:
 		_hud.note("You beat %s!" % GameState.kind_name(dinosaur.kind))
 
 
-func _on_reached_lantern(dinosaur: Battle.Dinosaur) -> void:
+func _on_reached_pylon(dinosaur: Battle.Dinosaur) -> void:
 	_dinosaurs[dinosaur].run_home()
 	_dinosaurs.erase(dinosaur)
-	_lantern.shake()
-	_effects.add_child(Burst.make(_lantern.position + LanternView.FLAME, DIM_COLORS, 10))
-	_rise("-%d" % dinosaur.kind.lights_dimmed, _lantern.position + LanternView.FLAME + Vector2(0, -80), Color("dcb0ff"))
+	_pylon.shake()
+	_effects.add_child(Burst.make(_pylon.position + PylonView.CRYSTAL, DIM_COLORS, 10))
+	_rise("-%d" % dinosaur.kind.lights_dimmed, _pylon.position + PylonView.CRYSTAL + Vector2(0, -80), Color("dcb0ff"))
 	_sounds.play(&"dim")
 
 
@@ -478,9 +478,9 @@ func _on_ended(won: bool) -> void:
 	_waiting_for_card = true
 	if won:
 		_floppy.cheer()
-		# What is left over pours into the Lantern.
+		# What is left over pours into the Ward Pylon.
 		for i in LEFTOVER_STARS:
-			_fly_star(_total_point(), _lantern.position + LanternView.FLAME, i * 0.08)
+			_fly_star(_total_point(), _pylon.position + PylonView.CRYSTAL, i * 0.08)
 	await get_tree().create_timer(1.3 if won else 0.9).timeout
 	_waiting_for_card = false
 	_sounds.play(&"cheer" if won else &"over")

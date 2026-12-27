@@ -57,6 +57,7 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 - `art/battle/clover-path.webp` is a ground put together from painted grass, path and trees, so that its path follows the map's data exactly. If one changes, change the other.
 - Dinosaurs have nine poses, in this order: stand, blink, roar, three steps, lean, bump, dizzy. They face the viewer's left. `EnemyData.POSES` counts them.
 - Each Lumari has a picture for each tier (`tier_textures`) with three poses: stand, blink, glow.
+- The Ward Pylon (`art/expedition/ward-pylon.webp`) stands in every battle and Expedition. `tools/make_battle_art.py` makes its dim and dark pictures from the painting. It replaced the lanterns, whose paintings are still in `art/battle/`.
 - Glows, shadows, dust, sparkles and the shimmers' light are drawn by `tools/make_battle_art.py`, not painted. The portal's and the eggs' spirals turn in `scenes/swirl.gdshader`.
 
 ## The main menu
@@ -71,9 +72,9 @@ This is the richest look in the game: gouache, ink only on what is near, and lay
 
 The owner chose this on 2026-12-24, because characters blended into the maps. The finished plan is `docs/archive/2026-12-25-stand-out.md`.
 
-- **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and lanterns have none, only the soft brown lines they are painted with.
+- **Everyone alive has a dark brown outline**, about 3 units wide in a battle. The packing scripts add it (`outlined`), so never paint one. Scenery, buildings, stones and Ward Pylons have none, only the soft brown lines they are painted with.
 - **Battle maps are softened** as they are packed (`soft`): a little less colour, paler, less fine detail. Put every new map through it.
-- **An Expedition's ground and scenery** get the same from `scenes/ground.gdshader` (`calm`) and `scenes/soft.gdshader`. What she uses keeps its full colour: lanterns, crates, the hideout.
+- **An Expedition's ground and scenery** get the same from `scenes/ground.gdshader` (`calm`) and `scenes/soft.gdshader`. What she uses keeps its full colour: Ward Pylons, crates, the hideout.
 - **The Academy's scenery keeps its colours**, because exploring it is the point. Its ground is calm instead, and everyone has a soft olive shadow (below). Battles and Expeditions use `Art.SHADE`.
 
 To check a new character or map, turn a screenshot grey and blur it a little. You should still find everyone.
@@ -104,7 +105,7 @@ Floppy and Gregory are puppets: separate painted pieces in `art/puppets/`, moved
 ## Expeditions
 
 - The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
-- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal and the Ward Pylon (`ward-pylon.webp`) in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
+- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the Blight portal in `art/expedition/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
 ## Spells
 

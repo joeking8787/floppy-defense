@@ -573,7 +573,7 @@ func _open_portal(spot: Academy.Spot) -> void:
 	var shown := PaperPopup.picture(TWINKLE, 1, 3)
 	var battle := GameState.battle
 	var panel := TalkPanel.new(spot, "Portal Circle", shown, "Where shall we go?")
-	panel.add_line("%s: defend the Glow Lantern and look for Dino Pebbles." % battle.map.display_name)
+	panel.add_line("%s: defend the Ward Pylon and look for Dino Pebbles." % battle.map.display_name)
 	panel.add_button("Back to the battle!" if battle.wave else "Defend", func() -> void: grove_pressed.emit())
 	var map: ExpeditionData = GameState.expedition.map if GameState.is_on_expedition() else Catalog.expeditions()[0]
 	panel.add_line("%s: %s" % [map.display_name, "play it again for more building materials." if map.family in GameState.rescued else "a family is hiding there. Lead them home!"])

@@ -14,7 +14,7 @@ var _won := 0
 
 
 func _init(battle: Battle, bricks: int) -> void:
-	super("You did it!" if battle.has_won else "The Glow Lantern went out", 720)
+	super("You did it!" if battle.has_won else "The Ward Pylon went dark", 720)
 	if battle.has_won:
 		_show_win(battle, bricks)
 	else:
@@ -32,7 +32,7 @@ func _show_win(battle: Battle, bricks: int) -> void:
 		star.modulate = NOT_WON
 		_stars.append(star)
 		row.add_child(star)
-	add_text("%d of %d lights left in the Glow Lantern" % [battle.lights, battle.most_lights], 38)
+	add_text("%d of %d lights left in the Ward Pylon" % [battle.lights, battle.most_lights], 38)
 	var more: Array[String] = ["%s dinosaurs beaten" % Hud.amount(battle.beaten)]
 	if battle.stars_seen:
 		more.append("%d of %d wishing stars caught" % [battle.stars_caught, battle.stars_seen])
