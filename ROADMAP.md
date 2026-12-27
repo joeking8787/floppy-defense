@@ -2,7 +2,7 @@
 
 The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Planning sessions keep it up to date from the merged pull requests; coding sessions don't open it.**
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Locked decisions
 
@@ -190,7 +190,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **G1**, built | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
 | **G2**, built | [The big grid](docs/plans/2026-12-26-big-grid.md): the engine (G2a), then the new layout with its gates (G2b) | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
 | **Living ground**, built: the whole Academy has small details, soft shadows, frayed paths, brush strokes in the lawn, flowers, clover, stepping stones and water lilies, after [the owner's picture](docs/art/living-garden.jpg) ([before and after](docs/screenshots/2026-12-26-living-garden.jpg), [the rest](docs/screenshots/2026-12-26-living-ground.jpg)). Soft plants [sway, and lamps and windows glow](docs/plans/2026-12-26-sway-and-glow.md) ([before and after](docs/screenshots/2026-12-26-sway-and-glow.jpg)): a building she mends lights up. Buildings [stand in the ground](docs/screenshots/2026-12-26-building-shadows.jpg) instead of hovering over it | Small painted details on the calm ground: tufts, clover, leaves, pebbles, water lilies. They gather at edges and in little scenes, and sway | Find small things to look at everywhere, and still see everyone at once | Agree it with the owner first |
-| **G3** | Moving buildings | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
+| **G3** | Moving buildings: the rules and the save (G3a), then dragging (G3b) | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
 | **R1** | The Quest Book and the first gate | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
@@ -283,7 +283,7 @@ Nothing is marked 5 until the owner says so.
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
 | The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
 | The big grid (G2) | 4 | [The plan](docs/plans/2026-12-26-big-grid.md) with the agreed layout. G2a: the map is made of regions, only scenery near the screen is drawn, and a region's pictures load when she comes near and go when she leaves. G2b: nine blocks, wide roads, three bridges, two closed gates with mist behind them, and the game remembers where she stood | The owner's look at it on the iPad |
-| Moving buildings (G3) | 0 | The design above | Code |
+| Moving buildings (G3) | 0 | The design above, and the brief for G3a in `docs/CURRENT_SLICE.md` | Code: G3a, then G3b |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
 | Building and taking down (G5) | 0 | The design above | Code |
 | The Forest (R2) | 0 | Hedgehogs, brambles, logs and ferns are painted | Layout, art, code |
@@ -341,7 +341,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
 | Saving | 4 | Version 10, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 108 tests, pretend players for battles and Expeditions |
+| Automatic checks | 4 | Every file loads, 116 tests, pretend players for battles and Expeditions |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
@@ -365,9 +365,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Living ground**: small details, so the calm ground isn't plain. The owner asked for it on 2026-12-26, after G2 and before G3. The washes themselves stay lineless.
-3. **The groundwork for the building world, G3 to G5**, in that order. Building is the part of the game she enjoys most.
-4. **R1**, the Quest Book and the West Bridge.
-5. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
-6. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
-7. Sydney joins the squad, the first portal mission and the first Lumari helper group.
+2. **The groundwork for the building world, G3 to G5**, in that order. Building is the part of the game she enjoys most.
+3. **R1**, the Quest Book and the West Bridge.
+4. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
+5. The hedgehog rescue, a second Expedition with a new idea, and then **R2**, the Forest.
+6. Sydney joins the squad, the first portal mission and the first Lumari helper group.
