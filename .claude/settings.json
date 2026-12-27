@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/docs/story-dossier.md)",
+      "Read(/docs/GAME_SPINE.md)",
+      "Read(/ROADMAP.md)",
+      "Read(/docs/archive/**)"
+    ]
+  }
+}
