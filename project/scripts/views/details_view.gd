@@ -201,8 +201,8 @@ static func spots(region: RegionData) -> Array[Vector2i]:
 
 static func _taken() -> Array[Rect2i]:
 	var all: Array[Rect2i] = []
-	for building in Catalog.buildings():
-		all.append(building.footprint)
+	for spot in GameState.academy.spots:
+		all.append(spot.space())
 	return all
 
 

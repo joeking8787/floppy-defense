@@ -11,6 +11,7 @@ job = 3
 about = "The way to the battles"
 foot = Vector2(48, 82.4)
 footprint = Rect2i(0, 0, 0, 0)
+room = Rect2i(42, 76, 12, 7)
 door = Vector2(48, 79.4)
 is_flat = true
 picture = "res://assets/painted/academy/circle.webp"

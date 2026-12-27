@@ -10,6 +10,7 @@ job = 0
 about = "The big students will live here one day"
 foot = Vector2(7.5, 13.9)
 footprint = Rect2i(2, 9, 12, 5)
+is_fixed = true
 door = Vector2(8.9, 14.8)
 picture = "res://assets/painted/academy/manor.webp"
 frames = 1

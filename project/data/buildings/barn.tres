@@ -10,6 +10,7 @@ job = 0
 about = "Resting Lumari will play here one day"
 foot = Vector2(19, 13.9)
 footprint = Rect2i(15, 9, 8, 4)
+is_fixed = true
 door = Vector2(19, 14.7)
 picture = "res://assets/painted/academy/barn.webp"
 frames = 1

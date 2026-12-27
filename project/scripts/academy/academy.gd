@@ -15,6 +15,8 @@ signal built(spot: Spot)
 signal decorated(spot: Spot)
 
 enum Stage { CRACKED, SCAFFOLD, BUILT }
+## Whether a place could stand somewhere, and if not, why.
+enum Fit { FITS, NO_ROOM, BLOCKS_THE_WAY }
 
 ## Who asks for things. The rest are students.
 const FRIENDS: Array[StringName] = [&"olivia", &"sydney", &"mushy", &"gregory", &"fox", &"mouse"]
@@ -22,7 +24,10 @@ const FRIENDS: Array[StringName] = [&"olivia", &"sydney", &"mushy", &"gregory", 
 
 ## A place on the map, and what is going on there.
 class Spot:
+	## Its own copy, so the points on the map are where it stands now.
 	var data: BuildingData
+	## How many tiles from where the game first put it.
+	var moved := Vector2i.ZERO
 	var stage := Stage.CRACKED
 	## Seconds until the building stands, the plant is ripe, or the first thing in the queue is made.
 	var left := 0.0
@@ -32,6 +37,34 @@ class Spot:
 	var ready: Array[StringName] = []
 	## What stands on a garden plot, or nothing.
 	var decoration: StringName
+	## The data file, which every game shares and nobody changes.
+	var first: BuildingData
+
+	func _init(kind: BuildingData) -> void:
+		first = kind
+		data = kind.duplicate()
+
+	## Everything that belongs to it comes along. Counted from the data file, so nothing drifts.
+	func stand(tiles_away: Vector2i) -> void:
+		moved = tiles_away
+		var by := Vector2(tiles_away)
+		data.foot = first.foot + by
+		data.door = first.door + by
+		data.footprint.position = first.footprint.position + tiles_away
+		data.room.position = first.room.position + tiles_away
+		# These are only set where there is one.
+		if first.keeper_at:
+			data.keeper_at = first.keeper_at + by
+		if first.sign_at:
+			data.sign_at = first.sign_at + by
+
+	## The ground it takes up. Nothing else may stand there.
+	func space() -> Rect2i:
+		return data.room if data.room.has_area() else data.footprint
+
+	## Where she and whoever works there have to be able to walk.
+	func ways() -> PackedVector2Array:
+		return [data.door, data.keeper_at] if data.keeper_at else [data.door]
 
 	func is_ripe() -> bool:
 		return is_planted and left <= 0
@@ -63,15 +96,19 @@ var spare: Dictionary[StringName, int] = {}
 var has_rescued := false
 var random := RandomNumberGenerator.new()
 
+var _ground := AcademyGround.new()
+## Where Floppy can walk now, or empty until somebody asks.
+var _reached := PackedByteArray()
+
 
 func _init(academy_data: AcademyData) -> void:
 	data = academy_data
 	for kind in Catalog.buildings():
-		var spot := Spot.new()
-		spot.data = kind
+		var spot := Spot.new(kind)
 		if kind.starts_built:
 			spot.stage = Stage.BUILT
 		spots.append(spot)
+	_lay_ground()
 	walker = make_walker()
 	walker.position = Catalog.map.start
 	fill_orders()
@@ -110,7 +147,7 @@ func step(delta: float) -> void:
 
 ## Someone who can walk anywhere at the Academy that isn't blocked.
 func make_walker() -> Walker:
-	return AcademyWalker.new()
+	return AcademyWalker.new(_ground.grid)
 
 
 ## The place whose door she is standing at, or null.
@@ -123,6 +160,74 @@ func spot_at(point: Vector2) -> Spot:
 			closest = one
 			least = far
 	return closest
+
+
+# Moving places
+
+
+## Whether a place could stand this many tiles from where it stands now. Quick enough to ask while she drags.
+func fit(one: Spot, by: Vector2i) -> Fit:
+	if one.data.is_fixed or not _has_room(one, by):
+		return Fit.NO_ROOM
+	return Fit.FITS if _keeps_ways_open(one, by) else Fit.BLOCKS_THE_WAY
+
+
+func move(one: Spot, by: Vector2i) -> bool:
+	if fit(one, by) != Fit.FITS:
+		return false
+	one.stand(one.moved + by)
+	_lay_ground()
+	return true
+
+
+## Where it first stood the land is never in the way, whatever the map says.
+func _has_room(one: Spot, by := Vector2i.ZERO) -> bool:
+	var space := one.space()
+	space.position += by
+	for other in spots:
+		if other != one and space.intersects(other.space()):
+			return false
+	return one.moved + by == Vector2i.ZERO or AcademyGround.is_free(space)
+
+
+func _keeps_ways_open(one: Spot, by: Vector2i) -> bool:
+	if _reached.is_empty() or not AcademyGround.is_in(_reached, walker.position):
+		_reached = AcademyGround.reach(walker.position, _footprints())
+	var stood := one.moved
+	one.stand(stood + by)
+	var after := AcademyGround.reach(walker.position, _footprints())
+	var is_open := Array(one.ways()).all(func(point: Vector2) -> bool: return AcademyGround.is_in(after, point))
+	one.stand(stood)
+	if not is_open:
+		return false
+	var others := _shared_ways()
+	for other in spots:
+		if other != one:
+			others.append_array(other.ways())
+	for point in others:
+		if AcademyGround.is_in(_reached, point) and not AcademyGround.is_in(after, point):
+			return false
+	return true
+
+
+## The plaza, and where families who came home stroll.
+func _shared_ways() -> PackedVector2Array:
+	var all := PackedVector2Array([Catalog.map.start])
+	for mission in Catalog.expeditions():
+		all.append(mission.home)
+	return all
+
+
+func _footprints() -> Array[Rect2i]:
+	var all: Array[Rect2i] = []
+	for one in spots:
+		all.append(one.data.footprint)
+	return all
+
+
+func _lay_ground() -> void:
+	_ground.lay(_footprints())
+	_reached.clear()
 
 
 # The basket
@@ -387,6 +492,9 @@ func to_save() -> Dictionary:
 			"ready": one.ready,
 			"decoration": one.decoration,
 		}
+		# One that never moved follows the data files.
+		if one.moved:
+			places[one.data.id]["foot"] = [one.data.foot.x, one.data.foot.y]
 	return {
 		"bricks": bricks,
 		"stars": stars,
@@ -411,6 +519,9 @@ func from_save(saved: Dictionary) -> void:
 		var place: Variant = places.get(String(one.data.id)) if places is Dictionary else null
 		if place is Dictionary:
 			_read_place(one, place)
+		one.stand(_read_moved(one, place.get("foot") if place is Dictionary else null))
+	_send_muddled_home()
+	_lay_ground()
 	_read_where(saved.get("at"))
 	orders.clear()
 	var waiting: Variant = saved.get("orders")
@@ -420,6 +531,68 @@ func from_save(saved: Dictionary) -> void:
 			if needs and StringName(str(order.get("from"))) in FRIENDS:
 				orders.append(_order(StringName(str(order["from"])), needs))
 	fill_orders()
+
+
+## How far from its first spot a place was left. Whether it fits there is only known once all of them stand.
+func _read_moved(one: Spot, foot: Variant) -> Vector2i:
+	if one.data.is_fixed or foot is not Array or foot.size() != 2 or foot[0] is not float or foot[1] is not float:
+		return Vector2i.ZERO
+	var where := Vector2(foot[0], foot[1])
+	if not Rect2(Vector2.ZERO, Catalog.map.size()).has_point(where):
+		return Vector2i.ZERO
+	return Vector2i((where - one.first.foot).round())
+
+
+## Places are looked at together, so two that swapped both stay. One that can't stand where the save says goes back
+## where it began, and so does whatever stands there by now.
+func _send_muddled_home() -> void:
+	var one := _muddled()
+	while one:
+		one.stand(Vector2i.ZERO)
+		one = _muddled()
+
+
+## A moved place that has to go back, or null when all is well.
+func _muddled() -> Spot:
+	var away: Array[Spot] = spots.filter(func(one: Spot) -> bool: return one.moved != Vector2i.ZERO)
+	if away.is_empty():
+		return null
+	var at_home: Array[Spot] = spots.filter(func(one: Spot) -> bool: return one.moved == Vector2i.ZERO)
+	for one in away:
+		if not AcademyGround.is_free(one.space()) or at_home.any(func(other: Spot) -> bool: return other.space().intersects(one.space())):
+			return one
+	for one in away:
+		if not _has_room(one):
+			return one
+	var shut := _shut_ways()
+	if shut.is_empty():
+		return null
+	for one in away:
+		if Array(shut).any(func(point: Vector2) -> bool: return one.data.footprint.has_point(Vector2i(point))):
+			return one
+	for one in away:
+		if Array(one.ways()).any(func(point: Vector2) -> bool: return point in shut):
+			return one
+	return away[-1]
+
+
+## What she could reach from the plaza if every place stood where it began, and can't as they stand now.
+func _shut_ways() -> PackedVector2Array:
+	var beginning: Array[Rect2i] = []
+	for one in spots:
+		beginning.append(one.first.footprint)
+	var before := AcademyGround.reach(Catalog.map.start, beginning)
+	var now := AcademyGround.reach(Catalog.map.start, _footprints())
+	var shut := PackedVector2Array()
+	for point in _shared_ways():
+		if not AcademyGround.is_in(now, point):
+			shut.append(point)
+	for one in spots:
+		var could := AcademyGround.is_in(before, one.first.door)
+		for point in one.ways():
+			if could and not AcademyGround.is_in(now, point):
+				shut.append(point)
+	return shut
 
 
 ## Where she stood, or the plaza if she couldn't have walked there.

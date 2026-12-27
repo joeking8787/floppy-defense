@@ -630,7 +630,7 @@ func test_a_pebble_goes_to_the_academy_and_pays_no_stardust() -> void:
 
 
 func test_every_place_at_the_academy_is_complete() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	walker.position = Catalog.map.start
 	same(Catalog.map.ground.size(), Catalog.map.things.size())
 	for data in Catalog.buildings():
@@ -975,7 +975,7 @@ func test_every_door_faces_south() -> void:
 
 
 func test_nobody_gets_past_the_gates() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	walker.position = Catalog.map.start
 	for id: StringName in [&"east_gate", &"south_gate"]:
 		var gate := Catalog.building(id)
@@ -1011,7 +1011,7 @@ func test_a_tapped_gate_says_what_is_in_the_way() -> void:
 
 
 func test_a_bridge_is_only_walked_between_its_walls() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	var bridges := 0
 	for y in 96:
 		for x in 96:
@@ -1043,7 +1043,7 @@ func test_the_slim_top_bar_holds_a_full_basket() -> void:
 
 
 func test_the_cracked_bridge_closes_the_northwest_block() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	walker.position = Catalog.map.start
 	for id: StringName in [&"barn", &"owl_post", &"manor"]:
 		same(walker.can_reach(Catalog.building(id).door), false)
@@ -1051,7 +1051,7 @@ func test_the_cracked_bridge_closes_the_northwest_block() -> void:
 
 
 func test_floppy_walks_around_the_hall() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	var hall := Catalog.building(&"hall").footprint
 	walker.position = Vector2(48.5, 29.5)
 	walker.go_to(Vector2(48.5, 12.5))
@@ -1064,7 +1064,7 @@ func test_floppy_walks_around_the_hall() -> void:
 
 
 func test_crossing_the_academy_takes_a_quarter_of_a_minute() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	walker.position = Vector2(2.5, 64.5)
 	walker.go_to(Vector2(90.5, 32.5))
 	var seconds := 0.0
@@ -1076,7 +1076,7 @@ func test_crossing_the_academy_takes_a_quarter_of_a_minute() -> void:
 
 
 func test_a_joystick_slides_along_walls() -> void:
-	var walker := AcademyWalker.new()
+	var walker := make_academy().make_walker()
 	# Just below the Hall, pushing up into it and to the right.
 	walker.position = Vector2(38.5, 28.5)
 	for i in 10:
@@ -1093,6 +1093,243 @@ func test_standing_at_a_door_is_enough_to_use_it() -> void:
 		same(academy.spot_at(one.data.door), one)
 		same(academy.spot_at(one.data.door + Vector2(0.7, 0)), one)
 	same(academy.spot_at(Vector2(48, 38)), null)
+
+
+# Moving places
+
+
+func movable(academy: Academy) -> Array[Academy.Spot]:
+	return academy.spots.filter(func(one: Academy.Spot) -> bool: return not one.data.is_fixed)
+
+
+## The nearest other spot where a place fits, at least this many tiles away.
+func somewhere_else(academy: Academy, one: Academy.Spot, least := 1) -> Vector2i:
+	for far in range(least, 96):
+		for y in range(-far, far + 1):
+			for x: int in range(-far, far + 1) if absi(y) == far else [-far, far]:
+				if academy.fit(one, Vector2i(x, y)) == Academy.Fit.FITS:
+					return Vector2i(x, y)
+	return Vector2i.ZERO
+
+
+## Every door and keeper, the plaza and the families' homes, walked to and not only looked up.
+func shut_ways(academy: Academy) -> Array[StringName]:
+	var shut: Array[StringName] = []
+	var walker := academy.make_walker()
+	walker.position = academy.walker.position
+	for one in academy.spots:
+		# These lie behind the cracked bridge.
+		if one.data.id in [&"barn", &"manor", &"owl_post"]:
+			continue
+		for point in one.ways():
+			if not walker.can_reach(point):
+				shut.append(one.data.id)
+	for point: Vector2 in [Catalog.map.start] + Catalog.expeditions().map(func(map: ExpeditionData) -> Vector2: return map.home):
+		if not walker.can_reach(point):
+			shut.append(&"the plaza or a family")
+	return shut
+
+
+func test_every_place_starts_where_the_data_files_put_it() -> void:
+	var academy := make_academy()
+	same([academy.spots.size(), movable(academy).size()], [29, 23])
+	for one in academy.spots:
+		var kind := Catalog.building(one.data.id)
+		same([one.moved, one.data.foot, one.data.door, one.data.footprint, one.data.keeper_at, one.data.sign_at], [Vector2i.ZERO, kind.foot, kind.door, kind.footprint, kind.keeper_at, kind.sign_at])
+		same(academy.fit(one, Vector2i.ZERO), Academy.Fit.NO_ROOM if kind.is_fixed else Academy.Fit.FITS)
+		same(academy.to_save()["places"][one.data.id].has("foot"), false)
+	same(shut_ways(academy), [] as Array[StringName])
+
+
+func test_every_place_can_move_and_brings_everything_along() -> void:
+	for id: StringName in movable(make_academy()).map(func(one: Academy.Spot) -> StringName: return one.data.id):
+		var academy := make_academy()
+		var one := academy.spot(id)
+		if one.data.job != BuildingData.Job.LATER:
+			one.stage = Academy.Stage.BUILT
+		if one.data.job == BuildingData.Job.PLOT:
+			one.decoration = &"lamp"
+		academy.plant(one)
+		for recipe in Catalog.recipes(id):
+			one.queue.append(recipe)
+		one.left = 5.0
+		var before: Dictionary = academy.to_save()["places"][id]
+		var door := one.data.door
+		var by := somewhere_else(academy, one, 3)
+		same([id, by != Vector2i.ZERO, academy.move(one, by)], [id, true, true])
+		var kind := Catalog.building(id)
+		same([one.data.foot, one.data.door, one.data.footprint], [kind.foot + Vector2(by), door + Vector2(by), Rect2i(kind.footprint.position + by, kind.footprint.size)])
+		same([one.data.keeper_at, one.data.sign_at], [kind.keeper_at + Vector2(by) if kind.keeper_at else Vector2.ZERO, Vector2.ZERO])
+		academy.walker.go_to(one.data.door)
+		academy.walker.advance(500)
+		same([id, academy.walker.position, academy.spot_at(academy.walker.position)], [id, one.data.door, one])
+		var after: Dictionary = academy.to_save()["places"][id]
+		same(after.has("foot"), true)
+		after.erase("foot")
+		same(after, before)
+		same(GameState.place_name(one.data), GameState.place_name(kind))
+		same(shut_ways(academy), [] as Array[StringName])
+		# The way back is always open to it, once she isn't standing there herself.
+		academy.walker.position = Catalog.map.start
+		same([id, academy.move(one, -by), one.data.foot, academy.to_save()["places"][id].has("foot")], [id, true, kind.foot, false])
+
+
+func test_a_place_only_stands_on_free_ground() -> void:
+	var academy := make_academy()
+	var plot := academy.spot(&"plot_1")
+	var tried := {"water": 0, "cliff": 0, "bridge": 0, "thing": 0}
+	var map := Catalog.map
+	var solid := {}
+	for patch in map.solid():
+		for y in range(patch.position.y, patch.end.y):
+			for x in range(patch.position.x, patch.end.x):
+				solid[Vector2i(x, y)] = true
+	for y in 96:
+		for x in 95:
+			var letters := map.ground[y].substr(x, 2)
+			var kind := "water" if "~" in letters else "cliff" if letters.lstrip(MapData.OPEN) else "bridge" if "=" in letters else "thing" if solid.has(Vector2i(x, y)) or solid.has(Vector2i(x + 1, y)) else ""
+			if kind:
+				tried[kind] += 1
+				same([x, y, academy.fit(plot, Vector2i(x, y) - plot.data.footprint.position)], [x, y, Academy.Fit.NO_ROOM])
+	same(tried.values().min() > 0, true)
+	for off: Vector2i in [Vector2i(-1, 40), Vector2i(95, 40), Vector2i(40, -1), Vector2i(40, 96), Vector2i(-500, 900)]:
+		same(academy.fit(plot, off - plot.data.footprint.position), Academy.Fit.NO_ROOM)
+	for other in academy.spots:
+		if other != plot:
+			same([other.data.id, academy.fit(plot, other.space().get_center() - plot.data.footprint.position)], [other.data.id, Academy.Fit.NO_ROOM])
+	# Roads and plazas are fine, and what stands in a refused spot hasn't moved.
+	same(map.ground[63].substr(40, 2), "::")
+	same([academy.move(plot, Vector2i(40, -9)), plot.moved], [false, Vector2i.ZERO])
+	same(academy.move(plot, Vector2i(40, 63) - plot.data.footprint.position), true)
+	for id: StringName in [&"east_gate", &"south_gate", &"west_bridge", &"barn", &"manor", &"owl_post"]:
+		same(academy.move(academy.spot(id), Vector2i(1, 0)), false)
+
+
+func test_a_place_never_shuts_anything_in() -> void:
+	var academy := make_academy()
+	var plot := academy.spot(&"plot_1")
+	var there := func(point: Vector2) -> Vector2i: return Vector2i(point) - plot.data.footprint.position
+	# On a door, on a keeper, on the plaza, where a family strolls, and on Floppy herself.
+	academy.walker.position = Vector2(48.5, 64.5)
+	for point: Vector2 in [academy.spot(&"library").data.door, academy.spot(&"cafe").data.keeper_at, Catalog.map.start, Catalog.expeditions()[0].home, academy.walker.position]:
+		same([point, academy.fit(plot, there.call(point))], [point, Academy.Fit.BLOCKS_THE_WAY])
+	# Without her there it is only a road.
+	academy.walker.position = Vector2(60.5, 64.5)
+	same(academy.fit(plot, there.call(Vector2(48.5, 64.5))), Academy.Fit.FITS)
+	# Wherever the rules say no, something really would be shut.
+	academy = make_academy()
+	var tried := 0
+	var walker := academy.make_walker()
+	for one in movable(academy):
+		for y in range(0, 96, 7):
+			for x in range(0, 96, 7):
+				var by := Vector2i(x, y) - Vector2i(one.first.foot)
+				if academy.fit(one, by) != Academy.Fit.BLOCKS_THE_WAY:
+					continue
+				tried += 1
+				one.stand(by)
+				academy._lay_ground()
+				walker.position = Catalog.map.start
+				same([one.data.id, by, shut_ways(academy).is_empty()], [one.data.id, by, false])
+				one.stand(Vector2i.ZERO)
+				academy._lay_ground()
+	same(tried > 20, true)
+
+
+func test_every_door_works_after_500_moves() -> void:
+	var academy := make_academy()
+	var random := RandomNumberGenerator.new()
+	random.seed = 11
+	var places := movable(academy)
+	var moves := 0
+	var asked := 0
+	var slowest := 0
+	var spent := 0
+	while moves < 500 and asked < 100000:
+		asked += 1
+		var one := places[random.randi() % places.size()]
+		var by := Vector2i(random.randi_range(0, 95), random.randi_range(0, 95)) - Vector2i(one.data.foot)
+		var began := Time.get_ticks_usec()
+		var fits := academy.fit(one, by)
+		var took := Time.get_ticks_usec() - began
+		if fits == Academy.Fit.NO_ROOM:
+			continue
+		slowest = maxi(slowest, took)
+		if fits == Academy.Fit.BLOCKS_THE_WAY:
+			continue
+		same(academy.move(one, by), true)
+		moves += 1
+		spent += took
+		var shut := shut_ways(academy)
+		same([moves, shut], [moves, [] as Array[StringName]])
+		for i in places.size():
+			for j in i:
+				if places[i].space().intersects(places[j].space()):
+					same([places[i].data.id, places[j].data.id], [])
+		# She wanders too, so the check is not always made from the plaza.
+		academy.walker.position = one.data.door
+	same(moves, 500)
+	print("      asking whether a place fits takes %.1f ms, and %.1f at most" % [spent / 500000.0, slowest / 1000.0])
+	# What she left is what she finds.
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(academy.to_save()))
+	var loaded := make_academy()
+	loaded.from_save(saved)
+	same(loaded.spots.map(func(one: Academy.Spot) -> Vector2i: return one.moved), academy.spots.map(func(one: Academy.Spot) -> Vector2i: return one.moved))
+	same(loaded.walker.position.distance_to(academy.walker.position) < 0.001, true)
+
+
+func test_everybody_walks_around_the_new_spot_and_over_the_old_one() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var student := StudentView.make(Catalog.building(&"hall").keeper_texture, Vector2(48.5, 31.5), 0)
+	var bed := academy.spot(&"moss_bed_1")
+	var old := bed.data.footprint
+	same(academy.move(bed, somewhere_else(academy, bed, 5)), true)
+	var new := bed.data.footprint
+	for walker: Walker in [academy.walker, student.walker]:
+		for patch: Rect2i in [old, new]:
+			var walked_over := false
+			walker.position = Vector2(patch.position) + Vector2(patch.size.x / 2.0, -0.5)
+			walker.go_to(Vector2(patch.position) + Vector2(patch.size.x / 2.0, patch.size.y + 0.5))
+			same(walker.is_running(), true)
+			while walker.is_running():
+				walker.advance(0.2)
+				walked_over = walked_over or Rect2(patch).has_point(walker.position)
+			same(walked_over, patch == old)
+	student.free()
+	# The greenhouse overlaps a wall of the map, which stays when it leaves.
+	var greenhouse := academy.spot(&"greenhouse")
+	var walls := {}
+	for patch in Catalog.map.solid():
+		var under := patch.intersection(greenhouse.data.footprint)
+		if under.has_area():
+			walls[under.position] = true
+	same(walls.is_empty(), false)
+	var stood := greenhouse.data.footprint
+	same(academy.move(greenhouse, somewhere_else(academy, greenhouse, 14)), true)
+	for y in range(stood.position.y, stood.end.y):
+		for x in range(stood.position.x, stood.end.x):
+			var tile := Vector2i(x, y)
+			var is_taken := greenhouse.data.footprint.has_point(tile)
+			same([tile, academy.walker.is_open(Vector2(tile) + Vector2.ONE * 0.5)], [tile, not walls.has(tile) and not is_taken])
+	GameState.start_new_game()
+
+
+func test_flowers_give_way_to_where_a_place_stands_now() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var region: RegionData = Catalog.map.regions[0]
+	var before := DetailsView.spots(region)
+	var plot := academy.spot(&"plot_1")
+	var flower := Vector2i.ZERO
+	for tile in before:
+		if academy.move(plot, tile - plot.data.footprint.position):
+			flower = tile
+			break
+	same(flower != Vector2i.ZERO, true)
+	same([flower in before, flower in DetailsView.spots(region)], [true, false])
+	GameState.start_new_game()
+	same(DetailsView.spots(region), before)
 
 
 func test_moss_grows_in_half_a_minute() -> void:
@@ -1451,7 +1688,7 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 10.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 11.0)
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
 
@@ -1863,6 +2100,124 @@ func test_a_version_9_save_finds_everything_in_its_new_place() -> void:
 	same([academy.orders.size(), academy.orders[1].needs], [3, {&"glow_moss": 3, &"star_sap": 2}])
 	# Nobody wrote down where she stood.
 	same(academy.walker.position, Catalog.map.start)
+
+
+## From the last build where every place stood still, with everything there was built, named, planted and decorated. Never
+## change this text: it stands for saves already on iPads.
+func test_a_version_10_save_opens_with_everything_where_it_was() -> void:
+	_write_save(
+		'{"academy":{"at":[83.4000015258789,56.5999984741211],"basket":{"dino_pebble":4,"glow_moss":4,"star_sap":4,"thorn_timber":4},"bricks":321,"orders":[{"from":"mushy",'
+		+ '"needs":{"glow_moss":2}},{"from":"mouse","needs":{"star_sap":2}},{"from":"olivia","needs":{"glow_moss":2,"star_sap":1}}],"places":{"alchemy":{"decoration":"","left":0.0,"planted":false,'
+		+ '"queue":[],"ready":[],"stage":0},"barn":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"cafe":{"decoration":"","left":9.0,"planted":false,'
+		+ '"queue":["moss_muffin","moss_muffin"],"ready":[],"stage":2},"cottage":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"crystal_bed":{"decoration":"",'
+		+ '"left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"dorm_1":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"dorm_2":{"decoration":"","left":0.0,'
+		+ '"planted":false,"queue":[],"ready":[],"stage":2},"east_gate":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"greenhouse":{"decoration":"","left":12.0,'
+		+ '"planted":true,"queue":[],"ready":[],"stage":2},"hall":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"library":{"decoration":"","left":9.0,'
+		+ '"planted":false,"queue":["glow_gear","glow_gear"],"ready":["glow_gear"],"stage":2},"manor":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},'
+		+ '"market":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"mill":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},'
+		+ '"moss_bed_1":{"decoration":"","left":12.0,"planted":true,"queue":[],"ready":[],"stage":2},"moss_bed_2":{"decoration":"","left":12.0,"planted":true,"queue":[],"ready":[],"stage":2},'
+		+ '"observatory":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"order_board":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"owl_post":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"plot_1":{"decoration":"flowers","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"plot_2":{"decoration":"lamp","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_3":{"decoration":"glowcaps","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"plot_4":{"decoration":"banner","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_5":{"decoration":"table","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"plot_6":{"decoration":"blossom","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"portal":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"sap_tree":{"decoration":"","left":12.0,"planted":true,"queue":[],"ready":[],"stage":2},"south_gate":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},'
+		+ '"west_bridge":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0}},"sent":21,"spare":{"lamp":2},"stars":60},"asked":[],"battle":{"beaten":0,"glows":[-1,-1,-1,'
+		+ '-1,-1,-1,-1,-1],"lights":20,"map":"clover_path","retried":false,"scooped":0,"stardust":200,"towers":[],"wave":0},"best_wave":0,"defeated":{},"expedition":{},"found":[],"friends":[],'
+		+ '"gentle":true,"helps_themselves":true,"joystick":false,"kinds":["twinkle"],"lesson":0,"map_stars":{},"moved_bricks":-1,"names":{"dorm_1":"Acorn House","dorm_2":"Star Cottage"},'
+		+ '"played_at":1798371152.41823,"rescued":["badgers"],"save_version":10,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	for one in academy.spots:
+		same([one.data.id, one.stage == Academy.Stage.BUILT, one.moved, one.data.foot], [one.data.id, one.data.job != BuildingData.Job.LATER, Vector2i.ZERO, Catalog.building(one.data.id).foot])
+	same([academy.bricks, academy.stars, academy.sent, academy.spare], [321, 60, 21, {&"lamp": 2}])
+	same(academy.basket, {&"dino_pebble": 4, &"glow_moss": 4, &"star_sap": 4, &"thorn_timber": 4})
+	var stands: Array[StringName] = []
+	for i in 6:
+		stands.append(academy.spot(StringName("plot_%d" % (i + 1))).decoration)
+	same(stands, [&"flowers", &"lamp", &"glowcaps", &"banner", &"table", &"blossom"] as Array[StringName])
+	for id: StringName in [&"moss_bed_1", &"moss_bed_2", &"greenhouse", &"sap_tree"]:
+		same([academy.spot(id).is_planted, academy.spot(id).left], [true, 12.0])
+	same([academy.spot(&"cafe").queue.size(), academy.spot(&"cafe").left, academy.spot(&"library").ready], [2, 9.0, [&"glow_gear"] as Array[StringName]])
+	same([GameState.names["dorm_1"], GameState.names["dorm_2"], GameState.rescued], ["Acorn House", "Star Cottage", [&"badgers"] as Array[StringName]])
+	same([academy.orders.size(), academy.orders[2].needs, academy.walker.position], [3, {&"glow_moss": 2, &"star_sap": 1}, Vector2(83.4, 56.6)])
+
+
+func test_moved_places_are_where_she_left_them_and_only_in_that_game() -> void:
+	var own_path := SaveManager.path
+	for place in range(1, SaveManager.PLACES + 1):
+		_set_aside(SaveManager.path_of(place))
+	SaveManager.start_game(1)
+	var bed := GameState.academy.spot(&"moss_bed_1")
+	var old := bed.data.footprint
+	same(GameState.academy.move(bed, somewhere_else(GameState.academy, bed, 6)), true)
+	var new := bed.data.footprint
+	GameState.academy.walker.position = Vector2(old.position) + Vector2.ONE * 0.5
+	var is_walled := func() -> Array:
+		var walker := GameState.academy.walker
+		return [walker.is_open(Vector2(old.position) + Vector2.ONE * 0.5), walker.is_open(Vector2(new.position) + Vector2.ONE * 0.5)]
+	SaveManager.leave_game()
+	SaveManager.start_game(2)
+	same([GameState.academy.spot(&"moss_bed_1").data.footprint, is_walled.call()], [old, [false, true]])
+	# Looking at the other games for the title changes nothing in this one.
+	same([SaveManager.games().size(), is_walled.call()], [2, [false, true]])
+	SaveManager.leave_game()
+	SaveManager.continue_game(1)
+	same([GameState.academy.spot(&"moss_bed_1").data.footprint, is_walled.call()], [new, [true, false]])
+	# She stood where the bed used to be, which only this game's ground allows.
+	same(GameState.academy.walker.position, Vector2(old.position) + Vector2.ONE * 0.5)
+	SaveManager.games()
+	same(is_walled.call(), [true, false])
+	SaveManager.path = own_path
+	for place in range(1, SaveManager.PLACES + 1):
+		_put_back(SaveManager.path_of(place))
+	GameState.start_new_game()
+
+
+func test_two_places_that_swapped_both_load() -> void:
+	var one := Catalog.building(&"plot_1")
+	var other := Catalog.building(&"plot_5")
+	var academy := make_academy()
+	academy.from_save({"places": {"plot_1": {"foot": _foot_at(one, other.footprint.position)}, "plot_5": {"foot": _foot_at(other, one.footprint.position)}}})
+	same([academy.spot(&"plot_1").data.footprint, academy.spot(&"plot_5").data.footprint], [other.footprint, one.footprint])
+	same(shut_ways(academy), [] as Array[StringName])
+
+
+func test_a_muddled_spot_in_a_save_loses_nothing() -> void:
+	var plot := Catalog.building(&"plot_1")
+	var library_door := Vector2i(Catalog.building(&"library").door)
+	# Nonsense, off the map, in the river, on the Hall, on a door, and on the plaza.
+	for foot: Variant in ["here", [], [1.0], ["a", "b"], null, [1e30, -5.0], [-3.0, 40.0], _foot_at(plot, Vector2i(27, 40)), _foot_at(plot, Vector2i(48, 24)), _foot_at(plot, library_door), _foot_at(plot, Vector2i(Catalog.map.start))]:
+		var academy := make_academy()
+		academy.from_save({"bricks": 9.0, "places": {"plot_1": {"stage": 2.0, "decoration": "lamp", "foot": foot}}})
+		same([foot, academy.spot(&"plot_1").moved, academy.spot(&"plot_1").decoration, academy.bricks], [foot, Vector2i.ZERO, &"lamp", 9])
+		same(shut_ways(academy), [] as Array[StringName])
+	# The land stays put whatever a save says.
+	var fixed := make_academy()
+	fixed.from_save({"places": {"east_gate": {"foot": [50.0, 64.0]}}})
+	same(fixed.spot(&"east_gate").moved, Vector2i.ZERO)
+	# Plot 1 can't stand in the river, so it goes home, and so does the plot that took its place. The third is left alone.
+	var chain := make_academy()
+	var fifth := Catalog.building(&"plot_5")
+	var second := Catalog.building(&"plot_2")
+	chain.from_save({"places": {
+		"plot_1": {"foot": _foot_at(plot, Vector2i(27, 40)), "decoration": "lamp"},
+		"plot_5": {"foot": _foot_at(fifth, plot.footprint.position), "decoration": "banner"},
+		"plot_2": {"foot": _foot_at(second, Vector2i(40, 63)), "decoration": "table"},
+	}})
+	same([chain.spot(&"plot_1").moved, chain.spot(&"plot_5").moved, chain.spot(&"plot_2").data.footprint.position], [Vector2i.ZERO, Vector2i.ZERO, Vector2i(40, 63)])
+	same([chain.spot(&"plot_1").decoration, chain.spot(&"plot_5").decoration, chain.spot(&"plot_2").decoration], [&"lamp", &"banner", &"table"])
+	# Two on one spot: one of them stays.
+	var both := make_academy()
+	both.from_save({"places": {"plot_1": {"foot": _foot_at(plot, Vector2i(40, 63))}, "plot_2": {"foot": _foot_at(second, Vector2i(41, 63))}}})
+	same(both.spots.filter(func(one: Academy.Spot) -> bool: return one.moved != Vector2i.ZERO).size(), 1)
+
+
+## What a save holds for a place whose footprint begins at this tile.
+func _foot_at(kind: BuildingData, tile: Vector2i) -> Array:
+	var foot := kind.foot + Vector2(tile - kind.footprint.position)
+	return [foot.x, foot.y]
 
 
 func test_floppy_stands_where_she_left_off() -> void:

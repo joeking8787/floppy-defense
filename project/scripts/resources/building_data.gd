@@ -17,6 +17,10 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var foot: Vector2
 ## What nobody can walk through.
 @export var footprint: Rect2i
+## The ground it needs when she walks on it, so it has no footprint. Nothing else may stand there.
+@export var room: Rect2i
+## Part of the land for now, so it stays where it is.
+@export var is_fixed := false
 ## Where she stands to use it.
 @export var door: Vector2
 ## How wide its doorstep is, in tiles. No grass grows there.
