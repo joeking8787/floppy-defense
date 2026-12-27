@@ -9,8 +9,9 @@ This sheet holds only the parts of the Floppy Tales world that the game uses, wr
 ## Why every mode exists
 
 - **Rebuilding Garland Academy (home base):** the Academy is the heart of the Woodland Crown, the middle kingdom of Verdantis. When a Sovereign Seal failed, a Dragon came through, cracked the Academy and scattered its families. Every dorm, workshop and hall she rebuilds gives them back shelter, and the knowledge to keep everyone safe.
-- **Clover Path battles (tower defense):** the Dragon-Blight left behind maddens the dinosaurs nearby, and they charge down Clover Path. Hero spells and Lumari light wear the Blight down until a dinosaur crumbles into dust and Dino Pebbles. Nobody is hurt.
-- **Expeditions (rescues):** the scattered families are still hiding in the woods, and someone has to light their way home.
+- **Clover Path battles (chapter-ending tower defense):** major Blight surges strike the Academy gate at the end of a chapter. Defending the Glow Lantern is a big milestone that finishes the chapter and opens the next region.
+- **Expeditions (one-time rescues):** each scattered family is hiding in the woods once. Once the heroes seal the path's Blight Portals and light their way home, they move into the Academy for good.
+- **Seal-Light Forays (on-demand gathering):** minor pockets of Dragon-Blight still flicker open in the woods. Floppy, Gregory, and (once unlocked) Sydney step through the Portal Circle to build **Ward Pylons** beside drifting rifts, protect **Cakey and Cakey** while they hammer them together, and bring back loose Bricks, Dino Pebbles, Stomp Stones, and Thorn Timber.
 - **No wands:** long ago, magic through wooden wands was far too strong for anyone to hold safely, so all of Verdantis gave them up. Now it flows through a Lumari first. The Word of TRUTH gets its power from the Lioness, and only Princess Joy can use Word Magic without a Familiar.
 - **Gentle by design:** time passes only while she plays, a wave can always be tried again, and nothing is lost for good. That is how Headmistress Olivia teaches: with patience and the truth, never by hurrying or scaring anyone.
 
@@ -27,6 +28,8 @@ The Lioness is the ancient Messiah of Verdantis, the Daughter of the Creator. Sh
 ## Verdantis, the Seals and the rifts
 
 Long ago the Dragons invaded, and Biorn the Titan-Sleeper of the Bear Clan gave his magic to lock the doorways between worlds with the Sovereign Seals. The Seals keep the Dragons out. Where they weaken, a rift can open. Rifts are closed with Bear Mathematica and the Word of TRUTH together.
+
+- **Ward Pylons, Lanterns and Seal-Light:** Academy Lanterns and field **Ward Pylons** are magical seal-beacons charged with purified Star-Sap and Glow Moss resonance. When placed beside a minor Blight Portal and built by Cakey and Cakey, they emit a soft, pale blue dome of **Seal-Light** that calms the violet cracks and stitches the small breach shut.
 
 ## Familiars and portal-eggs
 
@@ -75,7 +78,7 @@ Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, 
 | Character | Who they are | At a kid’s level | Familiar | Suggested game role |
 | --- | --- | --- | --- | --- |
 | Floppy | Pink bunny princess, Clan of the Lioness, school pinafore | Notices everything, says what is true, fiercely loyal | Twinkle | The hero: runs and fights to keep the Glow Lantern lit |
-| Sydney | Green caterpillar-moth scholar with glasses, Raven Clan, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop |
+| Sydney | Green caterpillar-moth scholar with glasses, Raven Clan, same uniform | Brilliant, sweet and shy; rambles about light and gears, then blushes | Mariposa | Looks after the Familiar House shop; once her **Workshop and Library** is rebuilt, joins Expeditions and Forays as a long-range sniper alongside **Mariposa** (high light power, low stamina/power bar) |
 | Mushy | Talking mushroom chef, Stag Clan | Loud, excited, always honest, jumpy but very brave for his friends | Not named | Gives out spore bombs (gear) |
 | Gregory | Polar bear cub with round glasses and a large fur coat, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
 | Cakey and Cakey | Two living rainbow cakes in chef hats, from another dimension | Big Cakey bossy and grand, Little Cakey squeaky and speedy | None | Pop out of the hamper to cheer, maybe a small treat bonus |
@@ -90,10 +93,10 @@ Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The
 
 | Chapter | What happens | Opens | Family | Recovers, and the big fight |
 | --- | --- | --- | --- | --- |
-| Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs on Clover Path | 1. The Academy (northwest) | None yet | First pages in the Lumari Book; the first Clover Path battle |
-| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics; Ember |
-| 2. Starlight | Glow Moss clears the Blight brambles at the east gate. Sydney joins the squad, and they go on their first portal mission | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
-| 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. The first Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; the first Siege |
+| Prologue: The Rift | A Sovereign Seal fails. A Dragon cracks the Academy, and its Blight maddens the dinosaurs. Floppy and Gregory close the first small Blight Portals on a Seal-Light Foray | 1. The Academy (northwest) | None yet | Nothing yet, and no big fight |
+| 1. The Cracked Academy | Floppy and Gregory light five lanterns through the Blighted woods. Sydney finds the book of lost tactics in the rebuilt Library, and joins the squad. The chapter ends when Clover Path is defended | The West Bridge, inside region 1 | Badgers, from Badger Hollow | The book of lost tactics and the first pages in the Lumari Book; Clover Path |
+| 2. Starlight | Glow Moss clears the Blight brambles at the east gate | 2. The Forest (east) | Hedgehogs | Tuning-Fork Chime; a new Red Dragon |
+| 3. Across the River | Thorn Timber from the Forest and Stomp Stones mend the broken south bridge. A Siege comes to the gate | 3. River and Beach (south) | Otters, whose kin live in the Tide-Court of Pelagia | Slip-stones; a Siege |
 | 4. The Black Dragon | Shell Tiles, Thorn Timber and Bricks clear the old ruins in the southeast. Every region helps the Academy get ready | 4. The Farmland (southeast) | A farming family, not chosen yet | Mirror Wards; the Black Dragon. The Word of TRUTH and Bear Mathematica close the rift together |
 | After the story | Peace returns. A few pockets of Blight are left for new challenges | Everything is open | Everyone has a home | Decorating, more furniture and outfits, harder maps, new Dragons |
 
@@ -119,7 +122,7 @@ A Dragon cracked Garland Academy (this happens in the game, not in the books), a
 
 - **Five places always stay:** Academy Hall (looking after everyone), the Portal Circle (keeping the realm safe), the Order Board (helping each other), Mushy's Café (good food) and Floppy's Cottage (her own home). She can move them, but never take them down.
 - **Nothing is lost by changing her mind:** moving a building is free. Taking one down gives back all its Bricks and materials, and its name and upgrades are kept for when she builds it again.
-- **A farm, not a mine:** battles and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
+- **A farm, not a mine:** Forays and Expeditions are already the brave trips that bring back Stomp Stones and Dino Pebbles. The fourth region can be peaceful.
 - **No livestock:** the animals of Verdantis are people. Lumari live in the Meadow and the Lumari Hut instead, as friends and never as pets, and help bring in ripe crops while she plays.
 - **Small fish are food:** Mushy cooks them at the Café. Big and rare fish swim in her pond or go back to the water.
 
@@ -187,6 +190,7 @@ Some story material from the books stays in the books, because the game doesn't 
 
 ## Still open, for the owner to decide
 
+- **Ember's place in the story:** it was chapter 1's big fight until Clover Path became the finale (2026-12-27).
 - **Dragons after Ember:** does the player name the Red and Black Dragons, or do they have names of their own?
 - **The Black Dragon:** is it cleansed of the Blight and freed, or driven back before the rift closes?
 - **Chapter 3's Siege boss:** a huge Blight-maddened dinosaur, or the volcanic golem? In the dossier, Floppy and Sydney already stopped the golem in Year 1, so it would need a reason to be back.

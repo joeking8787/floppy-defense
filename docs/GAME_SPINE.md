@@ -15,15 +15,16 @@ Floppy rebuilds Garland Academy and brings its scattered families home, while ba
 
 ## The loop
 
-Defend or rescue → collect → fill the Lumari Book and grow the heroes → build the Academy → unlock the next map, mission or hero → repeat.
+Clear, rescue or defend → collect → fill the Lumari Book and grow the heroes → build the Academy → unlock the next map, mission or hero → repeat.
 Around it, each chapter is one page of Olivia's Quest Book: 4 to 6 picture tasks that mix every mode. Finishing the page plays the chapter's ending and opens the next.
 
 | Mode | Gives to the others | Takes from the others |
 | --- | --- | --- |
 | Academy (home base) | Story beats, Quest Book; later perks for battles and the squad | Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles, rescued families |
-| Clover Path battles | Bricks for stars, Dino Pebbles, new Book pages; later the first Siege | The kinds of Lumari she has invited; later Academy perks |
+| **Clover Path / Sieges (chapter finale)** | Chapter completion, anti-Dragon tactics, new region/map unlocks, big keepsakes | Completed chapter tasks + rescued family |
 | Glow Weather (in battles) | Shimmers that last one battle, and their Book pages | Later, forecasts from the Observatory |
-| Expeditions (rescues) | A named family, Bricks, Stomp Stones, Thorn Timbers, Dino Pebbles | Later, charms, treats and Lumari helpers |
+| **Expeditions (one-time rescue)** | A named family (once), their unique craft/outfit for Floppy's Cottage | Quest Book milestone trigger, Ward Pylon defense with Cakey & Cakey |
+| **Seal-Light Forays (on-demand)** | Bricks, Dino Pebbles, Stomp Stones, Thorn Timber, (later) Shell Tiles | Unlocked heroes (incl. Sydney once built), Lumari Book kinds, current chapter tier |
 | Lumari Book, at the Observatory | New kinds of Lumari to call in battle | Kinds and glows met in battles, shimmers from weather, Bricks for an invitation |
 | Floppy's Cottage | A home to grow and decorate, a reason to go out for more pieces, and outfits Floppy wears in every mode | Rescued families and their crafts, Bricks, Stomp Stones, Thorn Timbers, later Shell Tiles; trophies and keepsakes from battles, rescues and regions |
 
@@ -40,18 +41,19 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 
 | Chapter | Rescue and build | Recovers | Big fight |
 | --- | --- | --- | --- |
-| Prologue: The Rift (live) | First battle; Academy map, cracked | First pages in the Lumari Book | Clover Path waves |
-| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library; Decorate Anywhere; west bridge; Floppy's Cottage and its first wing | The book of lost tactics | Ember |
-| 2. Starlight | Second rescue, first portal mission, Sydney joins the squad, Observatory; the hedgehogs bring the cottage's second wing and the first tailors | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
-| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | First Siege at the gate |
+| Prologue: The Rift (partly live) | Academy map, cracked; the first Seal-Light Foray, with Floppy and Gregory | — | None: the first small Blight Portals close |
+| 1. The Cracked Academy (mostly live) | Badger Hollow rescue; dorms, Greenhouse, Workshop and Library, which brings Sydney into the squad; Decorate Anywhere; west bridge; Floppy's Cottage and its first wing | The book of lost tactics; first pages in the Lumari Book | Clover Path, the first chapter finale |
+| 2. Starlight | Second rescue, Observatory; the hedgehogs bring the cottage's second wing and the first tailors | Tuning-Fork Chime (stops Dragon fire) | A new Red Dragon |
+| 3. Across the River | Region map, Lumari helpers, Owl Post, Meadow; the otters bring the cottage's north room and shell furniture | Slip-stones (charging boss skids back) | A Siege at the gate |
 | 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower; the cottage's loft and the last outfits | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
-| After the story | Replays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
+| After the story | Forays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
 
 One short line from a friend, with a picture, at each beat.
 
 **Floppy's Cottage** starts in chapter 1, after the Quest Book and the West Bridge, and gets a new part in every chapter, inside and outside. It takes the place of the Cozy Nook. [The plan](plans/2026-12-26-floppy-cottage.md) has the rest.
 
 **Open story questions (owner to decide):**
+- Where does Ember, the first Dragon, appear? It was chapter 1's big fight until Clover Path became the finale (2026-12-27).
 - Does the player name the Dragons that come after Ember?
 - Is the Black Dragon cleansed and freed, or driven back?
 - Is chapter 3's big fight a dinosaur boss or the volcanic golem from the books? (In the dossier, Floppy and Sydney already stopped it in the Great Hall in Year 1.)
