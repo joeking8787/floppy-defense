@@ -45,4 +45,4 @@ The owner painted all seven in Gemini on 2026-12-28. They are cut out in `art/ho
 - **`wall-cream-plaster`** and **`floor-warm-plank`** are cropped to the shape in the table, without their ragged edges.
 - **The code draws** a thin brown line where the wall meets the floor, and soft shadows under the bed, the chest and Floppy. Without them the pieces look pasted on.
 
-C1b needs the other 22 pieces, 2 more windows, 5 more wallpapers and 3 more floors. Its brief will list them once this first room has the owner's yes.
+C1b needs the other 22 pieces, 2 more windows, 5 more wallpapers and 3 more floors. [The list](2026-12-28-decorating.md) has them all.
