@@ -1,6 +1,6 @@
 # Decorating Floppy's room: the pieces, what they cost and how to paint them (C1b)
 
-Status: draft, to agree with the brief in [CURRENT_SLICE.md](../CURRENT_SLICE.md). It belongs to [Floppy's Cottage](2026-12-26-floppy-cottage.md). The room and its first seven paintings are in [the C1a plan](2026-12-28-floppy-room.md).
+Status: agreed by the owner on 2026-12-28, with the brief in [CURRENT_SLICE.md](../CURRENT_SLICE.md). It belongs to [Floppy's Cottage](2026-12-26-floppy-cottage.md). The room and its first seven paintings are in [the C1a plan](2026-12-28-floppy-room.md).
 
 ![Decorating, at its real size on the iPad](2026-12-28-decorating.jpg)
 

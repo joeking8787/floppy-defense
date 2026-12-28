@@ -1,6 +1,6 @@
 # Current slice: decorating Floppy's room
 
-Status: draft
+Status: agreed by the owner on 2026-12-28
 Roadmap step: C1b, the second half of C1. C1a is built (PR 62). Size: one coding session, **after painting requests 1, 5, 6 and 7 of [the list](plans/2026-12-28-decorating.md) are in `art/home/`**. If they aren't, stop and say so.
 
 ## Goal
