@@ -43,7 +43,7 @@ Two rows take more than the owner's word to change. **Row 1** also needs a plan 
 
 ## Phases
 
-- **Phase 1 (now), the building world:** Garland Academy is the heart of the game. The calm look, the big grid and moving are built. Olivia's Quest Book is there with its first five tasks. Next come a reason on every order, the West Bridge and decorating Floppy's room, then the rest of the groundwork (laying paths, taking down) and the regions one by one. [The building world](#the-building-world) has the design and the order.
+- **Phase 1 (now), the building world:** Garland Academy is the heart of the game. The calm look, the big grid and moving are built. Olivia's Quest Book is there with its first five tasks, and every order says why a friend asks. Next come the West Bridge and decorating Floppy's room, then the rest of the groundwork (laying paths, taking down) and the regions one by one. [The building world](#the-building-world) has the design and the order.
 - **Phase 2, battles that feed the town:** Seal-Light Forays fetch Bricks and materials as often as she likes, each Expedition brings one family home, and a tower battle ends each chapter. A new battle feature should bring something home. Still to come: maps 1 to 3 with a map screen, the Dragon, Mushy's spore bomb and lasting skills for Floppy; then opening Lumari kinds and Gregory at the Academy, with a fourth tier; then the snow and marsh maps.
 - **Phase 3, RPG:** walk around as the characters, befriend and quest, explore, Dragon mega-bosses.
 
@@ -192,7 +192,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **Living ground**, built: the whole Academy has small details, soft shadows, frayed paths, brush strokes in the lawn, flowers, clover, stepping stones and water lilies, after [the owner's picture](docs/art/living-garden.jpg) ([before and after](docs/screenshots/2026-12-26-living-garden.jpg), [the rest](docs/screenshots/2026-12-26-living-ground.jpg)). Soft plants [sway, and lamps and windows glow](docs/plans/2026-12-26-sway-and-glow.md) ([before and after](docs/screenshots/2026-12-26-sway-and-glow.jpg)): a building she mends lights up. Buildings [stand in the ground](docs/screenshots/2026-12-26-building-shadows.jpg) instead of hovering over it | Small painted details on the calm ground: tufts, clover, leaves, pebbles, water lilies. They gather at edges and in little scenes, and sway | Find small things to look at everywhere, and still see everyone at once | Agree it with the owner first |
 | **T1**, built | Texture back on the ground: dirt, paving and bridge decks | Walk on roads with pebbles and on real stonework | Nothing looks like flat colour, and everyone is still easy to find |
 | **G3**, built | Moving buildings: the rules and the save (G3a), then dragging (G3b) | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
-| **R1**, now | [The Quest Book and the first gate](docs/plans/2026-12-28-quest-book.md): the book with five tasks (R1a, built), a reason on every order (R1b, now), the West Bridge (R1c) | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
+| **R1**, now | [The Quest Book and the first gate](docs/plans/2026-12-28-quest-book.md): the book with five tasks (R1a, built), a reason on every order (R1b, built), mending the West Bridge (R1c, now), the bridge as task 6 (R1d) | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
 | **C1**, after R1 | [Floppy's room](docs/plans/2026-12-26-floppy-cottage.md): her own front door (C1a), then decorating (C1b) | Mend the cottage, walk in, and decorate the main room with furniture, wallpaper and floors | Moving the house keeps everything inside, and an older save opens with nothing lost |
 | **F1 to F4**, F1 and F2 built | [Seal-Light Forays](docs/plans/2026-12-27-forays-steps.md): the Ward Pylon rules, the first Foray, a new one every time, and the three cards at the Portal Circle | Fetch Bricks and materials as often as she likes. The Badgers are home for good | Forays pay for the town before the replays stop |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
@@ -258,7 +258,7 @@ Still open: which family comes to the Farmland, and what the regions are called.
 
 | The spine says | The game today |
 | --- | --- |
-| Olivia's Quest Book leads each chapter | Chapter 1 has its first five tasks. The West Bridge (R1c) and the finale (F7) are still missing from the page |
+| Olivia's Quest Book leads each chapter | Chapter 1 has its first five tasks. The West Bridge (R1d) and the finale (F7) are still missing from the page |
 | The first battle is a Seal-Light Foray, and Forays bring the materials | One Foray can be played (F2) and brings Bricks and Pebbles. Stomp Stones and Thorn Timber still come from playing Badger Hollow again |
 | Clover Path is chapter 1's finale, won once | It is open from the start |
 | Sydney joins the squad once her Workshop and Library is mended | Not built |
@@ -286,7 +286,7 @@ Nothing is marked 5 until the owner says so.
 | Walking the map | 4 | Tap, hold or joystick, and the whole map | |
 | Growing | 4 | Glow Moss, Star Sap | More crops |
 | Making | 4 | Moss Muffins at the Café, Glow Gear at the Workshop | More recipes |
-| Orders | 4 | Three at a time, swapping, Bricks and stars | A reason on every card, and the Badgers asking too: [the brief for R1b](docs/CURRENT_SLICE.md) |
+| Orders | 4 | Three at a time, swapping, Bricks and stars, [a reason on every card](docs/screenshots/order-reasons.jpg), and the Badgers asking too (R1b) | The owner's look at the reasons on the iPad |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
 | The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
 | Texture on the ground (T1) | 4 | [Grit and pebbles on dirt, separate stones on paving and bridges](docs/screenshots/2026-12-28-roads-and-stones.jpg) (PR 52) | The owner's look at it on the iPad |
@@ -300,7 +300,7 @@ Nothing is marked 5 until the owner says so.
 | Garden plots | 3 | Six plots, six decorations | They become free pieces in G4 |
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, crafts (C3), more families |
-| Olivia's Quest Book | 3 | [The first five tasks](docs/screenshots/quest-book.jpg) at Academy Hall, with the story before and after each, "Show me" and "Read again" (R1a, PR 54). [The plan with every word](docs/plans/2026-12-28-quest-book.md) | The West Bridge as task 6 (R1c), Clover Path as the finale (F7), the owner's look at it on the iPad |
+| Olivia's Quest Book | 3 | [The first five tasks](docs/screenshots/quest-book.jpg) at Academy Hall, with the story before and after each, "Show me" and "Read again" (R1a, PR 54). [The plan with every word](docs/plans/2026-12-28-quest-book.md) | The West Bridge as task 6 (R1d), Clover Path as the finale (F7), the owner's look at it on the iPad |
 | Floppy's room (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), and the mended cottage is painted | Room art, the first 27 pieces, code |
 | Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Two wings to paint (the other parts follow with R3 and R4), 8 pieces for each kind of room, code |
 | Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family, colours, keepsakes and trophies | Two sets of 12 pieces, code |
@@ -380,7 +380,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Olivia's Quest Book, R1**: the book with five tasks (R1a) is built. Now a reason on every order (R1b, [the current slice](docs/CURRENT_SLICE.md)), then the West Bridge (R1c). The owner put it first on 2026-12-28.
+2. **Olivia's Quest Book, R1**: the book with five tasks (R1a) is built. So is a reason on every order (R1b). Now mending the West Bridge (R1c, [the current slice](docs/CURRENT_SLICE.md)), then the bridge as task 6 (R1d). The owner put it first on 2026-12-28.
 3. **Decorating Floppy's room, C1**, second on the owner's word the same day. Nothing has to be built before it, but its room and furniture have to be painted, and that can start while R1 is built. [What it needs](docs/plans/2026-12-26-floppy-cottage.md#c1-floppys-room).
 4. **Seal-Light Forays, F3 and F4**: they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
 5. **The groundwork for the building world, G4 and G5**, in that order. Then **F7**, Clover Path as the finale, and **C2**, more rooms for the cottage. C3 and C4 come beside R2.

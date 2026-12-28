@@ -1,43 +1,46 @@
-# Current slice: why each friend asks
+# Current slice: she mends the West Bridge
 
-Status: agreed by the owner on 2026-12-28, built
-Roadmap step: R1b. Size: one coding session. The next slice is R1c, the West Bridge.
+Status: draft
+Roadmap step: R1c. Size: one coding session. The next slice is R1d, the bridge as task 6 in the Quest Book.
 
 ## Goal
-Every card on the Order Board says in one line why that friend needs the thing, so an order is helping somebody and not a shopping list. Once the Badgers are home, they ask for things too.
+She brings Bricks and Stomp Stones to the cracked West Bridge, a few at a time. Once it has enough, Cakey and Cakey mend it, and she can walk to the northwest block and move her buildings there.
 
 ## Fits the game
-- **Pillar and loop:** "These are my friends". Orders take from growing, making, Forays and rescues, and give Bricks and stars for building.
-- **Locked decisions:** 7, no deadlines. 8, gentle. 14, she names the family. 17, saves survive.
+- **Pillar and loop:** "These are my friends". Takes Bricks from orders and Stomp Stones from Badger Hollow. Gives new land. It is the practice run for the gates between regions.
+- **Locked decisions:** 7, no deadlines. 9, what she gives stays given. 17, saves survive. 24, a family opens the way.
 
 ## Files
-1. `project/scripts/resources/item_data.gd` and `project/data/items/` (seven files), edit: each thing gets its lines, one for each friend.
-2. `project/scripts/academy/academy.gd`, edit: `FRIENDS` (22), `has_rescued` (96), `_new_order` (351), `_is_wanted` (379), `_order` (383), `from_save` (541).
-3. `project/scripts/autoload/game_state.gd`, edit: where `has_rescued` is set (129, 375), and `family_name` (179).
-4. `project/scripts/ui/orders_panel.gd`, edit: `FACES` (12) and `_add_card` (68).
-5. `project/scripts/academy_world.gd`, edit: the thank-you in `_on_order_sent` (651).
-6. `project/tests/tests.gd`, edit: beside `test_orders_ask_for_what_she_can_get` (1958) and `test_a_version_10_save_opens_with_everything_where_it_was` (2934). Line 647 checks that every friend has a face.
+Paths are under `project/`.
+1. `scripts/academy/academy.gd`, edit: `Spot` (28), `_has_room` (191), `_footprints` (238), `is_open` to `rebuild` (423), `to_save` to `_read_place` (509), `_shut_ways` (605).
+2. `scripts/resources/building_data.gd` and `data/buildings/west_bridge.tres`, edit: a new job, last in `Job`, and what it needs. Its picture, below.
+3. `scripts/resources/map_data.gd` (7), `data/academy/map.tres` (the ground rows for 24 to 28) and `scripts/academy/academy_ground.gd` (6 to 12, 129), edit: the deck.
+4. `scripts/academy_world.gd`, edit: `_use` (371), `_open_cracked` (450), `_on_built` (663). New: `scripts/ui/give_panel.gd`, from `SidePanel`. `scripts/views/spot_view.gd`, edit: sign, scaffold (126) and bubble (214).
+5. `scripts/autoload/save_manager.gd` (5) and `older_saves.gd` (66), edit.
+6. `tests/tests.gd`, edit: beside lines 1079, 1238 and 3022. Lines 3005 and 3048 expect every place with a job to be built in an old save, and the bridge isn't.
 
 ## What to know
-- **Every word is written:** `docs/plans/2026-12-28-quest-book.md`, only the part "R1b: why each friend asks". 49 lines: seven friends by seven things, 93 letters at most. Copy them exactly. Student (fox) is `fox`, Student (mouse) is `mouse`, and the Badgers are a new friend, `badgers`.
-- **"The first" of two things** is the picture on the left. A saved game sorts its keys, so today two things can change places after closing the game, and the line would change with them. Put the needs in one fixed order in `_order`, such as the order of `Catalog.items()`, so that both stay the same.
-- **The Badgers:** `rescued` holds `badgers`. `has_rescued` is true for any family, and more families come later, so give the Academy the list of who is home instead. It has to be set before `from_save`, as today, or a waiting Badger order is thrown away. A Badger order in a game without them home is replaced.
-- **Their card** has the picture of `badger_mum` and "The Bramble family", with the name she gave (`family_name`, "Badger" if she gave none). The thank-you uses it too: "Thank you from the Bramble family!" "Badger mum" in the Quest Book's bubbles stays as it is.
-- **What they ask for** already follows the rule in `_is_wanted`: Stomp Stones and Thorn Timber once a family is home, a Glow Gear once `library` is mended. Keep it.
-- **Room on the panel:** 704 high. The title and three cards leave about 189 for each card, and today's cards nearly fill that. Beside the buttons the words have about 250 of width and need four lines at size 20. Across the whole card (about 520) the longest needs two lines at size 22, 54 high. That fits if Send and swap stand side by side, each at least 64 by 64. It is a suggestion. Words under size 20 are too small for her.
-- **The name column** is 136 wide, so a long family name needs two lines or smaller letters.
+- **Numbers, in data:** 40 Bricks and 4 Stomp Stones. One tap gives 10 Bricks, or what she has or the bridge still needs if that is less. One tap gives 1 Stomp Stone.
+- **When:** once a family is `home`. Until then it says what it says today: "It is cracked. We can mend it one day".
+- **The panel:** a row each for Bricks and Stomp Stones, with "10/40" and a Give button. No total to save up for, and no way to take back. After each gift one of these, in turn, with the speaker's picture: Badger dad, "That's a good, honest stone. It goes right here." Little Cakey, "More! More! It's nearly a bridge! It's bridge-ish!" Pictures are in `OrdersPanel.FACES`.
+- **Mending:** the last gift starts the usual `SCAFFOLD` stage (`build_sec`, 10) with both Cakeys. The stretched scaffold picture may look odd on a flat bridge; leave it out if so. Then the usual cheer and "The West Bridge is mended!"
+- **Not a normal building:** any job but `LATER` counts as something to rebuild with Bricks. Keep the bridge out of `next_to_rebuild` and `can_rebuild`, or Olivia advises it for 0 Bricks.
+- **Picture:** `bridge-cracked.webp` is 330 by 620 and `bridge-down.webp` 330 by 500, same bottom edge. Put them side by side, bottoms level, in one new two-frame picture: `SpotView` then shows frame 1 when built. Keep `bridge-cracked.webp`, because the south gate uses it.
+- **The deck:** 3 tiles wide, x 11 to 13. Water fills rows 24 to 28 there. Give those 15 tiles a new ground letter that can be walked on, counts as `Land.BRIDGE`, and is left out of `GroundView.LOW`, so water still shows through the crack. The footprint closes them until it is mended. Then only the walls stay closed (x 10 and 14, rows 24 to 29).
+- **Two traps:** a building moved to row 30 could cover the south end, so give the bridge a `room` of `Rect2i(10, 24, 5, 8)`. And `_shut_ways` compares with where everything began, so a mended bridge has to be open in both halves, or a building across the river can shut in the doors there unseen.
 
 ## Out of scope
-R1c: the West Bridge as task 6. No new things to ask for, no change to what orders pay or how often they ask, no longer thank-yous, no new paintings. Other families get their lines when they come home.
+R1d: task 6, its story, friends gathering, and room for a sixth row in the book. The Senior Dorm, Lumari Meadow and Owl Post stay cracked and fixed. No new paintings. The other gates stay shut.
 
 ## Saving
-Shape unchanged: `save_version` stays 11. No line is saved, because it follows from who asks and for what. `from` may now be `badgers`.
+`save_version` 11 to 12. The bridge's entry in `places` gains what was given. The migration starts it at nothing. The test loads a version 11 save with moved buildings, Badgers home and things in the basket. Too much, too little or nonsense is tidied, and a full but cracked bridge starts mending.
 
 ## Done means
-- [ ] Every Order Board card shows one line saying why that friend needs the thing, copied exactly from the plan.
-- [ ] A card asking for two things shows the line of the first, the picture on the left. Both stay the same after closing and opening the game.
-- [ ] Once rescued, the Badgers place orders too, with Badger mum's picture and the family's name, also in the thank-you. Never before. Their waiting orders survive closing the game.
-- [ ] Stomp Stones and Thorn Timber are only asked for once a family is home, and Glow Gear once the Workshop and Library is mended.
-- [ ] Every line fits its card without being cut off, at size 20 or larger, with three cards on the panel and the longest family name. Send and swap stay at least 64 by 64.
-- [ ] The save shape is unchanged. Orders in an older save get their lines too, and it works offline.
-- [ ] Project check and tests pass, with new tests for every friend and thing, the Badgers before and after rescue, two things after a reload, and an older save.
+- [ ] Before a family is home the bridge only says it is cracked. Afterwards she can open it and give Bricks and Stomp Stones with buttons of at least 64 by 64.
+- [ ] Each tap takes only what it gives, never more than she has or the bridge needs. A friend says something after each gift.
+- [ ] What she gave is still there after closing the game, also halfway through mending.
+- [ ] With 40 Bricks and 4 Stomp Stones given, the Cakeys mend it. It then looks whole and stays so.
+- [ ] She can walk across, by tap and joystick, and never through its walls or the water. Closing the game on the far side leaves her there.
+- [ ] Buildings can be moved to the northwest block and are still there after a reload. None can stand on the bridge or shut either end.
+- [ ] A version 11 save opens with everything where it was. A building standing in the bridge's way goes back to its first spot, and nothing is lost.
+- [ ] It works offline. Project check and tests pass, with new tests for giving, crossing, moving and the older save.
