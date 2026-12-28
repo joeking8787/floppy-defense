@@ -5,7 +5,8 @@ extends Resource
 ## A line is who says it and what: "mushy: Soup for everybody!". Who can talk is in OrdersPanel.FACES.
 ## {family} is the name she gave the family of the task.
 
-enum Goal { SEND_ORDER, BUILD, SHUT_PORTAL, RESCUE }
+## The files store its number, so a new one goes last.
+enum Goal { SEND_ORDER, BUILD, SHUT_PORTAL, RESCUE, MEND }
 
 @export var id: StringName
 @export var number := 1
@@ -15,7 +16,7 @@ enum Goal { SEND_ORDER, BUILD, SHUT_PORTAL, RESCUE }
 
 @export_group("What finishes it")
 @export var goal := Goal.SEND_ORDER
-## The building to mend, or the family to bring home. Nothing for the rest.
+## The building or bridge to mend, or the family to bring home. Nothing for the rest.
 @export var target: StringName
 ## The place at the Academy where she can do it.
 @export var place: StringName

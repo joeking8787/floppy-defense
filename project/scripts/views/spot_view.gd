@@ -42,6 +42,11 @@ const OVER_THINGS := 2
 ## Seconds the windows take to light up once she has mended a building.
 const LIGHT_SEC := 1.5
 
+## How high friends hop when they come to a bridge, in the world, and how long after each other.
+const HOP_HEIGHT := 46.0
+const HOP_SEC := 0.16
+const HOP_AFTER_SEC := 0.07
+
 var spot: Academy.Spot
 ## Floppy is at the door.
 var is_near := false
@@ -59,6 +64,8 @@ var _light: WarmLight
 var _decoration: Sprite2D
 var _keeper: Person
 var _builders: Array[Person] = []
+## Who stands beside a bridge while it is mended. Their usual figures hide until then.
+var _friends: Array[Person] = []
 var _parts: Array[Node] = []
 ## Where it and its parts stood when she lifted it.
 var _stood: Dictionary[Node2D, Vector2] = {}
@@ -101,6 +108,15 @@ func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 				things.add_child(builder)
 				_builders.append(builder)
 				parts.append(builder)
+	for picture in data.friends:
+		var friend := _person(picture, data.foot)
+		friend.visible = GameState.gathering() == spot
+		things.add_child(friend)
+		_friends.append(friend)
+		parts.append(friend)
+	place_friends()
+	if _keeper:
+		_keeper.visible = not GameState.is_gathered(data.keeper_texture)
 	bubble.scale *= AcademyWorld.LARGER
 	bubble.hide()
 	above.add_child(bubble)
@@ -149,10 +165,40 @@ func _process(delta: float) -> void:
 		_sign.visible = spot.stage == Academy.Stage.CRACKED
 		_sign.frame = 0 if GameState.academy.is_open(spot) or GameState.academy.is_mendable(spot) else 1
 	if _keeper:
+		_keeper.visible = not GameState.is_gathered(data.keeper_texture)
 		_keeper.look_for(GameState.academy.walker.position * TILE)
 	for builder in _builders:
 		builder.visible = spot.stage == Academy.Stage.SCAFFOLD
+	if _friends:
+		_gather()
 	_show_bubble()
+
+
+## A building may stand where they would, now that she can move them.
+func place_friends() -> void:
+	for i in _friends.size():
+		_friends[i].position = GameState.academy.way_near(spot.data.friends_at[i]) * TILE
+
+
+## They are there at once, with a small hop, because some live far away.
+func _gather() -> void:
+	var is_time := GameState.gathering() == spot
+	if is_time == _friends[0].visible:
+		return
+	place_friends()
+	for i in _friends.size():
+		_friends[i].visible = is_time
+		if is_time and not GameState.calm:
+			_hop_up(_friends[i], i * HOP_AFTER_SEC)
+
+
+## Only the picture, so the shadow stays on the ground.
+func _hop_up(friend: Person, wait: float) -> void:
+	var stood := friend.offset.y
+	var tween := friend.create_tween()
+	tween.tween_interval(wait)
+	tween.tween_property(friend, "offset:y", stood - HOP_HEIGHT / friend.scale.y, HOP_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(friend, "offset:y", stood, HOP_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 ## Where the picture is, for tapping it. In the world.

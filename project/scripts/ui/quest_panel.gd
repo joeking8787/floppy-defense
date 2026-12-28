@@ -6,7 +6,7 @@ signal show_pressed(quest: QuestData)
 signal read_pressed(quest: QuestData)
 
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
-const ROW := Vector2(544, 72)
+const ROW := Vector2(544, 64)
 const ALL_DONE := "Everyone here has a roof, because you helped. Olivia is writing the next task."
 
 ## The task the words below are about, or null when all are done and none is chosen.
@@ -26,16 +26,16 @@ func _init(for_spot: Academy.Spot, advice: String, first: QuestData = null) -> v
 	_advice = advice
 	chosen = first if first else GameState.current_quest()
 	_page.add_theme_constant_override("separation", 6)
-	_page.add_child(PaperPopup.line(_level_words(), 22))
+	_heading.add_child(PaperPopup.line(_level_words(), 20))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	_page.add_child(rows)
 	for quest in Catalog.quests():
 		rows.add_child(_row(quest))
-	_words = add_words("", 24)
-	_help = add_words("", 24)
+	_words = add_words("", 22)
+	_help = add_words("", 22)
 	_help.add_theme_color_override("font_color", OrdersPanel.ENOUGH)
-	_button = PaperPopup.button("", _press, Vector2(360, 72))
+	_button = PaperPopup.button("", _press, Vector2(360, 64))
 	_button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_page.add_child(_button)
 	_process(0)
@@ -71,7 +71,7 @@ static func help_for(quest: QuestData) -> String:
 				return "You need %d more Academy %s from orders." % [stars, "star" if stars == 1 else "stars"]
 			var bricks := building.data.build_cost - academy.bricks
 			if bricks > 0:
-				return "You need %d more %s from orders." % [bricks, "Brick" if bricks == 1 else "Bricks"]
+				return _bricks_words(bricks)
 			return "You have enough Bricks to rebuild it!"
 		QuestData.Goal.SHUT_PORTAL:
 			return "Step into the Portal Circle and go on a Foray."
@@ -79,7 +79,25 @@ static func help_for(quest: QuestData) -> String:
 			if GameState.is_on_expedition():
 				return "They are still waiting. Go back through the Portal Circle!"
 			return "Step into the Portal Circle to look for them."
+		QuestData.Goal.MEND:
+			var bridge := academy.spot(quest.target)
+			if bridge.stage == Academy.Stage.SCAFFOLD:
+				return "Cakey and Cakey are building it right now!"
+			if academy.is_for_later(bridge):
+				return "Bring a family home first. They will help you mend it."
+			if academy.can_give(bridge):
+				return "You have something for the bridge. Every bit helps!"
+			if bridge.still_needs(Academy.BRICKS) > 0:
+				return _bricks_words(bridge.still_needs(Academy.BRICKS))
+			for what in bridge.data.needs:
+				var missing := bridge.still_needs(what)
+				if missing > 0:
+					return "You need %d more %s from Badger Hollow." % [missing, Catalog.item(what).in_words(missing)]
 	return ""
+
+
+static func _bricks_words(missing: int) -> String:
+	return "You need %d more %s from orders." % [missing, "Brick" if missing == 1 else "Bricks"]
 
 
 func _press() -> void:

@@ -11,6 +11,8 @@ const LONG_TITLE := 24
 var spot: Academy.Spot
 
 var _page := VBoxContainer.new()
+## The title, beside the X. There is room under it for something small.
+var _heading := VBoxContainer.new()
 
 
 func _init(for_spot: Academy.Spot, title: String) -> void:
@@ -24,9 +26,12 @@ func _init(for_spot: Academy.Spot, title: String) -> void:
 	# A long one is smaller, to stay on one line.
 	var words := PaperPopup.line(title, 40 if title.length() < LONG_TITLE else 29)
 	words.theme_type_variation = &"Title"
-	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
-	top.add_child(words)
+	_heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	_heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	_heading.add_theme_constant_override("separation", 0)
+	_heading.add_child(words)
+	top.add_child(_heading)
 	var leave := PaperPopup.button("X", close, Vector2(72, 72))
 	leave.size_flags_vertical = SIZE_SHRINK_BEGIN
 	top.add_child(leave)

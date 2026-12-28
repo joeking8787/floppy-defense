@@ -1931,6 +1931,7 @@ func finish_quest(number: int) -> void:
 			GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
 			GameState.expedition.ended.emit()
 		5: academy.spot(&"library").stage = Academy.Stage.BUILT
+		6: mend_bridge(academy)
 
 
 ## Hears every story that is waiting, as "1" before a task and "1 done" after it.
@@ -1960,7 +1961,7 @@ func hear_out(world: AcademyWorld) -> Array[String]:
 
 func test_every_quest_is_complete_and_fits_its_bubbles() -> void:
 	var font: Font = load("res://data/theme.tres").default_font
-	same(Catalog.quests().map(func(quest: QuestData) -> int: return quest.number), [1, 2, 3, 4, 5])
+	same(Catalog.quests().map(func(quest: QuestData) -> int: return quest.number), [1, 2, 3, 4, 5, 6])
 	var spoken: Array[String] = []
 	spoken.assign(Array(AcademyWorld.PROLOGUE))
 	for quest in Catalog.quests():
@@ -1978,13 +1979,13 @@ func test_every_quest_is_complete_and_fits_its_bubbles() -> void:
 
 func test_each_quest_tells_why_before_and_what_changed_after() -> void:
 	GameState.start_new_game()
-	same([quests_done(), GameState.current_quest().number, hear_stories()], [[false, false, false, false, false], 1, ["1"] as Array[String]])
-	for number in range(1, 6):
+	same([quests_done(), GameState.current_quest().number, hear_stories()], [[false, false, false, false, false, false], 1, ["1"] as Array[String]])
+	for number in range(1, 7):
 		same(GameState.is_quest_done(Catalog.quests()[number - 1]), false)
 		finish_quest(number)
 		same(GameState.is_quest_done(Catalog.quests()[number - 1]), true)
 		var heard: Array[String] = ["%d done" % number]
-		if number < 5:
+		if number < 6:
 			heard.append(str(number + 1))
 		same(hear_stories(), heard)
 		same(hear_stories(), [] as Array[String])
@@ -1995,12 +1996,12 @@ func test_each_quest_tells_why_before_and_what_changed_after() -> void:
 func test_quests_count_in_any_order() -> void:
 	GameState.start_new_game()
 	hear_stories()
-	for number: int in [5, 3, 2]:
+	for number: int in [6, 5, 3, 2]:
 		finish_quest(number)
 		# Only how it ended. The first task is still the next one.
 		same([hear_stories(), GameState.current_quest().number], [["%d done" % number] as Array[String], 1])
 	SaveManager.save_game()
-	same([SaveManager.load_game(), quests_done(), hear_stories()], [true, [false, true, true, false, true], [] as Array[String]])
+	same([SaveManager.load_game(), quests_done(), hear_stories()], [true, [false, true, true, false, true, true], [] as Array[String]])
 	finish_quest(1)
 	same(hear_stories(), ["1 done", "4"] as Array[String])
 	finish_quest(4)
@@ -2013,7 +2014,7 @@ func test_a_quest_shows_where_to_go_and_what_is_missing() -> void:
 	var academy := GameState.academy
 	var quests := Catalog.quests()
 	var goes := func(number: int) -> StringName: return GameState.quest_place(quests[number - 1]).data.id
-	same([1, 2, 3, 4, 5].map(goes), [&"order_board", &"order_board", &"portal", &"portal", &"order_board"])
+	same([1, 2, 3, 4, 5, 6].map(goes), [&"order_board", &"order_board", &"portal", &"portal", &"order_board", &"portal"])
 	same("5 more Academy stars" in QuestPanel.help_for(quests[4]), true)
 	academy.stars = 5
 	same("60 more Bricks" in QuestPanel.help_for(quests[4]), true)
@@ -2036,7 +2037,7 @@ func test_an_older_save_opens_with_its_quests_ticked_and_nothing_to_hear() -> vo
 	GameState.names["family:badgers"] = "Bramble"
 	GameState.asked.assign(["academy", "dorm_1", "library"])
 	SaveManager.save_game()
-	same([SaveManager.load_game(), quests_done()], [true, [true, true, false, true, true]])
+	same([SaveManager.load_game(), quests_done()], [true, [true, true, false, true, true, false]])
 	# Only the task she hasn't done.
 	same(hear_stories(), ["3"] as Array[String])
 	same(GameState.quest_words(Catalog.quests()[3], Catalog.quests()[3].after[2]), "olivia: Then welcome home, Bramble family. There is always room at this table.")
@@ -2092,6 +2093,245 @@ func test_the_quest_book_leads_the_way_and_reads_again() -> void:
 	same([(world._panel as QuestPanel).chosen.number, hear_stories()], [1, ["1 done", "2"] as Array[String]])
 	world.free()
 	GameState.start_new_game()
+
+
+## The bridge's task: where "Show me" goes, and the green line.
+func bridge_help() -> Array:
+	var quest := Catalog.quests()[5]
+	return [GameState.quest_place(quest).data.id, QuestPanel.help_for(quest)]
+
+
+func test_the_bridge_task_leads_to_what_it_needs_next() -> void:
+	# Also before the other tasks are done, and whatever she has.
+	GameState.start_new_game()
+	GameState.academy.bricks = 200
+	same(GameState.current_quest().number, 1)
+	same(bridge_help(), [&"portal", "Bring a family home first. They will help you mend it."])
+	var bridge := bridge_game(28, 2)
+	var academy := GameState.academy
+	var has_some := [&"west_bridge", "You have something for the bridge. Every bit helps!"]
+	same(bridge_help(), has_some)
+	for i in 3:
+		academy.give(bridge, Academy.BRICKS)
+	same(bridge_help(), has_some)
+	for i in 2:
+		academy.give(bridge, &"stomp_stone")
+	same(bridge_help(), [&"order_board", "You need 12 more Bricks from orders."])
+	academy.bricks = 11
+	for i in 2:
+		academy.give(bridge, Academy.BRICKS)
+	same(bridge_help(), [&"order_board", "You need 1 more Brick from orders."])
+	academy.bricks = 1
+	academy.give(bridge, Academy.BRICKS)
+	same(bridge_help(), [&"portal", "You need 2 more Stomp Stones from Badger Hollow."])
+	academy.add(&"stomp_stone")
+	same(bridge_help(), has_some)
+	academy.give(bridge, &"stomp_stone")
+	same(bridge_help(), [&"portal", "You need 1 more Stomp Stone from Badger Hollow."])
+	academy.add(&"stomp_stone")
+	academy.give(bridge, &"stomp_stone")
+	same(bridge_help(), [&"west_bridge", "Cakey and Cakey are building it right now!"])
+	GameState.start_new_game()
+
+
+## The bridge game with tasks 1 to 5 done and told.
+func bridge_task(bricks: int, stones: int) -> Academy.Spot:
+	var bridge := bridge_game(bricks, stones)
+	GameState.asked.append(GameState.PORTAL_SHUT)
+	GameState.academy.sent = 1
+	for id: StringName in [&"dorm_1", &"library"]:
+		GameState.academy.spot(id).stage = Academy.Stage.BUILT
+		GameState.asked.append(String(id))
+	for quest in Catalog.quests():
+		if quest.number < 6:
+			GameState._mark_quest(quest, true)
+	return bridge
+
+
+## Gives the bridge everything, so mending starts.
+func give_it_all(bridge: Academy.Spot) -> void:
+	for i in 4:
+		GameState.academy.give(bridge, Academy.BRICKS)
+		GameState.academy.give(bridge, &"stomp_stone")
+
+
+## How often each of the bridge's friends is seen now, wherever they are.
+func seen(world: AcademyWorld) -> Array[int]:
+	var count: Array[int] = []
+	for picture in GameState.academy.spot(&"west_bridge").data.friends:
+		var times := 0
+		for node in world._things.get_children():
+			if node.is_queued_for_deletion() or not (node as Node2D).visible:
+				continue
+			var person: Person = node if node is Person else (node as StudentView)._picture if node is StudentView else null
+			if person and person.texture == picture:
+				times += 1
+		count.append(times)
+	return count
+
+
+func at_the_bridge(world: AcademyWorld) -> int:
+	return world._view(GameState.academy.spot(&"west_bridge"))._friends.filter(func(one: Person) -> bool: return one.visible).size()
+
+
+## One frame of whoever is at the Academy, without waiting for it.
+func look_again(world: AcademyWorld) -> void:
+	for node in world._things.get_children() + world._views.values():
+		if node is SpotView or node is StudentView:
+			node._process(0)
+
+
+const ONCE: Array[int] = [1, 1, 1, 1, 1, 1, 1]
+
+
+func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
+	var bridge := bridge_task(40, 4)
+	var world := open_academy()
+	same([at_the_bridge(world), seen(world)], [0, ONCE])
+	give_it_all(bridge)
+	look_again(world)
+	var view := world._view(bridge)
+	same([bridge.stage, at_the_bridge(world), seen(world)], [Academy.Stage.SCAFFOLD, 7, ONCE])
+	same(view._builders.map(func(one: Person) -> bool: return one.visible), [true, true])
+	# Near the south end, and nobody on the way onto it or on top of somebody else.
+	for i in view._friends.size():
+		var at := view._friends[i].position / AcademyWorld.TILE
+		same([i, at.x > 4 and at.x < 21, at.y > 31 and at.y < 34, at.x < 10.5 or at.x > 14.5], [i, true, true, true])
+		for other in i:
+			same([i, other, at.distance_to(view._friends[other].position / AcademyWorld.TILE) > 1.4], [i, other, true])
+	# The café makes Mushy anew when it is moved.
+	world._redraw(GameState.academy.spot(&"cafe"))
+	same(seen(world), ONCE)
+	# Still there when it is mended, until she has heard the end.
+	wait_for(GameState.academy, 10.2)
+	look_again(world)
+	same([bridge.stage, at_the_bridge(world), seen(world)], [Academy.Stage.BUILT, 7, ONCE])
+	same(GameState.academy.walker.can_reach(Vector2(12.5, 20.5)), true)
+	world._tell_news()
+	same(hear_out(world), ["Next", "Next", "Next", "Next"] as Array[String])
+	look_again(world)
+	same([at_the_bridge(world), seen(world), GameState.next_story(), GameState.is_quest_done(Catalog.quests()[5])], [0, ONCE, null, true])
+	# "Read again" tells all of it.
+	var hall := GameState.academy.spot(&"hall")
+	GameState.academy.walker.position = hall.data.door
+	world._open_hall(hall, Catalog.quests()[5])
+	(world._panel as QuestPanel)._press()
+	same(hear_out(world).size(), 8)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_friends_step_aside_for_a_building_near_the_bridge() -> void:
+	var bridge := bridge_task(40, 4)
+	var world := open_academy()
+	give_it_all(bridge)
+	look_again(world)
+	var academy := GameState.academy
+	var plot := academy.spot(&"plot_1")
+	var view := world._view(bridge)
+	var stood := view._friends[4].position / AcademyWorld.TILE
+	same(academy.move(plot, Vector2i(stood) - plot.data.footprint.position), true)
+	world._on_stood(plot, true)
+	for friend in view._friends:
+		same(academy.walker.is_open(friend.position / AcademyWorld.TILE), true)
+	same(view._friends[4].position / AcademyWorld.TILE != stood, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_closing_the_game_while_the_bridge_is_mended_loses_nothing() -> void:
+	var bridge := bridge_task(40, 4)
+	same(hear_stories(), ["6"] as Array[String])
+	give_it_all(bridge)
+	wait_for(GameState.academy, 4)
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	var world := open_academy()
+	same([at_the_bridge(world), seen(world), GameState.next_story()], [7, ONCE, null])
+	wait_for(GameState.academy, 7)
+	# Between two bubbles.
+	world._tell_news()
+	world._popup.find_children("*", "Button", true, false)[0].pressed.emit()
+	SaveManager.save_game()
+	world.free()
+	same(SaveManager.load_game(), true)
+	world = open_academy()
+	same([at_the_bridge(world), seen(world)], [7, ONCE])
+	world._tell_news()
+	same(hear_out(world).size(), 4)
+	SaveManager.save_game()
+	world.free()
+	same([SaveManager.load_game(), GameState.gathering(), hear_stories()], [true, null, [] as Array[String]])
+	GameState.start_new_game()
+
+
+## A game from before this task: version 12, with tasks 1 to 5 told.
+func write_save_12(bridge: String) -> void:
+	_write_save(
+		'{"academy":{"at":[48.0,34.0],"basket":{},"bricks":15,"places":{"dorm_1":{"left":0.0,"stage":2},"library":{"left":0.0,"stage":2},"west_bridge":%s},"sent":9,"stars":9},' % bridge
+		+ '"asked":["academy","portal_shut","dorm_1","library","level:2","quest:supplies","quest:supplies:done","quest:warm_beds","quest:warm_beds:done",'
+		+ '"quest:shut_portal","quest:shut_portal:done","quest:badgers_home","quest:badgers_home:done","quest:lost_book","quest:lost_book:done"],'
+		+ '"battle":{},"friends":[],"kinds":["twinkle"],"names":{},"rescued":["badgers"],"save_version":12,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+
+
+func test_a_version_12_save_finds_the_bridge_in_the_quest_book() -> void:
+	same(SaveManager.SAVE_VERSION, 12)
+	write_save_12('{"given":{},"left":0.0,"stage":0}')
+	same([quests_done(), hear_stories(), GameState.gathering()], [[true, true, true, true, true, false], ["6"] as Array[String], null])
+	write_save_12('{"given":{"bricks":20.0,"stomp_stone":2.0},"left":0.0,"stage":0}')
+	same([GameState.academy.spot(&"west_bridge").given, GameState.academy.bricks, hear_stories()], [{&"bricks": 20, &"stomp_stone": 2}, 15, ["6"] as Array[String]])
+	write_save_12('{"given":{"bricks":40.0,"stomp_stone":4.0},"left":0.0,"stage":2}')
+	same([quests_done(), GameState.gathering().data.id, hear_stories(), GameState.gathering()], [[true, true, true, true, true, true], &"west_bridge", ["6 done"] as Array[String], null])
+	SaveManager.save_game()
+	same([SaveManager.load_game(), hear_stories()], [true, [] as Array[String]])
+	GameState.start_new_game()
+
+
+func test_the_arrow_lets_go_of_a_bridge_mended_on_the_way() -> void:
+	var bridge := bridge_task(40, 4)
+	give_it_all(bridge)
+	var world := open_academy()
+	world._guide = GameState.quest_place(Catalog.quests()[5])
+	world._teach()
+	same(world._guide, bridge)
+	wait_for(GameState.academy, 10.2)
+	world._teach()
+	same(world._guide, null)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_six_tasks_fit_the_page_with_the_longest_words() -> void:
+	bridge_task(0, 0)
+	var advice: Array[String] = ["Every order you send brings Academy stars. More of them open more buildings!", "Next we could rebuild the Greenhouse. That takes 100 Bricks."]
+	var cases: Array[Callable] = []
+	for quest in Catalog.quests():
+		cases.append(func() -> QuestPanel: return QuestPanel.new(GameState.academy.spot(&"hall"), advice[0], quest))
+	# Nothing done yet, so every task has its green line.
+	for is_new: bool in [false, true]:
+		if is_new:
+			GameState.start_new_game()
+		for make in cases:
+			await _check_page(make.call())
+	# All done, with only what Olivia says next.
+	bridge_task(0, 0)
+	finish_quest(6)
+	for words in advice:
+		await _check_page(QuestPanel.new(GameState.academy.spot(&"hall"), words))
+	GameState.start_new_game()
+
+
+func _check_page(book: QuestPanel) -> void:
+	add_child(book)
+	for i in 3:
+		await get_tree().process_frame
+	var about := book.chosen.id if book.chosen else &"none"
+	same([about, book._rows.size(), book.position.y + book.size.y <= PaperPopup.DESIGN_SIZE.y, book.size.x], [about, 6, true, SidePanel.AREA.size.x])
+	for button: Button in book.find_children("*", "Button", true, false):
+		same([about, button.text, button.size.x >= 64 and button.size.y >= 64], [about, button.text, true])
+	book.free()
 
 
 func test_what_comes_later_cannot_be_rebuilt_yet() -> void:

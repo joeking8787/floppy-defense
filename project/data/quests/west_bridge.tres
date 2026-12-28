@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/west-bridge.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"west_bridge"
+number = 6
+title = "The bridge we mend together"
+book = "The Dragon cracked the West Bridge. Bring Bricks and Stomp Stones, a few at a time."
+goal = 4
+target = &"west_bridge"
+place = &"west_bridge"
+picture = ExtResource("picture")
+frames = 2
+frame = 1
+before = PackedStringArray(
+"badger_dad: That bridge has a crack right through its middle. I can hear it grumble when the river runs high.",
+"badger_mum: Our friends in the woods will need the land on the other side, for homes of their own.",
+"gregory: I have done the sums. It needs Bricks, Stomp Stones, and nobody jumping on it. Mushy.",
+"olivia: Bring what you can, when you can. What you give stays given, and there is no hurry."
+)
+after = PackedStringArray(
+"cakey_big: Ladies, gentlemen and badgers! We present: a BRIDGE!",
+"mushy: Can I jump on it NOW?",
+"gregory: The sums say yes. Once.",
+"olivia: The Dragon broke this in one night, alone. We mended it together, and that is why it will hold."
+)

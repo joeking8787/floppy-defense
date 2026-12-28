@@ -215,6 +215,7 @@ func is_quest_done(quest: QuestData) -> bool:
 		QuestData.Goal.BUILD: return academy.spot(quest.target).stage == Academy.Stage.BUILT
 		QuestData.Goal.SHUT_PORTAL: return PORTAL_SHUT in asked
 		QuestData.Goal.RESCUE: return quest.target in rescued
+		QuestData.Goal.MEND: return academy.spot(quest.target).is_mended_bridge()
 	return false
 
 
@@ -227,11 +228,18 @@ func current_quest() -> QuestData:
 
 
 ## Where to go for a task: the Order Board while Bricks or Academy stars are missing for its building.
+## A bridge takes whatever she has, and what it still needs comes from the Order Board or the Portal Circle.
 func quest_place(quest: QuestData) -> Academy.Spot:
 	if quest.goal == QuestData.Goal.BUILD:
 		var building := academy.spot(quest.target)
 		if building.stage == Academy.Stage.CRACKED and not academy.can_rebuild(building):
 			return academy.spot(&"order_board")
+	if quest.goal == QuestData.Goal.MEND:
+		var bridge := academy.spot(quest.target)
+		if academy.is_for_later(bridge):
+			return academy.spot(&"portal")
+		if bridge.stage == Academy.Stage.CRACKED and not academy.can_give(bridge):
+			return academy.spot(&"order_board" if bridge.still_needs(Academy.BRICKS) > 0 else &"portal")
 	return academy.spot(quest.place)
 
 
@@ -244,9 +252,26 @@ func next_story() -> QuestStory:
 	if not current or "quest:%s" % current.id in asked:
 		return null
 	# Too late to ask for it while it is being built. She hears the end in a moment.
-	if current.goal == QuestData.Goal.BUILD and academy.spot(current.target).stage == Academy.Stage.SCAFFOLD:
+	if current.goal in [QuestData.Goal.BUILD, QuestData.Goal.MEND] and academy.spot(current.target).stage == Academy.Stage.SCAFFOLD:
 		return null
 	return QuestStory.new(current, false)
+
+
+## The bridge her friends stand beside now, or null. They come when mending starts and stay until she has heard how it ended.
+func gathering() -> Academy.Spot:
+	for quest in Catalog.quests():
+		if quest.goal != QuestData.Goal.MEND:
+			continue
+		var bridge := academy.spot(quest.target)
+		if bridge.stage == Academy.Stage.SCAFFOLD or bridge.is_mended_bridge() and "quest:%s:done" % quest.id not in asked:
+			return bridge
+	return null
+
+
+## Whoever has this picture is at the bridge now, so not in their usual place.
+func is_gathered(picture: Texture2D) -> bool:
+	var bridge := gathering()
+	return bridge != null and picture in bridge.data.friends
 
 
 func remember_story(story: QuestStory) -> void:
