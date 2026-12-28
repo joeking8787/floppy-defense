@@ -13,6 +13,8 @@ static var _battle_maps := _load_folder("res://data/maps")
 
 static var academy: AcademyData = preload("res://data/academy/academy.tres")
 static var map: MapData = preload("res://data/academy/map.tres")
+static var room: RoomData = preload("res://data/home/room.tres")
+static var _furniture := _load_folder("res://data/home/furniture")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
 static var _buildings := _load_folder("res://data/buildings")
@@ -149,6 +151,10 @@ static func buildings() -> Array[BuildingData]:
 	var all: Array[BuildingData] = []
 	all.assign(_buildings.values())
 	return all
+
+
+static func furniture(id: StringName) -> FurnitureData:
+	return _furniture.get(id)
 
 
 static func decoration(id: StringName) -> DecorationData:

@@ -48,5 +48,5 @@ godot --headless --path project res://tests/tests.tscn                 # rules a
 
 ## Where things are
 
-`project/` is the Godot root (`res://`): `data/` (numbers), `scenes/`, `scripts/` (`autoload/`, `resources/` for data types, `grove/`, `academy/` and `expedition/` for rules, `views/` for drawing, `ui/`), `tests/`, `tools/`. `art/` holds the paintings at full size, `web_template/` the web shell, `tools/` the build scripts.
+`project/` is the Godot root (`res://`): `data/` (numbers), `scenes/`, `scripts/` (`autoload/`, `resources/` for data types, `grove/`, `academy/`, `home/` and `expedition/` for rules, `views/` for drawing, `ui/`), `tests/`, `tools/`. `art/` holds the paintings at full size, `web_template/` the web shell, `tools/` the build scripts.
 Scripts, scenes and data are `snake_case`, pictures `kebab-case`, autoloads and classes `PascalCase`. Use typed GDScript.

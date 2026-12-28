@@ -17,10 +17,12 @@ OUT = ROOT / "project/assets/painted"
 FONT = ROOT / "project/assets/fonts/jost-medium.woff2"
 
 # How many pixels a picture has for each unit of the world. Keep in step with Art.unit().
-# Folders: academy/ has the big things, small/ the rest of the world, and ui/ what is also shown on panels.
+# Folders: academy/ has the big things, small/ the rest of the world, home/ Floppy's room, and ui/ what is also shown on panels.
 BIG = 1
 SMALL = 1.5
 FINE = 2
+# Floppy's room is drawn at 2/3, so this is two pixels for each one of the 1180 x 820 screen.
+HOME = 4 / 3
 TILE = 64
 INK = (74, 52, 38, 255)
 PAD = 2
@@ -43,13 +45,19 @@ PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200
           "badger-mum": 226, "badger-dad": 234, "badger-child": 160}
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
-REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570}
+REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570, "cottage": 590}
 # The rest: the painting, and how wide it is.
 BUILDINGS = {
     "hall": ("hall", 1600), "cafe": ("cafe", 640),
-    "cottage": ("cottage-cracked", 590), "manor": ("manor-cracked", 800), "alchemy": ("alchemy-cracked", 620),
+    "manor": ("manor-cracked", 800), "alchemy": ("alchemy-cracked", 620),
     "owl-post": ("owl-post-cracked", 290), "barn": ("barn-cracked", 550),
 }
+# Floppy's room: how wide each is, in its world, where a square is 96. The shell reaches 150 past the screen on every side.
+ROOM = {
+    "shell": 2070, "starter-bed": 288, "wardrobe-chest": 192, "window-round-top": 177, "doormat": 192,
+}
+# These fill their place to the edge, behind the shell: how wide and how high.
+ROOM_FILLS = {"wall-cream-plaster": (1344, 405), "floor-warm-plank": (1344, 576)}
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -115,7 +123,7 @@ ICONS = ["book", "gate", "gear", "tick"]
 # What floats over a door: the picture inside the bubble.
 BUBBLES = {
     "academy-star": "items/star-badge", "glow-moss": "items/moss", "moss-muffin": "items/muffin",
-    "parcel": "items/parcel", "star-sap": "items/sap", "hammer": "icons/hammer", "heart": "icons/heart",
+    "parcel": "items/parcel", "star-sap": "items/sap", "hammer": "icons/hammer", "heart": "icons/heart", "gate": "icons/gate",
     "pot": "icons/pot", "gear": "icons/gear", "book": "icons/book", "flower": "things/flower-bush", "seed": "icons/seedling", "portal": "things/circle",
 }
 GROUNDS = ["grass", "path", "cobbles", "water", "cliff"]
@@ -935,6 +943,10 @@ def recipes() -> dict:
         all_of_them[f"ui/bubble-{name}"] = lambda painting=painting: bubble(load(f"academy/{painting}"))
     for name in ("fence", "wall", "hedge"):
         all_of_them[f"small/{name}"] = lambda name=name: fence(name)
+    for name, width in ROOM.items():
+        all_of_them[f"home/{name}"] = lambda name=name, width=width: wide(load(f"home/{name}"), width * HOME)
+    for name, size in ROOM_FILLS.items():
+        all_of_them[f"home/{name}"] = lambda name=name, size=size: resized(load(f"home/{name}"), size[0] * HOME, size[1] * HOME).convert("RGB")
     all_of_them["small/details"] = details
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)

@@ -13,8 +13,10 @@ The scenery and poses are made with an AI picture tool from the owner's own char
 1. The cut-out goes in `art/` as WebP, at the size it was painted, with a clear background.
 2. Add it to `tools/make_painted_art.py`, or `tools/make_battle_art.py` for the battle, with the size it has in the world, and run that (it needs Pillow and NumPy; a word after it packs only the pictures with that word in their name). Change the painting or the script, not the packed picture.
 3. The script writes import settings for a new picture: **mipmaps on**, so it doesn't shimmer when it is drawn small, and lossy compression.
-4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
+4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal), `home/` (4/3, Floppy's room) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
 5. A building or a piece of scenery at the Academy is named by its path (`BuildingData.picture`, `Scenery.THINGS`), never preloaded. `RegionLoader` loads it when Floppy is near and lets it go when she leaves, so a preload anywhere would keep it in memory for good.
+
+6. The pictures of Floppy's room are named by their paths too, in `data/home/`. `HomeWorld` loads them as it opens and they go with it.
 
 Smooth filtering is the project's default.
 
@@ -57,6 +59,10 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 **A building stands in the ground.** Its shadow is no oval but a tight dark band along the painted foot of its walls (`edges` in `feet.tres`, measured by the same tool), and grass grows up against it (`Tufts.grow_along`) wherever there is lawn, except on its `doorstep`. The owner asked for this on 2026-12-26, because long ovals made buildings hover.
 
 **Who stands in front** is decided by the painted foot. `Feet.stand` puts a picture's position there as the map is read, and shadows are as wide as the foot. After adding or repainting something that stands at the Academy, run `godot --headless --path project --script res://tools/measure_feet.gd`; a test fails if you forget. For a scene put together by hand, `tools/stand_on_feet.gd` does the same from the editor.
+
+## Floppy's room
+
+It is drawn at 2/3, so a square of the floor is 96 units in its world and 64 pixels on the screen, and Floppy stands 160 there. `ROOM` and `ROOM_FILLS` in the script have the sizes. The wall and the floor are pictures of their own behind `shell`, which has a clear opening for them. A piece of furniture is a picture and a file in `data/home/furniture/`, and `data/home/room.tres` says where it stands. The code draws the line between wall and floor and the shadows. `ShellView` lays the edge of the garden again, mirrored, on screens that show more than the painting.
 
 ## A battle
 
