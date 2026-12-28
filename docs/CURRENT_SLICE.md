@@ -1,6 +1,6 @@
 # Current slice: why each friend asks
 
-Status: draft
+Status: agreed by the owner on 2026-12-28, built
 Roadmap step: R1b. Size: one coding session. The next slice is R1c, the West Bridge.
 
 ## Goal

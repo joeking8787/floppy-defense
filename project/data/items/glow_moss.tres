@@ -13,3 +13,12 @@ most_wanted = 4
 wanted_after = 0
 bricks = 5
 likelihood = 1.0
+reasons = Dictionary[StringName, String]({
+&"olivia": "Blight is creeping up the Hall steps. Glow Moss will draw it out.",
+&"sydney": "I'm making a lamp that shows where Blight is hiding! It needs, um, quite a lot of moss.",
+&"mushy": "Blight got into my herb pots! ALL of them! Glow Moss pulls it out, and then we get soup!",
+&"gregory": "There is Blight on the path to the portal. I would rather nobody trod in it. Including me.",
+&"fox": "Our flowers went black and frosty when the Dragon flew over. Can we make them grow again?",
+&"mouse": "I'm small, so the Blight frost comes right up to my knees. Can you help me clear it?",
+&"badgers": "The Blight took our garden at the Hollow. We'd like to plant a new one here."
+})

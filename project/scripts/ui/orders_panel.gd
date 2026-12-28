@@ -1,6 +1,6 @@
 class_name OrdersPanel
 extends SidePanel
-## The Order Board: three cards with who asks, what for, and what it pays.
+## The Order Board: three cards with who asks, what for, why, and what it pays.
 
 signal send_pressed(slot: int)
 signal swap_pressed(slot: int)
@@ -21,9 +21,14 @@ const FACES: Dictionary[StringName, Array] = {
 	&"cakey_little": ["Little Cakey", preload("res://assets/painted/small/cakey-little.webp"), 2],
 	&"badger_mum": ["Badger mum", preload("res://assets/painted/small/badger-mum.webp")],
 	&"badger_dad": ["Badger dad", preload("res://assets/painted/small/badger-dad.webp")],
+	&"badgers": ["The {family} family", preload("res://assets/painted/small/badger-mum.webp")],
 }
 const ENOUGH := Color("3f7d3a")
 const FACE_SHARE := 0.62
+const FACE_TALL := 100.0
+const REASON_SIZE := 22
+## A longer name than this gets smaller letters and room for two lines.
+const LONG_NAME := 20
 
 var _cards := VBoxContainer.new()
 var _needs: Array[Dictionary] = []
@@ -32,7 +37,7 @@ var _sends: Array[Button] = []
 
 func _init(for_spot: Academy.Spot) -> void:
 	super(for_spot, "Order Board")
-	_cards.add_theme_constant_override("separation", 10)
+	_cards.add_theme_constant_override("separation", 8)
 	_page.add_child(_cards)
 	fill()
 
@@ -72,53 +77,82 @@ func _add_card(slot: int) -> void:
 	box.anti_aliasing = false
 	card.add_theme_stylebox_override("panel", box)
 	_cards.add_child(card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	card.add_child(column)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	card.add_child(row)
+	column.add_child(row)
 
-	var who := VBoxContainer.new()
-	who.custom_minimum_size.x = 136
-	who.alignment = BoxContainer.ALIGNMENT_CENTER
-	who.add_theme_constant_override("separation", 0)
-	row.add_child(who)
 	var face := PaperPopup.picture(FACES[order.from][1], Person.FRAMES, 2.3)
 	var part: AtlasTexture = face.texture
 	# From the hat or ears down to the shoulders.
 	face.custom_minimum_size.y *= FACE_SHARE
 	part.region.size.y *= FACE_SHARE
-	who.add_child(face)
-	who.add_child(PaperPopup.line(FACES[order.from][0], 25))
+	# Long ears make the picture smaller, not the card taller.
+	face.custom_minimum_size *= minf(1, FACE_TALL / face.custom_minimum_size.y)
+	row.add_child(face)
+
+	var beside := VBoxContainer.new()
+	beside.size_flags_horizontal = SIZE_EXPAND_FILL
+	beside.alignment = BoxContainer.ALIGNMENT_CENTER
+	beside.add_theme_constant_override("separation", 0)
+	row.add_child(beside)
+	var called := name_of(order.from)
+	var is_long := called.length() > LONG_NAME
+	var name_line := PaperPopup.line(called, 20 if is_long else 24)
+	if is_long:
+		name_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	beside.add_child(name_line)
+	var below := HBoxContainer.new()
+	below.add_theme_constant_override("separation", 6)
+	beside.add_child(below)
 
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(middle)
+	middle.add_theme_constant_override("separation", 0)
+	below.add_child(middle)
 	var wanted := _line_in(middle)
 	var needs := {}
 	for item in order.needs:
-		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 28, 2.5)
+		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 24, 2)
 	_needs.append(needs)
 	var pays := _line_in(middle)
 	for part_paid: Array in [[BRICK, order.bricks], [STAR, order.stars]]:
-		pays.add_child(PaperPopup.picture(part_paid[0], 1, 2))
-		pays.add_child(PaperPopup.line("+%d" % part_paid[1], 26))
+		pays.add_child(PaperPopup.picture(part_paid[0], 1, 1.7))
+		pays.add_child(PaperPopup.line("+%d" % part_paid[1], 24))
 
-	var buttons := VBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(buttons)
-	var send := PaperPopup.button("Send", func() -> void: send_pressed.emit(slot), Vector2(120, 88))
+	var send := PaperPopup.button("Send", func() -> void: send_pressed.emit(slot), Vector2(108, 72))
+	send.add_theme_font_size_override("font_size", 28)
+	send.size_flags_vertical = SIZE_SHRINK_CENTER
 	_sends.append(send)
-	buttons.add_child(send)
-	var swap := PaperPopup.button("", func() -> void: swap_pressed.emit(slot), Vector2(120, 72))
+	below.add_child(send)
+	var swap := PaperPopup.button("", func() -> void: swap_pressed.emit(slot), Vector2(72, 72))
+	swap.size_flags_vertical = SIZE_SHRINK_CENTER
 	var arrows := PaperPopup.picture(SWAP, 1, 2)
-	arrows.position = Vector2(36, 12)
+	arrows.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
 	swap.add_child(arrows)
-	buttons.add_child(swap)
+	below.add_child(swap)
+
+	var reason := PaperPopup.line(order.reason(), REASON_SIZE)
+	reason.autowrap_mode = TextServer.AUTOWRAP_WORD
+	reason.custom_minimum_size.x = COLUMN - 2 * box.content_margin_left
+	column.add_child(reason)
+
+
+## A family goes by the name she gave them.
+static func name_of(friend: StringName) -> String:
+	var called: String = FACES[friend][0]
+	for map in Catalog.expeditions():
+		if map.family == friend:
+			called = called.replace("{family}", GameState.family_name(map))
+	return called
 
 
 static func _line_in(column: VBoxContainer) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", 4)
 	column.add_child(row)
 	return row

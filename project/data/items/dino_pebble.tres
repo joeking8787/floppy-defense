@@ -14,3 +14,12 @@ most_wanted = 3
 wanted_after = 3
 bricks = 12
 likelihood = 0.5
+reasons = Dictionary[StringName, String]({
+&"olivia": "A pebble tells me where the Blight is strongest. The more we know, the safer we are.",
+&"sydney": "If I learn why Blight makes dinosaurs so cross, maybe I can help them. May I study one?",
+&"mushy": "Dino Pebbles stay warm for AGES! I put them under the pot, so nobody gets cold soup!",
+&"gregory": "I count pebbles to see how many dinosaurs are about. Fewer than last week, I'm glad to say.",
+&"fox": "With a Dino Pebble in my pocket, I remember that we can be brave.",
+&"mouse": "We paint faces on them. A cross dinosaur looks much less scary with a smile.",
+&"badgers": "Our little one was afraid of dinosaurs. Now there is a pebble collection under the bed."
+})

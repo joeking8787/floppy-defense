@@ -13,3 +13,12 @@ most_wanted = 2
 wanted_after = 1
 bricks = 15
 likelihood = 0.8
+reasons = Dictionary[StringName, String]({
+&"olivia": "The little ones lie awake and think of Dragons. A warm muffin helps more than a spell.",
+&"sydney": "I forgot to eat again. I was working out how high a Dragon can fly, and then it was dark.",
+&"mushy": "I baked and baked, and they're gone already! Rebuilding makes everybody SO hungry!",
+&"gregory": "I keep watch at night, in case a Dragon comes back. It goes better with a muffin.",
+&"fox": "We're having a picnic, so nobody has to think about Dragons for a whole hour.",
+&"mouse": "It's my turn to bring breakfast, but the Dragon cracked our kitchen at home.",
+&"badgers": "In the woods there was only cold porridge. Our little one dreams of muffins."
+})

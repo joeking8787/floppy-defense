@@ -13,3 +13,12 @@ most_wanted = 2
 wanted_after = 0
 bricks = 10
 likelihood = 0.8
+reasons = Dictionary[StringName, String]({
+&"olivia": "The lanterns grow dim. Star Sap will light the way for everyone who is still coming home.",
+&"sydney": "Mariposa's wings have been dim since the Dragon came. Star Sap brings her light back!",
+&"mushy": "Hot sap tea! For everybody who had to run from the Dragon with cold paws!",
+&"gregory": "Grizzla's frost has lost its sparkle. Star Sap would help, though Grizzla won't admit it.",
+&"fox": "My Familiar's light keeps flickering. Star Sap makes it steady, and then we can both sleep.",
+&"mouse": "We're mending lanterns, one for each friend who is still out in the woods.",
+&"badgers": "Our lamp went out on the night we ran. We'd like to light it again."
+})

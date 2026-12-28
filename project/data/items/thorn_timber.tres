@@ -15,3 +15,12 @@ wanted_after = 3
 from_expeditions = true
 bricks = 16
 likelihood = 0.5
+reasons = Dictionary[StringName, String]({
+&"olivia": "We need a longer table. Everyone who comes home should have a seat.",
+&"sydney": "I'm building shelves for every book we saved from the Dragon. There are rather a lot.",
+&"mushy": "More friends means more stools! Somebody is sitting on a pumpkin!",
+&"gregory": "I leaned on the fence, and now there is less fence. I should mend it before the next Dragon.",
+&"fox": "I left my bed behind when we ran from the Dragon. I'd like to build a new one, with a drawer.",
+&"mouse": "The Dragon left a hole in the roof, and it drips on my pillow. I've counted the drips.",
+&"badgers": "We're making beds for the next family that comes home. They'll be as tired as we were."
+})

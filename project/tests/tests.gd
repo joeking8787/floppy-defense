@@ -20,7 +20,8 @@ func _ready() -> void:
 		count += 1
 		var before := _failures
 		_events.clear()
-		call(title)
+		# For the few that need a frame to go by.
+		await call(title)
 		print("%s  %s" % ["ok  " if _failures == before else "FAIL", title.trim_prefix("test_").replace("_", " ")])
 	_forget_saves()
 	print("%d tests, %d failed checks" % [count, _failures])
@@ -644,7 +645,7 @@ func test_every_place_at_the_academy_is_complete() -> void:
 			same(Catalog.item(data.grows) != null and SpotView.READY.has(data.grows), true)
 	for item in Catalog.items():
 		same(item.icon != null and item.most_wanted >= item.least_wanted, true)
-	for friend in Academy.FRIENDS:
+	for friend in Academy.FRIENDS + Academy.FAMILIES:
 		same(OrdersPanel.FACES.has(friend), true)
 
 
@@ -1973,12 +1974,99 @@ func test_orders_ask_for_what_she_can_get() -> void:
 		academy.swap(2)
 		same(academy.orders[2].needs.has(&"glow_gear") or academy.orders[2].needs.has(&"stomp_stone"), false)
 	academy.spot(&"library").stage = Academy.Stage.BUILT
-	academy.has_rescued = true
+	academy.home = [&"badgers"]
 	var asked := {}
 	for i in 300:
 		academy.swap(2)
 		asked.merge(academy.orders[2].needs)
 	same(asked.size(), Catalog.items().size())
+
+
+func test_every_friend_has_a_reason_for_everything_and_it_fits_the_card() -> void:
+	GameState.start_new_game()
+	GameState.rescued.append(&"badgers")
+	GameState.academy.home.assign(GameState.rescued)
+	# As wide as a name can get.
+	GameState.names["family:badgers"] = "W".repeat(GameState.NAME_LENGTH)
+	var academy := GameState.academy
+	var font: Font = load("res://data/theme.tres").default_font
+	var friends := Academy.FRIENDS + Academy.FAMILIES
+	var lines := {}
+	for item in Catalog.items():
+		same([item.id, item.reasons.size()], [item.id, friends.size()])
+		for friend in friends:
+			var reason: String = academy._order(friend, {item.id: 1}).reason()
+			same([reason, reason.is_empty(), reason.length() <= 100], [reason, false, true])
+			lines[reason] = true
+			var tall := font.get_multiline_string_size(reason, HORIZONTAL_ALIGNMENT_CENTER, SidePanel.COLUMN - 20, OrdersPanel.REASON_SIZE).y
+			same([reason, tall <= 2 * font.get_height(OrdersPanel.REASON_SIZE) + 1], [reason, true])
+	same(lines.size(), 49)
+	# The whole panel, with the fullest cards there can be. Three different friends ask at a time.
+	for i in friends.size():
+		for slot in 3:
+			academy.orders[slot] = academy._order(friends[(i + slot) % friends.size()], {&"thorn_timber": 2, &"stomp_stone": 2})
+		var panel := OrdersPanel.new(academy.spot(&"order_board"))
+		panel.theme = load("res://data/theme.tres")
+		add_child(panel)
+		# Containers lay out in the next frame, and once more when words turn out taller.
+		for frame in 3:
+			await get_tree().process_frame
+		var least := panel.size
+		same([friends[i], least.y <= SidePanel.AREA.size.y, least.x <= SidePanel.AREA.size.x, least], [friends[i], true, true, least])
+		var words: Array = panel.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		for order in academy.orders:
+			same([order.reason() in words, OrdersPanel.name_of(order.from) in words], [true, true])
+		for button: Button in panel.find_children("*", "Button", true, false):
+			same(button.size.x >= 64 and button.size.y >= 64, true)
+		panel.free()
+	GameState.start_new_game()
+
+
+func test_badgers_only_ask_once_they_are_home() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	for i in 300:
+		academy.swap(1)
+		same(academy.orders[1].from == &"badgers", false)
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	GameState.expedition.ended.emit()
+	same(academy.home, [&"badgers"] as Array[StringName])
+	var asked := 0
+	for i in 300:
+		academy.swap(1)
+		asked += int(academy.orders[1].from == &"badgers")
+	same(asked > 0, true)
+	same(OrdersPanel.name_of(&"badgers"), "The Badger family")
+	GameState.names["family:badgers"] = "Bramble"
+	same([OrdersPanel.name_of(&"badgers"), OrdersPanel.name_of(&"mushy")], ["The Bramble family", "Mushy"])
+	GameState.start_new_game()
+	same(GameState.academy.home.is_empty(), true)
+
+
+func test_a_waiting_badger_order_and_its_line_survive_closing_the_game() -> void:
+	GameState.start_new_game()
+	GameState.rescued.append(&"badgers")
+	GameState.academy.home.assign(GameState.rescued)
+	var academy := GameState.academy
+	# Every pair, however it was put together.
+	for one in Catalog.items():
+		for other in Catalog.items():
+			if one == other:
+				continue
+			academy.orders[1] = academy._order(&"badgers", {one.id: 1, other.id: 2})
+			var before := academy.orders[1]
+			academy.from_save(JSON.parse_string(JSON.stringify(academy.to_save(), "", true)))
+			var after := academy.orders[1]
+			same([after.from, after.needs.keys(), after.needs, after.reason()], [&"badgers", before.needs.keys(), before.needs, before.reason()])
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	same(GameState.academy.orders[1].from, &"badgers")
+	# In a game without them home, somebody else asks instead.
+	GameState.rescued.clear()
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	same([GameState.academy.orders.size(), GameState.academy.orders.any(func(order: Academy.Order) -> bool: return order.from == &"badgers")], [3, false])
+	GameState.start_new_game()
 
 
 func test_academy_timers_wait_while_the_game_is_closed() -> void:
@@ -2491,7 +2579,7 @@ func test_friends_ask_for_materials_after_a_rescue() -> void:
 	var academy := GameState.academy
 	academy.sent = 20
 	same(academy._is_wanted(Catalog.item(&"stomp_stone")), false)
-	academy.has_rescued = true
+	academy.home = [&"badgers"]
 	same(academy._is_wanted(Catalog.item(&"stomp_stone")), true)
 
 
@@ -2512,7 +2600,7 @@ func test_an_expedition_goes_on_from_its_last_lantern_after_saving() -> void:
 	same([back.lit(), back.crates[0].done, back.crates[1].done, back.is_gentle], [1, false, true, false])
 	same(back.beasts.map(func(beast: Expedition.Beast) -> int: return beast.index), left)
 	same(back.heroes[0].walker.position.distance_to(back.lanterns[0].at) < 2, true)
-	same([GameState.rescued, GameState.academy.has_rescued], [[&"badgers"] as Array[StringName], true])
+	same([GameState.rescued, GameState.academy.home], [[&"badgers"] as Array[StringName], [&"badgers"] as Array[StringName]])
 	GameState.start_new_game()
 	same([GameState.expedition, GameState.gentle], [null, true])
 
@@ -2804,7 +2892,7 @@ func test_each_portal_pays_its_share_and_the_end_pays_nothing_more() -> void:
 	shut_portal(foray, foray.pylons[1])
 	foray.step(STEP)
 	same([GameState.academy.bricks - before, GameState.foray_bricks, foray.is_over], [10, 10, true])
-	same([GameState.rescued.is_empty(), GameState.academy.has_rescued], [true, false])
+	same([GameState.rescued.is_empty(), GameState.academy.home.is_empty()], [true, true])
 	# Again, with a number that can't be shared fairly.
 	var map: ExpeditionData = foray.map.duplicate()
 	map.again_bricks = 11
@@ -2969,6 +3057,12 @@ func test_a_version_10_save_opens_with_everything_where_it_was() -> void:
 	same([academy.spot(&"cafe").queue.size(), academy.spot(&"cafe").left, academy.spot(&"library").ready], [2, 9.0, [&"glow_gear"] as Array[StringName]])
 	same([GameState.names["dorm_1"], GameState.names["dorm_2"], GameState.rescued], ["Acorn House", "Star Cottage", [&"badgers"] as Array[StringName]])
 	same([academy.orders.size(), academy.orders[2].needs, academy.walker.position], [3, {&"glow_moss": 2, &"star_sap": 1}, Vector2(83.4, 56.6)])
+	# Orders from before there were reasons get theirs.
+	same(academy.orders.map(func(order: Academy.Order) -> String: return order.reason()), [
+		"Blight got into my herb pots! ALL of them! Glow Moss pulls it out, and then we get soup!",
+		"We're mending lanterns, one for each friend who is still out in the woods.",
+		"Blight is creeping up the Hall steps. Glow Moss will draw it out.",
+	])
 
 
 func test_moved_places_are_where_she_left_them_and_only_in_that_game() -> void:

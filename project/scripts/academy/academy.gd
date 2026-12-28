@@ -20,6 +20,8 @@ enum Fit { FITS, NO_ROOM, BLOCKS_THE_WAY }
 
 ## Who asks for things. The rest are students.
 const FRIENDS: Array[StringName] = [&"olivia", &"sydney", &"mushy", &"gregory", &"fox", &"mouse"]
+## Families who ask for things too, once they are home.
+const FAMILIES: Array[StringName] = [&"badgers"]
 
 
 ## A place on the map, and what is going on there.
@@ -76,9 +78,14 @@ class Spot:
 
 class Order:
 	var from: StringName
+	## In the order of Catalog.items().
 	var needs: Dictionary[StringName, int] = {}
 	var bricks := 0
 	var stars := 0
+
+	## Why they ask, for the first thing on the card.
+	func reason() -> String:
+		return Catalog.item(needs.keys()[0]).reasons[from]
 
 
 var data: AcademyData
@@ -92,8 +99,8 @@ var sent := 0
 var basket: Dictionary[StringName, int] = {}
 ## Decorations she has paid for that stand nowhere now.
 var spare: Dictionary[StringName, int] = {}
-## A family has come home, so friends ask for what Expeditions bring.
-var has_rescued := false
+## Families who have come home. With one of them here, friends ask for what Expeditions bring.
+var home: Array[StringName] = []
 var random := RandomNumberGenerator.new()
 
 var _ground := AcademyGround.new()
@@ -348,8 +355,13 @@ func worth(needs: Dictionary[StringName, int]) -> int:
 	return sum
 
 
+## Everyone who can ask for things now.
+func who_asks() -> Array[StringName]:
+	return FRIENDS + FAMILIES.filter(func(family: StringName) -> bool: return family in home)
+
+
 func _new_order() -> Order:
-	var friends: Array[StringName] = FRIENDS.duplicate()
+	var friends := who_asks()
 	var asked: Array = []
 	# The one it replaces counts too, so a swap always brings somebody new.
 	for order in orders:
@@ -377,13 +389,16 @@ func _some_needs() -> Dictionary[StringName, int]:
 
 
 func _is_wanted(item: ItemData) -> bool:
-	return item.wanted_after <= sent and (has_rescued or not item.from_expeditions) and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
+	return item.wanted_after <= sent and (home or not item.from_expeditions) and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
 
 
 func _order(from: StringName, needs: Dictionary[StringName, int]) -> Order:
 	var order := Order.new()
 	order.from = from
-	order.needs = needs.duplicate()
+	# A save sorts them by name, so they are put in order here, for new and old ones alike.
+	for item in Catalog.items():
+		if item.id in needs:
+			order.needs[item.id] = needs[item.id]
 	order.bricks = worth(needs)
 	order.stars = data.order_stars * needs.size()
 	return order
@@ -538,7 +553,7 @@ func from_save(saved: Dictionary) -> void:
 	if waiting is Array:
 		for order: Variant in waiting.slice(0, data.order_slots):
 			var needs := _read_counts(order.get("needs") if order is Dictionary else null, Catalog.item)
-			if needs and StringName(str(order.get("from"))) in FRIENDS:
+			if needs and StringName(str(order.get("from"))) in who_asks():
 				orders.append(_order(StringName(str(order["from"])), needs))
 	fill_orders()
 

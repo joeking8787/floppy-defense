@@ -19,6 +19,8 @@ extends Resource
 ## Bricks an order pays for each one.
 @export var bricks := 5
 @export var likelihood := 1.0
+## Why each friend needs it, for their card on the Order Board.
+@export var reasons: Dictionary[StringName, String] = {}
 
 
 func in_words(count: int) -> String:

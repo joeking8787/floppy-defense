@@ -648,7 +648,7 @@ func _on_order_sent(order: Academy.Order, _slot: int) -> void:
 	_fly_parcel()
 	for i in mini(12, ceili(order.bricks / 3.0)):
 		_rain_brick(i)
-	_hud.hints.note("Thank you from %s!" % OrdersPanel.FACES[order.from][0])
+	_hud.hints.note("Thank you from %s!" % OrdersPanel.name_of(order.from).replace("The ", "the "))
 	EventBus.progress_made.emit()
 
 

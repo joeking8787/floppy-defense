@@ -15,3 +15,12 @@ wanted_after = 3
 from_expeditions = true
 bricks = 16
 likelihood = 0.5
+reasons = Dictionary[StringName, String]({
+&"olivia": "One wall still leans where the Dragon landed. Good stone will hold it up.",
+&"sydney": "My workbench wobbles whenever a Dragon roars. Even a far away one! It needs something heavy.",
+&"mushy": "My oven has stood on three legs since the Dragon! THREE! Quick, it's tipping!",
+&"gregory": "A wall is only as good as its lowest stone. Ours has a gap the size of a Dragon's toe.",
+&"fox": "The Dragon broke the step outside our door, and I trip on it every morning.",
+&"mouse": "We're building a fireplace, so everyone who comes home can warm their paws.",
+&"badgers": "We lost our house to the Dragons. A new one starts with one good stone."
+})

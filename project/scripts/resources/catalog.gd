@@ -125,13 +125,13 @@ static func building(id: StringName) -> BuildingData:
 	return _buildings.get(id)
 
 
-## In the order friends start asking for them.
+## In the order friends start asking for them, and always the same one: cards show their things in it.
 static func items() -> Array[ItemData]:
 	var all: Array[ItemData] = []
 	all.assign(_items.values())
 	all.sort_custom(
 		func(a: ItemData, b: ItemData) -> bool:
-			return a.wanted_after < b.wanted_after or (a.wanted_after == b.wanted_after and a.bricks < b.bricks)
+			return [a.wanted_after, a.bricks, String(a.id)] < [b.wanted_after, b.bricks, String(b.id)]
 	)
 	return all
 

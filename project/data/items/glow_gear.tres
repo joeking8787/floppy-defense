@@ -14,3 +14,12 @@ wanted_after = 3
 made_at = &"library"
 bricks = 35
 likelihood = 0.6
+reasons = Dictionary[StringName, String]({
+&"olivia": "The Hall's great door has stuck since the Dragon came. A Glow Gear will open it for everyone.",
+&"sydney": "I gave my last one away for a night light. Now my Dragon-spotting machine won't turn!",
+&"mushy": "The Dragon cracked my oven, and it only bakes on one side! A Glow Gear will spin the tray!",
+&"gregory": "The bell should ring by itself when a Dragon flies over. It needs a Glow Gear to turn it.",
+&"fox": "We want a night light that never goes out. I'm not scared of Dragons, but my friend is.",
+&"mouse": "My music box stopped when we ran from the Dragon. A Glow Gear might wake it up.",
+&"badgers": "We badgers are builders. With a Glow Gear, our crane could lift a whole roof."
+})

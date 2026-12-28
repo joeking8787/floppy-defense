@@ -126,7 +126,7 @@ func start_expedition(map: ExpeditionData) -> void:
 			academy.bricks += expedition_bricks
 			if map.family not in rescued:
 				rescued.append(map.family)
-			academy.has_rescued = true
+			academy.home.assign(rescued)
 	)
 
 
@@ -372,7 +372,7 @@ func from_save(saved: Dictionary) -> void:
 			rescued.append(map.family)
 	gentle = saved["gentle"] if saved.get("gentle") is bool else true
 	helps_themselves = saved["helps_themselves"] if saved.get("helps_themselves") is bool else true
-	academy.has_rescued = not rescued.is_empty()
+	academy.home.assign(rescued)
 	academy.from_save(saved.get("academy", {}))
 	var journey: Dictionary = saved.get("expedition", {})
 	var where := Catalog.expedition(StringName(str(journey.get("map"))))
