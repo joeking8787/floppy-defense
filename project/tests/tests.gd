@@ -664,6 +664,39 @@ func test_only_the_academy_has_a_calm_ground() -> void:
 	woods.free()
 
 
+## Calm is quiet colours and soft lines, never flat: dirt keeps its grit and paving its stones.
+func test_the_academys_dirt_and_stone_have_texture() -> void:
+	for ground: Array in [["wash-path", 10.0, Vector3(202.8, 179.0, 146.3)], ["wash-stone", 18.0, Vector3(171.6, 159.3, 142.9)]]:
+		var picture := Image.load_from_file(ProjectSettings.globalize_path("res://assets/painted/ground/%s.webp" % ground[0]))
+		var count := 0
+		var sum := Vector3.ZERO
+		var squares := 0.0
+		for y in range(0, picture.get_height(), 5):
+			for x in range(0, picture.get_width(), 5):
+				var color := picture.get_pixel(x, y)
+				var here := Vector3(color.r, color.g, color.b) * 255.0
+				sum += here
+				squares += pow((here.x + here.y + here.z) / 3.0, 2)
+				count += 1
+		var average: Vector3 = sum / count
+		var light := (average.x + average.y + average.z) / 3.0
+		var spread := sqrt(squares / count - light * light)
+		same([ground[0], spread >= ground[1]], [ground[0], true])
+		# As light and as colourful as when it was a flat wash, so everyone still stands out.
+		var off: Vector3 = (average / ground[2] - Vector3.ONE).abs()
+		same([ground[0], maxf(off.x, maxf(off.y, off.z)) <= 0.03], [ground[0], true])
+
+
+func test_a_bridge_reaches_the_road_at_both_ends() -> void:
+	# The road runs on under it, and its deck covers more than the tiles of the river.
+	same([GroundView.LOW[0].contains("="), GroundView.LOW[1].contains("=")], [true, true])
+	var deck := Image.load_from_file(ProjectSettings.globalize_path("res://assets/painted/academy/bridge-across.webp"))
+	same(deck.get_width() + Scenery.BRIDGE_STEP.x >= MapData.BRIDGE_DECK.x * 64 + 20, true)
+	same(Scenery.BRIDGE_STEP.x <= -20, true)
+	for x: int in [1, deck.get_width() - 2]:
+		same(deck.get_pixel(x, 94 + 64).a > 0.9, true)
+
+
 ## Two small regions far apart, in letters. Buildings stay out of it.
 func _two_regions() -> MapData:
 	var map := MapData.new()

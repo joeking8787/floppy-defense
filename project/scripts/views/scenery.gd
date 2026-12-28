@@ -50,8 +50,9 @@ const LAMP_LIGHT: Array[Rect2] = [Rect2(-88, -62, 280, 280)]
 ## A waterfall comes over the top edge of the map, and its letter stands where it meets the water. One is narrower.
 const FALLING := preload("res://scenes/waterfall.gdshader")
 const FALLS: Dictionary[String, float] = {"W": 1.0, "V": 0.875}
-## From the top left corner of a bridge's deck to that of its picture.
-const BRIDGE_STEP := Vector2(-12, -94)
+## From the top left corner of a bridge's deck to that of its picture, whose deck runs on past the posts by this much.
+const BRIDGE_LANDING := 20.0
+const BRIDGE_STEP := Vector2(-12 - BRIDGE_LANDING, -94)
 ## How far below the deck the near wall stands, in the world.
 const NEAR_WALL_BELOW := 126.0
 const NEAR_WALL_TOP := 340.0
@@ -114,7 +115,7 @@ static func near_wall(x: int, y: int) -> Sprite2D:
 	var wall := Art.sprite(load(THINGS[MapData.BRIDGE][1]))
 	wall.centered = false
 	wall.offset.y = -NEAR_WALL_TOP
-	wall.position = Vector2(x * TILE + BRIDGE_STEP.x, (y + MapData.BRIDGE_DECK.y) * TILE + NEAR_WALL_BELOW)
+	wall.position = Vector2(x * TILE + BRIDGE_STEP.x + BRIDGE_LANDING, (y + MapData.BRIDGE_DECK.y) * TILE + NEAR_WALL_BELOW)
 	return wall
 
 

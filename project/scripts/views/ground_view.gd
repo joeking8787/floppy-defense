@@ -23,7 +23,8 @@ const WASHES: Dictionary[StringName, Texture2D] = {
 	&"bank": preload("res://assets/painted/ground/wash-bank.webp"),
 }
 ## The letters each ground covers, in the order the shader reads them. What is left is water.
-const LOW: Array[String] = [".:#%^", ":", "#"]
+## The road runs on under a bridge, so no water shows at the ends of its deck.
+const LOW: Array[String] = [".:=#%^", ":=", "#"]
 const HIGH: Array[String] = ["%^", "^"]
 
 ## The ground goes on past the edges, where a panel covers half the screen or the screen is wider than the map.
