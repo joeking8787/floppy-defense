@@ -108,6 +108,16 @@ Each chapter is one page of Olivia's Quest Book, with 4 to 6 picture tasks. [The
 4. She brings the materials bit by bit, with no deadline.
 5. Everyone rebuilds it together. The region opens for good, with its own Owl Post.
 
+## Why friends need help
+
+New for the game, agreed with the owner on 2026-12-28. [The Quest Book plan](plans/2026-12-28-quest-book.md) has all the words.
+
+- **The Dragons aren't finished:** one has come through, and more may follow while the Seals are weak.
+- **Orders** are supplies that friends need to rebuild their lives. They pay with Bricks from the Academy's fallen walls.
+- **The Badgers** lost their house at the Hollow to the Dragons, and want to build again.
+- **The book of lost tactics** was in the Library all along. Sydney finds it once the roof is mended.
+- **Small touches:** Dino Pebbles stay warm, Gregory keeps watch at night, and students have Familiars of their own.
+
 ## Garland Academy, the place she rebuilds
 
 A Dragon cracked Garland Academy (this happens in the game, not in the books), and Headmistress Olivia asks Floppy to help rebuild it. The map follows [the concept art](art/academy-map-numbered.jpg).
