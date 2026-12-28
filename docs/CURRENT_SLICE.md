@@ -1,6 +1,6 @@
 # Current slice: the bridge in the Quest Book
 
-Status: draft, waiting for the owner's yes
+Status: agreed by the owner on 2026-12-28
 Roadmap step: R1d, the last part of R1. Size: one coding session. The next slice is C1a, Floppy's front door.
 
 ## Goal
