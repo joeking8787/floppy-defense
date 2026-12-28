@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/library.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"lost_book"
+number = 5
+title = "The book under the broken roof"
+book = "Sydney knows of a book that can stop a Dragon. Mend the Workshop and Library to find it."
+goal = 1
+target = &"library"
+place = &"library"
+picture = ExtResource("picture")
+frames = 2
+frame = 1
+before = PackedStringArray(
+"sydney: All my books are under the roof, and the roof is, um, mostly holes. I counted them. There are forty-one.",
+"sydney: Long ago, somebody wrote down how to stop a Dragon! If that book is still in there, it could keep everyone safe!",
+"sydney: Oh dear. I was rambling again, wasn't I? Sorry.",
+"olivia: Never be sorry for hope, Sydney. Every order brings the Academy a star. With enough stars, we can open those doors."
+)
+after = PackedStringArray(
+"sydney: I found it! The book of lost tactics! It was behind a shelf, under a teapot!",
+"sydney: It says there were three ways to stop a Dragon. I'll read every page until I understand them all!",
+"floppy: You said all of that without hiding behind the book.",
+"olivia: When a Dragon comes again, we will not be the same Academy that it cracked."
+)

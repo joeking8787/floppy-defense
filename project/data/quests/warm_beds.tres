@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/academy/dorm.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"warm_beds"
+number = 2
+title = "A roof for two"
+book = "Two students have nowhere to sleep. Earn Bricks with orders, and mend the Student Dorm."
+goal = 1
+target = &"dorm_1"
+place = &"dorm_1"
+picture = ExtResource("picture")
+frames = 2
+frame = 1
+before = PackedStringArray(
+"olivia: Two of our students slept in the Hall last night, under my cloak. The Dragon cracked their dorm.",
+"olivia: Feeling safe begins with a warm bed. Bring enough Bricks, and we can mend it.",
+"cakey_big: You bring the Bricks, and WE shall do the hammering! Precision, Little Cakey, precision!",
+"cakey_little: I've got the hammer! I've got BOTH hammers!"
+)
+after = PackedStringArray(
+"fox: I can't hear the wind any more. And I have my own window!",
+"floppy: You have stopped holding your blanket so tightly. That means it is a good house.",
+"olivia: Two friends are home. Many more are still out in the woods."
+)

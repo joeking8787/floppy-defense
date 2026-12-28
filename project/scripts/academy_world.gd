@@ -24,7 +24,13 @@ const DORM_IDEAS: Array[String] = ["Acorn House", "Bunny Burrow", "Star Cottage"
 ## How much room a building's picture has on a panel, and on a popup.
 const PORTRAIT := Vector2(420, 300)
 const SMALL_PORTRAIT := Vector2(200, 150)
-const OLIVIA := preload("res://assets/painted/small/olivia.webp")
+## What a new game opens with, written like the lines in QuestData.
+const PROLOGUE: PackedStringArray = [
+	"olivia: The old Seals that keep Dragons out of Verdantis are failing. One Dragon has already come through.",
+	"olivia: It cracked our Academy, and our families fled into the woods. While the Seals are weak, more Dragons may follow.",
+	"floppy: The walls are cracked, the dorms are empty, and you have been up all night, Aunt Olivia.",
+	"olivia: You always see what is true. Will you help us rebuild, so that everyone has a home to come back to?",
+]
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const FORAY := preload("res://data/forays/clearing.tres")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
@@ -45,6 +51,8 @@ var _panel: SidePanel
 var _popup: PaperPopup
 ## The place she was sent to, to use it when she gets there.
 var _wanted: Academy.Spot
+## The place the Quest Book is showing her, until she gets there.
+var _guide: Academy.Spot
 var _is_held := false
 var _held_at := Vector2.ZERO
 var _held_sec := 0.0
@@ -537,24 +545,30 @@ func _rebuild(spot: Academy.Spot) -> void:
 		_panel.close()
 
 
-func _open_hall(spot: Academy.Spot) -> void:
-	var panel := TalkPanel.new(spot, "Headmistress Olivia", PaperPopup.picture(OLIVIA, Person.FRAMES, 4), _advice())
-	var level := "Academy level %d" % _academy.level()
-	if _academy.next_level_at():
-		level += "\n%d more Academy stars bring level %d" % [_academy.next_level_at() - _academy.stars, _academy.level() + 1]
-	panel.add_line(level)
+func _open_hall(spot: Academy.Spot, chosen: QuestData = null) -> void:
+	var panel := QuestPanel.new(spot, _advice(), chosen)
+	panel.show_pressed.connect(
+		func(quest: QuestData) -> void:
+			_guide = GameState.quest_place(quest)
+			panel.close()
+	)
+	panel.read_pressed.connect(
+		func(quest: QuestData) -> void:
+			var lines: PackedStringArray = quest.before + quest.after
+			_speak(_quest_lines(quest, lines), "Next", _open_hall.bind(spot, quest))
+	)
 	_open_panel(panel)
 
 
-## What Olivia says when Floppy asks what to do.
+func _quest_lines(quest: QuestData, lines: PackedStringArray) -> PackedStringArray:
+	var named := PackedStringArray()
+	for line in lines:
+		named.append(GameState.quest_words(quest, line))
+	return named
+
+
+## What Olivia says about what to do next, once the Quest Book is done.
 func _advice() -> String:
-	var dorm := _academy.spot(FIRST_DORM)
-	if _academy.can_rebuild(dorm):
-		return "You have enough Bricks to rebuild the dorm!"
-	if dorm.stage == Academy.Stage.CRACKED:
-		return "Friends pay with Bricks. Send %s, and we can rebuild the dorm!" % ("one more order" if _academy.sent else "your first order")
-	if _academy.count(GameState.PEBBLE) == 0 and _academy.sent < 4:
-		return "Dinosaurs sometimes drop a Dino Pebble. Step into the Portal Circle to look for some!"
 	var next := _academy.next_to_rebuild()
 	if next and _academy.can_rebuild(next):
 		return "You have enough Bricks to rebuild the %s!" % _short_name(next.data)
@@ -752,17 +766,23 @@ func _open_popup(popup: PaperPopup) -> void:
 
 
 func _greet() -> void:
-	var popup := ChoicePopup.new("Headmistress Olivia")
-	popup.add_picture(OLIVIA, Person.FRAMES, 4)
-	popup.add_text("The Dragon cracked our Academy.\nWill you help us rebuild it?", 35)
-	popup.add_answer("Yes, I will!")
-	popup.closed.connect(
+	_speak(
+		PROLOGUE,
+		"Yes, I will!",
 		func() -> void:
-			GameState.asked.append("academy")
 			_floppy.cheer()
 			_sounds.play(&"welcome")
-			EventBus.progress_made.emit()
+			_remember("academy")
 	)
+
+
+## One speech bubble after another. `then` comes after the last one, so closing the game before that tells them again.
+func _speak(lines: PackedStringArray, last_answer: String, then: Callable, at := 0) -> void:
+	var popup := ChoicePopup.speech(QuestData.speaker(lines[at]), QuestData.words(lines[at]))
+	if at == lines.size() - 1:
+		popup.add_answer(last_answer, then)
+	else:
+		popup.add_answer("Next", _speak.bind(lines, last_answer, then, at + 1))
 	_open_popup(popup)
 
 
@@ -783,6 +803,25 @@ func _tell_news() -> void:
 		if spot.data.news:
 			_tell_built(spot)
 			return
+	if not _panel:
+		_tell_story()
+
+
+## Why the next task matters, or what a finished one changed.
+func _tell_story() -> void:
+	var story := GameState.next_story()
+	if not story:
+		return
+	if story.is_end:
+		_sounds.play(&"welcome")
+		_floppy.cheer()
+	_speak(
+		_quest_lines(story.quest, story.lines()),
+		"Next" if story.is_end else "Let's go!",
+		func() -> void:
+			GameState.remember_story(story)
+			EventBus.progress_made.emit()
+	)
 
 
 func _tell_level(level: int) -> void:
@@ -868,12 +907,18 @@ func _debug(what: StringName) -> void:
 # First steps
 
 
-## Points a bouncing arrow at the next thing to do until the first dorm stands.
+## Points a bouncing arrow at the next thing to do until the first dorm stands, or where the Quest Book sends her.
 func _teach() -> void:
 	var to: Academy.Spot
 	var text := ""
 	var dorm := _academy.spot(FIRST_DORM)
-	if _academy.can_rebuild(dorm):
+	var here := _academy.spot_at(_academy.walker.position)
+	if _guide == here:
+		_guide = null
+	if _guide:
+		to = _guide
+		text = "Follow the arrow to the %s" % _short_name(_guide.data)
+	elif _academy.can_rebuild(dorm):
 		to = dorm
 		text = "You have enough Bricks! Tap the cracked dorm to rebuild it"
 	elif _academy.sent == 0 and _academy.has_all(Catalog.academy.first_needs):
@@ -890,7 +935,7 @@ func _teach() -> void:
 			text = "Mushy would like some Glow Moss. Tap the bed to plant it"
 	_hud.hints.hint(text)
 	# At the door its bubble says enough.
-	_arrow.visible = to != null and not _popup and not _panel and _academy.spot_at(_academy.walker.position) != to
+	_arrow.visible = to != null and not _popup and not _panel and here != to
 	if to and _arrow.visible:
 		var view := _view(to)
 		_point_at(view.top() + Vector2(0, -260 if view.bubble.visible else 0) if view else to.data.door * TILE)

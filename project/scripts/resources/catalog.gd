@@ -8,6 +8,7 @@ static var _skills := _load_folder("res://data/skills")
 static var _weathers := _load_folder("res://data/weather")
 static var _heroes := _load_folder("res://data/heroes")
 static var _expeditions := _load_folder("res://data/expeditions")
+static var _quests := _load_folder("res://data/quests")
 static var _battle_maps := _load_folder("res://data/maps")
 
 static var academy: AcademyData = preload("res://data/academy/academy.tres")
@@ -80,6 +81,14 @@ static func expeditions() -> Array[ExpeditionData]:
 	var all: Array[ExpeditionData] = []
 	all.assign(_expeditions.values())
 	all.sort_custom(func(a: ExpeditionData, b: ExpeditionData) -> bool: return a.number < b.number)
+	return all
+
+
+## In the order they stand in Olivia's Quest Book.
+static func quests() -> Array[QuestData]:
+	var all: Array[QuestData] = []
+	all.assign(_quests.values())
+	all.sort_custom(func(a: QuestData, b: QuestData) -> bool: return a.number < b.number)
 	return all
 
 

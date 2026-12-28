@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/blight-portal.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"shut_portal"
+number = 3
+title = "Stitch the woods shut"
+book = "Blight Portals make the woods unsafe. Go on a Foray from the Portal Circle and shut one."
+goal = 2
+place = &"portal"
+picture = ExtResource("picture")
+frames = 2
+before = PackedStringArray(
+"gregory: I measured the woods this morning. The Blight has opened small portals, and dinosaurs are wandering in.",
+"gregory: It makes them cross and muddled. No family can walk home past that.",
+"olivia: A Ward Pylon's Seal-Light stitches a portal shut. Keep Cakey and Cakey safe while they build it.",
+"floppy: Gregory has already packed a lunch. So we are going."
+)
+after = PackedStringArray(
+"cakey_little: We built it, and it went HUMMMM! Did you see it go hummmm?",
+"gregory: One portal fewer. The woods are a little safer, and I am a little hungry.",
+"olivia: More will flicker open while the Seals are weak. Each one you shut keeps a path clear for somebody."
+)

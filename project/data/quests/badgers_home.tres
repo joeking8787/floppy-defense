@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-mum.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"badgers_home"
+number = 4
+title = "Light the way home"
+book = "A family is hiding in Badger Hollow. Light the Ward Pylons and lead them home."
+goal = 3
+target = &"badgers"
+place = &"portal"
+picture = ExtResource("picture")
+frames = 3
+before = PackedStringArray(
+"gregory: There are paw prints near Badger Hollow. One large set, one middling, and one very small.",
+"floppy: The small ones stop every few steps. Somebody little is tired.",
+"olivia: They are hiding from the Dragons, and the Blight hides the path. Light the Ward Pylons, and they can follow you home."
+)
+after = PackedStringArray(
+"badger_mum: We saw your lights between the trees. We had been waiting for a light for such a long time.",
+"badger_dad: The Dragons took our house, but our paws still know how to build one. Let us help you.",
+"olivia: Then welcome home, {family} family. There is always room at this table."
+)

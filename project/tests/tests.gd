@@ -1691,6 +1691,185 @@ func test_the_first_order_pays_for_the_first_dorm() -> void:
 	same(dorm.stage, Academy.Stage.BUILT)
 
 
+## Does what finishes a task, as far as the Quest Book can tell.
+func finish_quest(number: int) -> void:
+	var academy := GameState.academy
+	match number:
+		1:
+			academy.add(&"glow_moss", 2)
+			academy.send(0)
+		2: academy.spot(&"dorm_1").stage = Academy.Stage.BUILT
+		3:
+			var foray := set_out_on_a_foray()
+			shut_portal(foray, foray.pylons[0])
+			GameState.leave_foray()
+		4:
+			GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+			GameState.expedition.ended.emit()
+		5: academy.spot(&"library").stage = Academy.Stage.BUILT
+
+
+## Hears every story that is waiting, as "1" before a task and "1 done" after it.
+func hear_stories() -> Array[String]:
+	var heard: Array[String] = []
+	var story := GameState.next_story()
+	while story and heard.size() < 20:
+		heard.append("%d%s" % [story.quest.number, " done" if story.is_end else ""])
+		GameState.remember_story(story)
+		story = GameState.next_story()
+	return heard
+
+
+func quests_done() -> Array:
+	return Catalog.quests().map(GameState.is_quest_done)
+
+
+## Answers whoever is talking, until nobody is. Returns who talked.
+func hear_out(world: AcademyWorld) -> Array[String]:
+	var answers: Array[String] = []
+	while world._popup and answers.size() < 20:
+		var answer: Button = world._popup.find_children("*", "Button", true, false)[0]
+		answers.append(answer.text)
+		answer.pressed.emit()
+	return answers
+
+
+func test_every_quest_is_complete_and_fits_its_bubbles() -> void:
+	var font: Font = load("res://data/theme.tres").default_font
+	same(Catalog.quests().map(func(quest: QuestData) -> int: return quest.number), [1, 2, 3, 4, 5])
+	var spoken: Array[String] = []
+	spoken.assign(Array(AcademyWorld.PROLOGUE))
+	for quest in Catalog.quests():
+		same([quest.title.is_empty(), quest.book.is_empty(), quest.picture != null, quest.frame < quest.frames], [false, false, true, true])
+		same([quest.id, GameState.academy.spot(quest.place) != null], [quest.id, true])
+		same([quest.id, quest.before.size() in range(1, 5), quest.after.size() in range(1, 5)], [quest.id, true, true])
+		for line in quest.before + quest.after:
+			spoken.append(GameState.quest_words(quest, line))
+	for line in spoken:
+		same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), "{" in line], [line, true, false])
+		var words := QuestData.words(line)
+		var tall := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, ChoicePopup.SPEECH.x, 32).y
+		same([line, words.length() <= 120, tall <= ChoicePopup.SPEECH.y], [line, true, true])
+
+
+func test_each_quest_tells_why_before_and_what_changed_after() -> void:
+	GameState.start_new_game()
+	same([quests_done(), GameState.current_quest().number, hear_stories()], [[false, false, false, false, false], 1, ["1"] as Array[String]])
+	for number in range(1, 6):
+		same(GameState.is_quest_done(Catalog.quests()[number - 1]), false)
+		finish_quest(number)
+		same(GameState.is_quest_done(Catalog.quests()[number - 1]), true)
+		var heard: Array[String] = ["%d done" % number]
+		if number < 5:
+			heard.append(str(number + 1))
+		same(hear_stories(), heard)
+		same(hear_stories(), [] as Array[String])
+	same(GameState.current_quest(), null)
+	GameState.start_new_game()
+
+
+func test_quests_count_in_any_order() -> void:
+	GameState.start_new_game()
+	hear_stories()
+	for number: int in [5, 3, 2]:
+		finish_quest(number)
+		# Only how it ended. The first task is still the next one.
+		same([hear_stories(), GameState.current_quest().number], [["%d done" % number] as Array[String], 1])
+	SaveManager.save_game()
+	same([SaveManager.load_game(), quests_done(), hear_stories()], [true, [false, true, true, false, true], [] as Array[String]])
+	finish_quest(1)
+	same(hear_stories(), ["1 done", "4"] as Array[String])
+	finish_quest(4)
+	same([hear_stories(), GameState.current_quest()], [["4 done"] as Array[String], null])
+	GameState.start_new_game()
+
+
+func test_a_quest_shows_where_to_go_and_what_is_missing() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var quests := Catalog.quests()
+	var goes := func(number: int) -> StringName: return GameState.quest_place(quests[number - 1]).data.id
+	same([1, 2, 3, 4, 5].map(goes), [&"order_board", &"order_board", &"portal", &"portal", &"order_board"])
+	same("5 more Academy stars" in QuestPanel.help_for(quests[4]), true)
+	academy.stars = 5
+	same("60 more Bricks" in QuestPanel.help_for(quests[4]), true)
+	academy.bricks = 60
+	same([goes.call(2), goes.call(5)], [&"dorm_1", &"library"])
+	same("enough Bricks" in QuestPanel.help_for(quests[4]), true)
+	# While it is being built, nobody asks for it any more.
+	finish_quest(1)
+	academy.rebuild(academy.spot(&"dorm_1"))
+	same([hear_stories(), goes.call(2)], [["1 done"] as Array[String], &"dorm_1"])
+	academy.finish_timers()
+	same(hear_stories(), ["2 done", "3"] as Array[String])
+	GameState.start_new_game()
+
+
+func test_an_older_save_opens_with_its_quests_ticked_and_nothing_to_hear() -> void:
+	GameState.start_new_game()
+	for number: int in [1, 2, 4, 5]:
+		finish_quest(number)
+	GameState.names["family:badgers"] = "Bramble"
+	GameState.asked.assign(["academy", "dorm_1", "library"])
+	SaveManager.save_game()
+	same([SaveManager.load_game(), quests_done()], [true, [true, true, false, true, true]])
+	# Only the task she hasn't done.
+	same(hear_stories(), ["3"] as Array[String])
+	same(GameState.quest_words(Catalog.quests()[3], Catalog.quests()[3].after[2]), "olivia: Then welcome home, Bramble family. There is always room at this table.")
+	GameState.start_new_game()
+
+
+func test_a_story_that_was_cut_short_is_told_again() -> void:
+	GameState.start_new_game()
+	var world := open_academy()
+	world._tell_news()
+	world._popup.find_children("*", "Button", true, false)[0].pressed.emit()
+	same([world._popup != null, "quest:supplies" in GameState.asked], [true, false])
+	SaveManager.save_game()
+	world.free()
+	SaveManager.load_game()
+	world = open_academy()
+	world._tell_news()
+	same(hear_out(world), ["Next", "Next", "Next", "Let's go!"] as Array[String])
+	SaveManager.load_game()
+	same("quest:supplies" in GameState.asked, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_quest_book_leads_the_way_and_reads_again() -> void:
+	GameState.start_new_game()
+	hear_stories()
+	var world := open_academy()
+	var hall := GameState.academy.spot(&"hall")
+	GameState.academy.walker.position = hall.data.door
+	world._open_hall(hall)
+	for row: Button in world._panel._rows.values():
+		var inside: Control = row.get_child(0)
+		same(inside.get_combined_minimum_size().x <= QuestPanel.ROW.x + inside.offset_right - inside.offset_left, true)
+	# News waits while she reads.
+	finish_quest(1)
+	world._tell_news()
+	same(world._popup, null)
+	var book: QuestPanel = world._panel
+	book.chosen = Catalog.quests()[2]
+	book._press()
+	world._teach()
+	same([world._panel, world._guide.data.id, world._arrow.visible], [null, &"portal", true])
+	GameState.academy.walker.position = world._guide.data.door
+	world._teach()
+	same(world._guide, null)
+	GameState.academy.walker.position = hall.data.door
+	world._open_hall(hall)
+	book = world._panel
+	book.chosen = Catalog.quests()[0]
+	book._press()
+	same(hear_out(world).size(), 6)
+	same([(world._panel as QuestPanel).chosen.number, hear_stories()], [1, ["1 done", "2"] as Array[String]])
+	world.free()
+	GameState.start_new_game()
+
+
 func test_what_comes_later_cannot_be_rebuilt_yet() -> void:
 	var academy := make_academy()
 	academy.bricks = 999
