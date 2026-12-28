@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/item-parcel.webp" id="picture"]
+
+[resource]
+script = ExtResource("script")
+id = &"supplies"
+number = 1
+title = "Supplies for our friends"
+book = "Friends need supplies to start again. Send your first order from the Order Board."
+place = &"order_board"
+picture = ExtResource("picture")
+before = PackedStringArray(
+"mushy: Floppy! FLOPPY! The Dragon left Blight all over my kitchen garden, and now nothing will grow!",
+"mushy: Glow Moss pulls Blight right out! Bring me some, and I can cook for everybody again!",
+"gregory: Everyone lost something when the Dragon came, so everyone needs something. I have put it all on the Order Board.",
+"gregory: Each parcel helps a friend start again. They pay in Bricks from the fallen walls. Rather practical, really."
+)
+after = PackedStringArray(
+"mushy: The black frost is GONE! My garden is green! Soup for everybody!",
+"gregory: One garden mended. The board has rather more to say, so do come back to it."
+)

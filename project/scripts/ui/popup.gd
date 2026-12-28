@@ -84,6 +84,16 @@ static func picture(texture: Texture2D, frames: int, pixel := 3.0) -> TextureRec
 	return shown
 
 
+## One frame of a strip, as large as fits in this room.
+static func fitted(texture: Texture2D, frames: int, frame: int, room: Vector2) -> TextureRect:
+	var shown := picture(texture, frames)
+	var part: AtlasTexture = shown.texture
+	part.region.position.x = part.region.size.x * frame
+	shown.custom_minimum_size = room
+	shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return shown
+
+
 static func line(text: String, font_size: int) -> Label:
 	var made := Label.new()
 	made.text = text

@@ -8,7 +8,7 @@ signal swap_pressed(slot: int)
 const BRICK := preload("res://assets/painted/ui/item-brick.webp")
 const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
 const SWAP := preload("res://assets/painted/ui/icon-swap.webp")
-## Everyone who asks: their name and their picture.
+## Everyone who asks or tells her something: their name and their picture, and its frames where a person has others.
 const FACES: Dictionary[StringName, Array] = {
 	&"olivia": ["Olivia", preload("res://assets/painted/small/olivia.webp")],
 	&"sydney": ["Sydney", preload("res://assets/painted/small/sydney.webp")],
@@ -16,6 +16,11 @@ const FACES: Dictionary[StringName, Array] = {
 	&"gregory": ["Gregory", preload("res://assets/painted/small/gregory.webp")],
 	&"fox": ["A student", preload("res://assets/painted/small/fox.webp")],
 	&"mouse": ["A student", preload("res://assets/painted/small/mouse.webp")],
+	&"floppy": ["Floppy", preload("res://assets/painted/ui/face-floppy.webp"), 1],
+	&"cakey_big": ["Big Cakey", preload("res://assets/painted/small/cakey-big.webp"), 2],
+	&"cakey_little": ["Little Cakey", preload("res://assets/painted/small/cakey-little.webp"), 2],
+	&"badger_mum": ["Badger mum", preload("res://assets/painted/small/badger-mum.webp")],
+	&"badger_dad": ["Badger dad", preload("res://assets/painted/small/badger-dad.webp")],
 }
 const ENOUGH := Color("3f7d3a")
 const FACE_SHARE := 0.62

@@ -4,6 +4,8 @@ extends Node
 ## Things she can name, with the name each one starts with. Kinds of dinosaur are "kind:<id>".
 const DEFAULT_NAMES: Dictionary[String, String] = {"nook": "Cozy Nook", "stardust": "Stardust"}
 const NAME_LENGTH := 16
+## In `asked` once she has shut a Blight Portal.
+const PORTAL_SHUT := "portal_shut"
 ## What the grove sends to the Academy.
 const PEBBLE := &"dino_pebble"
 
@@ -45,7 +47,8 @@ var joystick := false
 var lesson := 0
 ## Only the names she has changed.
 var names: Dictionary[String, String] = {}
-## What has been asked or told already: "stardust", "kind:<id>", "stars", "academy" and the ids of buildings.
+## What has been asked or told already: "stardust", "kind:<id>", "stars", "academy", the ids of buildings, and
+## "quest:<id>" and "quest:<id>:done" for what comes before and after a task in the Quest Book.
 ## Nothing comes up twice.
 var asked: Array[String] = []
 ## Pages of the Lumari Book she has filled, see Lumari.glow_page() and Lumari.shimmer_page().
@@ -142,6 +145,8 @@ func start_foray(map: ExpeditionData) -> void:
 			portal_bricks = map.again_bricks * shut / all - map.again_bricks * (shut - 1) / all
 			foray_bricks += portal_bricks
 			academy.bricks += portal_bricks
+			if PORTAL_SHUT not in asked:
+				asked.append(PORTAL_SHUT)
 	)
 
 
@@ -185,6 +190,94 @@ func _worth_of_win() -> int:
 func _on_built(place: Academy.Spot) -> void:
 	if battle.wave == 0 and not battle.is_over:
 		battle.add_head_start(place.data.battle_stardust, place.data.battle_lights)
+
+
+# Olivia's Quest Book
+
+
+## What her friends say before a task, or after it.
+class QuestStory:
+	var quest: QuestData
+	var is_end := false
+
+	func _init(about: QuestData, after: bool) -> void:
+		quest = about
+		is_end = after
+
+	func lines() -> PackedStringArray:
+		return quest.after if is_end else quest.before
+
+
+## A finished task stays finished, whatever the order she does them in.
+func is_quest_done(quest: QuestData) -> bool:
+	match quest.goal:
+		QuestData.Goal.SEND_ORDER: return academy.sent > 0
+		QuestData.Goal.BUILD: return academy.spot(quest.target).stage == Academy.Stage.BUILT
+		QuestData.Goal.SHUT_PORTAL: return PORTAL_SHUT in asked
+		QuestData.Goal.RESCUE: return quest.target in rescued
+	return false
+
+
+## The first one that isn't done, or null when all are.
+func current_quest() -> QuestData:
+	for quest in Catalog.quests():
+		if not is_quest_done(quest):
+			return quest
+	return null
+
+
+## Where to go for a task: the Order Board while Bricks or Academy stars are missing for its building.
+func quest_place(quest: QuestData) -> Academy.Spot:
+	if quest.goal == QuestData.Goal.BUILD:
+		var building := academy.spot(quest.target)
+		if building.stage == Academy.Stage.CRACKED and not academy.can_rebuild(building):
+			return academy.spot(&"order_board")
+	return academy.spot(quest.place)
+
+
+## What she hasn't been told yet, or null. The ends of finished tasks come first.
+func next_story() -> QuestStory:
+	for quest in Catalog.quests():
+		if is_quest_done(quest) and "quest:%s:done" % quest.id not in asked:
+			return QuestStory.new(quest, true)
+	var current := current_quest()
+	if not current or "quest:%s" % current.id in asked:
+		return null
+	# Too late to ask for it while it is being built. She hears the end in a moment.
+	if current.goal == QuestData.Goal.BUILD and academy.spot(current.target).stage == Academy.Stage.SCAFFOLD:
+		return null
+	return QuestStory.new(current, false)
+
+
+func remember_story(story: QuestStory) -> void:
+	_mark_quest(story.quest, story.is_end)
+
+
+## Whoever knows how a task ended needn't hear how it began.
+func _mark_quest(quest: QuestData, with_end: bool) -> void:
+	var told: Array[String] = ["quest:%s" % quest.id]
+	if with_end:
+		told.append("quest:%s:done" % quest.id)
+	for one in told:
+		if one not in asked:
+			asked.append(one)
+
+
+## In a game from before the Quest Book, what she has already done needs no telling.
+func _skip_old_stories() -> void:
+	if asked.any(func(told: String) -> bool: return told.begins_with("quest:")):
+		return
+	for quest in Catalog.quests():
+		if is_quest_done(quest):
+			_mark_quest(quest, true)
+
+
+## With the name she gave the family of this task.
+func quest_words(quest: QuestData, line: String) -> String:
+	for map in Catalog.expeditions():
+		if map.family == quest.target:
+			line = line.replace("{family}", family_name(map))
+	return line
 
 
 ## Kinds of Lumari the Observatory knows about, hers or not. A kind whose map doesn't exist yet stays a secret.
@@ -292,6 +385,7 @@ func from_save(saved: Dictionary) -> void:
 	if map:
 		start_battle(map)
 		battle.load_from(begun)
+	_skip_old_stories()
 
 
 ## Fills a page of the Lumari Book.
