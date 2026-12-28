@@ -269,6 +269,14 @@ def centered(pictures: list[Image.Image]) -> Image.Image:
     return standing(pictures, [picture.width / 2 for picture in pictures])
 
 
+def beside(pictures: list[Image.Image]) -> Image.Image:
+    """Frames of one width side by side with their bottoms level and no room around them."""
+    made = Image.new("RGBA", (sum(picture.width for picture in pictures), max(picture.height for picture in pictures)))
+    for i, picture in enumerate(pictures):
+        made.paste(picture, (i * picture.width, made.height - picture.height))
+    return made
+
+
 def alive(name: str, height: float) -> Image.Image:
     """One picture of a hero, `height` pixels tall without the line round it."""
     picture = load(name)
@@ -938,6 +946,8 @@ def recipes() -> dict:
         all_of_them[f"small/woods-{name}"] = all_of_them[f"small/{name}"]
     for name in SOFT_SCENERY:
         all_of_them[name] = lambda make=all_of_them[name]: soft_ink(make())
+    # Cracked and mended, side by side.
+    all_of_them["academy/west-bridge"] = lambda: beside([all_of_them[f"academy/bridge-{state}"]() for state in ("cracked", "down")])
     return all_of_them
 
 

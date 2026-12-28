@@ -116,6 +116,7 @@ func _ready() -> void:
 	_academy.order_sent.connect(_on_order_sent)
 	_academy.scaffolded.connect(_on_scaffolded)
 	_academy.built.connect(_on_built)
+	_academy.gave.connect(_on_gave)
 	if "academy" not in GameState.asked:
 		_greet.call_deferred()
 
@@ -315,11 +316,11 @@ func _to_world(at: Vector2) -> Vector2:
 	return _world.get_global_transform_with_canvas().affine_inverse() * at
 
 
-## What is drawn at this point, the front one first.
+## What is drawn at this point, the front one first. A mended bridge is only ground, so a tap there walks onto it.
 func _view_at(point: Vector2) -> SpotView:
 	var front: SpotView
 	for view: SpotView in _views.values():
-		if view.area().has_point(point) and (not front or view.position.y > front.position.y):
+		if not view.spot.is_mended_bridge() and view.area().has_point(point) and (not front or view.position.y > front.position.y):
 			front = view
 	return front
 
@@ -345,7 +346,7 @@ func _arrive() -> void:
 		return
 	var spot := _wanted
 	_wanted = null
-	if spot.data.job == BuildingData.Job.LATER:
+	if _academy.is_for_later(spot):
 		_tell_later(spot)
 	elif _academy.walker.position.distance_to(spot.data.door) <= Catalog.academy.door_reach:
 		_use(spot)
@@ -363,17 +364,19 @@ func _look_around() -> void:
 	for view: SpotView in _views.values():
 		view.is_near = view.spot == near and not _panel
 		view.is_quiet = _move.is_on
-	_hud.offer(_view(near).bubble.texture if near and not _panel and near.data.job != BuildingData.Job.LATER else null)
+	_hud.offer(_view(near).bubble.texture if near and not _panel and not _academy.is_for_later(near) else null)
 	if _panel and _academy.walker.position.distance_to(_panel.spot.data.door) > Catalog.academy.leave_reach:
 		_panel.close()
 
 
 func _use(spot: Academy.Spot) -> void:
-	if spot.stage != Academy.Stage.BUILT and spot.data.job != BuildingData.Job.LATER:
+	if _academy.is_for_later(spot):
+		_tell_later(spot)
+		return
+	if spot.stage != Academy.Stage.BUILT:
 		_open_cracked(spot)
 		return
 	match spot.data.job:
-		BuildingData.Job.LATER: _tell_later(spot)
 		BuildingData.Job.GROW: _tend(spot)
 		BuildingData.Job.ORDERS: _open_orders(spot)
 		BuildingData.Job.MAKE: _open_make(spot)
@@ -451,6 +454,8 @@ func _open_cracked(spot: Academy.Spot) -> void:
 	var data := spot.data
 	if spot.stage == Academy.Stage.SCAFFOLD:
 		_hud.hints.note("Cakey and Cakey are building! %d left" % ceili(spot.left))
+	elif _academy.is_mendable(spot):
+		_open_give(spot)
 	elif not _academy.is_open(spot):
 		_sounds.play(&"place")
 		_hud.hints.note("%s opens at Academy level %d" % [data.display_name, data.level])
@@ -459,6 +464,17 @@ func _open_cracked(spot: Academy.Spot) -> void:
 		ask.add_price(data.build_cost)
 		ask.add_action("Rebuild it!", _rebuild.bind(spot), _academy.can_rebuild.bind(spot))
 		_open_panel(ask)
+
+
+## It stays open after the last gift, so she can read what a friend says.
+func _open_give(spot: Academy.Spot) -> void:
+	var panel := GivePanel.new(spot)
+	panel.give_pressed.connect(
+		func(what: StringName) -> void:
+			if _academy.give(spot, what):
+				panel.thank()
+	)
+	_open_panel(panel)
 
 
 func _open_home(spot: Academy.Spot) -> void:
@@ -652,6 +668,13 @@ func _on_order_sent(order: Academy.Order, _slot: int) -> void:
 	EventBus.progress_made.emit()
 
 
+func _on_gave(spot: Academy.Spot, _what: StringName, _count: int) -> void:
+	_sounds.play(&"scoop")
+	if _view(spot):
+		_effects.add_child(Burst.make(_view(spot).position + Vector2(0, -120), GOLD, 16))
+	EventBus.progress_made.emit()
+
+
 func _on_scaffolded(spot: Academy.Spot) -> void:
 	_sounds.play(&"place")
 	_view(spot).hop()
@@ -661,6 +684,10 @@ func _on_scaffolded(spot: Academy.Spot) -> void:
 
 
 func _on_built(spot: Academy.Spot) -> void:
+	if spot.is_mended_bridge():
+		if _panel and _panel.spot == spot:
+			_panel.close()
+		_hud.hints.note("The %s is mended!" % spot.data.display_name)
 	_sounds.play(&"built")
 	_floppy.cheer()
 	if _view(spot):

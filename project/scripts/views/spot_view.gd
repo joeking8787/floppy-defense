@@ -123,8 +123,8 @@ func _ready() -> void:
 		_decoration = Sprite2D.new()
 		_decoration.position.y = -PLOT_SOIL
 		add_child(_decoration)
-	elif not spot.data.starts_built and spot.data.job != BuildingData.Job.LATER:
-		# One scaffolding for every building, stretched to fit.
+	elif not spot.data.starts_built and spot.data.job != BuildingData.Job.LATER and not spot.data.is_flat:
+		# One scaffolding for every building, stretched to fit. It would only hide a bridge.
 		_scaffold = Art.sprite(SCAFFOLD)
 		var wanted := Art.size(_picture.texture, spot.data.frames) * Vector2(1.02, 0.96)
 		_scaffold.scale = wanted / SCAFFOLD.get_size()
@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 		_show_decoration()
 	if _sign:
 		_sign.visible = spot.stage == Academy.Stage.CRACKED
-		_sign.frame = 0 if GameState.academy.is_open(spot) else 1
+		_sign.frame = 0 if GameState.academy.is_open(spot) or GameState.academy.is_mendable(spot) else 1
 	if _keeper:
 		_keeper.look_for(GameState.academy.walker.position * TILE)
 	for builder in _builders:
@@ -223,6 +223,9 @@ func _show_bubble() -> void:
 		if GameState.academy.is_open(spot):
 			shown = HAMMER
 			is_waiting = GameState.academy.can_rebuild(spot)
+		elif GameState.academy.is_mendable(spot):
+			shown = HAMMER
+			is_waiting = GameState.academy.can_give(spot)
 	match job:
 		BuildingData.Job.GROW:
 			if spot.is_ripe():
@@ -233,7 +236,7 @@ func _show_bubble() -> void:
 		BuildingData.Job.MAKE:
 			is_waiting = not spot.ready.is_empty()
 			shown = READY[spot.ready[0]] if is_waiting else spot.data.bubble
-		BuildingData.Job.LATER:
+		BuildingData.Job.LATER, BuildingData.Job.BRIDGE:
 			pass
 		_:
 			shown = spot.data.bubble

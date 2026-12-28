@@ -24,6 +24,7 @@ const WASHES: Dictionary[StringName, Texture2D] = {
 }
 ## The letters each ground covers, in the order the shader reads them. What is left is water.
 ## The road runs on under a bridge, so no water shows at the ends of its deck.
+## The deck of the West Bridge isn't here, so the river shows through its crack.
 const LOW: Array[String] = [".:=#%^", ":=", "#"]
 const HIGH: Array[String] = ["%^", "^"]
 

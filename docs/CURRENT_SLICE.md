@@ -1,6 +1,6 @@
 # Current slice: she mends the West Bridge
 
-Status: draft
+Status: agreed by the owner on 2026-12-28, built
 Roadmap step: R1c. Size: one coding session. The next slice is R1d, the bridge as task 6 in the Quest Book.
 
 ## Goal
