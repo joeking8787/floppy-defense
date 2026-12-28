@@ -687,6 +687,16 @@ func test_the_academys_dirt_and_stone_have_texture() -> void:
 		same([ground[0], maxf(off.x, maxf(off.y, off.z)) <= 0.03], [ground[0], true])
 
 
+func test_a_bridge_reaches_the_road_at_both_ends() -> void:
+	# The road runs on under it, and its deck covers more than the tiles of the river.
+	same([GroundView.LOW[0].contains("="), GroundView.LOW[1].contains("=")], [true, true])
+	var deck := Image.load_from_file(ProjectSettings.globalize_path("res://assets/painted/academy/bridge-across.webp"))
+	same(deck.get_width() + Scenery.BRIDGE_STEP.x >= MapData.BRIDGE_DECK.x * 64 + 20, true)
+	same(Scenery.BRIDGE_STEP.x <= -20, true)
+	for x: int in [1, deck.get_width() - 2]:
+		same(deck.get_pixel(x, 94 + 64).a > 0.9, true)
+
+
 ## Two small regions far apart, in letters. Buildings stay out of it.
 func _two_regions() -> MapData:
 	var map := MapData.new()

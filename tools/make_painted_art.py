@@ -159,6 +159,8 @@ ACROSS_WALL_TOP = 0.555
 ACROSS_POST_TOP = 0.5
 ACROSS_POST = 0.082
 ACROSS_DECK = 230
+# How far the deck goes on past the posts at each end, onto the road. Keep in step with Scenery.BRIDGE_LANDING.
+ACROSS_LANDING = 20
 # Everything that stands at the Academy and isn't alive gets softer ink: warm brown, mixed with the colour beside it.
 SOFT_BROWN = np.array([150, 112, 84])
 SOFT_INK = 0.62
@@ -710,12 +712,21 @@ def bridge_across(near: bool) -> Image.Image:
     # Only the plain deck is stretched. The far wall keeps its shape.
     wall, end = round(picture.height * ACROSS_DECK_TOP), round(picture.height * ACROSS_POST_TOP) - 2
     deck = resized(picture.crop((0, wall, picture.width, end)), picture.width, ACROSS_DECK)
-    made = Image.new("RGBA", (picture.width, wall + deck.height))
-    made.paste(picture.crop((0, 0, picture.width, wall)), (0, 0))
+    # The painted deck stops short of its posts. It runs on past them, or the river shows at both ends.
+    solid = np.nonzero((np.asarray(deck)[..., 3] > 250).all(axis=0))[0]
+    first, last = solid[0] + 2, solid[-1] - 1
+    missing = (first + ACROSS_LANDING, picture.width - last + ACROSS_LANDING)
+    deck = Image.fromarray(np.pad(np.asarray(deck)[:, first:last], ((0, 0), missing, (0, 0)), "reflect"))
+    made = Image.new("RGBA", (deck.width, wall + deck.height))
+    made.paste(picture.crop((0, 0, picture.width, wall)), (ACROSS_LANDING, 0))
     made.paste(deck, (0, wall))
     pixels = np.asarray(made)
     where = (np.arange(made.height)[:, None] >= wall + 1) & (pixels[..., 3] > 0)
-    return Image.fromarray(slabs(pixels, where.astype(float), 4))
+    pixels = slabs(pixels, where.astype(float), 4)
+    # The last row of slabs lies behind the near wall, so past its posts it would hang down beside them.
+    side = np.abs(np.arange(made.width) - (made.width - 1) / 2) > made.width / 2 - ACROSS_LANDING - 6
+    pixels[wall + round(ACROSS_DECK * 0.8):, side] = 0
+    return Image.fromarray(pixels)
 
 
 def words(text: str, size: int, color=INK) -> Image.Image:

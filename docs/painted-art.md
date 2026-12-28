@@ -36,7 +36,7 @@ The shader only paints a ground where it can be seen. Its `ink` is 0 here and 1 
 
 **Buildings and scenery** get softer ink as they are packed: `soft_ink()` turns thin dark lines into a warm brown close to the colour beside them. Add a new Academy thing to `SOFT_SCENERY`. The trees and bushes that also grow on an Expedition have a second, untouched copy there, `small/woods-*`.
 
-**Bridges and waterfalls** stand where the map's letters say (`Scenery`). The bridge that goes across is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut. The decks are painted plain, and `slabs()` lays them with squarish stones that match the walls. `DECK`, `BREAK` and `PLANKS` say where the deck of an upright bridge is.
+**Bridges and waterfalls** stand where the map's letters say (`Scenery`). The bridge that goes across is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut. The deck runs on past its posts (`ACROSS_LANDING`) and the shader draws road under it, so no water shows at its ends. The decks are painted plain, and `slabs()` lays them with squarish stones that match the walls. `DECK`, `BREAK` and `PLANKS` say where the deck of an upright bridge is.
 
 Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 
