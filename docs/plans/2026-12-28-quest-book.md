@@ -1,18 +1,19 @@
 # Olivia's Quest Book: the plan and all its words
 
-The owner asked for it on 2026-12-28, "with detailed narrative dialogue giving context for each task, e.g. why are the characters asking for orders? because the supplies are needed to rebuild their own lives with the ongoing dragon invasion of Verdantis". Step R1 of [the building world](../../ROADMAP.md#the-building-world), in three slices of one coding session each.
+The owner asked for it on 2026-12-28, "with detailed narrative dialogue giving context for each task, e.g. why are the characters asking for orders? because the supplies are needed to rebuild their own lives with the ongoing dragon invasion of Verdantis". Step R1 of [the building world](../../ROADMAP.md#the-building-world), in four slices of one coding session each.
 
 | Slice | She can | Words | Save |
 | --- | --- | --- | --- |
 | **R1a. The Quest Book** | Hear the story, follow five picture tasks and read everything again. Built in PR 54 | Prologue, tasks 1 to 5 | Unchanged |
-| **R1b. Every order has a reason** | Read on each card why a friend needs it. The Badgers ask for things too, once they are home. [The brief](../CURRENT_SLICE.md) | The order cards | Unchanged |
-| **R1c. The West Bridge** | Do task 6: bring Bricks and Stomp Stones bit by bit, and mend it with everyone | Task 6 | One version up |
+| **R1b. Every order has a reason** | Read on each card why a friend needs it. The Badgers ask for things too, once they are home. Built | The order cards | Unchanged |
+| **R1c. Mend the West Bridge** | Bring Bricks and Stomp Stones bit by bit, mend it and walk across. [The brief](../CURRENT_SLICE.md) | What friends say after each gift | One version up |
+| **R1d. The bridge in the book** | Follow task 6, hear its story, and see everybody gather when it is mended | The rest of task 6 | Unchanged |
 
 F7 comes after them: a full page opens Clover Path, the chapter's finale.
 
 ## Spine
 
-1. **Pillar:** "I can always see the next step", and "These are my friends". 2. **Loop step:** all of them; the page mixes orders, building, a Foray and a rescue. 3. **Takes from:** orders sent, buildings mended, portals shut, families home. 4. **Gives to:** a reason to go to every mode. 5. **Story:** the prologue and chapter 1. 6. **Where:** Academy Hall. 7. **Decisions:** none changed. R1c fits 24 (regions open together).
+1. **Pillar:** "I can always see the next step", and "These are my friends". 2. **Loop step:** all of them; the page mixes orders, building, a Foray and a rescue. 3. **Takes from:** orders sent, buildings mended, portals shut, families home. 4. **Gives to:** a reason to go to every mode. 5. **Story:** the prologue and chapter 1. 6. **Where:** Academy Hall. 7. **Decisions:** none changed. R1c and R1d fit 24 (regions open together).
 
 ## Rules for the words
 
@@ -135,7 +136,7 @@ One line for each friend and thing, true at any time in the game. A card that as
 
 A thank-you from a friend stays as short as it is today.
 
-# R1c: task 6, "The bridge we mend together"
+# R1c and R1d: task 6, "The bridge we mend together"
 
 *In the book:* The Dragon cracked the West Bridge. Bring Bricks and Stomp Stones, a few at a time.
 
@@ -155,7 +156,7 @@ After, while everybody builds:
 - **Gregory:** The sums say yes. Once.
 - **Olivia:** The Dragon broke this in one night, alone. We mended it together, and that is why it will hold.
 
-**First guesses for its brief:** the bridge takes 40 Bricks and 4 Stomp Stones in all. It opens once a family is home, and stays fixed. The mended bridge is painted already (`academy/bridge-down.webp`). What she has given is new in the save.
+R1c builds the bridge and what is said while she brings things. R1d adds the task, the words before and after, and friends gathering while it is mended. A game whose bridge is mended by then hears the words after it once. The book is full with five rows, so R1d also makes room for a sixth.
 
 # New to the story
 
