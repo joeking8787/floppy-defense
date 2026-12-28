@@ -6,8 +6,8 @@ The owner asked for it on 2026-12-28, "with detailed narrative dialogue giving c
 | --- | --- | --- | --- |
 | **R1a. The Quest Book** | Hear the story, follow five picture tasks and read everything again. Built in PR 54 | Prologue, tasks 1 to 5 | Unchanged |
 | **R1b. Every order has a reason** | Read on each card why a friend needs it. The Badgers ask for things too, once they are home. Built | The order cards | Unchanged |
-| **R1c. Mend the West Bridge** | Bring Bricks and Stomp Stones bit by bit, mend it and walk across. [The brief](../CURRENT_SLICE.md) | What friends say after each gift | One version up |
-| **R1d. The bridge in the book** | Follow task 6, hear its story, and see everybody gather when it is mended | The rest of task 6 | Unchanged |
+| **R1c. Mend the West Bridge** | Bring Bricks and Stomp Stones bit by bit, mend it and walk across. Built in PR 57 | What friends say after each gift | One version up |
+| **R1d. The bridge in the book** | Follow task 6, hear its story, and see everybody gather when it is mended. [The brief](../CURRENT_SLICE.md) | The rest of task 6 | Unchanged |
 
 F7 comes after them: a full page opens Clover Path, the chapter's finale.
 

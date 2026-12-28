@@ -1,46 +1,51 @@
-# Current slice: she mends the West Bridge
+# Current slice: the bridge in the Quest Book
 
-Status: agreed by the owner on 2026-12-28, built
-Roadmap step: R1c. Size: one coding session. The next slice is R1d, the bridge as task 6 in the Quest Book.
+Status: agreed by the owner on 2026-12-28
+Roadmap step: R1d, the last part of R1. Size: one coding session. The next slice is C1a, Floppy's front door.
 
 ## Goal
-She brings Bricks and Stomp Stones to the cracked West Bridge, a few at a time. Once it has enough, Cakey and Cakey mend it, and she can walk to the northwest block and move her buildings there.
+The Quest Book gets its sixth task, "The bridge we mend together". Friends tell her why the West Bridge matters, the book leads her to what it still needs, and everybody gathers beside it while it is mended.
 
 ## Fits the game
-- **Pillar and loop:** "These are my friends". Takes Bricks from orders and Stomp Stones from Badger Hollow. Gives new land. It is the practice run for the gates between regions.
-- **Locked decisions:** 7, no deadlines. 9, what she gives stays given. 17, saves survive. 24, a family opens the way.
+- **Pillar and loop:** "I can always see the next step" and "These are my friends". Leads to orders for Bricks and to Badger Hollow for Stomp Stones. It is the pattern for every later gate.
+- **Locked decisions:** 7, no hurry. 9, what she gives stays given. 17, saves survive. 24, everyone works together.
 
 ## Files
 Paths are under `project/`.
-1. `scripts/academy/academy.gd`, edit: `Spot` (28), `_has_room` (191), `_footprints` (238), `is_open` to `rebuild` (423), `to_save` to `_read_place` (509), `_shut_ways` (605).
-2. `scripts/resources/building_data.gd` and `data/buildings/west_bridge.tres`, edit: a new job, last in `Job`, and what it needs. Its picture, below.
-3. `scripts/resources/map_data.gd` (7), `data/academy/map.tres` (the ground rows for 24 to 28) and `scripts/academy/academy_ground.gd` (6 to 12, 129), edit: the deck.
-4. `scripts/academy_world.gd`, edit: `_use` (371), `_open_cracked` (450), `_on_built` (663). New: `scripts/ui/give_panel.gd`, from `SidePanel`. `scripts/views/spot_view.gd`, edit: sign, scaffold (126) and bubble (214).
-5. `scripts/autoload/save_manager.gd` (5) and `older_saves.gd` (66), edit.
-6. `tests/tests.gd`, edit: beside lines 1079, 1238 and 3022. Lines 3005 and 3048 expect every place with a job to be built in an old save, and the bridge isn't.
+1. `data/quests/west_bridge.tres`, new, like `lost_book.tres`. `scripts/resources/quest_data.gd` (9), edit: a new goal, `MEND`, last in `Goal` because the files store its number.
+2. `scripts/autoload/game_state.gd`, edit: `is_quest_done` (212), `quest_place` (230), `next_story` (239).
+3. `scripts/ui/quest_panel.gd`, edit: `ROW` (9), `_init` (26), `help_for` (57). Room for six rows.
+4. `scripts/views/spot_view.gd`, edit: `add_parts` (75), `_process` (134). `scripts/views/student_view.gd`, edit: the Badgers leave their stroll.
+5. `scripts/resources/building_data.gd` and `data/buildings/west_bridge.tres`, edit: where friends stand.
+6. `tests/tests.gd`, edit: 1919 to 2100. Several tests count five tasks. `mend_bridge` (1100) and `bridge_game` (1088) help.
 
 ## What to know
-- **Numbers, in data:** 40 Bricks and 4 Stomp Stones. One tap gives 10 Bricks, or what she has or the bridge still needs if that is less. One tap gives 1 Stomp Stone.
-- **When:** once a family is `home`. Until then it says what it says today: "It is cracked. We can mend it one day".
-- **The panel:** a row each for Bricks and Stomp Stones, with "10/40" and a Give button. No total to save up for, and no way to take back. After each gift one of these, in turn, with the speaker's picture: Badger dad, "That's a good, honest stone. It goes right here." Little Cakey, "More! More! It's nearly a bridge! It's bridge-ish!" Pictures are in `OrdersPanel.FACES`.
-- **Mending:** the last gift starts the usual `SCAFFOLD` stage (`build_sec`, 10) with both Cakeys. The stretched scaffold picture may look odd on a flat bridge; leave it out if so. Then the usual cheer and "The West Bridge is mended!"
-- **Not a normal building:** any job but `LATER` counts as something to rebuild with Bricks. Keep the bridge out of `next_to_rebuild` and `can_rebuild`, or Olivia advises it for 0 Bricks.
-- **Picture:** `bridge-cracked.webp` is 330 by 620 and `bridge-down.webp` 330 by 500, same bottom edge. Put them side by side, bottoms level, in one new two-frame picture: `SpotView` then shows frame 1 when built. Keep `bridge-cracked.webp`, because the south gate uses it.
-- **The deck:** 3 tiles wide, x 11 to 13. Water fills rows 24 to 28 there. Give those 15 tiles a new ground letter that can be walked on, counts as `Land.BRIDGE`, and is left out of `GroundView.LOW`, so water still shows through the crack. The footprint closes them until it is mended. Then only the walls stay closed (x 10 and 14, rows 24 to 29).
-- **Two traps:** a building moved to row 30 could cover the south end, so give the bridge a `room` of `Rect2i(10, 24, 5, 8)`. And `_shut_ways` compares with where everything began, so a mended bridge has to be open in both halves, or a building across the river can shut in the doors there unseen.
+- **The words** are in `docs/plans/2026-12-28-quest-book.md`, lines 139 to 157, and nowhere else in that file. Copy the title, the book's line, the four "Before" and the four "After" lines exactly. The two lines after each gift are built already.
+- **The task:** id `west_bridge`, number 6, target and place `west_bridge`. Picture `west-bridge.webp`, 2 frames, frame 1.
+- **"Show me" and the green line,** the first that fits:
+  1. Being mended: the bridge. "Cakey and Cakey are building it right now!"
+  2. No family home yet: the Portal Circle. "Bring a family home first. They will help you mend it."
+  3. She has something to give (`can_give`): the bridge. "You have something for the bridge. Every bit helps!"
+  4. Bricks missing: the Order Board. "You need 12 more Bricks from orders."
+  5. Stomp Stones missing: the Portal Circle. "You need 2 more Stomp Stones from Badger Hollow." Only the crates there have them.
+- **Not like task 5:** `can_rebuild` is always false for a bridge, and its `build_cost` is not what it needs. Use `still_needs`.
+- **Friends gather:** Olivia, Mushy, Gregory, Sydney and the three Badgers stand near the south end, around x 5 to 20 and y 31.5 to 33.5, leaving the way onto the bridge (x 11 to 13) free. The Cakeys hammer there already. They come with a small hop when mending starts, and go back once the words after it have been heard. They don't walk there: some live 50 tiles away.
+- **Work it out, don't save it:** they are there while the bridge is `SCAFFOLD`, or `BUILT` with "quest:west_bridge:done" not yet in `asked`. So closing the game halfway just works.
+- **Never in two places:** the screen shows about 48 by 34 tiles, so Gregory at the Order Board can be seen from the bridge. Hide each friend's usual figure while they gather. Give the bridge figures of its own, as `_builders` are, because moving the Café makes Mushy anew. A building may have been moved there, so place friends with `way_near`.
+- **Room in the book:** the page already reaches y 790 of 820 with five rows. Rows of 64 save 40 and a sixth takes 68, so about 30 more must go. Suggested: put the Academy level under the title, in the row with the X. No scrolling.
 
 ## Out of scope
-R1d: task 6, its story, friends gathering, and room for a sixth row in the book. The Senior Dorm, Lumari Meadow and Owl Post stay cracked and fixed. No new paintings. The other gates stay shut.
+Clover Path as the finale and a second page (F7). Friends walking over, or a camera scene. Mushy really jumping. New paintings or sounds. The other gates.
 
 ## Saving
-`save_version` 11 to 12. The bridge's entry in `places` gains what was given. The migration starts it at nothing. The test loads a version 11 save with moved buildings, Badgers home and things in the basket. Too much, too little or nonsense is tidied, and a full but cracked bridge starts mending.
+Shape unchanged, `save_version` stays 12. What was told goes in `asked`, as for the other tasks. The tests load a version 12 save with tasks 1 to 5 told and the bridge cracked, half given, and mended.
 
 ## Done means
-- [ ] Before a family is home the bridge only says it is cracked. Afterwards she can open it and give Bricks and Stomp Stones with buttons of at least 64 by 64.
-- [ ] Each tap takes only what it gives, never more than she has or the bridge needs. A friend says something after each gift.
-- [ ] What she gave is still there after closing the game, also halfway through mending.
-- [ ] With 40 Bricks and 4 Stomp Stones given, the Cakeys mend it. It then looks whole and stays so.
-- [ ] She can walk across, by tap and joystick, and never through its walls or the water. Closing the game on the far side leaves her there.
-- [ ] Buildings can be moved to the northwest block and are still there after a reload. None can stand on the bridge or shut either end.
-- [ ] A version 11 save opens with everything where it was. A building standing in the bridge's way goes back to its first spot, and nothing is lost.
-- [ ] It works offline. Project check and tests pass, with new tests for giving, crossing, moving and the older save.
+- [ ] The book shows six tasks without scrolling. Every row and button is at least 64 high, and the page stays on the screen with the longest words.
+- [ ] After task 5 she hears the four lines before task 6, once. "Read again" tells all eight when it is done.
+- [ ] "Show me" and the green line are right in all five cases above, also when she opens task 6 before the others are done.
+- [ ] While the bridge is mended, seven friends and both Cakeys are beside it, nobody is seen twice, and Floppy can still walk through.
+- [ ] Once it is mended she hears the four lines after it, once. Then everybody is back in their usual place.
+- [ ] Closing the game while it is mended, or between two bubbles, loses nothing: friends are there again and the words start over.
+- [ ] A game whose bridge is mended already hears the words after it once, and the task is ticked. A half-given bridge keeps what was given.
+- [ ] It works offline. Project check and tests pass, with new tests for the task, its five cases, the gathering and the older saves.
