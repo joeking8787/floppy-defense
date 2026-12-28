@@ -33,6 +33,13 @@ const float FEATHER = 0.05;
 const float EACH = 0.58;
 // How strongly the light glints on the calm water.
 const float GLINT = 0.5;
+// How many different pieces of dirt the calm roads are made of.
+const float PIECES = 12.0;
+// The kerb round the calm paving: how wide it is and how long its stones are, where a tile is 64.
+const float KERB = 23.0;
+const float KERB_STONE = 50.0;
+// How far the calm paving goes before it repeats: all the way across the plaza.
+const float PAVING = 1230.0;
 
 varying highp vec2 at;
 
@@ -69,6 +76,27 @@ float hills(highp vec2 p) {
 	highp vec2 cell = floor(p);
 	vec2 part = smoothstep(0.0, 1.0, p - cell);
 	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
+}
+
+// Where in its picture a piece of dirt comes from.
+vec2 elsewhere(float piece) {
+	return vec2(hash(vec2(piece, 3.0)), hash(vec2(piece, 17.0)));
+}
+
+// The kerb's stones, `deep` units in from the edge of the paving. `slope` points into the paving.
+vec3 kerb(sampler2D stone, highp vec2 spot, float deep, vec2 slope) {
+	// The stones follow the edge in the nearest of four directions, so they stay straight where it wobbles.
+	vec2 way = abs(slope);
+	vec2 along = way.y > way.x * 2.4 ? vec2(1.0, 0.0) : way.x > way.y * 2.4 ? vec2(0.0, 1.0)
+		: vec2(0.707, slope.x * slope.y > 0.0 ? -0.707 : 0.707);
+	highp float place = dot(spot, along) / KERB_STONE;
+	float tone = hash(vec2(floor(place), along.x * 7.0 + along.y * 3.0 + floor(dot(spot, along.yx * vec2(-1.0, 1.0)) / 320.0)));
+	float end = (0.5 - abs(fract(place) - 0.5)) * KERB_STONE;
+	float gap = 1.0 - smoothstep(0.8, 2.8, min(end, KERB - deep));
+	vec3 color = textureLod(stone, spot / PAVING, 5.0).rgb * (1.06 + 0.12 * tone + 0.08 * (hills(spot / 7.0) - 0.5));
+	// Light from above, on the side that lies highest.
+	color *= 1.0 + 0.07 * (1.0 - smoothstep(2.0, 6.0, slope.y > 0.0 ? deep : KERB - deep));
+	return mix(color, color * vec3(0.72, 0.68, 0.64), gap);
 }
 
 float line(float share, float width) {
@@ -137,7 +165,13 @@ void fragment() {
 	if (!is_wash) {
 		dirt = painted(path, at * fine / 640.0);
 	} else if (trod > 0.38) {
-		dirt = washed(path, at * fine / 640.0, across, down);
+		// One layer, so every pebble shows once. Each patch of road is another piece of the same dirt, to hide the repeat.
+		highp vec2 uv = at * fine / 640.0;
+		highp float piece = (0.65 * hills(at / 310.0) + 0.35 * hills(at / 130.0 + 5.0)) * PIECES;
+		float next = floor(piece);
+		dirt = mix(textureGrad(path, uv + elsewhere(next), across, down).rgb,
+			textureGrad(path, uv + elsewhere(next + 1.0), across, down).rgb, smoothstep(0.4, 0.6, piece - next));
+		dirt *= mix(0.965, 1.035, hills(at / 340.0 + 9.0));
 	}
 	color = mix(color, color * 0.8, mix(0.3, 1.0, ink) * 0.8 * smoothstep(0.34, 0.5, trod));
 	color = mix(color, dirt, smoothstep(0.5 - feather, 0.5 + feather, trod));
@@ -145,7 +179,15 @@ void fragment() {
 	if (!is_wash) {
 		stones = painted(cobbles, at * fine / 410.0);
 	} else if (here.b > 0.4) {
-		stones = washed(cobbles, at * fine / 410.0, across * 640.0 / 410.0, down * 640.0 / 410.0);
+		stones = textureGrad(cobbles, at * fine / PAVING, across * 640.0 / PAVING, down * 640.0 / PAVING).rgb;
+		stones *= mix(0.95, 1.05, hills(at / 290.0 + 4.0));
+		if (here.b < 0.99) {
+			vec2 slope = vec2(
+				textureLod(low, spot + vec2(20.0, 0.0) / size, 0.0).b - textureLod(low, spot - vec2(20.0, 0.0) / size, 0.0).b,
+				textureLod(low, spot + vec2(0.0, 20.0) / size, 0.0).b - textureLod(low, spot - vec2(0.0, 20.0) / size, 0.0).b) / 40.0;
+			float deep = (here.b - 0.5) / max(length(slope), 0.004);
+			stones = mix(stones, kerb(cobbles, at, deep, slope), 1.0 - smoothstep(KERB - 0.7, KERB + 0.7, deep));
+		}
 	}
 	stones *= 0.97;
 	color = mix(color, color * 0.75, mix(0.3, 1.0, ink) * smoothstep(0.36, 0.5, here.b));

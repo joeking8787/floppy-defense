@@ -26,11 +26,17 @@ There is no size limit, so pack pictures at the size they need to look good. A f
 
 `scenes/ground.gdshader` paints it from the letters of the map: textures that repeat, with uneven edges where they meet. The script makes them repeat without a seam.
 
-**Nothing she walks on has an ink line** (the owner's choice, 2026-12-26). The Academy uses calm washes, `ground/wash-*`, which `wash()` makes from the paintings in `art/academy/ground/`; `WASHES` says how much colour and light each keeps. Stone and dirt have 15 to 25% less colour and are 5% darker and a little cooler. Flagstones are told apart by pigment alone. The shader lays each wash over itself at three sizes, so no repeat shows, and only paints a wash where it can be seen. The shader's `ink` is 0 here and 1 on an Expedition, which keeps the painted grounds.
+**Nothing she walks on has a hard ink line** (the owner's choice, 2026-12-26), **but calm never means flat** (2026-12-28): "Calm should not remove textures and realistic construction." The Academy uses its own grounds, `ground/wash-*`, made from the paintings in `art/academy/ground/`:
+
+- **Grass, water and banks** are washes from `wash()`; `WASHES` says how much colour and light each keeps. The shader lays grass and water over themselves at three sizes, so no repeat shows.
+- **Dirt and stone** keep the grit and stones of their painting, from `textured()` and `TEXTURED`: ink lifted to a warm brown, 8 to 20% less colour, 5% darker and a little cooler. The script draws the pebbles. They have one layer each, or every stone would show three times. Dirt changes over to another piece of itself in places. Paving is laid out anew on a square as wide as the plaza (`larger()`, and `PAVING` in the shader), with a shade of its own for each stone. A test fails if either goes flat or changes colour.
+- **Paving ends in a kerb** of pale stones that follows its edge (`KERB` in the shader).
+
+The shader only paints a ground where it can be seen. Its `ink` is 0 here and 1 on an Expedition, which keeps the painted grounds.
 
 **Buildings and scenery** get softer ink as they are packed: `soft_ink()` turns thin dark lines into a warm brown close to the colour beside them. Add a new Academy thing to `SOFT_SCENERY`. The trees and bushes that also grow on an Expedition have a second, untouched copy there, `small/woods-*`.
 
-**Bridges and waterfalls** stand where the map's letters say (`Scenery`). The bridge that goes across is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut.
+**Bridges and waterfalls** stand where the map's letters say (`Scenery`). The bridge that goes across is cut into the far wall with the deck, and the near wall. Only the plain deck is stretched. `ACROSS_*` says where to cut. The decks are painted plain, and `slabs()` lays them with squarish stones that match the walls. `DECK`, `BREAK` and `PLANKS` say where the deck of an upright bridge is.
 
 Fences, walls and hedges are cut into tile-wide pieces that join, and long pictures are shortened by leaving out a piece of the middle, never by squashing.
 

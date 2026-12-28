@@ -121,16 +121,37 @@ BUBBLES = {
 GROUNDS = ["grass", "path", "cobbles", "water", "cliff"]
 GROUND_SIZE = 640
 SEAM = 60
-# The Academy's own grounds, in calm washes with no ink. What is painted from what, how far each colour goes on, across
-# and down, and how much of it is left: saturation, brightness, and how strong its light and dark pools are.
+# The Academy's grass, water and banks, in calm washes with no ink. What is painted from what, how far each colour goes
+# on, across and down, and how much of it is left: saturation, brightness, and how strong its light and dark pools are.
 WASHES = {
-    "grass": ("grass", (26, 26), 0.92, 1.0, 0.9), "path": ("path", (30, 24), 0.80, 0.955, 0.8),
-    "stone": ("cobbles", (30, 30), 0.92, 0.95, 0.5), "water": ("water", (70, 12), 0.95, 1.0, 0.9),
+    "grass": ("grass", (26, 26), 0.92, 1.0, 0.9), "water": ("water", (70, 12), 0.95, 1.0, 0.9),
     "bank": ("cliff", (16, 24), 0.8, 1.4, 0.4),
 }
+# Its dirt and stone keep the grain of the painting. How much colour and brightness is left, how much of the detail, how
+# much of what is darker than its surroundings, which is mostly ink, and how many pixels wide it is.
+TEXTURED = {"path": ("path", 0.80, 0.955, 0.85, 0.2, 640), "stone": ("cobbles", 0.92, 0.95, 0.62, 0.3, 1920)}
 # Stone and dirt are a little cooler too, red to blue.
 COOLER = np.array([0.995, 1.0, 1.012])
-FLAGSTONES = 34
+# Ink on the ground turns into this warm brown.
+JOINT = np.array([124, 104, 86])
+# How much the paving stones differ from each other in light.
+STONE_TONES = 0.09
+# Pebbles on the dirt, on each 640 pixels: loose clusters, how many are in one, and single ones. Then their half widths.
+CLUSTERS, CLUSTER, SINGLES = 15, (4, 8), 50
+BIG_PEBBLES, SMALL_PEBBLES = (8.0, 14.0), (3.0, 6.2)
+PEBBLE_COLORS = np.array([(206, 196, 180), (198, 194, 186), (188, 188, 186), (208, 201, 189), (168, 160, 150)])
+# The slabs of a bridge's deck: how deep a row is, how wide a slab may be, and how strong the joints are.
+SLAB_ROW = 46
+SLAB_WIDTHS = (56, 82)
+SLAB_JOINT = 0.36
+# The deck of an upright bridge between its walls, in pixels: left, top, right. Then its two lower posts, which stick
+# out over the deck, as the rows they cover.
+DECK = (52, 48, 278)
+POST_INSIDE = (58, 272)
+POSTS_DOWN, POSTS_BROKEN = (398, 452), (546, 572)
+# The broken bridge: the line where its upper deck breaks off, and the two planks, as left, top, right, bottom.
+BREAK = ((48, 238), (64, 243), (85, 244), (107, 234), (145, 231), (180, 228), (222, 246), (246, 240), (270, 230), (280, 233))
+PLANKS = ((105, 201, 148, 453), (183, 201, 225, 453))
 # The bridge that goes across, in shares of its picture: where its deck starts, the near wall and its posts, and how wide
 # a post is. Then how deep its deck is in the world.
 ACROSS_DECK_TOP = 0.262
@@ -318,10 +339,13 @@ def face(name: str, share: float) -> Image.Image:
 # Joining two pieces of a painting where they look most alike
 
 
-def join(left: np.ndarray, right: np.ndarray, seam: int) -> np.ndarray:
-    """Lays `right` over the last `seam` columns of `left` and cuts along the path where they differ least."""
+def join(left: np.ndarray, right: np.ndarray, seam: int, by_ink=0.0) -> np.ndarray:
+    """Lays `right` over the last `seam` columns of `left` and cuts along the path where they differ least. `by_ink` is
+    how much rather it follows the dark lines, so it goes round the stones and not through them."""
     a, b = left[:, -seam:].astype(float), right[:, :seam].astype(float)
     cost = ((a - b) ** 2).sum(axis=2)
+    if by_ink:
+        cost += by_ink * sum(np.clip(side.mean(axis=2) - 60, 0, None) ** 2 for side in (a, b))
     total = cost.copy()
     for y in range(1, len(total)):
         before = np.pad(total[y - 1], 1, constant_values=np.inf)
@@ -347,11 +371,11 @@ def squeezed(picture: Image.Image, size: int, seam: int, upright=False) -> Image
     return Image.fromarray(np.ascontiguousarray(made.transpose(1, 0, 2) if upright else made))
 
 
-def repeating(pixels: np.ndarray, size: int, seam: int) -> np.ndarray:
+def repeating(pixels: np.ndarray, size: int, seam: int, by_ink=0.0) -> np.ndarray:
     """The first `size` columns, changed so the last one runs on into the first."""
     ahead, start = pixels[:, seam:size + seam], pixels[:, :seam]
     # What comes after the end is the start itself.
-    joined = join(ahead, start, seam)
+    joined = join(ahead, start, seam, by_ink)
     return np.roll(joined, seam, axis=1)
 
 
@@ -378,27 +402,120 @@ def spread(field: np.ndarray, across: float, down: float) -> np.ndarray:
     return np.fft.ifft2(np.fft.fft2(field, axes=(0, 1)) * (soft[..., None] if field.ndim == 3 else soft), axes=(0, 1)).real
 
 
-def pools(random: np.random.Generator, across: float, down: float) -> np.ndarray:
+def pools(random: np.random.Generator, across: float, down: float, shape=(GROUND_SIZE, GROUND_SIZE)) -> np.ndarray:
     """Soft clouds of light and dark, about -1 to 1."""
-    cloud = spread(random.standard_normal((GROUND_SIZE, GROUND_SIZE)), across, down)
+    cloud = spread(random.standard_normal(shape), across, down)
     return cloud / (2.5 * cloud.std())
 
 
-def flagstones(random: np.random.Generator) -> np.ndarray:
-    """A shade for each broad stone, told apart by pigment alone, with soft joins."""
-    side = np.arange(GROUND_SIZE)
-    at = np.stack(np.meshgrid(side, side), axis=2) + 5 * np.stack([pools(random, 14, 14), pools(random, 14, 14)], axis=2)
-    middles = np.empty((0, 2))
-    while len(middles) < FLAGSTONES:
-        # Of a few places, the one furthest from the stones that are there.
-        tries = random.uniform(0, GROUND_SIZE, (12, 2))
-        if len(middles):
-            apart = np.abs(tries[:, None] - middles[None])
-            tries = tries[np.hypot(*np.minimum(apart, GROUND_SIZE - apart).transpose(2, 0, 1)).min(axis=1).argmax()][None]
-        middles = np.concatenate([middles, tries[:1]])
-    apart = np.abs(at[:, :, None] - middles) % GROUND_SIZE
-    nearest = np.hypot(*np.minimum(apart, GROUND_SIZE - apart).transpose(3, 0, 1, 2)).argmin(axis=2)
-    return spread(random.permutation(np.linspace(-1, 1, FLAGSTONES))[nearest], 2.2, 2.2)
+def larger(pixels: np.ndarray, size: int, random: np.random.Generator) -> np.ndarray:
+    """A repeating ground on a larger square: other pieces of it side by side, some of them mirrored, cut along what
+    they share. So the same stones come back in other places and not in rows."""
+    seam, whole, by_ink = 260, pixels.shape[0], 2.0
+    rows = []
+    for _ in range(size // whole):
+        row = None
+        for column in range(size // whole):
+            piece = np.roll(pixels, tuple(random.integers(0, whole, 2)), axis=(0, 1))
+            piece = np.pad(piece[:, ::-1] if column % 2 else piece, ((0, seam), (0, seam), (0, 0)), "wrap")
+            row = piece if row is None else join(row, piece, seam, by_ink)
+        rows.append(repeating(row, size, seam, by_ink).transpose(1, 0, 2))
+    made = rows[0]
+    for row in rows[1:]:
+        made = join(made, row, seam, by_ink)
+    return repeating(made, size, seam, by_ink).transpose(1, 0, 2)
+
+
+def numbered(solid: np.ndarray) -> np.ndarray:
+    """A number for each patch that hangs together, also over the edges. 0 is what isn't solid."""
+    names = np.where(solid, np.arange(1, solid.size + 1).reshape(solid.shape), 0)
+    while True:
+        before = names
+        for axis in (0, 1):
+            for step in (1, -1):
+                names = np.where(solid, np.maximum(names, np.roll(names, step, axis)), 0)
+        if (names == before).all():
+            return np.unique(names, return_inverse=True)[1].reshape(solid.shape)
+
+
+def stone_tones(light: np.ndarray, random: np.random.Generator) -> np.ndarray:
+    """A shade for each painted stone, so two that were painted alike no longer are. About -1 to 1."""
+    small = light.reshape(light.shape[0] // 2, 2, light.shape[1] // 2, 2).mean(axis=(1, 3))
+    names = numbered(small > spread(small, 14, 14) - 6)
+    tones = random.uniform(-1, 1, names.max() + 1)
+    tones[0] = 0
+    return spread(tones[names].repeat(2, axis=0).repeat(2, axis=1), 1.5, 1.5)
+
+
+def scatter_pebbles(made: np.ndarray, random: np.random.Generator) -> None:
+    """Pebbles with a lit top left and a soft shadow, in loose clusters with a few on their own."""
+    size = made.shape[0]
+    places = []
+    for middle in random.uniform(0, size, (CLUSTERS, 2)):
+        for i in range(random.integers(CLUSTER[0], CLUSTER[1] + 1)):
+            # The big ones lie in the middle, and the small ones have rolled away.
+            half = random.uniform(*(BIG_PEBBLES if i < 2 else SMALL_PEBBLES))
+            places.append((middle + random.normal(0, 13 if i < 2 else 30, 2), half))
+    places += [(random.uniform(0, size, 2), random.uniform(*SMALL_PEBBLES)) for _ in range(SINGLES)]
+    taken = []
+    for at, half in places:
+        apart = [np.hypot(*np.minimum(np.abs(at - other) % size, size - np.abs(at - other) % size)) - reach for other, reach in taken]
+        if apart and min(apart) < half + 4:
+            continue
+        taken.append((at, half))
+        reach = int(half * 2) + 4
+        rows, columns = (np.arange(-reach, reach + 1) + int(value) for value in at)
+        y, x = np.meshgrid(rows - at[0], columns - at[1], indexing="ij")
+        turn, flat, bump = random.uniform(-0.6, 0.6), random.uniform(0.62, 0.85), random.uniform(0, 6.3, 2)
+
+        def far(y: np.ndarray, x: np.ndarray) -> np.ndarray:
+            """0 in the middle of the pebble and 1 at its edge, which is a little uneven."""
+            along, across = x * np.cos(turn) + y * np.sin(turn), (y * np.cos(turn) - x * np.sin(turn)) / flat
+            angle = np.arctan2(across, along)
+            return np.hypot(along, across) / (half * (1 + 0.07 * np.sin(2 * angle + bump[0]) + 0.05 * np.sin(3 * angle + bump[1])))
+
+        there = np.ix_(rows % size, columns % size)
+        shadow = np.clip(1.5 - far(y - half * 0.32, x - half * 0.22) * 1.1, 0, 1)
+        made[there] *= 1 - 0.3 * shadow[..., None] * np.array([0.85, 1.0, 1.1])
+        edge = far(y, x)
+        # Light falls from the top left. The rim is a soft brown, like the paintings.
+        light = 1 + 0.17 * np.clip(-(x * 0.55 + y * 0.84) / half, -1, 1) - 0.13 * np.clip((edge - 0.72) / 0.28, 0, 1)
+        color = PEBBLE_COLORS[random.integers(len(PEBBLE_COLORS))] * random.uniform(0.96, 1.06) * light[..., None]
+        share = np.clip((1 - edge) * half + 0.5, 0, 1)[..., None]
+        made[there] += (color - made[there]) * share
+
+
+def textured(name: str) -> Image.Image:
+    """Dirt or stone with the grit and stones of its painting. Its ink is lifted to a warm brown, and it is as light
+    and as colourful on the whole as a calm wash."""
+    painting, color_left, light_left, detail, dark, size = TEXTURED[name]
+    random = np.random.default_rng(len(name) * 7 + ord(name[0]))
+    pixels = np.asarray(ground(painting))
+    average = pixels.astype(float).mean(axis=(0, 1))
+    if size > GROUND_SIZE:
+        pixels = larger(pixels, size, random)
+    made = pixels.astype(float)
+    light = made.mean(axis=2)
+    around = spread(light, 14, 14)
+    ink = np.clip((around - light - 14) / 40, 0, 1)[..., None]
+    # The ink is lifted towards what lies around it, and takes on the warm brown.
+    made += ink * (1 - dark) * (0.5 * around[..., None] + 0.5 * JOINT - made)
+    made = average + (made - made.mean(axis=(0, 1))) * detail
+    shape = made.shape[:2]
+    made *= 1 + 0.02 * pools(random, 45, 45, shape)[..., None]
+    if name == "stone":
+        made *= 1 + STONE_TONES * stone_tones(light, random)[..., None]
+    else:
+        # Grit: fine grains, more of them in some places than in others.
+        grains = pools(random, 0.9, 0.9, shape)
+        made *= 1 - 0.16 * (np.clip(np.abs(grains) - 0.62, 0, 0.5) * np.sign(grains) * (0.7 + 0.5 * pools(random, 40, 40, shape)))[..., None]
+    grey = made.mean(axis=2, keepdims=True)
+    made = (grey + (made - grey) * color_left) * light_left * COOLER
+    if name == "path":
+        scatter_pebbles(made, random)
+    # Pebbles and shades don't change what color the ground is on the whole.
+    made *= average.mean() * light_left / made.mean()
+    return Image.fromarray(made.clip(0, 255).round().astype(np.uint8))
 
 
 def wash(name: str) -> Image.Image:
@@ -415,13 +532,9 @@ def wash(name: str) -> Image.Image:
     shade = 0.022 * pools(random, across * 1.6, down * 1.6) + 0.012 * pools(random, across / 3, down / 3)
     # The grain of the paper.
     shade += 0.006 * pools(random, 0.8, 0.8)
-    if name == "stone":
-        shade += 0.045 * flagstones(random)
     made *= 1 + shade[..., None]
     grey = made.mean(axis=2, keepdims=True)
     made = (grey + (made - grey) * color_left) * light_left
-    if name in ("stone", "path"):
-        made *= COOLER
     return Image.fromarray(made.clip(0, 255).round().astype(np.uint8))
 
 
@@ -497,10 +610,67 @@ def beds() -> Image.Image:
     return centered([wide(squeezed(load(f"academy/beds/bed-{name}"), 860, 60), 256 * SMALL) for name in ("empty", "sprouts", "half", "moss")])
 
 
+def slabs(pixels: np.ndarray, where: np.ndarray, seed: int) -> np.ndarray:
+    """A plain deck laid with worn, squarish slabs, in the same light as before. `where` is 0 to 1 for each pixel."""
+    random = np.random.default_rng(seed)
+    shape = where.shape
+    y, x = np.indices(shape).astype(float)
+    y += 1.6 * pools(random, 14, 14, shape)
+    x += 1.6 * pools(random, 14, 14, shape)
+    inside = np.nonzero(where > 0.5)
+    top, left, right = inside[0].min(), inside[1].min(), inside[1].max() + 1
+    rows = max(1, round((inside[0].max() + 1 - top) / SLAB_ROW))
+    deep = (inside[0].max() + 1 - top) / rows
+    shade, joint = np.ones(shape), np.ones(shape)
+    for row in range(rows):
+        widths = random.uniform(*SLAB_WIDTHS, 40)
+        # Every other row starts with about half a slab, so the joints don't meet.
+        widths[0] *= 0.55 if row % 2 else 1.0
+        widths = widths[:max(1, np.searchsorted(widths.cumsum(), right - left - SLAB_WIDTHS[0] * 0.3) + 1)]
+        ends = left + np.concatenate([[0], widths.cumsum()]) * (right - left) / widths.sum()
+        for start, end in zip(ends[:-1], ends[1:]):
+            half = np.array([deep, end - start]) / 2
+            from_middle = y - top - (row + 0.5) * deep, x - (start + end) / 2
+            corner = random.uniform(5, 10)
+            out = [np.abs(at) - side + corner for at, side in zip(from_middle, half)]
+            # How far inside the slab, whose corners are worn round.
+            depth = corner - np.hypot(*(np.maximum(value, 0) for value in out)) - np.minimum(np.maximum(*out), 0)
+            here = depth > 0
+            lit = -(from_middle[0] / half[0] * 0.8 + from_middle[1] / half[1] * 0.5)
+            rim = np.clip(1 - (depth - 2) / 5, 0, 1)
+            shade[here] = (1 + random.uniform(-0.065, 0.065) + 0.07 * rim * np.sign(lit) * np.minimum(np.abs(lit), 1))[here]
+            joint = np.minimum(joint, np.where(here, 1 - np.clip((depth - 0.4) / 1.7, 0, 1), 1))
+    shade += 0.035 * pools(random, 9, 7, shape) + 0.012 * pools(random, 1, 1, shape)
+    light = (shade * (1 - SLAB_JOINT * joint))[..., None] * (1 + joint[..., None] * np.array([0.07, -0.01, -0.09]))
+    light /= light[inside].mean()
+    made = pixels.astype(float)
+    made[..., :3] *= 1 + (light - 1) * where[..., None]
+    return made.clip(0, 255).round().astype(np.uint8)
+
+
+def upright_deck(picture: Image.Image, posts: tuple[int, int], broken=False) -> Image.Image:
+    """The deck of a bridge going down the map, without its walls, posts and planks."""
+    y, x = np.indices((picture.height, picture.width))
+    left, top, right = DECK
+    where = (x >= left) & (x < right) & (y >= top)
+    where &= ~((y >= posts[0]) & (y < posts[1]) & ((x < POST_INSIDE[0]) | (x >= POST_INSIDE[1])))
+    pixels = np.asarray(picture)
+    if broken:
+        for plank in PLANKS:
+            where &= ~((x >= plank[0]) & (x < plank[2]) & (y >= plank[1]) & (y < plank[3]))
+        edge = np.interp(np.arange(picture.width), *zip(*BREAK))
+        # The two halves are laid each by itself, on either side of the gap.
+        gap = picture.height // 2
+        for i, half in enumerate(((y < edge[None, :] - 1), y > gap)):
+            pixels = slabs(pixels, (where & half & (pixels[..., 3] > 0)).astype(float), 5 + i)
+        return Image.fromarray(pixels)
+    return Image.fromarray(slabs(pixels, (where & (pixels[..., 3] > 0)).astype(float), 3))
+
+
 def bridge(name: str, width: int, height: int) -> Image.Image:
     """A bridge going down the map, as long as its gap."""
     picture = wide(load(f"academy/bridges/bridge-{name}"), width)
-    return squeezed(picture, height, 24, True) if height < picture.height else picture
+    return upright_deck(squeezed(picture, height, 24, True) if height < picture.height else picture, POSTS_DOWN)
 
 
 def broken_bridge() -> Image.Image:
@@ -514,7 +684,7 @@ def broken_bridge() -> Image.Image:
     for part in parts:
         made.paste(part, (0, at))
         at += part.height
-    return made
+    return upright_deck(made, POSTS_BROKEN, True)
 
 
 def brambles() -> Image.Image:
@@ -543,7 +713,9 @@ def bridge_across(near: bool) -> Image.Image:
     made = Image.new("RGBA", (picture.width, wall + deck.height))
     made.paste(picture.crop((0, 0, picture.width, wall)), (0, 0))
     made.paste(deck, (0, wall))
-    return made
+    pixels = np.asarray(made)
+    where = (np.arange(made.height)[:, None] >= wall + 1) & (pixels[..., 3] > 0)
+    return Image.fromarray(slabs(pixels, where.astype(float), 4))
 
 
 def words(text: str, size: int, color=INK) -> Image.Image:
@@ -749,6 +921,8 @@ def recipes() -> dict:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)
     for name in WASHES:
         all_of_them[f"ground/wash-{name}"] = lambda name=name: wash(name)
+    for name in TEXTURED:
+        all_of_them[f"ground/wash-{name}"] = lambda name=name: textured(name)
     for name in WOODS_TOO:
         all_of_them[f"small/woods-{name}"] = all_of_them[f"small/{name}"]
     for name in SOFT_SCENERY:
