@@ -1,6 +1,7 @@
 class_name AcademyHud
 extends CanvasLayer
 ## What is always on screen at the Academy: Bricks, Academy stars, the basket, and the joystick when it is on.
+## In Floppy's room only the gear, the hints and what she walks with are left.
 
 signal settings_pressed
 signal act_pressed
@@ -25,6 +26,9 @@ const CORNER := Vector2(8, 708)
 ## Where Bricks fly to when they are earned, in the design area.
 const BRICKS_POINT := Vector2(50, 42)
 
+## Set in the scene.
+@export var is_indoors := false
+
 var hints := HintBar.slim()
 ## Everything sits in here, centred on screens of any shape.
 var page := Control.new()
@@ -32,6 +36,8 @@ var page := Control.new()
 var is_moving := false
 var can_undo := false
 
+## What only the Academy needs.
+var _outside := Control.new()
 var _bricks: Label
 var _stars: Label
 var _shown_bricks := 0.0
@@ -54,6 +60,10 @@ func _ready() -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_joystick()
 	add_child(page)
+	_outside.size = DESIGN_SIZE
+	_outside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_outside.visible = not is_indoors
+	page.add_child(_outside)
 	_bricks = _counter(Rect2(8, 8, 240, BAR_HEIGHT), BRICK)
 	_stars = _counter(Rect2(256, 8, 212, BAR_HEIGHT), STAR)
 	_stars.add_theme_font_size_override("font_size", 30)
@@ -61,7 +71,7 @@ func _ready() -> void:
 	var secret := PaperPopup.button("", _count_taps, Vector2(240, 92))
 	secret.position = Vector2(8, 8)
 	secret.modulate.a = 0
-	page.add_child(secret)
+	_outside.add_child(secret)
 	_secret = secret
 
 	var basket := PanelContainer.new()
@@ -69,7 +79,7 @@ func _ready() -> void:
 	basket.position = BASKET_AREA.position
 	basket.size = BASKET_AREA.size
 	basket.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(basket)
+	_outside.add_child(basket)
 	var row := _basket_row
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
@@ -115,6 +125,16 @@ func _ready() -> void:
 	page.add_child(hints)
 	get_viewport().size_changed.connect(_centre)
 	_centre()
+
+
+## A joystick that is hidden or gone doesn't notice when a finger leaves it, and Floppy would go on walking.
+func _exit_tree() -> void:
+	let_go_of_joystick()
+
+
+func let_go_of_joystick() -> void:
+	for way: StringName in [&"walk_left", &"walk_right", &"walk_up", &"walk_down"]:
+		Input.action_release(way)
 
 
 func _process(delta: float) -> void:
@@ -165,7 +185,7 @@ func is_on_button(point: Vector2) -> bool:
 func _corner_button(text: String, pressed: Signal, place: int) -> Button:
 	var made := PaperPopup.button(text, func() -> void: pressed.emit(), CORNER_BUTTON)
 	made.position = CORNER + Vector2((CORNER_BUTTON.x + 12) * place, 0)
-	page.add_child(made)
+	_outside.add_child(made)
 	return made
 
 
@@ -194,7 +214,7 @@ func _counter(area: Rect2, icon: Texture2D) -> Label:
 	panel.position = area.position
 	panel.size = area.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(panel)
+	_outside.add_child(panel)
 	var picture := PaperPopup.picture(icon, 1, 3)
 	picture.position = Vector2(18, (area.size.y - picture.custom_minimum_size.y) / 2)
 	picture.size = picture.custom_minimum_size

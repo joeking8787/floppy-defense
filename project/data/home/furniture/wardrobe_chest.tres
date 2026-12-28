@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"wardrobe_chest"
+display_name = "Wardrobe Chest"
+about = "Empty for now. There is plenty of room for something nice."
+picture = "res://assets/painted/home/wardrobe-chest.webp"
+size = Vector2i(2, 1)

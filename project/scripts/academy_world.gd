@@ -6,6 +6,7 @@ extends Node2D
 signal grove_pressed
 signal expedition_pressed
 signal title_pressed
+signal home_pressed
 
 const TILE := 64.0
 ## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
@@ -205,7 +206,7 @@ func _start_moving() -> void:
 	_wanted = null
 	_academy.walker.stop()
 	_arrow.hide()
-	_let_go_of_joystick()
+	_hud.let_go_of_joystick()
 	_hud.is_moving = true
 	_hud.hints.hint("Drag a building to move it")
 	_move.start()
@@ -214,13 +215,7 @@ func _start_moving() -> void:
 func _stop_moving() -> void:
 	_move.finish()
 	_hud.is_moving = false
-	_let_go_of_joystick()
-
-
-## It is hidden, so it wouldn't notice when a finger leaves it, and Floppy would go on walking.
-func _let_go_of_joystick() -> void:
-	for way: StringName in [&"walk_left", &"walk_right", &"walk_up", &"walk_down"]:
-		Input.action_release(way)
+	_hud.let_go_of_joystick()
 
 
 func _on_lifted(view: SpotView) -> void:
@@ -387,6 +382,7 @@ func _use(spot: Academy.Spot) -> void:
 		BuildingData.Job.PORTAL: _open_portal(spot)
 		BuildingData.Job.BOOK: _open_observatory(spot)
 		BuildingData.Job.PLOT: _open_plot(spot)
+		BuildingData.Job.COTTAGE: home_pressed.emit()
 
 
 func _tell_later(spot: Academy.Spot) -> void:
@@ -597,9 +593,9 @@ func _advice() -> String:
 	return "The Academy looks lovelier every day. You have sent %d orders!" % _academy.sent
 
 
-## Without the "Sydney's", so it reads well after "the".
+## Without whose it is, so it reads well after "the".
 func _short_name(data: BuildingData) -> String:
-	return data.display_name.trim_prefix("Sydney's ")
+	return data.display_name.trim_prefix("Sydney's ").trim_prefix("Floppy's ")
 
 
 func _open_portal(spot: Academy.Spot) -> void:
@@ -874,6 +870,9 @@ func _tell_level(level: int) -> void:
 
 func _tell_built(spot: Academy.Spot) -> void:
 	_sounds.play(&"welcome")
+	if QuestData.speaker(spot.data.news) == &"olivia":
+		_speak([spot.data.news], "Thank you!", _remember.bind(String(spot.data.id)))
+		return
 	var popup := ChoicePopup.new(spot.data.display_name)
 	popup.add_row().add_child(_portrait(spot.data, 1, PORTRAIT))
 	popup.add_text(spot.data.news)

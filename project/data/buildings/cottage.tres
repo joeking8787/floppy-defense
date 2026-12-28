@@ -1,15 +1,20 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-heart.webp" id="bubble-heart"]
 
 [resource]
 script = ExtResource("script")
 id = &"cottage"
-display_name = "Student Cottage"
-job = 0
-about = "More students will live here one day"
+display_name = "Floppy's Cottage"
+job = 10
+about = "It could be a home of Floppy's own"
 foot = Vector2(85, 80)
 footprint = Rect2i(81, 76, 8, 4)
-door = Vector2(86.1, 81)
+door = Vector2(85, 81)
 picture = "res://assets/painted/academy/cottage.webp"
-frames = 1
+frames = 2
+lights = Array[Rect2]([Rect2(56, 304, 170, 190), Rect2(368, 304, 170, 190)])
+bubble = ExtResource("bubble-heart")
+build_cost = 30
+news = "olivia: You found a bed for everyone else first. This door is yours, Floppy."

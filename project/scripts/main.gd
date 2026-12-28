@@ -1,9 +1,10 @@
 extends Node2D
-## Switches between the title, the grove, the Academy and Expeditions. Its camera keeps the 1180 x 820 design area centred.
+## Switches between the title, the grove, the Academy, Floppy's room and Expeditions. Its camera keeps the 1180 x 820 design area centred.
 
 const GROVE := preload("res://scenes/grove_world.tscn")
 const ACADEMY := preload("res://scenes/academy_world.tscn")
 const EXPEDITION := preload("res://scenes/expedition_world.tscn")
+const HOME := preload("res://scenes/home_world.tscn")
 const FADE_SEC := 0.3
 
 var _world: Node2D
@@ -35,7 +36,24 @@ func _show_academy() -> void:
 	world.grove_pressed.connect(_cross_to.bind(_show_grove))
 	world.expedition_pressed.connect(_cross_to.bind(_show_expedition))
 	world.title_pressed.connect(_cross_to.bind(_show_title))
+	world.home_pressed.connect(_cross_to.bind(_show_home))
 	_show_world(world)
+
+
+func _show_home() -> void:
+	var world := HOME.instantiate()
+	world.academy_pressed.connect(_cross_to.bind(_leave_home))
+	world.title_pressed.connect(_cross_to.bind(_show_title))
+	_show_world(world)
+	_camera.make_current()
+
+
+## She comes out of the door where the cottage stands now.
+func _leave_home() -> void:
+	var walker := GameState.academy.walker
+	walker.stop()
+	walker.position = GameState.academy.spot(&"cottage").data.door
+	_show_academy()
 
 
 ## Everything starts over, so nothing of this game is left when she picks another.

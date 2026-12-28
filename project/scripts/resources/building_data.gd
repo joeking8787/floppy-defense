@@ -4,7 +4,7 @@ extends Resource
 ## Points and sizes are in tiles of the map.
 
 ## What happens there.
-enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE }
+enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE, COTTAGE }
 
 @export var id: StringName
 @export var display_name := ""
@@ -50,7 +50,7 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE }
 @export var build_cost := 0
 ## The Academy level that opens it.
 @export var level := 1
-## What Olivia says once it stands.
+## What Olivia says once it stands. Written like the lines in QuestData, she says it herself.
 @export_multiline var news := ""
 ## Students who move in.
 @export var students: Array[Texture2D] = []

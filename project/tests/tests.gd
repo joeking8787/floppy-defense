@@ -968,7 +968,7 @@ func test_every_lamp_glows_and_windows_light_up_once_mended() -> void:
 			for light in building.lights:
 				same([building.id, frame.has_point(light.get_center())], [building.id, true])
 	with_lights.sort()
-	same(with_lights, ["cafe", "dorm_1", "dorm_2", "hall", "library", "observatory"] as Array[String])
+	same(with_lights, ["cafe", "cottage", "dorm_1", "dorm_2", "hall", "library", "observatory"] as Array[String])
 	var academy := make_academy()
 	for id in with_lights:
 		var spot := academy.spot(id)
@@ -1587,6 +1587,320 @@ func test_flowers_give_way_to_where_a_place_stands_now() -> void:
 	same([flower in before, flower in DetailsView.spots(region)], [true, false])
 	GameState.start_new_game()
 	same(DetailsView.spots(region), before)
+
+
+# Floppy's Cottage
+
+
+func open_home() -> HomeWorld:
+	var world: HomeWorld = load("res://scenes/home_world.tscn").instantiate()
+	world.academy_pressed.connect(func() -> void: _events.append("out"))
+	add_child(world)
+	return world
+
+
+## Where a square of the room is on the screen.
+func in_room(world: HomeWorld, square: Vector2) -> Vector2:
+	return world._world.get_global_transform_with_canvas() * (square * HomeWorld.SQUARE)
+
+
+func tap_room(world: HomeWorld, square: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = in_room(world, square)
+		event.pressed = pressed
+		world._input(event)
+		if pressed:
+			world._unhandled_input(event)
+
+
+func pass_home(world: HomeWorld, seconds: float) -> void:
+	for i in roundi(seconds * 60):
+		world._process(1 / 60.0)
+
+
+## The cottage as it stands once Cakey and Cakey are done.
+func mend_cottage() -> Academy.Spot:
+	var cottage := GameState.academy.spot(&"cottage")
+	cottage.stage = Academy.Stage.BUILT
+	GameState.asked.append("cottage")
+	# No story waits for her either.
+	for quest in Catalog.quests():
+		GameState._mark_quest(quest, true)
+	return cottage
+
+
+func test_the_cracked_cottage_is_mended_with_bricks() -> void:
+	var academy := make_academy()
+	var cottage := academy.spot(&"cottage")
+	same([cottage.data.display_name, cottage.data.build_cost, cottage.data.level, cottage.data.job], ["Floppy's Cottage", 30, 1, BuildingData.Job.COTTAGE])
+	academy.bricks = 29
+	same(academy.rebuild(cottage), false)
+	academy.bricks = 31
+	same([academy.rebuild(cottage), academy.bricks, cottage.stage], [true, 1, Academy.Stage.SCAFFOLD])
+	wait_for(academy, academy.data.build_sec + STEP)
+	same(cottage.stage, Academy.Stage.BUILT)
+
+
+func test_the_cottage_door_is_the_painted_one() -> void:
+	var data := Catalog.building(&"cottage")
+	# The door is in the middle of both paintings.
+	same([data.frames, absf(data.door.x - data.foot.x) < 0.3], [2, true])
+
+
+func test_olivia_gives_her_the_cottage_once() -> void:
+	GameState.start_new_game()
+	for quest in Catalog.quests():
+		GameState._mark_quest(quest, true)
+	var cottage := GameState.academy.spot(&"cottage")
+	var world := open_academy()
+	same(world._short_name(cottage.data), "Cottage")
+	cottage.stage = Academy.Stage.BUILT
+	world._tell_news()
+	var words: Array[String] = []
+	for label: Label in world._popup.find_children("*", "Label", true, false):
+		words.append(label.text)
+	same(["Olivia" in words, "You found a bed for everyone else first. This door is yours, Floppy." in words], [true, true])
+	var button: Button = world._popup.find_children("*", "Button", true, false)[0]
+	button.pressed.emit()
+	world._tell_news()
+	same([world._popup, GameState.asked.count("cottage")], [null, 1])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_only_a_tap_on_the_mended_cottage_takes_her_in() -> void:
+	for by: Vector2i in [Vector2i.ZERO, Vector2i.ONE]:
+		for joystick: bool in [false, true]:
+			GameState.start_new_game()
+			GameState.joystick = joystick
+			var academy := GameState.academy
+			var cottage := mend_cottage()
+			if by:
+				same(academy.move(cottage, somewhere_else(academy, cottage, 6)), true)
+			academy.walker.position = cottage.data.door + Vector2(3, 1)
+			var world := open_academy()
+			var went := [0]
+			world.home_pressed.connect(func() -> void: went[0] += 1)
+			# Right past the door, and standing at it.
+			academy.walker.go_to(cottage.data.door)
+			while academy.walker.is_running():
+				world._process(1 / 60.0)
+			world._process(1 / 60.0)
+			same(went[0], 0)
+			if joystick:
+				world._act()
+			else:
+				look_at_tile(world, cottage.data.foot)
+				# Another building may stand in front of a part of it.
+				var spot := Vector2(-4, -1)
+				while world._view_at((cottage.data.foot + spot) * AcademyWorld.TILE) != world._view(cottage):
+					spot.x += 0.5
+				touch(world, on_screen(world, cottage.data.foot + spot), true)
+				touch(world, on_screen(world, cottage.data.foot + spot), false)
+				for i in 200:
+					world._process(1 / 60.0)
+			same([by, joystick, went[0]], [by, joystick, 1])
+			world.free()
+	GameState.start_new_game()
+
+
+func test_the_room_has_a_place_for_everything() -> void:
+	var data := Catalog.room
+	same([data.size, data.pieces.size()], [Vector2i(14, 6), 2])
+	var floor_area := Rect2i(Vector2i.ZERO, data.size)
+	var taken: Array[Rect2i] = [data.doormat]
+	for id in data.pieces:
+		var piece := Catalog.furniture(id)
+		same([id, piece.id, piece.about.is_empty(), ResourceLoader.exists(piece.picture)], [id, id, false, true])
+		taken.append(Rect2i(data.pieces[id], piece.size))
+	same(data.kept_free, [Rect2i(6, 0, 2, 1), Rect2i(0, 3, 1, 2), Rect2i(13, 3, 1, 2)] as Array[Rect2i])
+	var room := Room.new(data)
+	for i in taken.size():
+		same([i, floor_area.encloses(taken[i])], [i, true])
+		for other in taken.slice(i + 1) + data.kept_free:
+			same([i, taken[i].intersects(other)], [i, false])
+	# She can walk to every doorway, now and later.
+	for way in data.kept_free + ([data.doormat] as Array[Rect2i]):
+		same([way, room.walker.can_reach(Rect2(way).get_center().clamp(Vector2(0.6, 0.4), Vector2(data.size) - Vector2(0.6, 0.4)))], [way, true])
+
+
+func test_floppy_goes_around_her_furniture() -> void:
+	var room := Room.new(Catalog.room)
+	for place in room.places:
+		same([place.data.id, room.walker.is_open(Rect2(place.area).get_center())], [place.data.id, false])
+		same([place.data.id, room.walker.can_reach(room.beside(place))], [place.data.id, true])
+	# From one side of the bed to the other.
+	room.walker.position = Vector2(0.6, 1)
+	room.walker.go_to(Vector2(5, 1))
+	var bed := Rect2(room.places[0].area)
+	var is_around := true
+	while room.walker.is_running():
+		room.walker.advance(0.05)
+		is_around = is_around and not bed.has_point(room.walker.position)
+	same([is_around, room.walker.position.distance_to(Vector2(5, 1)) < 0.01], [true, true])
+	# With the joystick, straight at it and out of the room.
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		room.walker.position = Vector2(3, 3)
+		for i in 400:
+			room.walker.push(way, 0.05)
+		same([way, Rect2(Vector2.ZERO, room.data.size).has_point(room.walker.position), bed.has_point(room.walker.position)], [way, true, false])
+
+
+func test_a_tap_brings_her_to_the_bed_and_the_chest() -> void:
+	GameState.start_new_game()
+	var world := open_home()
+	for place in world._room.places:
+		var view: FurnitureView = world._views[place]
+		var on_screen_size: Vector2 = view.area().size * world._world.scale
+		same([place.data.id, on_screen_size.x > 63.9 and on_screen_size.y > 63.9], [place.data.id, true])
+		tap_room(world, view.area().get_center() / HomeWorld.SQUARE)
+		pass_home(world, 6)
+		same([place.data.id, world._room.place_at(world._room.walker.position) == place], [place.data.id, true])
+		same([place.data.id, world._hud.hints._hint, view._hopping != null], [place.data.id, place.data.about, true])
+		# The line goes once she walks on.
+		tap_room(world, Vector2(7, 4))
+		pass_home(world, 0.5)
+		same([place.data.id, world._hud.hints._hint], [place.data.id, ""])
+		pass_home(world, 4)
+	var mat := world._mat_area().size * world._world.scale
+	same(mat.x > 63.9 and mat.y > 63.9, true)
+	same(_events, [] as Array[String])
+	world.free()
+	# The Calm setting keeps the line and leaves out the hop.
+	GameState.calm = true
+	world = open_home()
+	world._use(world._room.places[0])
+	same([world._views[world._room.places[0]]._hopping, world._hud.hints._hint.is_empty()], [null, false])
+	GameState.calm = false
+	world.free()
+
+
+func test_she_is_in_front_of_a_piece_below_its_foot_and_behind_it_above() -> void:
+	GameState.start_new_game()
+	var world := open_home()
+	var bed: FurnitureView = world._views[world._room.places[0]]
+	world._room.walker.position = Vector2(0.6, 1)
+	world._process(0)
+	same([world._things.y_sort_enabled, world._floppy.get_parent() == bed.get_parent(), world._floppy.position.y < bed.position.y], [true, true, true])
+	world._room.walker.position = Vector2(2.5, 2.4)
+	world._process(0)
+	same(world._floppy.position.y > bed.position.y, true)
+	world.free()
+
+
+func test_only_the_doormat_takes_her_out() -> void:
+	GameState.start_new_game()
+	var mat := Rect2(Catalog.room.doormat).get_center()
+	var world := open_home()
+	# Walking over it is not enough.
+	world._room.walker.go_to(mat)
+	pass_home(world, 3)
+	same(_events, [] as Array[String])
+	tap_room(world, Vector2(3, 4))
+	pass_home(world, 4)
+	tap_room(world, mat)
+	pass_home(world, 5)
+	same(_events, ["out"] as Array[String])
+	world.free()
+	# With the joystick the button does it, and only on the mat.
+	_events.clear()
+	GameState.joystick = true
+	world = open_home()
+	world._room.walker.position = Vector2(4, 4)
+	world._act()
+	same(_events, [] as Array[String])
+	world._room.walker.position = mat
+	world._act()
+	same(_events, ["out"] as Array[String])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_room_works_with_a_held_finger_and_the_arrow_keys() -> void:
+	GameState.start_new_game()
+	var world := open_home()
+	var start := world._room.walker.position
+	var finger := InputEventScreenTouch.new()
+	finger.position = in_room(world, Vector2(9, 4))
+	finger.pressed = true
+	world._unhandled_input(finger)
+	pass_home(world, 0.5)
+	var drag := InputEventScreenDrag.new()
+	drag.position = in_room(world, Vector2(3, 4))
+	world._unhandled_input(drag)
+	pass_home(world, 3)
+	same(world._room.walker.position.distance_to(Vector2(3, 4)) < 0.7, true)
+	world._input(finger)
+	finger.pressed = false
+	world._input(finger)
+	Input.action_press(&"walk_right")
+	var before := world._room.walker.position
+	pass_home(world, 1)
+	Input.action_release(&"walk_right")
+	same(is_equal_approx(world._room.walker.position.x - before.x, Catalog.room.walk_speed), true)
+	same([start, world._room.walker.is_running()], [Catalog.room.start, true])
+	world.free()
+
+
+func test_she_comes_out_at_the_cottage_wherever_it_stands() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	var academy := GameState.academy
+	var cottage := mend_cottage()
+	academy.move(cottage, somewhere_else(academy, cottage, 6))
+	var bed := academy.spot(&"moss_bed_1")
+	academy.plant(bed)
+	var left := bed.left
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_academy()
+	main._show_home()
+	same(main._world is HomeWorld, true)
+	for i in 10:
+		main._process(0.05)
+	same(bed.left < left, true)
+	main._leave_home()
+	same([main._world is AcademyWorld, academy.walker.position], [true, cottage.data.door])
+	main.free()
+	GameState.start_new_game()
+
+
+func test_no_picture_of_the_room_is_held_outside_it() -> void:
+	GameState.start_new_game()
+	var pictures := [Catalog.room.shell, Catalog.room.wall, Catalog.room.floor, Catalog.furniture(&"starter_bed").picture]
+	var is_held := func() -> Array: return pictures.map(func(path: String) -> bool: return ResourceLoader.has_cached(path))
+	same(is_held.call(), [false, false, false, false])
+	var world := open_home()
+	same(is_held.call(), [true, true, true, true])
+	world.free()
+	same(is_held.call(), [false, false, false, false])
+
+
+func test_the_garden_covers_a_screen_of_any_shape() -> void:
+	for sees: Vector2 in [Vector2(0, 100), Vector2(-250, 100), Vector2(-20, 390)]:
+		var reached := [0.0, 0.0]
+		var sum := 0.0
+		for piece in ShellView.pieces(100, 40, 25, sees.x, sees.y):
+			reached = [minf(reached[0], piece.at), maxf(reached[1], piece.at + piece.size)]
+			sum += piece.size
+		# All of it, with no gap and nothing twice.
+		same([sees, reached[0] <= sees.x, reached[1] >= sees.y, sum], [sees, true, true, reached[1] - reached[0]])
+
+
+func test_a_game_closed_inside_goes_on_at_the_academy() -> void:
+	GameState.start_new_game()
+	var cottage := mend_cottage()
+	var bricks := GameState.academy.bricks
+	GameState.academy.walker.position = cottage.data.door
+	var world := open_home()
+	SaveManager.save_game()
+	world.free()
+	GameState.start_new_game()
+	same(GameState.academy.spot(&"cottage").stage, Academy.Stage.CRACKED)
+	same(SaveManager.load_game(), true)
+	same([GameState.academy.spot(&"cottage").stage, GameState.academy.walker.position, GameState.academy.bricks], [Academy.Stage.BUILT, cottage.data.door, bricks])
+	GameState.start_new_game()
 
 
 # Moving them with a finger
@@ -2280,6 +2594,8 @@ func test_a_version_12_save_finds_the_bridge_in_the_quest_book() -> void:
 	same(SaveManager.SAVE_VERSION, 12)
 	write_save_12('{"given":{},"left":0.0,"stage":0}')
 	same([quests_done(), hear_stories(), GameState.gathering()], [[true, true, true, true, true, false], ["6"] as Array[String], null])
+	# The cottage waits for Bricks, as in every save from before it could be mended.
+	same(GameState.academy.is_open(GameState.academy.spot(&"cottage")), true)
 	write_save_12('{"given":{"bricks":20.0,"stomp_stone":2.0},"left":0.0,"stage":0}')
 	same([GameState.academy.spot(&"west_bridge").given, GameState.academy.bricks, hear_stories()], [{&"bricks": 20, &"stomp_stone": 2}, 15, ["6"] as Array[String]])
 	write_save_12('{"given":{"bricks":40.0,"stomp_stone":4.0},"left":0.0,"stage":2}')
@@ -3438,9 +3754,9 @@ func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
 	same([GameState.expedition, GameState.rescued.size(), GameState.gentle, GameState.helps_themselves], [null, 0, true, true])
 
 
-## Everything that could be, in saves from before the West Bridge could be mended.
+## Everything that could be, in saves from before the West Bridge and Floppy's Cottage could be mended.
 func was_built(one: Academy.Spot) -> bool:
-	return one.data.job not in [BuildingData.Job.LATER, BuildingData.Job.BRIDGE]
+	return one.data.job not in [BuildingData.Job.LATER, BuildingData.Job.BRIDGE, BuildingData.Job.COTTAGE]
 
 
 ## From the last build with the small map, with everything there was built, named, planted and decorated. Never change this
