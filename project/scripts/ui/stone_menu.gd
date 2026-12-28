@@ -66,7 +66,7 @@ func close() -> void:
 
 
 func _show_kinds(battle: Battle, kinds: Array[FamiliarData]) -> void:
-	_page.add_child(PaperPopup.line("Who hatches here?", 36))
+	_page.add_child(PaperPopup.line("Who hatches here?", 32))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
@@ -75,13 +75,13 @@ func _show_kinds(battle: Battle, kinds: Array[FamiliarData]) -> void:
 		var card := PaperPopup.card_button(_pick.bind(kind), Vector2(196, 196))
 		var inside := card.get_child(0)
 		inside.add_child(PaperPopup.picture(kind.tier_textures[0], FamiliarData.POSES, 2.6))
-		inside.add_child(PaperPopup.line(kind.display_name, 26))
+		inside.add_child(PaperPopup.line(kind.display_name, 23))
 		inside.add_child(_price(kind.tier_prices[0]))
 		card.disabled = battle.stardust < kind.tier_prices[0]
 		card.modulate.a = 0.6 if card.disabled else 1.0
 		row.add_child(card)
 	if kinds.size() == 1:
-		_page.add_child(PaperPopup.line(kinds[0].about, 28))
+		_page.add_child(PaperPopup.line(kinds[0].about, 25))
 
 
 func _show_tower(battle: Battle) -> void:
@@ -98,24 +98,24 @@ func _show_tower(battle: Battle) -> void:
 	top.add_child(words)
 	var extra := roundi(Catalog.balance.glow_power[_tower.glow] * 100)
 	var glow := Lumari.RARITY_NAMES[_tower.glow] + (" glow, +%d%% power" % extra if extra else " glow")
-	for text: Array in [[_tower.kind.display_name, 36], ["Tier %d of %d" % [_tower.tier, _tower.kind.tier_prices.size()], 28], [glow, 28]]:
+	for text: Array in [[_tower.kind.display_name, 32], ["Tier %d of %d" % [_tower.tier, _tower.kind.tier_prices.size()], 25], [glow, 25]]:
 		words.add_child(PaperPopup.line(text[0], text[1]))
 	if _tower.shimmer:
-		words.add_child(PaperPopup.line(_tower.shimmer.shimmer_name + "!", 28))
+		words.add_child(PaperPopup.line(_tower.shimmer.shimmer_name + "!", 25))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
 	var price := _tower.grow_price()
 	var grow := PaperPopup.card_button(func() -> void: _choose(grow_pressed), Vector2(196, 96))
-	grow.get_child(0).add_child(PaperPopup.line("Grow" if price else "Fully grown!", 26))
+	grow.get_child(0).add_child(PaperPopup.line("Grow" if price else "Fully grown!", 23))
 	if price:
 		grow.get_child(0).add_child(_price(price))
 	grow.disabled = price == 0 or battle.stardust < price
 	grow.modulate.a = 0.6 if grow.disabled and price else 1.0
 	row.add_child(grow)
 	var home := PaperPopup.card_button(func() -> void: _choose(home_pressed), Vector2(196, 96))
-	home.get_child(0).add_child(PaperPopup.line("Send home", 26))
+	home.get_child(0).add_child(PaperPopup.line("Send home", 23))
 	home.get_child(0).add_child(_price(_tower.refund(), "+"))
 	row.add_child(home)
 
@@ -125,7 +125,7 @@ func _price(amount: int, sign := "") -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(PaperPopup.picture(STARDUST, 1, 2))
-	row.add_child(PaperPopup.line(sign + Hud.amount(amount), 34))
+	row.add_child(PaperPopup.line(sign + Hud.amount(amount), 30))
 	return row
 
 

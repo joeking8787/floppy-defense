@@ -11,11 +11,11 @@ func _init() -> void:
 	_add_choice("Gregory's Frost Stomp", "By himself", "I tap it", GameState.helps_themselves, func(first: bool) -> void: GameState.helps_themselves = first)
 	add_row().add_child(button("Keep going", close, Vector2(420, 84)))
 	add_row().add_child(button("Go home for now", _go_home, Vector2(420, 84)))
-	add_text("Your lit Ward Pylons will wait for you.", 30)
+	add_text("Your lit Ward Pylons will wait for you.", 26)
 
 
 func _add_choice(about: String, first: String, second: String, is_first: bool, choose: Callable) -> void:
-	add_text(about, 36)
+	add_text(about, 32)
 	var row := add_row(16)
 	var buttons: Array[Button] = []
 	var show_choice := func(first_now: bool) -> void:

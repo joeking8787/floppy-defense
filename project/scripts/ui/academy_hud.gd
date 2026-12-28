@@ -56,7 +56,7 @@ func _ready() -> void:
 	add_child(page)
 	_bricks = _counter(Rect2(8, 8, 240, BAR_HEIGHT), BRICK)
 	_stars = _counter(Rect2(256, 8, 212, BAR_HEIGHT), STAR)
-	_stars.add_theme_font_size_override("font_size", 34)
+	_stars.add_theme_font_size_override("font_size", 30)
 	_shown_bricks = GameState.academy.bricks
 	var secret := PaperPopup.button("", _count_taps, Vector2(240, 92))
 	secret.position = Vector2(8, 8)
@@ -75,7 +75,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 8)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	basket.add_child(row)
-	_nothing = PaperPopup.line("Floppy's basket is empty", 30)
+	_nothing = PaperPopup.line("Floppy's basket is empty", 26)
 	row.add_child(_nothing)
 	for item in Catalog.items():
 		_items[item.id] = SidePanel.add_need(row, item)
@@ -110,7 +110,7 @@ func _ready() -> void:
 	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	said.add_theme_constant_override("separation", 6)
 	said.add_child(PaperPopup.picture(TICK, 1, 1.9))
-	said.add_child(PaperPopup.line("Done", 34))
+	said.add_child(PaperPopup.line("Done", 30))
 	_done.add_child(said)
 	page.add_child(hints)
 	get_viewport().size_changed.connect(_centre)
@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		icon.visible = has > 0
 		icon.custom_minimum_size = Vector2.ONE * (26 if is_crowded else 40)
 		_items[item].custom_minimum_size.x = 28 if is_crowded else 64
-		_items[item].add_theme_font_size_override("font_size", 24 if is_crowded else 30)
+		_items[item].add_theme_font_size_override("font_size", 21 if is_crowded else 26)
 	_nothing.visible = academy.basket.is_empty()
 	_joystick.visible = GameState.joystick and not is_moving
 	_gear.visible = not is_moving
@@ -199,7 +199,7 @@ func _counter(area: Rect2, icon: Texture2D) -> Label:
 	picture.position = Vector2(18, (area.size.y - picture.custom_minimum_size.y) / 2)
 	picture.size = picture.custom_minimum_size
 	panel.add_child(picture)
-	var words := PaperPopup.line("", 40)
+	var words := PaperPopup.line("", 35)
 	words.position = Vector2(72, 0)
 	words.size = Vector2(area.size.x - 88, area.size.y)
 	panel.add_child(words)

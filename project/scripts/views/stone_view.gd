@@ -22,7 +22,7 @@ var index := 0
 var glowing := false
 
 var _spot := Art.sprite(SPOT)
-var _plus := Art.label(72, 100)
+var _plus := Art.label(63, 100)
 var _egg: PosedSprite
 var _view: TowerView
 

@@ -512,7 +512,7 @@ func _add_find(popup: PaperPopup, icon: Texture2D, words: String, count: int) ->
 		return
 	var row := popup.add_row()
 	row.add_child(PaperPopup.picture(icon, 1, 4))
-	row.add_child(PaperPopup.line(words % count, 42))
+	row.add_child(PaperPopup.line(words % count, 37))
 
 
 func _ask_to_leave() -> void:
@@ -560,7 +560,7 @@ func _show_result() -> void:
 	var map := _expedition.map
 	var popup := ChoicePopup.new("You did it!", "The %s family is safe,\nand they live at the Academy now." % GameState.family_name(map))
 	popup.add_row().add_child(_family_picture())
-	popup.add_text("+%d Bricks for the Academy!" % GameState.expedition_bricks, 42)
+	popup.add_text("+%d Bricks for the Academy!" % GameState.expedition_bricks, 37)
 	popup.add_answer("Go home", func() -> void: academy_pressed.emit())
 	popup.add_answer(
 		"Play again",
@@ -660,7 +660,7 @@ func _grow_ring(at: Vector2, reach: float, color: Color) -> void:
 
 
 func _rise(text: String, from: Vector2, color := Color.WHITE, width := 900.0) -> void:
-	var words := Art.label(72, width)
+	var words := Art.label(63, width)
 	words.add_theme_color_override("font_color", color)
 	words.text = text
 	words.position += from

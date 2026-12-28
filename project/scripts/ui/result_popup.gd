@@ -32,12 +32,12 @@ func _show_win(battle: Battle, bricks: int) -> void:
 		star.modulate = NOT_WON
 		_stars.append(star)
 		row.add_child(star)
-	add_text("%d of %d lights left in the Ward Pylon" % [battle.lights, battle.most_lights], 38)
+	add_text("%d of %d lights left in the Ward Pylon" % [battle.lights, battle.most_lights], 33)
 	var more: Array[String] = ["%s dinosaurs beaten" % Hud.amount(battle.beaten)]
 	if battle.stars_seen:
 		more.append("%d of %d wishing stars caught" % [battle.stars_caught, battle.stars_seen])
 	add_text("\n".join(more))
-	add_text("+%d Bricks for the Academy!" % bricks, 42)
+	add_text("+%d Bricks for the Academy!" % bricks, 37)
 	_add_answer("Play again", again_pressed)
 	_add_answer("Go to the Academy", academy_pressed)
 

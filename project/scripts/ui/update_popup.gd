@@ -21,7 +21,7 @@ func _init() -> void:
 	_words = add_text(WORDS["looking"])
 	_words.custom_minimum_size.y = 110
 	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_text("Version %s. Saved games always stay." % _ask_page("updates.version"), 26)
+	add_text("Version %s. Saved games always stay." % _ask_page("updates.version"), 23)
 	var row := add_row()
 	_again = button("Download again", _get_again, Vector2(300, 84))
 	row.add_child(_again)

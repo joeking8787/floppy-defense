@@ -25,13 +25,13 @@ var page := Control.new()
 var chosen: Expedition.Member
 
 var _expedition: Expedition
-var _lit := PaperPopup.line("", 44)
+var _lit := PaperPopup.line("", 39)
 var _place := PaperPopup.button("Place the Ward Pylon", place_pressed.emit, PLACE)
 var _portraits: Dictionary[Expedition.Member, Button] = {}
 var _bars: Dictionary[Expedition.Member, LittleBar] = {}
 var _skills: Dictionary[Expedition.Member, Button] = {}
 var _waits: Dictionary[Expedition.Member, Label] = {}
-var _banner := Art.label(92, 1180)
+var _banner := Art.label(81, 1180)
 var _banner_tween: Tween
 
 
@@ -48,7 +48,7 @@ func _ready() -> void:
 	else:
 		_add_gear()
 	_place.position = Vector2((PaperPopup.DESIGN_SIZE.x - PLACE.x) / 2, PaperPopup.DESIGN_SIZE.y - EDGE - PLACE.y)
-	_place.add_theme_font_size_override("font_size", 46)
+	_place.add_theme_font_size_override("font_size", 40)
 	_place.hide()
 	page.add_child(_place)
 	for i in _expedition.heroes.size():
@@ -118,7 +118,7 @@ func _add_counter() -> void:
 	_lit.position = Vector2(84, 8)
 	_lit.size = Vector2(166, 46)
 	panel.add_child(_lit)
-	var note := PaperPopup.line("portals shut" if is_foray else "pylons lit", 24)
+	var note := PaperPopup.line("portals shut" if is_foray else "pylons lit", 21)
 	note.position = Vector2(84, 48)
 	note.size = Vector2(166, 32)
 	panel.add_child(note)
@@ -149,7 +149,7 @@ func _add_skill(hero: Expedition.Member, number: int) -> void:
 	icon.size = icon.custom_minimum_size
 	icon.position = (SKILL - icon.size) / 2
 	made.add_child(icon)
-	var wait := PaperPopup.line("", 60)
+	var wait := PaperPopup.line("", 53)
 	wait.size = SKILL
 	wait.theme_type_variation = &"ForestLabel"
 	made.add_child(wait)
