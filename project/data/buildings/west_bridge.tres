@@ -1,17 +1,31 @@
 [gd_resource type="Resource" script_class="BuildingData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-hammer.webp" id="bubble"]
 
 [resource]
 script = ExtResource("script")
 id = &"west_bridge"
 display_name = "West Bridge"
-job = 0
+job = 9
 about = "It is cracked. We can mend it one day"
 foot = Vector2(12.5, 30.4)
-footprint = Rect2i(10, 24, 5, 6)
+footprint = Rect2i(10, 23, 5, 7)
+room = Rect2i(10, 23, 5, 9)
+deck = Rect2i(11, 23, 3, 7)
 is_fixed = true
 door = Vector2(12.5, 31.2)
 is_flat = true
-picture = "res://assets/painted/academy/bridge-cracked.webp"
-frames = 1
+picture = "res://assets/painted/academy/west-bridge.webp"
+frames = 2
+bubble = ExtResource("bubble")
+needs = Dictionary[StringName, int]({
+&"bricks": 40,
+&"stomp_stone": 4
+})
+gifts = Dictionary[StringName, int]({
+&"bricks": 10,
+&"stomp_stone": 1
+})
+ask = "The Dragon cracked the West Bridge. Bring Bricks and Stomp Stones, a few at a time."
+thanks = PackedStringArray("badger_dad: That's a good, honest stone. It goes right here.", "cakey_little: More! More! It's nearly a bridge! It's bridge-ish!")

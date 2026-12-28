@@ -64,6 +64,12 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		# Before places could be moved, each stood where the game put it. One without a foot of its own still does.
 		saved["academy"] = saved.get("academy", {})
 		saved["save_version"] = 11.0
+	if saved["save_version"] < 12:
+		# Before the West Bridge could be mended, nobody had given anything for it.
+		saved["academy"] = saved.get("academy", {})
+		if saved["academy"].get("places") is Dictionary and saved["academy"]["places"].get("west_bridge") is Dictionary:
+			saved["academy"]["places"]["west_bridge"].merge({"stage": 0.0, "left": 0.0, "given": {}}, true)
+		saved["save_version"] = 12.0
 	return saved
 
 

@@ -9,7 +9,7 @@ enum Land { FREE, BRIDGE, WALL }
 const OPEN := 0
 const CLOSED := 1
 const REACHED := 2
-const BRIDGE_LETTER := "="
+const BRIDGE_LETTERS := "=-"
 
 ## A tile's kind of land, row by row, with an edge of wall around the world so nothing has to look past it.
 static var _land := PackedByteArray()
@@ -126,7 +126,7 @@ static func _read_land() -> void:
 	_land.fill(Land.WALL)
 	for y in world.size.y:
 		for x in world.size.x:
-			_land[_index(Vector2i(x, y))] = Land.BRIDGE if map.ground[y][x] == BRIDGE_LETTER else Land.FREE
+			_land[_index(Vector2i(x, y))] = Land.BRIDGE if map.ground[y][x] in BRIDGE_LETTERS else Land.FREE
 	for patch in map.solid():
 		var inside := patch.intersection(world)
 		for y in range(inside.position.y, inside.end.y):

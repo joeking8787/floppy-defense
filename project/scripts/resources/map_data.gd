@@ -3,8 +3,8 @@ extends Resource
 ## The world: its regions side by side, drawn in letters, one for each tile. The same letters are the picture and the walls.
 ## Points count tiles from the top left corner, so the middle of the first tile is (0.5, 0.5).
 
-## Ground letters she can walk on: grass, dirt, paving and bridges. The rest is water, cliffs and what lies above them.
-const OPEN := ".:#="
+## Ground letters she can walk on: grass, dirt, paving, bridges, and the deck of one that has to be mended. The rest is water, cliffs and what lies above them.
+const OPEN := ".:#=-"
 ## How many tiles each thing covers. Its letter stands in the bottom row, just left of the middle.
 const COVERS: Dictionary[String, Vector2i] = {
 	"t": Vector2i(1, 1), "p": Vector2i(1, 1), "b": Vector2i(1, 1), "B": Vector2i(1, 1), "l": Vector2i(1, 1),

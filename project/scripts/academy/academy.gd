@@ -12,12 +12,15 @@ signal made(spot: Spot, item: ItemData)
 signal order_sent(order: Order, slot: int)
 signal scaffolded(spot: Spot)
 signal built(spot: Spot)
+signal gave(spot: Spot, what: StringName, count: int)
 signal decorated(spot: Spot)
 
 enum Stage { CRACKED, SCAFFOLD, BUILT }
 ## Whether a place could stand somewhere, and if not, why.
 enum Fit { FITS, NO_ROOM, BLOCKS_THE_WAY }
 
+## Stands for Bricks among the things a bridge needs. The rest are items.
+const BRICKS := &"bricks"
 ## Who asks for things. The rest are students.
 const FRIENDS: Array[StringName] = [&"olivia", &"sydney", &"mushy", &"gregory", &"fox", &"mouse"]
 ## Families who ask for things too, once they are home.
@@ -39,6 +42,8 @@ class Spot:
 	var ready: Array[StringName] = []
 	## What stands on a garden plot, or nothing.
 	var decoration: StringName
+	## What she has given to mend it so far.
+	var given: Dictionary[StringName, int] = {}
 	## The data file, which every game shares and nobody changes.
 	var first: BuildingData
 
@@ -63,6 +68,25 @@ class Spot:
 	## The ground it takes up. Nothing else may stand there.
 	func space() -> Rect2i:
 		return data.room if data.room.has_area() else data.footprint
+
+	## What nobody can walk through now. A mended bridge only has its walls left.
+	func walls() -> Array[Rect2i]:
+		var all := data.footprint
+		if not is_mended_bridge():
+			return [all]
+		var left := Rect2i(all.position, Vector2i(data.deck.position.x - all.position.x, all.size.y))
+		var right := Rect2i(data.deck.end.x, all.position.y, all.end.x - data.deck.end.x, all.size.y)
+		return [left, right]
+
+	## Only ground to walk on now, with nothing left to do there.
+	func is_mended_bridge() -> bool:
+		return data.job == BuildingData.Job.BRIDGE and stage == Stage.BUILT
+
+	func still_needs(what: StringName) -> int:
+		return data.needs[what] - given.get(what, 0)
+
+	func has_all_it_needs() -> bool:
+		return data.needs.keys().all(func(what: StringName) -> bool: return still_needs(what) <= 0)
 
 	## Where she and whoever works there have to be able to walk.
 	func ways() -> PackedVector2Array:
@@ -135,6 +159,8 @@ func step(delta: float) -> void:
 			if one.left <= 0:
 				one.left = 0
 				one.stage = Stage.BUILT
+				if one.is_mended_bridge():
+					_lay_ground()
 				built.emit(one)
 		elif one.is_planted and one.left > 0:
 			one.left = maxf(0, one.left - delta)
@@ -157,11 +183,13 @@ func make_walker() -> Walker:
 	return AcademyWalker.new(_ground.grid)
 
 
-## The place whose door she is standing at, or null.
+## The place whose door she is standing at, or null. Nobody has a use for a mended bridge but to cross it.
 func spot_at(point: Vector2) -> Spot:
 	var closest: Spot
 	var least := data.door_reach
 	for one in spots:
+		if one.is_mended_bridge():
+			continue
 		var far := one.data.door.distance_to(point)
 		if far <= least:
 			closest = one
@@ -238,7 +266,7 @@ func _shared_ways() -> PackedVector2Array:
 func _footprints() -> Array[Rect2i]:
 	var all: Array[Rect2i] = []
 	for one in spots:
-		all.append(one.data.footprint)
+		all.append_array(one.walls())
 	return all
 
 
@@ -421,7 +449,7 @@ func next_level_at() -> int:
 
 ## Cracked for now, but her level lets her rebuild it.
 func is_open(one: Spot) -> bool:
-	return one.stage == Stage.CRACKED and one.data.job != BuildingData.Job.LATER and level() >= one.data.level
+	return one.stage == Stage.CRACKED and one.data.job not in [BuildingData.Job.LATER, BuildingData.Job.BRIDGE] and level() >= one.data.level
 
 
 ## The cheapest she could do next, or null.
@@ -441,9 +469,56 @@ func rebuild(one: Spot) -> bool:
 	if not can_rebuild(one):
 		return false
 	bricks -= one.data.build_cost
+	_send_builders(one)
+	scaffolded.emit(one)
+	return true
+
+
+func _send_builders(one: Spot) -> void:
 	one.stage = Stage.SCAFFOLD
 	one.left = data.build_sec
-	scaffolded.emit(one)
+
+
+# Mending a bridge bit by bit
+
+
+## All she can do there is hear about it.
+func is_for_later(one: Spot) -> bool:
+	return one.data.job == BuildingData.Job.LATER or one.data.job == BuildingData.Job.BRIDGE and one.stage == Stage.CRACKED and home.is_empty()
+
+
+## A cracked bridge takes what she brings once a family is home.
+func is_mendable(one: Spot) -> bool:
+	return one.data.job == BuildingData.Job.BRIDGE and one.stage == Stage.CRACKED and not home.is_empty()
+
+
+## How many of these the next tap gives: never more than she has or it still needs.
+func next_gift(one: Spot, what: StringName) -> int:
+	if not is_mendable(one):
+		return 0
+	return mini(one.data.gifts[what], mini(bricks if what == BRICKS else count(what), one.still_needs(what)))
+
+
+func can_give(one: Spot) -> bool:
+	return one.data.needs.keys().any(func(what: StringName) -> bool: return next_gift(one, what) > 0)
+
+
+## What she gives stays given. The last gift brings the builders.
+func give(one: Spot, what: StringName) -> bool:
+	var gift := next_gift(one, what)
+	if gift <= 0:
+		return false
+	if what == BRICKS:
+		bricks -= gift
+	else:
+		_take({what: gift})
+	one.given[what] = one.given.get(what, 0) + gift
+	var is_last := one.has_all_it_needs()
+	if is_last:
+		_send_builders(one)
+	gave.emit(one, what, gift)
+	if is_last:
+		scaffolded.emit(one)
 	return true
 
 
@@ -517,6 +592,8 @@ func to_save() -> Dictionary:
 			"ready": one.ready,
 			"decoration": one.decoration,
 		}
+		if one.data.needs:
+			places[one.data.id]["given"] = one.given
 		# One that never moved follows the data files.
 		if one.moved:
 			places[one.data.id]["foot"] = [one.data.foot.x, one.data.foot.y]
@@ -605,7 +682,11 @@ func _muddled() -> Spot:
 func _shut_ways() -> PackedVector2Array:
 	var beginning: Array[Rect2i] = []
 	for one in spots:
-		beginning.append(one.first.footprint)
+		# A bridge never moves, and once it is mended the way across counts from the beginning.
+		if one.is_mended_bridge():
+			beginning.append_array(one.walls())
+		else:
+			beginning.append(one.first.footprint)
 	var before := AcademyGround.reach(Catalog.map.start, beginning)
 	var now := AcademyGround.reach(Catalog.map.start, _footprints())
 	var shut := PackedVector2Array()
@@ -652,6 +733,23 @@ func _read_place(one: Spot, place: Dictionary) -> void:
 	elif one.queue:
 		longest = one.queue[0].seconds
 	one.left = clampf(float(place.get("left", 0)), 0, longest)
+	_read_given(one, place.get("given"))
+
+
+## Never more than it needs. Once the builders are there it has everything, and with everything they come.
+func _read_given(one: Spot, given: Variant) -> void:
+	if one.data.needs.is_empty():
+		return
+	one.given.clear()
+	for what in one.data.needs:
+		var count_given: Variant = given.get(String(what)) if given is Dictionary else null
+		var most := one.data.needs[what]
+		if one.stage != Stage.CRACKED:
+			one.given[what] = most
+		elif count_given is float and count_given >= 1:
+			one.given[what] = int(minf(count_given, most))
+	if one.stage == Stage.CRACKED and one.has_all_it_needs():
+		_send_builders(one)
 
 
 ## `find` looks up an id, and gives null for one the game doesn't know.

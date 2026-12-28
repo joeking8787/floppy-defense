@@ -1084,6 +1084,229 @@ func test_the_cracked_bridge_closes_the_northwest_block() -> void:
 	same(walker.can_reach(Catalog.building(&"mill").door), true)
 
 
+## A game with a family home, and this many Bricks and Stomp Stones.
+func bridge_game(bricks: int, stones: int) -> Academy.Spot:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	GameState.rescued.append(&"badgers")
+	var academy := GameState.academy
+	academy.home.assign(GameState.rescued)
+	academy.bricks = bricks
+	if stones:
+		academy.add(&"stomp_stone", stones)
+	return academy.spot(&"west_bridge")
+
+
+func mend_bridge(academy: Academy) -> void:
+	var bridge := academy.spot(&"west_bridge")
+	bridge.stage = Academy.Stage.SCAFFOLD
+	bridge.left = STEP
+	academy.step(STEP * 2)
+
+
+func test_the_bridge_only_takes_what_she_gives() -> void:
+	var bridge := bridge_game(200, 0)
+	var academy := GameState.academy
+	academy.home.clear()
+	same([academy.is_for_later(bridge), academy.can_give(bridge), academy.give(bridge, Academy.BRICKS), academy.bricks], [true, false, false, 200])
+	academy.home.assign(GameState.rescued)
+	same([academy.is_for_later(bridge), academy.is_mendable(bridge)], [false, true])
+	# Nothing she hasn't got.
+	same([academy.give(bridge, &"stomp_stone"), bridge.given.is_empty()], [false, true])
+	same([academy.give(bridge, Academy.BRICKS), academy.bricks, bridge.given[Academy.BRICKS]], [true, 190, 10])
+	# Less than ten, and then none.
+	academy.bricks = 7
+	same([academy.give(bridge, Academy.BRICKS), academy.bricks, bridge.given[Academy.BRICKS]], [true, 0, 17])
+	same([academy.give(bridge, Academy.BRICKS), academy.can_give(bridge)], [false, false])
+	# Only as many as it still needs.
+	academy.bricks = 100
+	for i in 5:
+		academy.give(bridge, Academy.BRICKS)
+	same([academy.bricks, bridge.given[Academy.BRICKS], bridge.stage], [77, 40, Academy.Stage.CRACKED])
+	academy.add(&"stomp_stone", 6)
+	var came: Array[Academy.Spot] = []
+	academy.scaffolded.connect(func(one: Academy.Spot) -> void: came.append(one))
+	for i in 6:
+		same(academy.give(bridge, &"stomp_stone"), i < 4)
+	same([academy.count(&"stomp_stone"), bridge.stage, bridge.left, came.size()], [2, Academy.Stage.SCAFFOLD, 10.0, 1])
+	wait_for(academy, 9)
+	same(bridge.stage, Academy.Stage.SCAFFOLD)
+	wait_for(academy, 1.2)
+	same(bridge.stage, Academy.Stage.BUILT)
+	GameState.start_new_game()
+
+
+func test_the_bridge_is_never_something_to_rebuild() -> void:
+	var bridge := bridge_game(1000, 9)
+	var academy := GameState.academy
+	academy.stars = 1000
+	same([academy.is_open(bridge), academy.can_rebuild(bridge), academy.rebuild(bridge)], [false, false, false])
+	while academy.next_to_rebuild():
+		same(academy.next_to_rebuild() != bridge, true)
+		academy.next_to_rebuild().stage = Academy.Stage.BUILT
+	GameState.start_new_game()
+
+
+func test_a_mended_bridge_is_walked_between_its_walls() -> void:
+	var academy := make_academy()
+	mend_bridge(academy)
+	var walker := academy.walker
+	for id: StringName in [&"barn", &"owl_post", &"manor"]:
+		same([id, walker.can_reach(Catalog.building(id).door)], [id, true])
+	for y in range(23, 30):
+		var open: Array[bool] = []
+		for x in range(9, 16):
+			open.append(walker.is_open(Vector2(x + 0.5, y + 0.5)))
+		# The grass goes on beside its posts at both ends, and the river in between.
+		same([y, open], [y, [y in [23, 29], false, true, true, true, false, y in [23, 29]] as Array[bool]])
+	walker.position = Vector2(12.5, 31.2)
+	walker.go_to(Vector2(12.5, 20.5))
+	for i in 200:
+		walker.advance(0.2)
+	same(walker.position, Vector2(12.5, 20.5))
+	# Pushing against either wall all the way back.
+	for side: float in [-1.0, 1.0]:
+		walker.position = Vector2(12.5, 23.5)
+		for i in 60:
+			walker.push(Vector2(side * 0.7, 0.7), 0.1)
+			if walker.position.y > 23 and walker.position.y < 30:
+				same(walker.position.x > 11 and walker.position.x < 14, true)
+		same(walker.position.y > 27, true)
+	# There is nothing to use where she came onto it.
+	same(academy.spot_at(Catalog.building(&"west_bridge").door), null)
+
+
+func test_places_move_across_the_mended_bridge_and_never_shut_it() -> void:
+	var academy := make_academy()
+	var plot := academy.spot(&"plot_1")
+	var there := func(tile: Vector2i) -> Vector2i: return tile - plot.data.footprint.position
+	# Nobody can get to it before.
+	same(academy.fit(plot, there.call(Vector2i(3, 18))), Academy.Fit.BLOCKS_THE_WAY)
+	mend_bridge(academy)
+	for y in range(23, 32):
+		for x in range(9, 15):
+			same([x, y, academy.fit(plot, there.call(Vector2i(x, y)))], [x, y, Academy.Fit.NO_ROOM])
+	same(academy.move(plot, there.call(Vector2i(3, 18))), true)
+	# From either side, a long row of plots never closes an end: some stand there, and then one no longer may.
+	for from: Vector2 in [Catalog.map.start, Vector2(12.5, 20.5)]:
+		academy.walker.position = from
+		for spot in movable(academy):
+			for y in [22, 21, 32]:
+				for x in range(8, 17):
+					var by := Vector2i(x, y) - spot.data.footprint.position
+					if academy.fit(spot, by) != Academy.Fit.FITS:
+						continue
+					academy.move(spot, by)
+					same([spot.data.id, x, y, academy.walker.can_reach(Vector2(12.5, 27.5)), academy.walker.can_reach(Catalog.building(&"barn").door), academy.walker.can_reach(Catalog.map.start)], [spot.data.id, x, y, true, true, true])
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(academy.to_save()))
+	var loaded := make_academy()
+	loaded.from_save(saved)
+	same(loaded.spots.map(func(one: Academy.Spot) -> Vector2i: return one.moved), academy.spots.map(func(one: Academy.Spot) -> Vector2i: return one.moved))
+	same(loaded.walker.position, Vector2(12.5, 20.5))
+	# A save with a plot right across the north end opens it again.
+	saved["places"] = {"west_bridge": saved["places"]["west_bridge"], "greenhouse": {"foot": _foot_at(Catalog.building(&"greenhouse"), Vector2i(10, 22 - Catalog.building(&"greenhouse").footprint.size.y + 1))}}
+	loaded = make_academy()
+	loaded.from_save(saved)
+	same([loaded.spot(&"greenhouse").moved, loaded.walker.can_reach(Catalog.building(&"barn").door)], [Vector2i.ZERO, true])
+
+
+func test_what_she_gave_the_bridge_survives_closing_the_game() -> void:
+	var bridge := bridge_game(30, 2)
+	GameState.academy.give(bridge, Academy.BRICKS)
+	GameState.academy.give(bridge, &"stomp_stone")
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	bridge = academy.spot(&"west_bridge")
+	same([bridge.given, bridge.stage, academy.bricks, academy.count(&"stomp_stone")], [{&"bricks": 10, &"stomp_stone": 1}, Academy.Stage.CRACKED, 20, 1])
+	# Halfway through mending.
+	academy.bricks = 30
+	academy.add(&"stomp_stone", 2)
+	for i in 3:
+		academy.give(bridge, Academy.BRICKS)
+		academy.give(bridge, &"stomp_stone")
+	wait_for(academy, 4)
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	academy = GameState.academy
+	bridge = academy.spot(&"west_bridge")
+	same([bridge.stage, bridge.left > 5.9 and bridge.left < 6.1, bridge.given], [Academy.Stage.SCAFFOLD, true, {&"bricks": 40, &"stomp_stone": 4}])
+	wait_for(academy, 7)
+	# Closed on the far side.
+	academy.walker.position = Vector2(12.5, 18.5)
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	same([GameState.academy.spot(&"west_bridge").stage, GameState.academy.walker.position], [Academy.Stage.BUILT, Vector2(12.5, 18.5)])
+	GameState.start_new_game()
+
+
+func test_a_muddled_bridge_in_a_save_is_tidied() -> void:
+	var gifts: Array = [
+		[null, 0, 0], ["many", 0, 0], [[], 0, 0], [{"bricks": -5.0, "stomp_stone": "x"}, 0, 0], [{"bricks": 0.4, "gold": 9.0}, 0, 0],
+		[{"bricks": 1e30, "stomp_stone": 2.0}, 40, 2],
+	]
+	for one: Array in gifts:
+		var academy := make_academy()
+		academy.from_save({"places": {"west_bridge": {"stage": 0.0, "given": one[0]}}})
+		var bridge := academy.spot(&"west_bridge")
+		same([one[0], bridge.given.get(&"bricks", 0), bridge.given.get(&"stomp_stone", 0), bridge.given.has(&"gold"), bridge.stage], [one[0], one[1], one[2], false, Academy.Stage.CRACKED])
+	# Full, but nobody came to mend it.
+	var full := make_academy()
+	full.from_save({"places": {"west_bridge": {"stage": 0.0, "given": {"bricks": 900.0, "stomp_stone": 4.0}}}})
+	same([full.spot(&"west_bridge").stage, full.spot(&"west_bridge").left], [Academy.Stage.SCAFFOLD, 10.0])
+	wait_for(full, 10.2)
+	same(full.walker.can_reach(Catalog.building(&"barn").door), true)
+
+
+func test_she_mends_the_bridge_with_her_finger_and_taps_across() -> void:
+	var bridge := bridge_game(45, 5)
+	var academy := GameState.academy
+	GameState.rescued.clear()
+	academy.home.clear()
+	academy.walker.position = bridge.data.door
+	var world := open_academy()
+	world._act()
+	same([world._panel, world._hud.hints._words.text], [null, "West Bridge: It is cracked. We can mend it one day"])
+	academy.home.append(&"badgers")
+	world._act()
+	var panel := world._panel as GivePanel
+	same(panel != null, true)
+	for frame in 3:
+		await get_tree().process_frame
+	var tall := panel.size.y
+	same(tall <= SidePanel.AREA.size.y and panel.size.x <= SidePanel.AREA.size.x, true)
+	var heard: Array[String] = []
+	var counts: Array[String] = []
+	for what: StringName in [&"bricks", &"stomp_stone", &"bricks", &"stomp_stone", &"bricks", &"stomp_stone", &"bricks", &"stomp_stone"]:
+		var give := panel._gives[what]
+		same([what, give.disabled, give.size.x >= 64 and give.size.y >= 64], [what, false, true])
+		var place := give.global_position
+		give.pressed.emit()
+		heard.append(panel._name.text)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		counts.append(panel._counts[what].text)
+		# The buttons stay under her finger.
+		same([panel.size.y, give.global_position], [tall, place])
+	same(heard.slice(0, 3), ["Badger dad", "Little Cakey", "Badger dad"] as Array[String])
+	same(counts, ["10/40", "1/4", "20/40", "2/4", "30/40", "3/4", "40/40", "4/4"] as Array[String])
+	same([academy.bricks, academy.count(&"stomp_stone"), bridge.stage], [5, 1, Academy.Stage.SCAFFOLD])
+	same([panel._gives[&"bricks"].disabled, panel._gives[&"stomp_stone"].disabled], [true, true])
+	academy.finish_timers()
+	same([world._panel, world._hud.hints._words.text], [null, "The West Bridge is mended!"])
+	pass_frames(world, 1)
+	world._view(bridge)._process(0)
+	same(world._view(bridge)._picture.frame, 1)
+	# A tap on the deck walks there, and not to where she gave things.
+	look_at_tile(world, Vector2(12.5, 27))
+	world._tap(on_screen(world, Vector2(12.5, 25.5)))
+	same(world._wanted, null)
+	academy.walker.advance(40)
+	same(academy.walker.position.distance_to(Vector2(12.5, 25.5)) < 0.01, true)
+	world.free()
+	GameState.start_new_game()
+
+
 func test_floppy_walks_around_the_hall() -> void:
 	var walker := make_academy().make_walker()
 	var hall := Catalog.building(&"hall").footprint
@@ -2271,7 +2494,7 @@ func test_a_version_5_save_keeps_every_name_glow_and_shimmer() -> void:
 	same(GameState.skills, [&"bunny_hop", &"word_of_truth"] as Array[StringName])
 	same([GameState.lesson, GameState.defeated[&"ember"]], [0, 2])
 	SaveManager.save_game()
-	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], 11.0)
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["save_version"], float(SaveManager.SAVE_VERSION))
 	same(SaveManager.load_game(), true)
 	same([GameState.friends.size(), GameState.academy.bricks], [4, 112])
 
@@ -2975,6 +3198,11 @@ func test_a_version_7_save_keeps_everything_and_finds_nobody_rescued() -> void:
 	same([GameState.expedition, GameState.rescued.size(), GameState.gentle, GameState.helps_themselves], [null, 0, true, true])
 
 
+## Everything that could be, in saves from before the West Bridge could be mended.
+func was_built(one: Academy.Spot) -> bool:
+	return one.data.job not in [BuildingData.Job.LATER, BuildingData.Job.BRIDGE]
+
+
 ## From the last build with the small map, with everything there was built, named, planted and decorated. Never change this
 ## text: it stands for saves already on iPads.
 func test_a_version_9_save_finds_everything_in_its_new_place() -> void:
@@ -3002,7 +3230,7 @@ func test_a_version_9_save_finds_everything_in_its_new_place() -> void:
 	same(SaveManager.load_game(), true)
 	var academy := GameState.academy
 	for one in academy.spots:
-		same([one.data.id, one.stage == Academy.Stage.BUILT], [one.data.id, one.data.job != BuildingData.Job.LATER])
+		same([one.data.id, one.stage == Academy.Stage.BUILT], [one.data.id, was_built(one)])
 	same([academy.bricks, academy.stars, academy.sent, academy.basket], [123, 16, 14, {&"dino_pebble": 3, &"glow_moss": 8, &"star_sap": 3, &"thorn_timber": 3}])
 	var stands: Array[StringName] = []
 	for i in 6:
@@ -3045,7 +3273,7 @@ func test_a_version_10_save_opens_with_everything_where_it_was() -> void:
 	same(SaveManager.load_game(), true)
 	var academy := GameState.academy
 	for one in academy.spots:
-		same([one.data.id, one.stage == Academy.Stage.BUILT, one.moved, one.data.foot], [one.data.id, one.data.job != BuildingData.Job.LATER, Vector2i.ZERO, Catalog.building(one.data.id).foot])
+		same([one.data.id, one.stage == Academy.Stage.BUILT, one.moved, one.data.foot], [one.data.id, was_built(one), Vector2i.ZERO, Catalog.building(one.data.id).foot])
 	same([academy.bricks, academy.stars, academy.sent, academy.spare], [321, 60, 21, {&"lamp": 2}])
 	same(academy.basket, {&"dino_pebble": 4, &"glow_moss": 4, &"star_sap": 4, &"thorn_timber": 4})
 	var stands: Array[StringName] = []
@@ -3063,6 +3291,52 @@ func test_a_version_10_save_opens_with_everything_where_it_was() -> void:
 		"We're mending lanterns, one for each friend who is still out in the woods.",
 		"Blight is creeping up the Hall steps. Glow Moss will draw it out.",
 	])
+
+
+## From the last build where the West Bridge stayed cracked, with a plot on the road right where the bridge ends now. Never
+## change this text: it stands for saves already on iPads.
+func test_a_version_11_save_can_mend_the_bridge_and_loses_nothing() -> void:
+	_write_save(
+		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":4,"stomp_stone":3,"thorn_timber":2},"bricks":95,"orders":[{"from":"badgers","needs":{"stomp_stone":2}},{"from":"mushy",'
+		+ '"needs":{"glow_moss":2}},{"from":"fox","needs":{"star_sap":1}}],"places":{"alchemy":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},'
+		+ '"barn":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"cafe":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"cottage":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"crystal_bed":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":0},"dorm_1":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"dorm_2":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":2},"east_gate":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"greenhouse":{"decoration":"","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":2},"hall":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"library":{"decoration":"","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":2},"manor":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"market":{"decoration":"","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":0},"mill":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"moss_bed_1":{"decoration":"","foot":[9.5,47.0],"left":12.0,'
+		+ '"planted":true,"queue":[],"ready":[],"stage":2},"moss_bed_2":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"observatory":{"decoration":"",'
+		+ '"left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"order_board":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"owl_post":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"plot_1":{"decoration":"flowers","foot":[10.5,31.0],"left":0.0,"planted":false,'
+		+ '"queue":[],"ready":[],"stage":2},"plot_2":{"decoration":"lamp","foot":[40.5,64.0],"left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},'
+		+ '"plot_3":{"decoration":"glowcaps","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_4":{"decoration":"banner","left":0.0,"planted":false,"queue":[],"ready":[],'
+		+ '"stage":2},"plot_5":{"decoration":"table","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"plot_6":{"decoration":"blossom","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":2},"portal":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":2},"sap_tree":{"decoration":"","left":0.0,"planted":false,"queue":[],'
+		+ '"ready":[],"stage":2},"south_gate":{"decoration":"","left":0.0,"planted":false,"queue":[],"ready":[],"stage":0},"west_bridge":{"decoration":"","left":0.0,"planted":false,'
+		+ '"queue":[],"ready":[],"stage":0}},"sent":21,"spare":{},"stars":60},"asked":[],"battle":{"beaten":0,"glows":[-1,-1,-1,-1,-1,-1,-1,-1],"lights":20,"map":"clover_path",'
+		+ '"retried":false,"scooped":0,"stardust":200,"towers":[],"wave":0},"best_wave":0,"defeated":{},"expedition":{},"found":[],"friends":[],"gentle":true,"helps_themselves":true,'
+		+ '"joystick":false,"kinds":["twinkle"],"lesson":0,"map_stars":{},"moved_bricks":-1,"names":{"dorm_1":"Acorn House","family:badgers":"The Stripes"},"played_at":1798457248.46906,'
+		+ '"rescued":["badgers"],"save_version":11,"skills":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	var bridge := academy.spot(&"west_bridge")
+	same([bridge.stage, bridge.given.is_empty(), academy.is_mendable(bridge)], [Academy.Stage.CRACKED, true, true])
+	for one in academy.spots:
+		same([one.data.id, one.stage == Academy.Stage.BUILT], [one.data.id, was_built(one)])
+	# Only the plot in the way goes back, with what stands on it.
+	var moved := {}
+	for one in academy.spots:
+		if one.moved:
+			moved[one.data.id] = one.data.foot
+	same(moved, {&"moss_bed_1": Vector2(9.5, 47), &"plot_2": Vector2(40.5, 64)})
+	same([academy.spot(&"plot_1").decoration, academy.spot(&"plot_2").decoration, academy.spot(&"moss_bed_1").left], [&"flowers", &"lamp", 12.0])
+	same([academy.bricks, academy.stars, academy.sent, academy.basket], [95, 60, 21, {&"glow_moss": 4, &"stomp_stone": 3, &"thorn_timber": 2}])
+	same([GameState.names["family:badgers"], GameState.rescued, academy.walker.position], ["The Stripes", [&"badgers"] as Array[StringName], Vector2(48.5, 64.5)])
+	same([academy.orders.size(), academy.orders[0].from, academy.orders[0].needs], [3, &"badgers", {&"stomp_stone": 2}])
+	same([academy.give(bridge, Academy.BRICKS), academy.give(bridge, &"stomp_stone"), bridge.given], [true, true, {&"bricks": 10, &"stomp_stone": 1}])
+	GameState.start_new_game()
 
 
 func test_moved_places_are_where_she_left_them_and_only_in_that_game() -> void:

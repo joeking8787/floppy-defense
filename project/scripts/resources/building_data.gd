@@ -4,7 +4,7 @@ extends Resource
 ## Points and sizes are in tiles of the map.
 
 ## What happens there.
-enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
+enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE }
 
 @export var id: StringName
 @export var display_name := ""
@@ -17,8 +17,10 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var foot: Vector2
 ## What nobody can walk through.
 @export var footprint: Rect2i
-## The ground it needs when she walks on it, so it has no footprint. Nothing else may stand there.
+## The ground nothing else may stand on, where that isn't the footprint: a place she walks on, or the ends of a bridge.
 @export var room: Rect2i
+## The part of a bridge's footprint she can walk on once it is mended.
+@export var deck: Rect2i
 ## Part of the land for now, so it stays where it is.
 @export var is_fixed := false
 ## Where she stands to use it.
@@ -54,6 +56,15 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT }
 @export var students: Array[Texture2D] = []
 ## The colour of their fur, or white to leave it as painted.
 @export var student_furs: Array[Color] = []
+
+@export_group("Mending it bit by bit")
+## What it takes in all: Academy.BRICKS or an item, and how many.
+@export var needs: Dictionary[StringName, int] = {}
+## How many one tap gives.
+@export var gifts: Dictionary[StringName, int] = {}
+@export_multiline var ask := ""
+## What friends say after each gift, in turn, written like the lines in QuestData.
+@export var thanks: PackedStringArray = []
 
 @export_group("What it gives every battle")
 @export var battle_stardust := 0
