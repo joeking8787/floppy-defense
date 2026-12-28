@@ -207,12 +207,12 @@ Checked on 2026-12-28, when the owner put decorating Floppy's room second, after
 
 - **No other step has to come first.** C1 waited for buildings that can move with a room inside, and moving is built (G3). The cottage can already be moved. Mending it takes only Bricks, which orders and the first Foray pay.
 - **Its own way to place furniture.** G4 would have brought placing pieces and a tray first. Now C1 builds them for the room, and G4 can use them again outside. That makes C1 larger than planned.
-- **So it is split in two.** C1a is briefed in [CURRENT_SLICE.md](../CURRENT_SLICE.md):
+- **So it is split in two.** C1a is built (PR 62). C1b is briefed in [CURRENT_SLICE.md](../CURRENT_SLICE.md), with [its pieces and prices](2026-12-28-decorating.md):
 
 | Slice | She can | Needs painted first |
 | --- | --- | --- |
 | **C1a. Her own front door** | Mend the cottage, walk in, look around with the bed and the wardrobe chest in place, and walk out again | [Seven pictures](2026-12-28-floppy-room.md): the room in three layers, a bed, a chest, a window and a doormat |
-| **C1b. Decorating** | Place, move and put away furniture, and change windows, wallpaper and floor | The other 22 pieces, 2 windows, 5 wallpapers, 3 floors |
+| **C1b. Decorating** | Place, move and put away furniture, and change windows, wallpaper and floor | [The other 22 pieces, 2 windows, 5 wallpapers, 3 floors](2026-12-28-decorating.md) |
 
 - **The paintings decide when it can start.** Only the mended cottage is painted. The rest can be painted while R1 is built.
 - **C2 stays after G4:** a new wing puts trees, bushes and paths back in her tray, and outside that tray comes with G4. Its Stomp Stones and Thorn Timber come from Forays (F3 and F4).

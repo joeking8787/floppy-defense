@@ -193,7 +193,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **T1**, built | Texture back on the ground: dirt, paving and bridge decks | Walk on roads with pebbles and on real stonework | Nothing looks like flat colour, and everyone is still easy to find |
 | **G3**, built | Moving buildings: the rules and the save (G3a), then dragging (G3b) | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **R1**, built | [The Quest Book and the first gate](docs/plans/2026-12-28-quest-book.md): the book with five tasks (R1a, built), a reason on every order (R1b, built), mending the West Bridge (R1c, built), the bridge as task 6 (R1d, built) | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
-| **C1**, now | [Floppy's room](docs/plans/2026-12-26-floppy-cottage.md): her own front door (C1a, briefed), then decorating (C1b) | Mend the cottage, walk in, and decorate the main room with furniture, wallpaper and floors | Moving the house keeps everything inside, and an older save opens with nothing lost |
+| **C1**, now | [Floppy's room](docs/plans/2026-12-26-floppy-cottage.md): her own front door (C1a, built), then decorating (C1b, briefed) | Mend the cottage, walk in, and decorate the main room with furniture, wallpaper and floors | Moving the house keeps everything inside, and an older save opens with nothing lost |
 | **F1 to F4**, F1 and F2 built | [Seal-Light Forays](docs/plans/2026-12-27-forays-steps.md): the Ward Pylon rules, the first Foray, a new one every time, and the three cards at the Portal Circle | Fetch Bricks and materials as often as she likes. The Badgers are home for good | Forays pay for the town before the replays stop |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
@@ -302,7 +302,7 @@ Nothing is marked 5 until the owner says so.
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, crafts (C3), more families |
 | Olivia's Quest Book | 3 | [The first six tasks](docs/screenshots/quest-book.jpg) at Academy Hall, with the story before and after each, "Show me" and "Read again" (R1a, PR 54), and [friends who gather at the bridge](docs/screenshots/bridge-quest.jpg) (R1d, PR 59). [The plan with every word](docs/plans/2026-12-28-quest-book.md) | Clover Path as the finale (F7), the owner's look at it on the iPad |
-| Floppy's room (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), [the room's size and its first paintings](docs/plans/2026-12-28-floppy-room.md), and the mended cottage is painted | Seven paintings for C1a, 32 more for C1b, code |
+| Floppy's room (C1) | 3 | She mends the cottage with 30 Bricks, [walks in](docs/screenshots/2026-12-28-floppy-cottage.jpg), looks at her bed and chest, and goes out again (C1a, PR 62). [The plan](docs/plans/2026-12-26-floppy-cottage.md) | Decorating (C1b): [32 paintings](docs/plans/2026-12-28-decorating.md) and code. The owner's look at C1a on the iPad |
 | Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Two wings to paint (the other parts follow with R3 and R4), 8 pieces for each kind of room, code |
 | Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family, colours, keepsakes and trophies | Two sets of 12 pieces, code |
 | Floppy's Cottage: new clothes (C4) | 0 | In the plan: outfits that show in every mode | Up to 20 pictures for each outfit, code |
@@ -350,13 +350,14 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Updates | 4 | Every start looks for a newer game and gets it before playing. One that arrives while she plays opens at the main menu. Updates on the main menu gets it by hand, or downloads this one again |
 | Saving | 4 | Version 12, with older saves brought up to date |
 | Painted art | 4 | Everything on screen. Packed by two scripts, which also outline the characters and soften the battle maps |
-| Automatic checks | 4 | Every file loads, 176 tests, pretend players for battles, Expeditions and Forays |
+| Automatic checks | 4 | Every file loads, 190 tests, pretend players for battles, Expeditions and Forays |
 | Sound effects | 3 | Nineteen effects, no music |
 
 ## Done
 
 | Date | What |
 | --- | --- |
+| 2026-12-28 | Floppy's own front door (C1a): she mends the cottage, walks into her room and out again |
 | 2026-12-28 | The West Bridge is task 6 in the Quest Book (R1d), and friends gather beside it while it is mended |
 | 2026-12-28 | She mends the West Bridge, a few gifts at a time (R1c), and the northwest block is hers to build on |
 | 2026-12-28 | A reason on every order card, and the Badgers ask too (R1b) |
@@ -384,7 +385,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Floppy's room, C1**, in two halves. **C1a, her own front door**, is [the current slice](docs/CURRENT_SLICE.md) and needs [seven paintings](docs/plans/2026-12-28-floppy-room.md) first. **C1b, decorating**, follows and needs 32 more. The owner put C1 right after the Quest Book on 2026-12-28.
+2. **Floppy's room, C1**, in two halves. **C1a, her own front door**, is built (PR 62). **C1b, decorating**, is [the current slice](docs/CURRENT_SLICE.md) and needs [32 paintings](docs/plans/2026-12-28-decorating.md) first. The owner put C1 right after the Quest Book on 2026-12-28.
 3. The Quest Book (R1) is built up to task 6. Its last page, Clover Path as the finale, is F7.
 4. **Seal-Light Forays, F3 and F4**: they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
 5. **The groundwork for the building world, G4 and G5**, in that order. Then **F7**, Clover Path as the finale, and **C2**, more rooms for the cottage. C3 and C4 come beside R2.

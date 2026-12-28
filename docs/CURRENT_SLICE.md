@@ -1,48 +1,48 @@
-# Current slice: Floppy's own front door
+# Current slice: decorating Floppy's room
 
 Status: agreed by the owner on 2026-12-28
-Roadmap step: C1a, the first half of C1. Size: one coding session, **after the seven paintings are in `art/home/`** ([the list](plans/2026-12-28-floppy-room.md)). If they aren't there, stop and say so. C1b, decorating, comes next.
+Roadmap step: C1b, the second half of C1. C1a is built (PR 62). Size: one coding session, **after painting requests 1, 5, 6 and 7 of [the list](plans/2026-12-28-decorating.md) are in `art/home/`**. If they aren't, stop and say so.
 
 ## Goal
-She mends the cracked cottage with Bricks, taps its door and is inside Floppy's own room. She walks about, looks at her bed and her chest, and goes out again to the Academy.
+She taps Decorate, pulls furniture out of a tray into her room, moves it about, hangs windows and pictures, and changes the wallpaper and the floor. It is her room, and it stays as she left it.
 
 ## Fits the game
-- **Pillar and loop:** "Floppy is me, and I walk everywhere". A new place to spend Bricks. C1b, C2 and C4 all happen in this room.
-- **Locked decisions:** 5, reached from its place on the map. 7, nothing is earned inside. 17, saves survive. 21 and 26, the cottage can be moved but never taken down.
+- **Pillar and loop:** "The Academy is my place": decorating inside is a main loop (28), and a new reason to earn Bricks with orders.
+- **Locked decisions:** 7, nothing is earned inside. 9, nothing she owns is lost. 12, only Bricks pay. 17, saves survive. 26, the cottage is hers.
 
 ## Files
-Paths are under `project/`, apart from the first.
-1. `tools/make_painted_art.py`, edit: `REBUILT` (46) and `BUILDINGS` (50) for the cottage, and the new `home/` pictures. `scripts/views/art.gd`, edit: `Art.unit` for that folder.
-2. `data/buildings/cottage.tres`, edit. `scripts/resources/building_data.gd` (7), edit: a new job, `COTTAGE`, last in `Job` because the files store its number.
-3. `scripts/academy_world.gd`, edit: a signal beside `title_pressed` (8), `_use` (374), `_short_name` (601). `scripts/main.gd`, edit: show the room as `_show_grove` does, and come back with `_show_academy`.
-4. `scenes/home_world.tscn` and `scripts/home_world.gd`, new: the room.
-5. `scripts/resources/room_data.gd` and `furniture_data.gd`, new, with their files in `data/home/`. `scripts/resources/catalog.gd`, edit: find them.
-6. `tests/tests.gd`, edit: `was_built` (3442) must leave out the cottage, because older saves have it cracked. `open_academy` (1595) and `touch` (1602) help.
+Paths are under `project/`, apart from the first two.
+1. `docs/plans/2026-12-28-decorating.md`, read: every piece with its id, size, price and line, and [the sketch](plans/2026-12-28-decorating.jpg).
+2. `tools/make_painted_art.py`, edit: `ROOM` (56) and `ROOM_FILLS` (60).
+3. `data/home/`, `scripts/resources/furniture_data.gd`, `room_data.gd`, `catalog.gd` (156), edit: `cost`, and whether a piece stands, lies or hangs. A new small type for wallpapers and floors.
+4. `scripts/home/room.gd`, edit: the rules. `scripts/home/cottage.gd`, new: what she owns and where it is. `scripts/autoload/game_state.gd` (69, 338, 367), `save_manager.gd` (5), `older_saves.gd` (67), edit.
+5. `scripts/home_world.gd`, `scripts/views/furniture_view.gd`, `scripts/ui/academy_hud.gd`, edit. A decorating mode and a tray, new. `scripts/views/move_mode.gd`, read: the same feel, colours, glide and words. `scripts/ui/plot_panel.gd`, read: cards with a price or "Yours".
+6. `tests/tests.gd`, edit: the room's tests (1595 to 1810), the version 12 save (2580).
 
 ## What to know
-- **The cottage:** the `id` stays `cottage`, the name becomes "Floppy's Cottage". 30 Bricks, level 1, `bubble-heart.webp`, 2 frames from `cottage-cracked` and `cottage-mended`, 590 wide as now. Give its windows `lights` and run `measure_feet.gd`. Check that `door` (86.1, 81) is in front of the painted door in both frames. `HOME` is for students, so don't use it.
-- **Words:** about, "It could be a home of Floppy's own". News, from Olivia: "You found a bed for everyone else first. This door is yours, Floppy." Bed: "Cakey and Cakey built it. It only squeaks a little." Chest: "Empty for now. There is plenty of room for something nice." `_short_name` has to drop "Floppy's " too, or Olivia says "the Floppy's Cottage".
-- **Going in:** a tap on the mended cottage walks her to the door and in. With the joystick it takes the button, so walking past never pulls her in. `_cross_to` darkens the screen.
-- **The room's size:** `docs/plans/2026-12-28-floppy-room.jpg`. 14 by 6 squares of 64 px on the 1180 x 820 screen, so one square is one finger. The floor's top left corner is at (142, 406) and the wall is 270 high. Floppy stands 160 tall: draw the world at 2/3, with squares of 96 units. It all fits, so nothing scrolls. A taller screen shows more of the painted surround, never an empty edge.
-- **In squares from the floor's top left:** bed at (1, 0), 3 by 2. Chest at (11, 0), 2 by 1. Doormat at (6, 5), 2 by 1, flat. Window on the wall above 4 and 5. Doorways of later rooms stay free: (6, 0) 2 by 1, (0, 3) and (13, 3) 1 by 2. Keep these as data.
-- **Layers:** the wall and the floor are pictures of their own behind the shell, so C1b can swap them. A piece is a picture and a data file (id, name, line, size in squares), never code.
-- **Walking:** `Walker.make_grid` and a `Walker` of the room's own. About 3 squares a second, in the data. Tap, hold, joystick and arrow keys as outside. `FloppyView` needs only a walker; pieces and she sort by their feet.
-- **Pieces:** a tap walks her over, the piece hops, and its line shows. The Calm setting turns off the hop.
-- **Going out:** a tap on the doormat, or the button when she stands on it. `GameState.academy.walker` never moved, so put her at the cottage's `door` as it is now. Beds and builders outside go on by themselves (`main.gd`, `_process`).
-- **Picture memory:** the Academy's pictures (about 190 MB) are let go as for a battle. Preload nothing from the room in the Academy, or the other way round.
+- **Screen, 1180 x 820:** Decorate is in the corner where Move is outside. It slides the room up by 100, which leaves a tray 126 high below the floor: three tabs (stands; hangs and lies; walls and floors), cards that scroll sideways, Undo and Done. Her Bricks show top left, the gear is hidden. Floppy waits on the doormat, so nothing can land on her. Coming in, she starts there too: `start` (7, 4.6) isn't kept free.
+- **One grid:** squares of 64 px. The floor is y 0 to 5. The wall is y -4 to -1, for what hangs. Windows are hanging pieces, so `window` and `window_at` go: the round-top one starts at (4, -3), 2 by 2.
+- **Taking a piece out:** pull its card up into the room, or tap it and it lands on the first free place. A sideways swipe scrolls. **Moving:** drag it. **Putting away:** drag it onto the tray. Green squares fit, amber don't, and let go on amber it glides back. Nothing changes until she lets go.
+- **What fits:** wholly on the floor, or on the wall. Two of the same sort never overlap: standing, lying or hanging. Furniture may stand on a rug and in front of a picture. Rugs don't stop her walking. Nothing lies on the doormat. Only rugs may cover `kept_free`.
+- **Never trapped:** from the doormat she can always reach every `kept_free` doorway and a side or the front of every standing piece. Otherwise: "Floppy needs to get past".
+- **Paying:** the price is taken when a piece is first put down, never while it is held. After that it is hers. The card shows "Yours" and how many while some are in the tray, and the price for one more when none are. Too few Bricks: the card is pale and says "A few more Bricks first". A wallpaper or floor is paid once and changes with a tap.
+- **Undo** goes back step by step to when she tapped Decorate, and gives back Bricks paid in that step.
+- **Hers from the start:** bed, chest, round-top window, Cream Plaster and Warm Planks in place; Braided Rug and Moss Pot in the tray. The hint "Make it your own! Tap Decorate" shows while both gifts are still in the tray.
+- **Outside decorating,** tapped standing and hanging pieces hop and show their line, as now. She walks to the floor below a hanging one. Tapping a rug only walks.
+- **Picture memory:** the room uses 227 MB, the Academy 258. Load only the wallpaper and floor on show, and let the old one go. Their cards use small swatches from the packing script.
 
 ## Out of scope
-Placing and changing anything, and a tray (C1b). More rooms and a larger house outside (C2). Colours and crafts (C3). Outfits (C4). Visitors (C5). A task in the Quest Book. Resting in the bed. New sounds.
+Colours, families' sets, keepsakes, trophies and lamps that light (C3). More rooms (C2). Visitors and what friends say about it (C5). Turning a piece, and things on top of tables. Resting in the bed. The Quest Book. New sounds. The tray outside (G4).
 
 ## Saving
-Shape unchanged, `save_version` stays 12: the cottage's `stage` is saved already, and nothing in the room can change yet. C1b adds `home` with version 13. The tests load a version 12 save and an older one with the cottage cracked.
+`save_version` 12 to 13. New: `"home": {"rooms": {"center": {"wall", "floor", "furniture": [{"id", "x", "y"}]}}, "tray": {id: count}, "papers": [ids she owns]}`. The migration adds the starting room and the two gifts. On loading, a piece that no longer fits goes to the tray, and an unknown id is left out. Saved after every change. The tests load a version 12 save with the cottage mended, one with it cracked, and a muddled 13.
 
 ## Done means
-- [ ] The cracked "Floppy's Cottage" asks for 30 Bricks. Cakey and Cakey mend it, it stands mended with lit windows, and Olivia says her line once.
-- [ ] A tap on it takes her inside, wherever she has moved it. Walking past never does.
-- [ ] Inside, Floppy walks by tap, hold and joystick, goes around the bed and chest, and passes in front of them and behind them correctly.
-- [ ] The bed and the chest each hop and show their line. Everything she can tap is at least 64 x 64.
-- [ ] The doormat brings her out at the cottage's door. What was growing outside went on meanwhile.
-- [ ] Closing the game inside loses nothing: Continue opens the Academy, and the cottage is still mended. Older saves open with a cracked cottage and everything else as it was.
-- [ ] The whole room fits on an iPad screen without scrolling. Picture memory is measured outside, inside and outside again: lower inside, and no higher after coming back.
-- [ ] It works offline. Project check and tests pass, with new tests for mending, going in and out, the kept-free squares and the older saves.
+- [ ] She takes pieces out by pulling or tapping, moves them and puts them away. Green and amber show where they fit. Every button and card is at least 64 x 64.
+- [ ] She hangs windows and pictures, lays rugs under furniture, and changes the wallpaper and floor with a tap.
+- [ ] Each piece costs its Bricks once and is hers for good. She never pays for one that didn't fit, and Undo brings the Bricks back.
+- [ ] No arrangement traps Floppy, blocks a later doorway or covers the doormat. She walks around, behind and in front of everything correctly.
+- [ ] Everything is where she left it after going out, moving the cottage, and closing the game, also in the middle of decorating.
+- [ ] A version 12 save opens with nothing lost, and her room as it was, with two gifts in the tray.
+- [ ] Picture memory inside stays below the Academy's with the room full, and is no higher outside afterwards.
+- [ ] It works offline. Project check and tests pass, with new tests for fitting, ways, paying, Undo and the saves. A new piece needs only a picture and a data file.
