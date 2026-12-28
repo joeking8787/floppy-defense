@@ -35,4 +35,14 @@ Seven pictures in four requests, for a thread that uses the skill `gemini-pictur
 
 **Check before packing:** lay all seven together at the size above, with Floppy in front. The edges of the shell must match the guide within 8 px; if they don't, cut the shell into its four sides and place those. Show the owner that one picture first.
 
+## The paintings
+
+The owner painted all seven in Gemini on 2026-12-28. They are cut out in `art/home/`, and the paintings as they came are in `art/originals/floppy-room/`.
+
+![All seven laid together](../screenshots/2026-12-28-floppy-room-painted.jpg)
+
+- **`shell`** is 2760 x 2040: twice the screen, with 200 px more on every side. The opening is clear, from (484, 472) to (2276, 1780), which is the wall and the floor exactly. It was painted too low, so the posts and the garden beside them were made 18% longer, and the garden goes on further outside. The outermost 60 px at the top are streaky, so don't show more than the 100 px.
+- **`wall-cream-plaster`** and **`floor-warm-plank`** are cropped to the shape in the table, without their ragged edges.
+- **The code draws** a thin brown line where the wall meets the floor, and soft shadows under the bed, the chest and Floppy. Without them the pieces look pasted on.
+
 C1b needs the other 22 pieces, 2 more windows, 5 more wallpapers and 3 more floors. Its brief will list them once this first room has the owner's yes.
