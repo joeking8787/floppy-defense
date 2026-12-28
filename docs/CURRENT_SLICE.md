@@ -1,51 +1,48 @@
-# Current slice: the bridge in the Quest Book
+# Current slice: Floppy's own front door
 
 Status: agreed by the owner on 2026-12-28
-Roadmap step: R1d, the last part of R1. Size: one coding session. The next slice is C1a, Floppy's front door.
+Roadmap step: C1a, the first half of C1. Size: one coding session, **after the seven paintings are in `art/home/`** ([the list](plans/2026-12-28-floppy-room.md)). If they aren't there, stop and say so. C1b, decorating, comes next.
 
 ## Goal
-The Quest Book gets its sixth task, "The bridge we mend together". Friends tell her why the West Bridge matters, the book leads her to what it still needs, and everybody gathers beside it while it is mended.
+She mends the cracked cottage with Bricks, taps its door and is inside Floppy's own room. She walks about, looks at her bed and her chest, and goes out again to the Academy.
 
 ## Fits the game
-- **Pillar and loop:** "I can always see the next step" and "These are my friends". Leads to orders for Bricks and to Badger Hollow for Stomp Stones. It is the pattern for every later gate.
-- **Locked decisions:** 7, no hurry. 9, what she gives stays given. 17, saves survive. 24, everyone works together.
+- **Pillar and loop:** "Floppy is me, and I walk everywhere". A new place to spend Bricks. C1b, C2 and C4 all happen in this room.
+- **Locked decisions:** 5, reached from its place on the map. 7, nothing is earned inside. 17, saves survive. 21 and 26, the cottage can be moved but never taken down.
 
 ## Files
-Paths are under `project/`.
-1. `data/quests/west_bridge.tres`, new, like `lost_book.tres`. `scripts/resources/quest_data.gd` (9), edit: a new goal, `MEND`, last in `Goal` because the files store its number.
-2. `scripts/autoload/game_state.gd`, edit: `is_quest_done` (212), `quest_place` (230), `next_story` (239).
-3. `scripts/ui/quest_panel.gd`, edit: `ROW` (9), `_init` (26), `help_for` (57). Room for six rows.
-4. `scripts/views/spot_view.gd`, edit: `add_parts` (75), `_process` (134). `scripts/views/student_view.gd`, edit: the Badgers leave their stroll.
-5. `scripts/resources/building_data.gd` and `data/buildings/west_bridge.tres`, edit: where friends stand.
-6. `tests/tests.gd`, edit: 1919 to 2100. Several tests count five tasks. `mend_bridge` (1100) and `bridge_game` (1088) help.
+Paths are under `project/`, apart from the first.
+1. `tools/make_painted_art.py`, edit: `REBUILT` (46) and `BUILDINGS` (50) for the cottage, and the new `home/` pictures. `scripts/views/art.gd`, edit: `Art.unit` for that folder.
+2. `data/buildings/cottage.tres`, edit. `scripts/resources/building_data.gd` (7), edit: a new job, `COTTAGE`, last in `Job` because the files store its number.
+3. `scripts/academy_world.gd`, edit: a signal beside `title_pressed` (8), `_use` (374), `_short_name` (601). `scripts/main.gd`, edit: show the room as `_show_grove` does, and come back with `_show_academy`.
+4. `scenes/home_world.tscn` and `scripts/home_world.gd`, new: the room.
+5. `scripts/resources/room_data.gd` and `furniture_data.gd`, new, with their files in `data/home/`. `scripts/resources/catalog.gd`, edit: find them.
+6. `tests/tests.gd`, edit: `was_built` (3442) must leave out the cottage, because older saves have it cracked. `open_academy` (1595) and `touch` (1602) help.
 
 ## What to know
-- **The words** are in `docs/plans/2026-12-28-quest-book.md`, lines 139 to 157, and nowhere else in that file. Copy the title, the book's line, the four "Before" and the four "After" lines exactly. The two lines after each gift are built already.
-- **The task:** id `west_bridge`, number 6, target and place `west_bridge`. Picture `west-bridge.webp`, 2 frames, frame 1.
-- **"Show me" and the green line,** the first that fits:
-  1. Being mended: the bridge. "Cakey and Cakey are building it right now!"
-  2. No family home yet: the Portal Circle. "Bring a family home first. They will help you mend it."
-  3. She has something to give (`can_give`): the bridge. "You have something for the bridge. Every bit helps!"
-  4. Bricks missing: the Order Board. "You need 12 more Bricks from orders."
-  5. Stomp Stones missing: the Portal Circle. "You need 2 more Stomp Stones from Badger Hollow." Only the crates there have them.
-- **Not like task 5:** `can_rebuild` is always false for a bridge, and its `build_cost` is not what it needs. Use `still_needs`.
-- **Friends gather:** Olivia, Mushy, Gregory, Sydney and the three Badgers stand near the south end, around x 5 to 20 and y 31.5 to 33.5, leaving the way onto the bridge (x 11 to 13) free. The Cakeys hammer there already. They come with a small hop when mending starts, and go back once the words after it have been heard. They don't walk there: some live 50 tiles away.
-- **Work it out, don't save it:** they are there while the bridge is `SCAFFOLD`, or `BUILT` with "quest:west_bridge:done" not yet in `asked`. So closing the game halfway just works.
-- **Never in two places:** the screen shows about 48 by 34 tiles, so Gregory at the Order Board can be seen from the bridge. Hide each friend's usual figure while they gather. Give the bridge figures of its own, as `_builders` are, because moving the Café makes Mushy anew. A building may have been moved there, so place friends with `way_near`.
-- **Room in the book:** the page already reaches y 790 of 820 with five rows. Rows of 64 save 40 and a sixth takes 68, so about 30 more must go. Suggested: put the Academy level under the title, in the row with the X. No scrolling.
+- **The cottage:** the `id` stays `cottage`, the name becomes "Floppy's Cottage". 30 Bricks, level 1, `bubble-heart.webp`, 2 frames from `cottage-cracked` and `cottage-mended`, 590 wide as now. Give its windows `lights` and run `measure_feet.gd`. Check that `door` (86.1, 81) is in front of the painted door in both frames. `HOME` is for students, so don't use it.
+- **Words:** about, "It could be a home of Floppy's own". News, from Olivia: "You found a bed for everyone else first. This door is yours, Floppy." Bed: "Cakey and Cakey built it. It only squeaks a little." Chest: "Empty for now. There is plenty of room for something nice." `_short_name` has to drop "Floppy's " too, or Olivia says "the Floppy's Cottage".
+- **Going in:** a tap on the mended cottage walks her to the door and in. With the joystick it takes the button, so walking past never pulls her in. `_cross_to` darkens the screen.
+- **The room's size:** `docs/plans/2026-12-28-floppy-room.jpg`. 14 by 6 squares of 64 px on the 1180 x 820 screen, so one square is one finger. The floor's top left corner is at (142, 406) and the wall is 270 high. Floppy stands 160 tall: draw the world at 2/3, with squares of 96 units. It all fits, so nothing scrolls. A taller screen shows more of the painted surround, never an empty edge.
+- **In squares from the floor's top left:** bed at (1, 0), 3 by 2. Chest at (11, 0), 2 by 1. Doormat at (6, 5), 2 by 1, flat. Window on the wall above 4 and 5. Doorways of later rooms stay free: (6, 0) 2 by 1, (0, 3) and (13, 3) 1 by 2. Keep these as data.
+- **Layers:** the wall and the floor are pictures of their own behind the shell, so C1b can swap them. A piece is a picture and a data file (id, name, line, size in squares), never code.
+- **Walking:** `Walker.make_grid` and a `Walker` of the room's own. About 3 squares a second, in the data. Tap, hold, joystick and arrow keys as outside. `FloppyView` needs only a walker; pieces and she sort by their feet.
+- **Pieces:** a tap walks her over, the piece hops, and its line shows. The Calm setting turns off the hop.
+- **Going out:** a tap on the doormat, or the button when she stands on it. `GameState.academy.walker` never moved, so put her at the cottage's `door` as it is now. Beds and builders outside go on by themselves (`main.gd`, `_process`).
+- **Picture memory:** the Academy's pictures (about 190 MB) are let go as for a battle. Preload nothing from the room in the Academy, or the other way round.
 
 ## Out of scope
-Clover Path as the finale and a second page (F7). Friends walking over, or a camera scene. Mushy really jumping. New paintings or sounds. The other gates.
+Placing and changing anything, and a tray (C1b). More rooms and a larger house outside (C2). Colours and crafts (C3). Outfits (C4). Visitors (C5). A task in the Quest Book. Resting in the bed. New sounds.
 
 ## Saving
-Shape unchanged, `save_version` stays 12. What was told goes in `asked`, as for the other tasks. The tests load a version 12 save with tasks 1 to 5 told and the bridge cracked, half given, and mended.
+Shape unchanged, `save_version` stays 12: the cottage's `stage` is saved already, and nothing in the room can change yet. C1b adds `home` with version 13. The tests load a version 12 save and an older one with the cottage cracked.
 
 ## Done means
-- [ ] The book shows six tasks without scrolling. Every row and button is at least 64 high, and the page stays on the screen with the longest words.
-- [ ] After task 5 she hears the four lines before task 6, once. "Read again" tells all eight when it is done.
-- [ ] "Show me" and the green line are right in all five cases above, also when she opens task 6 before the others are done.
-- [ ] While the bridge is mended, seven friends and both Cakeys are beside it, nobody is seen twice, and Floppy can still walk through.
-- [ ] Once it is mended she hears the four lines after it, once. Then everybody is back in their usual place.
-- [ ] Closing the game while it is mended, or between two bubbles, loses nothing: friends are there again and the words start over.
-- [ ] A game whose bridge is mended already hears the words after it once, and the task is ticked. A half-given bridge keeps what was given.
-- [ ] It works offline. Project check and tests pass, with new tests for the task, its five cases, the gathering and the older saves.
+- [ ] The cracked "Floppy's Cottage" asks for 30 Bricks. Cakey and Cakey mend it, it stands mended with lit windows, and Olivia says her line once.
+- [ ] A tap on it takes her inside, wherever she has moved it. Walking past never does.
+- [ ] Inside, Floppy walks by tap, hold and joystick, goes around the bed and chest, and passes in front of them and behind them correctly.
+- [ ] The bed and the chest each hop and show their line. Everything she can tap is at least 64 x 64.
+- [ ] The doormat brings her out at the cottage's door. What was growing outside went on meanwhile.
+- [ ] Closing the game inside loses nothing: Continue opens the Academy, and the cottage is still mended. Older saves open with a cracked cottage and everything else as it was.
+- [ ] The whole room fits on an iPad screen without scrolling. Picture memory is measured outside, inside and outside again: lower inside, and no higher after coming back.
+- [ ] It works offline. Project check and tests pass, with new tests for mending, going in and out, the kept-free squares and the older saves.
