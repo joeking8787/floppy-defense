@@ -2559,6 +2559,98 @@ func test_someone_who_cut_a_corner_can_still_walk_on() -> void:
 	same(walker.position, to)
 
 
+func test_a_pylon_never_stands_hidden_behind_its_portal() -> void:
+	var foray := make_foray()
+	var pylon := foray.pylons[0]
+	foray.heroes[0].walker.position = pylon.at + Vector2(0, -2)
+	foray.heroes[1].is_dizzy = true
+	same([foray.placeable(), foray.place(pylon)], [pylon, true])
+	same([pylon.stand.y < pylon.at.y, pylon.stand.x == pylon.at.x], [true, false])
+	same(foray.placeable(), null)
+
+
+## On a Foray from the Academy, with nobody about.
+func set_out_on_a_foray() -> Expedition:
+	GameState.start_foray(load("res://data/forays/clearing.tres"))
+	GameState.expedition.beasts.clear()
+	return GameState.expedition
+
+
+func shut_portal(foray: Expedition, pylon: WardPylon) -> void:
+	stand_by(foray, pylon)
+	foray.place(pylon)
+	pylon.seconds = foray.map.build_sec
+	foray.step(STEP)
+
+
+func test_each_portal_pays_its_share_and_the_end_pays_nothing_more() -> void:
+	GameState.start_new_game()
+	var before := GameState.academy.bricks
+	var foray := set_out_on_a_foray()
+	shut_portal(foray, foray.pylons[0])
+	same([GameState.academy.bricks - before, foray.is_over], [5, false])
+	shut_portal(foray, foray.pylons[1])
+	foray.step(STEP)
+	same([GameState.academy.bricks - before, GameState.foray_bricks, foray.is_over], [10, 10, true])
+	same([GameState.rescued.is_empty(), GameState.academy.has_rescued], [true, false])
+	# Again, with a number that can't be shared fairly.
+	var map: ExpeditionData = foray.map.duplicate()
+	map.again_bricks = 11
+	GameState.start_foray(map)
+	same(GameState.foray_bricks, 0)
+	GameState.expedition.beasts.clear()
+	for pylon in GameState.expedition.pylons:
+		shut_portal(GameState.expedition, pylon)
+	same(GameState.foray_bricks, 11)
+
+
+func test_a_retreat_or_going_home_early_keeps_what_was_found() -> void:
+	for goes_home: bool in [true, false]:
+		GameState.start_new_game()
+		var before := GameState.academy.bricks
+		var foray := set_out_on_a_foray()
+		shut_portal(foray, foray.pylons[0])
+		foray.pebble_found.emit(meet(foray, &"pip_raptor"))
+		foray.beasts.clear()
+		if not goes_home:
+			stand_by(foray, foray.pylons[1])
+			foray.place(foray.pylons[1])
+			foray.pylons[1].puff = 1
+			var beast := meet(foray, &"pip_raptor")
+			beast.aim = foray.pylons[1].stand
+			foray._bump(beast)
+		same(foray.has_retreated, not goes_home)
+		GameState.leave_foray()
+		same([GameState.academy.bricks - before, GameState.academy.count(&"dino_pebble"), GameState.foray_pebbles], [5, 1, 1])
+		same([GameState.expedition, GameState.is_on_expedition()], [null, false])
+
+
+func test_an_unfinished_rescue_waits_during_a_foray() -> void:
+	GameState.start_new_game()
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	var rescue := GameState.expedition
+	rescue.lanterns[0].done = true
+	rescue._last_lantern = 0
+	# Twice, as after "Go again".
+	set_out_on_a_foray()
+	var foray := set_out_on_a_foray()
+	same([GameState.expedition == foray, GameState.unfinished_rescue() == rescue], [true, true])
+	shut_portal(foray, foray.pylons[0])
+	var bricks := GameState.academy.bricks
+	GameState.leave_foray()
+	same([GameState.expedition == rescue, GameState.waiting_rescue], [true, null])
+	# The game is closed in the middle of a Foray.
+	set_out_on_a_foray()
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	same([GameState.expedition.map.id, GameState.expedition.lit(), GameState.waiting_rescue], [&"badger_hollow", 1, null])
+	same(GameState.academy.bricks, bricks)
+	GameState.start_new_game()
+	set_out_on_a_foray()
+	SaveManager.save_game()
+	same([SaveManager.load_game(), GameState.expedition], [true, null])
+
+
 func test_pretend_players_shut_every_portal() -> void:
 	var one: Node = load("res://tests/expedition_balance.gd").new()
 	for number in 3:

@@ -1,14 +1,20 @@
 class_name ExpeditionHud
 extends CanvasLayer
 ## What is always on screen on an Expedition: Ward Pylons lit, a portrait and a skill for each hero, and the menu.
+## On a Foray it counts shut portals, has Go Home instead of the menu, and the button that places a Ward Pylon.
 
 signal menu_pressed
+signal home_pressed
+signal place_pressed
 signal hero_pressed(hero: Expedition.Member)
 signal skill_pressed(hero: Expedition.Member)
 
 const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
 const PORTRAIT := Vector2(136, 148)
 const SKILL := Vector2(136, 128)
+const HOME := Vector2(212, 92)
+## Between the portraits and the skills.
+const PLACE := Vector2(540, 104)
 const GAP := 10.0
 const EDGE := 14.0
 
@@ -20,6 +26,7 @@ var chosen: Expedition.Member
 
 var _expedition: Expedition
 var _lit := PaperPopup.line("", 44)
+var _place := PaperPopup.button("Place the Ward Pylon", place_pressed.emit, PLACE)
 var _portraits: Dictionary[Expedition.Member, Button] = {}
 var _bars: Dictionary[Expedition.Member, LittleBar] = {}
 var _skills: Dictionary[Expedition.Member, Button] = {}
@@ -33,13 +40,17 @@ func _ready() -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(page)
 	_expedition = GameState.expedition
-	_add_pylons()
-	var gear := PaperPopup.button("", func() -> void: menu_pressed.emit(), Vector2(108, 92))
-	gear.position = Vector2(1064, 8)
-	page.add_child(gear)
-	var picture := PaperPopup.picture(GEAR, 1, 3)
-	picture.position = Vector2(18, 10)
-	gear.add_child(picture)
+	_add_counter()
+	if _expedition.map.is_foray():
+		var home := PaperPopup.button("Go Home", func() -> void: home_pressed.emit(), HOME)
+		home.position = Vector2(PaperPopup.DESIGN_SIZE.x - 8 - HOME.x, 8)
+		page.add_child(home)
+	else:
+		_add_gear()
+	_place.position = Vector2((PaperPopup.DESIGN_SIZE.x - PLACE.x) / 2, PaperPopup.DESIGN_SIZE.y - EDGE - PLACE.y)
+	_place.add_theme_font_size_override("font_size", 46)
+	_place.hide()
+	page.add_child(_place)
 	for i in _expedition.heroes.size():
 		_add_portrait(_expedition.heroes[i], i)
 		_add_skill(_expedition.heroes[i], i)
@@ -53,7 +64,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_lit.text = "%d of %d" % [_expedition.lit(), _expedition.lanterns.size()]
+	if _expedition.map.is_foray():
+		_lit.text = "%d of %d" % [_expedition.shut(), _expedition.pylons.size()]
+	else:
+		_lit.text = "%d of %d" % [_expedition.lit(), _expedition.lanterns.size()]
+	_place.visible = _expedition.placeable() != null
 	for hero in _expedition.heroes:
 		_portraits[hero].self_modulate = hero.data.color.lightened(0.35) if hero == chosen else Color.WHITE
 		_portraits[hero].modulate = Color(0.72, 0.7, 0.8) if hero.is_dizzy else Color.WHITE
@@ -78,21 +93,32 @@ func announce(text: String, color := Color("fff3a0")) -> void:
 	_banner_tween.tween_callback(_banner.hide)
 
 
-func _add_pylons() -> void:
+func _add_gear() -> void:
+	var gear := PaperPopup.button("", func() -> void: menu_pressed.emit(), Vector2(108, 92))
+	gear.position = Vector2(1064, 8)
+	page.add_child(gear)
+	var picture := PaperPopup.picture(GEAR, 1, 3)
+	picture.position = Vector2(18, 10)
+	gear.add_child(picture)
+
+
+func _add_counter() -> void:
+	var is_foray := _expedition.map.is_foray()
 	var panel := Panel.new()
 	panel.position = Vector2(8, 8)
 	panel.size = Vector2(262, 92)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(panel)
-	var pylon := PaperPopup.picture(PylonView.PYLON, PylonView.FRAMES, 1)
-	pylon.position = Vector2(16, 8)
-	pylon.size = Vector2(60, 76)
-	pylon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	panel.add_child(pylon)
+	# The first frame of the portal is shut.
+	var shown := PaperPopup.picture(PortalView.PORTAL, PortalView.FRAMES, 0.8) if is_foray else PaperPopup.picture(PylonView.PYLON, PylonView.FRAMES, 1)
+	shown.position = Vector2(16, 8)
+	shown.size = Vector2(60, 76)
+	shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel.add_child(shown)
 	_lit.position = Vector2(84, 8)
 	_lit.size = Vector2(166, 46)
 	panel.add_child(_lit)
-	var note := PaperPopup.line("pylons lit", 24)
+	var note := PaperPopup.line("portals shut" if is_foray else "pylons lit", 24)
 	note.position = Vector2(84, 48)
 	note.size = Vector2(166, 32)
 	panel.add_child(note)

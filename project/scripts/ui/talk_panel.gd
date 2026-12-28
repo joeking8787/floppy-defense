@@ -7,9 +7,11 @@ var _button: Button
 var _price: Label
 
 
+## `shown` can be null where the words need the room.
 func _init(for_spot: Academy.Spot, title: String, shown: Control, words: String) -> void:
 	super(for_spot, title)
-	add_row().add_child(shown)
+	if shown:
+		add_row().add_child(shown)
 	_words = add_words(words, 36)
 
 

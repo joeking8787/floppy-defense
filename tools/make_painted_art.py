@@ -673,6 +673,7 @@ def recipes() -> dict:
         "puppets/gregory-dizzy": lambda: alive("gregory/dizzy", 331),
         "academy/hideout": lambda: open_and_shut("expedition/hideout-shut", "expedition/hideout-open", 640 * BIG),
         "small/crate": lambda: open_and_shut("expedition/crate-shut", "expedition/crate-open", 190 * SMALL),
+        "small/blight-portal": lambda: open_and_shut("expedition/blight-portal-shut", "expedition/blight-portal-open", 240 * SMALL),
         "ui/face-floppy": lambda: face("floppy/front-stand", 0.62),
         "ui/face-gregory": lambda: face("academy/people/gregory-stand", 0.52),
         "twinkle": lambda: outlined(load("twinkle"), WALKER_LINE),

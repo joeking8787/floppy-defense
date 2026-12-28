@@ -55,9 +55,14 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if is_crate or stop.done or stop.progress <= 0:
 		return
-	draw_set_transform(Vector2(0, -4), 0, Vector2(1.6, 0.7))
-	draw_arc(Vector2.ZERO, RING, 0, TAU, 40, Color("4a3426", 0.5), 14, true)
-	draw_arc(Vector2.ZERO, RING, -PI / 2, -PI / 2 + TAU * stop.progress, 40, PylonView.LIGHT_COLOR, 9, true)
+	draw_ring(self, stop.progress)
+
+
+## Also for a pylon that is being built, see PortalView.
+static func draw_ring(on: CanvasItem, share: float) -> void:
+	on.draw_set_transform(Vector2(0, -4), 0, Vector2(1.6, 0.7))
+	on.draw_arc(Vector2.ZERO, RING, 0, TAU, 40, Color("4a3426", 0.5), 14, true)
+	on.draw_arc(Vector2.ZERO, RING, -PI / 2, -PI / 2 + TAU * share, 40, PylonView.LIGHT_COLOR, 9, true)
 
 
 func hop() -> void:
