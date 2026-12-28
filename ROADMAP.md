@@ -2,7 +2,7 @@
 
 The one list of what the game can do and how far along each part is. What the game is meant to be is in [the game spine](docs/GAME_SPINE.md). **Planning sessions keep it up to date from the merged pull requests; coding sessions don't open it.**
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Locked decisions
 
@@ -123,7 +123,7 @@ This is only how it begins. She can move all of it.
 - Nothing may shut in Floppy, or block a door, a gate or a bridge. A small picture of feet shows why it doesn't fit.
 - Five places can be moved but never taken down: the Hall, the Portal Circle, the Order Board and the Café, because the game needs them, and Floppy's Cottage, because it is hers.
 - Dirt paths are free. Others cost one small thing a tile, and each pattern is learned once.
-- Every ground and path is painted in the calm, lineless look.
+- Every ground and path is painted in the calm look: soft lines and quiet colours, but always with its texture. Dirt has grit and pebbles, and paving and bridges are built of separate stones (the owner, 2026-12-28).
 
 ### The four regions
 
@@ -190,6 +190,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **G1**, built | [The calm look](docs/plans/2026-12-26-calm-look.md) | See everyone clearly on lineless ground, with matching bridges, fountain and benches, and a slimmer top bar | No character picture has changed, and grass, dirt, stone and water have no dark lines |
 | **G2**, built | [The big grid](docs/plans/2026-12-26-big-grid.md): the engine (G2a), then the new layout with its gates (G2b) | Walk the opening region in its new neat blocks and find the closed gates | An older save opens with everything she had built, named, planted and decorated; it runs smoothly on the iPad |
 | **Living ground**, built: the whole Academy has small details, soft shadows, frayed paths, brush strokes in the lawn, flowers, clover, stepping stones and water lilies, after [the owner's picture](docs/art/living-garden.jpg) ([before and after](docs/screenshots/2026-12-26-living-garden.jpg), [the rest](docs/screenshots/2026-12-26-living-ground.jpg)). Soft plants [sway, and lamps and windows glow](docs/plans/2026-12-26-sway-and-glow.md) ([before and after](docs/screenshots/2026-12-26-sway-and-glow.jpg)): a building she mends lights up. Buildings [stand in the ground](docs/screenshots/2026-12-26-building-shadows.jpg) instead of hovering over it | Small painted details on the calm ground: tufts, clover, leaves, pebbles, water lilies. They gather at edges and in little scenes, and sway | Find small things to look at everywhere, and still see everyone at once | Agree it with the owner first |
+| **T1**, next | Texture back on the ground: dirt, paving and bridge decks | Walk on roads with pebbles and on real stonework | Nothing looks like flat colour, and everyone is still easy to find |
 | **G3**, built | Moving buildings: the rules and the save (G3a), then dragging (G3b) | Move any building anywhere that isn't locked | No arrangement can trap Floppy or block a door; moves are saved |
 | **F1 to F4** | [Seal-Light Forays](docs/plans/2026-12-27-forays-steps.md): the Ward Pylon rules, the first Foray, a new one every time, and the three cards at the Portal Circle | Fetch Bricks and materials as often as she likes. The Badgers are home for good | Forays pay for the town before the replays stop |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
@@ -287,6 +288,7 @@ Nothing is marked 5 until the owner says so.
 | Orders | 4 | Three at a time, swapping, Bricks and stars | |
 | Rebuilding | 3 | Five buildings, Academy levels 1 to 3 | Mill, Meadow, Owl Post, Senior Dorm, Alchemy Shop, Market, cottage, west bridge |
 | The calm look (G1) | 4 | Lineless ground, new bridges, fountain and benches, soft outlines and shadows, a slimmer top bar | The owner's look at it on the iPad |
+| Texture on the ground (T1) | 1 | [A trial](docs/screenshots/2026-12-28-texture-preview.jpg): the calm look had wiped the pebbles and stones away | Code; no new paintings |
 | The big grid (G2) | 4 | [The plan](docs/plans/2026-12-26-big-grid.md) with the agreed layout. G2a: the map is made of regions, only scenery near the screen is drawn, and a region's pictures load when she comes near and go when she leaves. G2b: nine blocks, wide roads, three bridges, two closed gates with mist behind them, and the game remembers where she stood | The owner's look at it on the iPad |
 | Moving buildings (G3) | 4 | She drags 23 of the 29 places to a new spot: green where it fits, amber where it doesn't, with Undo (PRs 39 and 41) | The owner's look at it on the iPad |
 | Paths and ground (G4) | 0 | The design above | Ground and path paintings, code |
@@ -318,7 +320,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
 | Gentle and Brave | 4 | In the Expedition's menu, gentle at first | |
 | Building materials | 3 | Stomp Stone and Thorn Timber, wanted by orders | Shell Tile, Ember Glass (painted), things to build with them |
-| Seal-Light Forays and Ward Pylons | 2 | [The plan](docs/plans/2026-12-27-seal-light-forays.md), [split into steps F1 to F7](docs/plans/2026-12-27-forays-steps.md). F1: the rules for closing a Blight Portal, a first clearing, and pretend players who win it. The Ward Pylon and the Blight portal are painted | F2: the way in and everything on screen |
+| Seal-Light Forays and Ward Pylons | 3 | [The plan](docs/plans/2026-12-27-seal-light-forays.md), [split into steps F1 to F7](docs/plans/2026-12-27-forays-steps.md). F1: the rules for closing a Blight Portal, a first clearing, and pretend players who win it. F2: she plays that clearing from the Portal Circle and comes back with Bricks and Pebbles | F3: a new Foray every time, crates and materials. F4: the three cards |
 | Lumari helper groups | 0 | In the design | Code |
 | Charms and treats | 1 | Six charms and three treats are painted | Code |
 | Hero levels and traits | 1 | Six trait pictures are painted | Code |
@@ -353,6 +355,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Date | What |
 | --- | --- |
+| 2026-12-28 | All text is 12% smaller |
+| 2026-12-28 | The first Seal-Light Foray (F2), from the Portal Circle and back |
 | 2026-12-27 | Ward Pylons replace the lanterns in every battle, with their own painting |
 | 2026-12-27 | Ward Pylon rules (F1): the squad can close a Blight Portal. Nothing to see yet |
 | 2026-12-27 | Moving buildings (G3a and G3b): she drags them with a finger, and the game keeps every door reachable |
