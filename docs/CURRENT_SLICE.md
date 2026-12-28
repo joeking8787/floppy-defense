@@ -1,6 +1,6 @@
 # Current slice: Floppy's own front door
 
-Status: draft
+Status: agreed by the owner on 2026-12-28
 Roadmap step: C1a, the first half of C1. Size: one coding session, **after the seven paintings are in `art/home/`** ([the list](plans/2026-12-28-floppy-room.md)). If they aren't there, stop and say so. C1b, decorating, comes next.
 
 ## Goal

@@ -1,6 +1,6 @@
 # Floppy's room: its size and its first paintings (C1a)
 
-Status: draft, to agree with the brief in [CURRENT_SLICE.md](../CURRENT_SLICE.md). It belongs to [Floppy's Cottage](2026-12-26-floppy-cottage.md).
+Status: agreed by the owner on 2026-12-28, with the brief in [CURRENT_SLICE.md](../CURRENT_SLICE.md). It belongs to [Floppy's Cottage](2026-12-26-floppy-cottage.md).
 
 ![The room at its real size](2026-12-28-floppy-room.jpg)
 
