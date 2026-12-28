@@ -1,6 +1,6 @@
 # Slice brief: Olivia's Quest Book, the first five tasks
 
-Status: draft
+Status: agreed by the owner on 2026-12-28
 Roadmap step: R1a. Size: one coding session. It waits here because `docs/CURRENT_SLICE.md` holds T1, which isn't built yet.
 
 ## Goal

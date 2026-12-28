@@ -159,7 +159,7 @@ After, while everybody builds:
 
 # New to the story
 
-These aren't in the dossier or the lore sheet. They go into the lore sheet once the owner agrees:
+The owner agreed to these on 2026-12-28, and they are in the lore sheet now:
 
 - More Dragons may follow while the Seals are weak. This is the owner's "ongoing dragon invasion".
 - Friends pay with Bricks from the Academy's fallen walls.
