@@ -575,7 +575,7 @@ func _fly_star(from: Vector2, to: Vector2, wait: float) -> void:
 
 
 func _rise(text: String, from: Vector2, color := Color.WHITE) -> void:
-	var words := Art.label(76, 700)
+	var words := Art.label(67, 700)
 	words.add_theme_color_override("font_color", color)
 	words.text = text
 	words.position += from + Vector2(0, -70)

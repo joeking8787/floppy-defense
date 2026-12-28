@@ -24,12 +24,12 @@ func _init(question: String, current: String, shown: Control = null, ideas := ID
 	if shown:
 		var top := add_row(24)
 		top.add_child(shown)
-		var words := line(question, 48)
+		var words := line(question, 42)
 		words.theme_type_variation = &"Title"
 		top.add_child(words)
 	_text = current
 	_fallback = current
-	_shown = add_text("", 64)
+	_shown = add_text("", 56)
 	_shown.custom_minimum_size.y = 76
 	for letters in ROWS:
 		var row := add_row(8)

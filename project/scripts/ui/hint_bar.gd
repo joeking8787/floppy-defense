@@ -6,7 +6,7 @@ const NOTE_SEC := 2.4
 const TOP := 106.0
 ## The Academy's is slimmer, under a slimmer top bar.
 const SLIM_TOP := 83.0
-const SLIM_FONT := 30
+const SLIM_FONT := 26
 
 ## Where its middle is.
 var middle := 590.0

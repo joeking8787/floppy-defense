@@ -16,7 +16,7 @@ var _clear: Button
 
 func _init(for_spot: Academy.Spot) -> void:
 	super(for_spot, for_spot.data.display_name)
-	add_words("What would look nice here?", 34)
+	add_words("What would look nice here?", 30)
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -30,12 +30,12 @@ func _init(for_spot: Academy.Spot) -> void:
 		shown.custom_minimum_size = PICTURE
 		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		inside.add_child(shown)
-		inside.add_child(PaperPopup.line(what.display_name, 21))
+		inside.add_child(PaperPopup.line(what.display_name, 18))
 		var price := HBoxContainer.new()
 		price.alignment = BoxContainer.ALIGNMENT_CENTER
 		price.mouse_filter = MOUSE_FILTER_IGNORE
 		price.add_child(PaperPopup.picture(OrdersPanel.BRICK, 1, 2))
-		_prices[what] = PaperPopup.line("", 28)
+		_prices[what] = PaperPopup.line("", 25)
 		price.add_child(_prices[what])
 		inside.add_child(price)
 		_cards[what] = card

@@ -35,7 +35,7 @@ func _init(title: String, width := 700.0) -> void:
 	_page.add_theme_constant_override("separation", 14)
 	margin.add_child(_page)
 	if title:
-		add_text(title, 52).theme_type_variation = &"Title"
+		add_text(title, 46).theme_type_variation = &"Title"
 
 
 func close() -> void:
@@ -43,7 +43,7 @@ func close() -> void:
 	queue_free()
 
 
-func add_text(text: String, font_size := 34) -> Label:
+func add_text(text: String, font_size := 30) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

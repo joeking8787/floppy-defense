@@ -21,7 +21,7 @@ func _init(for_spot: Academy.Spot) -> void:
 	var top := add_row(16)
 	top.add_child(PaperPopup.picture(for_spot.data.keeper_texture, Person.FRAMES, 3))
 	top.add_child(PaperPopup.picture(makes.icon, 1, 5))
-	add_words(makes.display_name, 42)
+	add_words(makes.display_name, 37)
 	var row := add_row()
 	for item in _recipe.needs:
 		_needs[item] = SidePanel.add_need(row, Catalog.item(item))
@@ -48,7 +48,7 @@ func _init(for_spot: Academy.Spot) -> void:
 	_bar.color = Color("6fb35a")
 	_bar.size = Vector2(0, 20)
 	back.add_child(_bar)
-	_left = add_words("", 32)
+	_left = add_words("", 28)
 	_process(0)
 
 

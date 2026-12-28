@@ -12,19 +12,19 @@ func _init(for_spot: Academy.Spot, title: String, shown: Control, words: String)
 	super(for_spot, title)
 	if shown:
 		add_row().add_child(shown)
-	_words = add_words(words, 36)
+	_words = add_words(words, 32)
 
 
 ## More to read, under the rest.
 func add_line(text: String) -> void:
-	add_words(text, 32)
+	add_words(text, 28)
 
 
 ## Something to pay for with Bricks.
 func add_price(price: int) -> void:
 	var row := add_row()
 	row.add_child(PaperPopup.picture(OrdersPanel.BRICK, 1, 4))
-	_price = PaperPopup.line("", 48)
+	_price = PaperPopup.line("", 42)
 	row.add_child(_price)
 	_price.set_meta("price", price)
 

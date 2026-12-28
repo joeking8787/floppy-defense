@@ -22,7 +22,7 @@ func _init(for_spot: Academy.Spot, title: String) -> void:
 	add_child(_page)
 	var top := HBoxContainer.new()
 	# A long one is smaller, to stay on one line.
-	var words := PaperPopup.line(title, 46 if title.length() < LONG_TITLE else 33)
+	var words := PaperPopup.line(title, 40 if title.length() < LONG_TITLE else 29)
 	words.theme_type_variation = &"Title"
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -38,7 +38,7 @@ func close() -> void:
 	queue_free()
 
 
-func add_words(text: String, font_size := 34) -> Label:
+func add_words(text: String, font_size := 30) -> Label:
 	var words := PaperPopup.line(text, font_size)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD
 	words.custom_minimum_size.x = COLUMN
@@ -57,7 +57,7 @@ func add_row(gap := 12) -> HBoxContainer:
 
 func add_button(text: String, action: Callable) -> Button:
 	var made := PaperPopup.button(text, action, Vector2(400, 92))
-	made.add_theme_font_size_override("font_size", 44)
+	made.add_theme_font_size_override("font_size", 39)
 	made.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_page.add_child(made)
 	return made
@@ -72,7 +72,7 @@ static func frame_of(texture: Texture2D, frames: int, shown: int, pixel: int) ->
 
 
 ## "2 of 3" beside the picture of what is needed. Returns the words, to keep up to date.
-static func add_need(row: HBoxContainer, item: ItemData, font_size := 38, pixel := 3.0) -> Label:
+static func add_need(row: HBoxContainer, item: ItemData, font_size := 33, pixel := 3.0) -> Label:
 	row.add_child(PaperPopup.picture(item.icon, 1, pixel))
 	var words := PaperPopup.line("", font_size)
 	row.add_child(words)

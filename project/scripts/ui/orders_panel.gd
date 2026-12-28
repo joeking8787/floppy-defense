@@ -82,7 +82,7 @@ func _add_card(slot: int) -> void:
 	face.custom_minimum_size.y *= FACE_SHARE
 	part.region.size.y *= FACE_SHARE
 	who.add_child(face)
-	who.add_child(PaperPopup.line(FACES[order.from][0], 28))
+	who.add_child(PaperPopup.line(FACES[order.from][0], 25))
 
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -91,12 +91,12 @@ func _add_card(slot: int) -> void:
 	var wanted := _line_in(middle)
 	var needs := {}
 	for item in order.needs:
-		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 32, 2.5)
+		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 28, 2.5)
 	_needs.append(needs)
 	var pays := _line_in(middle)
 	for part_paid: Array in [[BRICK, order.bricks], [STAR, order.stars]]:
 		pays.add_child(PaperPopup.picture(part_paid[0], 1, 2))
-		pays.add_child(PaperPopup.line("+%d" % part_paid[1], 30))
+		pays.add_child(PaperPopup.line("+%d" % part_paid[1], 26))
 
 	var buttons := VBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER

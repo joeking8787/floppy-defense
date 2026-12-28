@@ -48,7 +48,7 @@ func show_tab(tab: int) -> void:
 
 func _show_lumari() -> void:
 	var kinds := Catalog.familiars()
-	_body.add_child(line("%d of %d found" % [GameState.found.size(), kinds.size() * (4 + Catalog.weathers().size())], 34))
+	_body.add_child(line("%d of %d found" % [GameState.found.size(), kinds.size() * (4 + Catalog.weathers().size())], 30))
 	var grid := _grid(4)
 	for rarity in 4:
 		for kind in kinds:
@@ -61,7 +61,7 @@ func _show_lumari() -> void:
 			shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			shown.modulate = Color.WHITE if known else HIDDEN
 			cell.add_child(framed(shown, Lumari.RARITY_COLORS[rarity] if known else UNKNOWN, 4))
-			var words := line("%s\n%s" % [Lumari.RARITY_NAMES[rarity], kind.display_name if known else "?"], 24)
+			var words := line("%s\n%s" % [Lumari.RARITY_NAMES[rarity], kind.display_name if known else "?"], 21)
 			words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			cell.add_child(words)
 			grid.add_child(cell)
@@ -85,14 +85,14 @@ func _shimmer_row(kind: FamiliarData) -> HBoxContainer:
 		else:
 			shown.modulate = HIDDEN
 		cell.add_child(framed(shown, weather.rim_colors[0] if known else UNKNOWN, 4))
-		cell.add_child(line(weather.shimmer_name, 24))
+		cell.add_child(line(weather.shimmer_name, 21))
 		row.add_child(cell)
 	return row
 
 
 func _show_friends() -> void:
 	var friends := GameState.friends
-	_body.add_child(line("%d friends live at the Academy" % friends.size() if friends.size() > 1 else "Your friend lives at the Academy", 34))
+	_body.add_child(line("%d friends live at the Academy" % friends.size() if friends.size() > 1 else "Your friend lives at the Academy", 30))
 	var grid := _grid(4)
 	for friend: Lumari in friends.slice(_first_friend, _first_friend + FRIENDS_PER_PAGE):
 		var cell := VBoxContainer.new()
@@ -101,8 +101,8 @@ func _show_friends() -> void:
 		var shown := picture(friend.kind.friend_texture, FamiliarData.POSES, 3)
 		shown.material = Shimmer.material(friend.shimmer)
 		cell.add_child(framed(shown, Lumari.RARITY_COLORS[friend.rarity]))
-		cell.add_child(line(friend.display_name(), 32))
-		cell.add_child(line(friend.looks(), 26))
+		cell.add_child(line(friend.display_name(), 28))
+		cell.add_child(line(friend.looks(), 23))
 		grid.add_child(cell)
 	if friends.size() > FRIENDS_PER_PAGE:
 		_body.add_child(button("More", _turn, Vector2(270, 72)))
@@ -116,7 +116,7 @@ func _turn() -> void:
 
 
 func _show_dinosaurs() -> void:
-	_body.add_child(line("Most in one wave: %d" % GameState.best_wave, 34))
+	_body.add_child(line("Most in one wave: %d" % GameState.best_wave, 30))
 	var grid := _grid(3)
 	for kind in Catalog.enemies():
 		var count: int = GameState.defeated.get(kind.id, 0)
@@ -125,13 +125,13 @@ func _show_dinosaurs() -> void:
 		var shown := picture(kind.sprite_texture, EnemyData.POSES, 1.4 if kind.is_boss else 3.2)
 		shown.modulate = Color.WHITE if count else HIDDEN
 		card.get_child(0).add_child(shown)
-		card.get_child(0).add_child(line(GameState.kind_name(kind) if count else "?", 32))
-		card.get_child(0).add_child(line("%s beaten" % Hud.amount(count) if count else "Not met yet", 26))
+		card.get_child(0).add_child(line(GameState.kind_name(kind) if count else "?", 28))
+		card.get_child(0).add_child(line("%s beaten" % Hud.amount(count) if count else "Not met yet", 23))
 		grid.add_child(card)
 
 
 func _show_names() -> void:
-	_body.add_child(line("Tap one to change it. Dinosaurs change their names on their own page.", 32))
+	_body.add_child(line("Tap one to change it. Dinosaurs change their names on their own page.", 28))
 	for thing in PLACES:
 		# The base from the older game keeps the name she gave it.
 		if thing == "nook" and thing not in GameState.names:

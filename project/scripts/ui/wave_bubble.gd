@@ -11,8 +11,8 @@ var battle: Battle
 
 var _button: Button
 var _ring := Hud.TimerRing.new()
-var _pays := PaperPopup.line("", 30)
-var _title := PaperPopup.line("", 28)
+var _pays := PaperPopup.line("", 26)
+var _title := PaperPopup.line("", 25)
 var _row := HBoxContainer.new()
 var _shown_wave := -1
 
@@ -69,6 +69,6 @@ func _show_next() -> void:
 		shown.custom_minimum_size = Vector2(32 if is_full else 44, 60)
 		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_row.add_child(shown)
-		_row.add_child(PaperPopup.line("x%d" % next[kind], 22 if is_full else 28))
+		_row.add_child(PaperPopup.line("x%d" % next[kind], 19 if is_full else 25))
 
 

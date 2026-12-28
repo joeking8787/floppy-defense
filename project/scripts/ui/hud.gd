@@ -27,7 +27,7 @@ var _gate: Button
 var _word: Button
 var _word_label := Label.new()
 var _hints := HintBar.new()
-var _banner := Art.label(120, 1180)
+var _banner := Art.label(106, 1180)
 var _banner_tween: Tween
 var _card := PanelContainer.new()
 var _card_tween: Tween
@@ -74,15 +74,15 @@ func _ready() -> void:
 	pylon.custom_minimum_size = Vector2(60, 76)
 	pylon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_place_picture(pylon, Vector2(24, 16))
-	_place(_lights, Rect2(98, 17, 150, 44), 44)
+	_place(_lights, Rect2(98, 17, 150, 44), 39)
 	var lights_note := Label.new()
 	lights_note.text = "lights"
-	_place(lights_note, Rect2(98, 50, 150, 32), 22)
+	_place(lights_note, Rect2(98, 50, 150, 32), 19)
 
 	_panel(Rect2(268, 8, 330, 92))
 	_place_picture(PaperPopup.picture(STARDUST, 1, 3), Vector2(292, 30))
-	_place(_total, Rect2(350, 17, 230, 44), 44)
-	_place(_treasure, Rect2(350, 50, 230, 32), 22)
+	_place(_total, Rect2(350, 17, 230, 44), 39)
+	_place(_treasure, Rect2(350, 50, 230, 32), 19)
 	var secret := Button.new()
 	secret.flat = true
 	secret.focus_mode = Control.FOCUS_NONE
@@ -93,8 +93,8 @@ func _ready() -> void:
 	add_child(secret)
 
 	_panel(Rect2(606, 8, 330, 92))
-	_place(_wave, Rect2(634, 17, 284, 44), 42)
-	_place(_wave_note, Rect2(634, 50, 284, 32), 22)
+	_place(_wave, Rect2(634, 17, 284, 44), 37)
+	_place(_wave_note, Rect2(634, 50, 284, 32), 19)
 
 	_gate = PaperPopup.button("", func() -> void: academy_pressed.emit(), Vector2(114, 92))
 	_gate.position = Vector2(944, 8)
@@ -118,7 +118,7 @@ func _ready() -> void:
 	_word_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_word_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_word_label.theme_type_variation = &"ForestLabel"
-	_word_label.add_theme_font_size_override("font_size", 60)
+	_word_label.add_theme_font_size_override("font_size", 53)
 	_word_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_word.add_child(_word_label)
 
@@ -182,7 +182,7 @@ func show_card(shown: Control, text: String) -> void:
 	row.add_theme_constant_override("separation", 14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(shown)
-	row.add_child(PaperPopup.line(text, 40))
+	row.add_child(PaperPopup.line(text, 35))
 	_card.add_child(row)
 	_card.show()
 	_card.reset_size()

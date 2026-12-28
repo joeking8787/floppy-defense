@@ -485,7 +485,7 @@ func _welcome(kind: FamiliarData) -> void:
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -160), GOLD, 40))
 	var popup := ChoicePopup.new("A new Lumari!")
 	popup.add_picture(kind.tier_textures[0], FamiliarData.POSES, 7)
-	popup.add_text("%s can hatch on your\ntower stones from now on." % kind.display_name, 38)
+	popup.add_text("%s can hatch on your\ntower stones from now on." % kind.display_name, 33)
 	popup.add_answer("Welcome!")
 	_open_popup(popup)
 	EventBus.progress_made.emit()
@@ -725,7 +725,7 @@ func _rain_brick(number: int) -> void:
 
 
 func _rise(text: String, from: Vector2) -> void:
-	var words := Art.label(96, 1200)
+	var words := Art.label(84, 1200)
 	words.text = text
 	words.position += from
 	_effects.add_child(words)
@@ -754,7 +754,7 @@ func _open_popup(popup: PaperPopup) -> void:
 func _greet() -> void:
 	var popup := ChoicePopup.new("Headmistress Olivia")
 	popup.add_picture(OLIVIA, Person.FRAMES, 4)
-	popup.add_text("The Dragon cracked our Academy.\nWill you help us rebuild it?", 40)
+	popup.add_text("The Dragon cracked our Academy.\nWill you help us rebuild it?", 35)
 	popup.add_answer("Yes, I will!")
 	popup.closed.connect(
 		func() -> void:
@@ -796,9 +796,9 @@ func _tell_level(level: int) -> void:
 	var popup := ChoicePopup.new("Academy level %d!" % level)
 	popup.add_picture(AcademyHud.STAR, 1, 9)
 	if opens:
-		popup.add_text("You can rebuild now:\n" + "\n".join(opens), 38)
+		popup.add_text("You can rebuild now:\n" + "\n".join(opens), 33)
 	if not _academy.next_level_at():
-		popup.add_text("That is the highest level for now. Thank you, Floppy!", 34)
+		popup.add_text("That is the highest level for now. Thank you, Floppy!", 30)
 	popup.add_answer("Hooray!")
 	popup.closed.connect(_remember.bind("level:%d" % level))
 	_open_popup(popup)

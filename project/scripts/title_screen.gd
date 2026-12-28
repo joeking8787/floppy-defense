@@ -109,7 +109,7 @@ func _ask_for_new() -> void:
 
 func _ask_which_to_replace(games: Array[SaveManager.SavedGame]) -> void:
 	var pick := _picker("All three places are full", games, _ask_to_replace)
-	pick.add_text("Pick one to give its place to a new game.", 32)
+	pick.add_text("Pick one to give its place to a new game.", 28)
 	_add_close(pick)
 	_open(pick)
 
@@ -148,16 +148,16 @@ func _card(game: SaveManager.SavedGame, action: Callable) -> Button:
 	var card := PaperPopup.card_button(action, Vector2(284, 270))
 	card.name = "Game%d" % game.place
 	var inside := card.get_child(0)
-	inside.add_child(PaperPopup.line("Game %d" % game.place, 42))
-	inside.add_child(PaperPopup.line("Academy level %d" % game.level, 30))
+	inside.add_child(PaperPopup.line("Game %d" % game.place, 37))
+	inside.add_child(PaperPopup.line("Academy level %d" % game.level, 26))
 	var owned := HBoxContainer.new()
 	owned.alignment = BoxContainer.ALIGNMENT_CENTER
 	owned.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for thing: Array in [[STAR, game.stars], [BRICK, game.bricks]]:
 		owned.add_child(PaperPopup.picture(thing[0], 1, 2))
-		owned.add_child(PaperPopup.line(str(thing[1]), 32))
+		owned.add_child(PaperPopup.line(str(thing[1]), 28))
 	inside.add_child(owned)
-	inside.add_child(PaperPopup.line(when(game.played_at, Time.get_unix_time_from_system()), 26))
+	inside.add_child(PaperPopup.line(when(game.played_at, Time.get_unix_time_from_system()), 23))
 	return card
 
 

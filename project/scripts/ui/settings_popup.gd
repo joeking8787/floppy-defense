@@ -28,7 +28,7 @@ func _add_way(joystick: bool, title: String, about: String) -> void:
 	tick.modulate.a = 1.0 if GameState.joystick == joystick else 0.0
 	row.add_child(tick)
 	row.add_child(button(title, choose, Vector2(220, 100)))
-	var words := line(about, 30)
+	var words := line(about, 26)
 	words.custom_minimum_size.x = 340
 	row.add_child(words)
 
