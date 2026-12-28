@@ -195,7 +195,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **F1 to F4** | [Seal-Light Forays](docs/plans/2026-12-27-forays-steps.md): the Ward Pylon rules, the first Foray, a new one every time, and the three cards at the Portal Circle | Fetch Bricks and materials as often as she likes. The Badgers are home for good | Forays pay for the town before the replays stop |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
-| **R1** | The Quest Book and the first gate | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
+| **R1**, after T1 | [The Quest Book and the first gate](docs/plans/2026-12-28-quest-book.md): the book with five tasks (R1a), a reason on every order (R1b), the West Bridge (R1c) | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
 | **F7** | [Clover Path as the finale](docs/plans/2026-12-27-forays-steps.md) | Earn the battle by finishing the chapter, and win it once | An older save loses no star, Lumari or building |
 | **C1 and C2** | [Floppy's Cottage](docs/plans/2026-12-26-floppy-cottage.md): her front door, then more rooms | Walk into her own house, decorate it, add a room and see the house grow outside | Moving the house or changing a room loses nothing, and a new wing never lands on something else |
 | **R2**, with **F6** | The Forest | Rescue the hedgehogs with the help of a Ward Pylon, clear the brambles, gather, build the Carpenter's Lodge | |
@@ -299,7 +299,7 @@ Nothing is marked 5 until the owner says so.
 | Garden plots | 3 | Six plots, six decorations | They become free pieces in G4 |
 | Students | 3 | Stroll, wave and have something on their mind | Friendship, wishes, their own stories |
 | Rescued families | 3 | The Badgers move in after their Expedition, with a name she gives | A home to choose, wishes, crafts (C3), more families |
-| Olivia's Quest Book | 0 | In the game spine: one page of 4 to 6 picture tasks for each chapter | Design, art, code |
+| Olivia's Quest Book | 1 | [The plan with every word](docs/plans/2026-12-28-quest-book.md) for chapter 1, in three slices. The pictures it needs are painted | Code |
 | Floppy's Cottage: her front door (C1) | 0 | [The plan](docs/plans/2026-12-26-floppy-cottage.md), and the mended cottage is painted | Room art, the first 27 pieces, code |
 | Floppy's Cottage: more rooms (C2) | 0 | In the plan: five stages, seven kinds of room | Two wings to paint (the other parts follow with R3 and R4), 8 pieces for each kind of room, code |
 | Floppy's Cottage: made by friends (C3) | 0 | In the plan: a craft for each family, colours, keepsakes and trophies | Two sets of 12 pieces, code |
@@ -377,8 +377,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Seal-Light Forays, F2 to F4** (F1 is built): they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
-3. **The groundwork for the building world, G4 and G5**, in that order. Building is the part of the game she enjoys most. Then **R1**, the Quest Book and the West Bridge, and **F7**, Clover Path as the finale.
+2. **Olivia's Quest Book, R1**, right after T1: the owner asked for it next on 2026-12-28. Then **Seal-Light Forays, F3 and F4** (F1 and F2 are built): they bring the materials that building needs. [The steps](docs/plans/2026-12-27-forays-steps.md).
+3. **The groundwork for the building world, G4 and G5**, in that order. Building is the part of the game she enjoys most. Then **F7**, Clover Path as the finale.
 4. **Floppy's Cottage, C1 and C2**. C3 and C4 come beside R2. The furniture is the largest painting job, so it can start earlier.
 5. The hedgehog rescue, a second Expedition with a Ward Pylon as its new idea (F6), and then **R2**, the Forest.
 6. The first Lumari helper group. **Sydney joins the squad (F5)** any time after F2, once her art is ready.

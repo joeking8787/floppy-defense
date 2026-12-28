@@ -48,7 +48,7 @@ The ancient Sovereign Seals that keep the Dragons out of Verdantis are failing. 
 | 4. The Black Dragon | The last families home; Senior Dorm, Market, clock tower; the cottage's loft and the last outfits | Mirror Wards (bounce dimming fire) | The Black Dragon; Floppy's Word of TRUTH and Gregory's Bear Mathematica close the rift together |
 | After the story | Forays, decorating, more furniture and outfits | — | Harder maps, new Dragons |
 
-One short line from a friend, with a picture, at each beat.
+At each beat friends talk in a few short speech bubbles, with their pictures: why it is needed before, and what it changed after. [The words for chapter 1](plans/2026-12-28-quest-book.md).
 
 **Floppy's Cottage** starts in chapter 1, after the Quest Book and the West Bridge, and gets a new part in every chapter, inside and outside. It takes the place of the Cozy Nook. [The plan](plans/2026-12-26-floppy-cottage.md) has the rest.
 
