@@ -1,6 +1,6 @@
 # Give Floppy a home of her own, and grow it room by room (C1 to C5)
 
-**Status: agreed with the owner on 2026-12-26** (rows 26 to 28 in [the roadmap](../../ROADMAP.md#locked-decisions)). C1 starts after R1. It grows out of slice 3, the Cozy Nook, of [the earlier plan](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H).
+**Status: agreed with the owner on 2026-12-26** (rows 26 to 28 in [the roadmap](../../ROADMAP.md#locked-decisions)). C1 starts right after R1, and on 2026-12-28 the owner put it ahead of the other groundwork. It grows out of slice 3, the Cozy Nook, of [the earlier plan](https://claude.ai/artifact/WoXwX8V9TdLiDH5mPiwq3H).
 
 ## Why
 
@@ -161,7 +161,7 @@ The badgers' craft fits the dossier, where the badgers of Cragspire are known fo
 
 **Data:** rooms, furniture and outfits are typed resources with their costs in `project/data/`. One interior scene serves every room, and Student Rooms can use it later.
 
-**Saving:** version 10 is the newest today, and G3 to G5 each add one. C1 takes the next free number, with a migration and an old-save test. Later slices do the same if they change the shape. Where the house stands is not in here, because G3 saves that for every building. How much ground it takes follows from `rooms`.
+**Saving:** version 11 is the newest today (2026-12-28), and R1c, G4 and G5 each add one. C1 takes the next free number, with a migration and an old-save test. Later slices do the same if they change the shape. Where the house stands is not in here, because G3 saves that for every building. How much ground it takes follows from `rooms`.
 
 ```json
 "home": {
@@ -192,7 +192,7 @@ To agree with the owner before each slice.
 | Slice | She can | Ready when |
 | --- | --- | --- |
 | **C1. Her own front door**, after R1 | Mend the cottage, walk in, decorate the main room with the first 27 pieces, wallpapers and floors, and walk out again | Moving the house keeps everything inside. An older save opens with nothing lost. Picture memory is measured before and after going in |
-| **C2. More rooms**, after C1 | Build the First Wing, and choose and change what each room is | The new wing stands outside as soon as it is built, on either side. Without space for it she is told why and pays nothing. Changing a room loses nothing, and no arrangement blocks a doorway. Later stages need only data and art |
+| **C2. More rooms**, after C1 and G4 | Build the First Wing, and choose and change what each room is | The new wing stands outside as soon as it is built, on either side. Without space for it she is told why and pays nothing. Changing a room loses nothing, and no arrangement blocks a doorway. Later stages need only data and art |
 | **C3. Made by friends**, beside R2 | Ask the Badgers, then the hedgehogs, for furniture, walls and floors, and choose the colours. Find the first keepsakes and trophies. Build the Second Wing | It is paid for once, lands in her tray and is there after closing the game |
 | **C4. New clothes**, after the hedgehogs are home | Get outfits and change them at the wardrobe | The outfit shows in all four places, also in a spell and when dizzy, and she moves as smoothly as before |
 | **C5. Visitors**, later | Have friends drop by, use the furniture and say one short line about it | Nothing is earned while the game is closed |
@@ -200,6 +200,22 @@ To agree with the owner before each slice.
 Stage 3 and the otters' crafts come with R3, stage 4 and the farming family's with R4.
 
 **Tests for all of them:** moving the house leaves `home` as it was; changing a room's type keeps the number of pieces; doorway tiles refuse furniture; a new part never lands on a building or locked ground, and costs nothing when it doesn't fit; every piece in the data has a picture, a card line and a way to get it; a save from before the cottage gets stage 0 and keeps its buildings, families and Book.
+
+## C1, Floppy's room
+
+Checked on 2026-12-28, when the owner put decorating Floppy's room second, after the Quest Book.
+
+- **No other step has to come first.** C1 waited for buildings that can move with a room inside, and moving is built (G3). The cottage can already be moved. Mending it takes only Bricks, which orders and the first Foray pay.
+- **Its own way to place furniture.** G4 would have brought placing pieces and a tray first. Now C1 builds them for the room, and G4 can use them again outside. That makes C1 larger than planned.
+- **So a suggested split in two,** to agree when its brief is written:
+
+| Slice | She can | Needs painted first |
+| --- | --- | --- |
+| **C1a. Her own front door** | Mend the cottage, walk in, look around with the bed and the wardrobe chest in place, and walk out again | The main room seen from the side, one bed, one chest |
+| **C1b. Decorating** | Place, move and put away furniture, and change windows, wallpaper and floor | The other 22 pieces, 3 windows, 6 wallpapers, 4 floors |
+
+- **The paintings decide when it can start.** Only the mended cottage is painted. The rest can be painted while R1 is built.
+- **C2 stays after G4:** a new wing puts trees, bushes and paths back in her tray, and outside that tray comes with G4. Its Stomp Stones and Thorn Timber come from Forays (F3 and F4).
 
 ## Not in this slice
 

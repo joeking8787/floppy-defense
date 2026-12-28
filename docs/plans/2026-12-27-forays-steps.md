@@ -71,7 +71,7 @@
 
 ## Where it fits in the roadmap
 
-**Suggested:** F1 to F4, then G4, G5, R1, F7. F5 fits anywhere after F2, once Sydney's art is ready, and F6 comes with R2. Forays come first because G5 lets her build with materials, and Forays are where they will come from.
+**The order since 2026-12-28:** F1 and F2 are built. The owner put the Quest Book (R1) and Floppy's room (C1) next. Then F3, F4, G4, G5, F7. F5 fits anywhere after F2, once Sydney's art is ready, and F6 comes with R2. F3 and F4 come before G5 because it lets her build with materials, and Forays are where they will come from.
 
 ## For the owner to decide, each before its step
 

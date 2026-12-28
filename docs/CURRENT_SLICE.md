@@ -1,45 +1,47 @@
-# Current slice: Roads and stones with real texture
+# Current slice: Olivia's Quest Book, the first five tasks
 
 Status: agreed by the owner on 2026-12-28
-Roadmap step: T1, texture back on the ground. Size: one coding session.
+Roadmap step: R1a. Size: one coding session. The next slice is R1b.
 
 ## Goal
-She walks on dirt with grit and pebbles, and on paving and bridges built from separate stones. The calm look (G1) went too far and left flat colour. The owner, 2026-12-28: "Calm should not remove textures and realistic construction."
+At Academy Hall she opens Olivia's Quest Book: one page with five picture tasks. Before and after each task her friends tell her, in short speech bubbles, why it matters while Dragons threaten Verdantis. She always knows what to do next.
 
 ## Fits the game
-- **Pillar and loop:** "The Academy is my place"; build. It gives G4 (laying paths) ground worth laying.
-- **Locked decision 3** stands: painted storybook art, and characters stand out. Calm now means soft lines, quiet colours and no clutter. It never means flat.
+- **Pillar and loop:** "I can always see the next step". The page mixes orders, building, a Foray and a rescue.
+- **Locked decisions:** 5, it lives at the Hall. 7, no deadlines. 8, gentle. 9, a finished task stays finished.
 
 ## Files
-1. `tools/make_painted_art.py`, edit: `WASHES` (126), `flagstones` (387), `wash` (404), `bridge` (500), `broken_bridge` (506), `bridge_across` (529). It repacks `ground/wash-path`, `ground/wash-stone` and `academy/bridge-{down,cracked,across,across-near}`.
-2. `project/scenes/ground.gdshader`, edit: `washed` (49), and where it paints dirt (140) and stones (148).
-3. `project/tests/tests.gd`, edit: beside `test_only_the_academy_has_a_calm_ground` (651).
-4. `docs/painted-art.md`, edit: "The Academy's ground" (25 to 39) still says stones are told apart by pigment alone.
+1. `project/scripts/resources/quest_data.gd` and `project/data/quests/` (five files), new: number, title, picture, book words, what finishes it, place, lines before and after. `catalog.gd`, edit: load them like `expeditions()`.
+2. `project/scripts/ui/quest_panel.gd`, new: a `SidePanel`, see `talk_panel.gd` and `side_panel.gd`.
+3. `project/scripts/academy_world.gd`, edit: `_open_hall` (540), `_advice` (550), `_greet` (754), `_tell_news` (770), `_teach` (872).
+4. `project/scripts/autoload/game_state.gd`, edit: `asked` (50), `start_foray` (131, `portal_shut`), and which tasks are done.
+5. `project/data/buildings/hall.tres`, edit: its bubble becomes `ui/bubble-book.webp`.
+6. `project/tests/tests.gd`, edit: beside `test_the_first_order_pays_for_the_first_dorm` (1678).
 
 ## What to know
-- **Target:** `docs/screenshots/2026-12-28-texture-preview.jpg`, now on the left, a quick trial on the right. Go at least that far, and mend the weak points listed here.
-- **Why it is flat:** `wash()` blurs each painting by 24 to 30 pixels, which wipes out stones and grit. The paintings in `art/academy/ground/` still have them, so nothing has to be painted in Gemini.
-- **What the trial did:** it kept each wash's average colour and added the painting's own detail back, with the dark ink lifted: 80% of the detail for dirt with ink at 70%, and 62% for stone with ink at 30%. The spread of light (standard deviation of grey, 0 to 255) went from 4 to 12 for dirt and from 5.5 to 21 for stone. The inked cobbles have 52, which is too busy.
-- **Pebbles** are drawn by the script, because the painted ones are only thin rings: ovals with a lit top left and a soft shadow, in warm, neutral and cool grey, 95 on each 640-pixel tile. In the trial they are too small and too close to the dirt's colour. Make some about twice as large, lighter and greyer, and gather them in loose clusters.
-- **One layer, not three.** `washed()` lays a texture over itself at three sizes, which shows every stone three times. Dirt and stone need one layer each; grass and water keep `washed()`. To hide the repeat, the trial mixed dirt with a shifted copy of itself, using `hills()` as the mask, and gave both a slow change of light. Keep `textureGrad`, because the texture is only read where it shows.
-- **Paving:** warm brown joints, never black. Vary the size and tone of the stones a little. Where paving meets grass, the stones look sliced off: end it with a kerb or let grass creep over the edge.
-- **Bridge decks:** worn, squarish slabs that match the cut blocks of the walls, seen at the deck's tilt. In the trial, round cobbles looked blotchy there. Only the deck changes: the walls, planks, gap and picture sizes stay, so nobody's feet move.
-- **Still no hard ink:** edges between grounds stay as they are (`ink` 0, `FRAY`, `FEATHER`).
+- **Every word is written:** `docs/plans/2026-12-28-quest-book.md`, only the parts "Rules for the words" and "R1a". Copy them exactly into the data.
+- **The tasks:** 1. `sent` is 1 or more. 2. `dorm_1` is built. 3. A Blight Portal was shut. 4. `badgers` are in `rescued`. 5. `library` is built. She may do them in any order. The current one is the first that isn't done.
+- **Pictures, all painted:** `ui/item-parcel`, `academy/dorm` (second frame), `small/blight-portal`, `small/badger-mum`, `academy/library` (second frame). `ui/icon-tick` for done.
+- **Speech bubbles** are a `ChoicePopup` for each line: the speaker's name, picture, words and "Next". The last button of a new task says "Let's go!". Faces are in `OrdersPanel.FACES`; Floppy, the Cakeys and the badgers have to be added. `add_text` doesn't wrap, so these words need autowrap.
+- **When they are told:** from `_tell_news`, after its other news, and only while no panel is open. First what comes after each newly finished task, then what comes before the current one. A task finished before its start was told only tells its end.
+- **Told once:** `asked` gets `quest:<id>` and `quest:<id>:done`, and `portal_shut` the moment a portal shuts. An older game with no `quest:` in `asked` marks everything already done as told, silently, so she isn't met by ten bubbles.
+- **The panel** has 704 pixels of height: the title, five rows of 72 (picture, title, tick), then the chosen task's book words, one line of help and one button. Olivia's picture doesn't fit. Tapping a row chooses it. An open task has "Show me", a finished one "Read again".
+- **The line of help** says what is still missing, like `_advice` today: Bricks for the dorm, stars and then Bricks for the Library. The Academy level stays on the panel.
+- **"Show me"** closes the panel and points `_teach`'s arrow at the place, until she gets there. When Bricks or stars are missing, that is the Order Board. The first-steps arrows stay as they are.
+- **All five done:** the closing words, and `_advice` for what to rebuild next.
 
 ## Out of scope
-- **Grass, water, banks and cliffs**, and all buildings and characters.
-- **Expeditions, Forays and battles:** their roads still have grit and pebbles. They must look exactly the same.
-- **New path patterns and laying paths:** G4.
+R1b: a reason on every order card, and the Badgers asking for things. R1c: the West Bridge as task 6. F7: Clover Path as the page's finale. No presents for a finished task, and no new paintings.
 
 ## Saving
-Shape unchanged.
+Shape unchanged: `save_version` stays 11, because `asked` already keeps what was told.
 
 ## Done means
-- [ ] On the roads she sees grit and separate pebbles of different sizes, without zooming in.
-- [ ] The plaza and the other paved places are separate stones with visible joints, and their edges look finished.
-- [ ] All three kinds of bridge (across, upright, broken) have decks built of stone that match their walls.
-- [ ] No pattern that repeats is noticeable along the long main road or across the plaza.
-- [ ] Floppy, a student, a grey or brown friend and the planters are easy to find on dirt, paving and a bridge, also in a grey, slightly blurred screenshot.
-- [ ] The average colour of dirt and stone stays within 3% of today's, and there are no black lines.
-- [ ] Expeditions, Forays, battles and every character picture are unchanged.
-- [ ] A test fails if dirt or stone goes flat again (spread of light under 10 for dirt, 18 for stone). Project check and tests pass, and it works offline.
+- [ ] A new game opens with the prologue and Mushy's first task, and she can play all five tasks to the end by touch, also offline.
+- [ ] The book at the Hall shows five pictures with ticks. "Show me" leads to the right place for each open task.
+- [ ] Every task tells why it is needed before it starts and what it changed afterwards, once each. "Read again" repeats both.
+- [ ] Tasks done in any order count, and nothing can leave her stuck.
+- [ ] An older save with the dorm, the Badgers and the Library opens with those ticked, without telling their stories again.
+- [ ] Closing the game between two bubbles never loses a task. At worst that story starts again.
+- [ ] Every line fits its popup without being cut off, and every button is at least 64 high.
+- [ ] Project check and tests pass, with new tests for each task, any order, and the older save.
