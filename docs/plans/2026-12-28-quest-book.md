@@ -4,8 +4,8 @@ The owner asked for it on 2026-12-28, "with detailed narrative dialogue giving c
 
 | Slice | She can | Words | Save |
 | --- | --- | --- | --- |
-| **R1a. The Quest Book** | Hear the story, follow five picture tasks and read everything again. [The brief](../CURRENT_SLICE.md) | Prologue, tasks 1 to 5 | Unchanged |
-| **R1b. Every order has a reason** | Read on each card why a friend needs it. The Badgers ask for things too, once they are home | The order cards | Unchanged |
+| **R1a. The Quest Book** | Hear the story, follow five picture tasks and read everything again. Built in PR 54 | Prologue, tasks 1 to 5 | Unchanged |
+| **R1b. Every order has a reason** | Read on each card why a friend needs it. The Badgers ask for things too, once they are home. [The brief](../CURRENT_SLICE.md) | The order cards | Unchanged |
 | **R1c. The West Bridge** | Do task 6: bring Bricks and Stomp Stones bit by bit, and mend it with everyone | Task 6 | One version up |
 
 F7 comes after them: a full page opens Clover Path, the chapter's finale.
