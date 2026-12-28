@@ -1,47 +1,43 @@
-# Current slice: Olivia's Quest Book, the first five tasks
+# Current slice: why each friend asks
 
-Status: agreed by the owner on 2026-12-28
-Roadmap step: R1a. Size: one coding session. The next slice is R1b.
+Status: draft
+Roadmap step: R1b. Size: one coding session. The next slice is R1c, the West Bridge.
 
 ## Goal
-At Academy Hall she opens Olivia's Quest Book: one page with five picture tasks. Before and after each task her friends tell her, in short speech bubbles, why it matters while Dragons threaten Verdantis. She always knows what to do next.
+Every card on the Order Board says in one line why that friend needs the thing, so an order is helping somebody and not a shopping list. Once the Badgers are home, they ask for things too.
 
 ## Fits the game
-- **Pillar and loop:** "I can always see the next step". The page mixes orders, building, a Foray and a rescue.
-- **Locked decisions:** 5, it lives at the Hall. 7, no deadlines. 8, gentle. 9, a finished task stays finished.
+- **Pillar and loop:** "These are my friends". Orders take from growing, making, Forays and rescues, and give Bricks and stars for building.
+- **Locked decisions:** 7, no deadlines. 8, gentle. 14, she names the family. 17, saves survive.
 
 ## Files
-1. `project/scripts/resources/quest_data.gd` and `project/data/quests/` (five files), new: number, title, picture, book words, what finishes it, place, lines before and after. `catalog.gd`, edit: load them like `expeditions()`.
-2. `project/scripts/ui/quest_panel.gd`, new: a `SidePanel`, see `talk_panel.gd` and `side_panel.gd`.
-3. `project/scripts/academy_world.gd`, edit: `_open_hall` (540), `_advice` (550), `_greet` (754), `_tell_news` (770), `_teach` (872).
-4. `project/scripts/autoload/game_state.gd`, edit: `asked` (50), `start_foray` (131, `portal_shut`), and which tasks are done.
-5. `project/data/buildings/hall.tres`, edit: its bubble becomes `ui/bubble-book.webp`.
-6. `project/tests/tests.gd`, edit: beside `test_the_first_order_pays_for_the_first_dorm` (1678).
+1. `project/scripts/resources/item_data.gd` and `project/data/items/` (seven files), edit: each thing gets its lines, one for each friend.
+2. `project/scripts/academy/academy.gd`, edit: `FRIENDS` (22), `has_rescued` (96), `_new_order` (351), `_is_wanted` (379), `_order` (383), `from_save` (541).
+3. `project/scripts/autoload/game_state.gd`, edit: where `has_rescued` is set (129, 375), and `family_name` (179).
+4. `project/scripts/ui/orders_panel.gd`, edit: `FACES` (12) and `_add_card` (68).
+5. `project/scripts/academy_world.gd`, edit: the thank-you in `_on_order_sent` (651).
+6. `project/tests/tests.gd`, edit: beside `test_orders_ask_for_what_she_can_get` (1958) and `test_a_version_10_save_opens_with_everything_where_it_was` (2934). Line 647 checks that every friend has a face.
 
 ## What to know
-- **Every word is written:** `docs/plans/2026-12-28-quest-book.md`, only the parts "Rules for the words" and "R1a". Copy them exactly into the data.
-- **The tasks:** 1. `sent` is 1 or more. 2. `dorm_1` is built. 3. A Blight Portal was shut. 4. `badgers` are in `rescued`. 5. `library` is built. She may do them in any order. The current one is the first that isn't done.
-- **Pictures, all painted:** `ui/item-parcel`, `academy/dorm` (second frame), `small/blight-portal`, `small/badger-mum`, `academy/library` (second frame). `ui/icon-tick` for done.
-- **Speech bubbles** are a `ChoicePopup` for each line: the speaker's name, picture, words and "Next". The last button of a new task says "Let's go!". Faces are in `OrdersPanel.FACES`; Floppy, the Cakeys and the badgers have to be added. `add_text` doesn't wrap, so these words need autowrap.
-- **When they are told:** from `_tell_news`, after its other news, and only while no panel is open. First what comes after each newly finished task, then what comes before the current one. A task finished before its start was told only tells its end.
-- **Told once:** `asked` gets `quest:<id>` and `quest:<id>:done`, and `portal_shut` the moment a portal shuts. An older game with no `quest:` in `asked` marks everything already done as told, silently, so she isn't met by ten bubbles.
-- **The panel** has 704 pixels of height: the title, five rows of 72 (picture, title, tick), then the chosen task's book words, one line of help and one button. Olivia's picture doesn't fit. Tapping a row chooses it. An open task has "Show me", a finished one "Read again".
-- **The line of help** says what is still missing, like `_advice` today: Bricks for the dorm, stars and then Bricks for the Library. The Academy level stays on the panel.
-- **"Show me"** closes the panel and points `_teach`'s arrow at the place, until she gets there. When Bricks or stars are missing, that is the Order Board. The first-steps arrows stay as they are.
-- **All five done:** the closing words, and `_advice` for what to rebuild next.
+- **Every word is written:** `docs/plans/2026-12-28-quest-book.md`, only the part "R1b: why each friend asks". 49 lines: seven friends by seven things, 93 letters at most. Copy them exactly. Student (fox) is `fox`, Student (mouse) is `mouse`, and the Badgers are a new friend, `badgers`.
+- **"The first" of two things** is the picture on the left. A saved game sorts its keys, so today two things can change places after closing the game, and the line would change with them. Put the needs in one fixed order in `_order`, such as the order of `Catalog.items()`, so that both stay the same.
+- **The Badgers:** `rescued` holds `badgers`. `has_rescued` is true for any family, and more families come later, so give the Academy the list of who is home instead. It has to be set before `from_save`, as today, or a waiting Badger order is thrown away. A Badger order in a game without them home is replaced.
+- **Their card** has the picture of `badger_mum` and "The Bramble family", with the name she gave (`family_name`, "Badger" if she gave none). The thank-you uses it too: "Thank you from the Bramble family!" "Badger mum" in the Quest Book's bubbles stays as it is.
+- **What they ask for** already follows the rule in `_is_wanted`: Stomp Stones and Thorn Timber once a family is home, a Glow Gear once `library` is mended. Keep it.
+- **Room on the panel:** 704 high. The title and three cards leave about 189 for each card, and today's cards nearly fill that. Beside the buttons the words have about 250 of width and need four lines at size 20. Across the whole card (about 520) the longest needs two lines at size 22, 54 high. That fits if Send and swap stand side by side, each at least 64 by 64. It is a suggestion. Words under size 20 are too small for her.
+- **The name column** is 136 wide, so a long family name needs two lines or smaller letters.
 
 ## Out of scope
-R1b: a reason on every order card, and the Badgers asking for things. R1c: the West Bridge as task 6. F7: Clover Path as the page's finale. No presents for a finished task, and no new paintings.
+R1c: the West Bridge as task 6. No new things to ask for, no change to what orders pay or how often they ask, no longer thank-yous, no new paintings. Other families get their lines when they come home.
 
 ## Saving
-Shape unchanged: `save_version` stays 11, because `asked` already keeps what was told.
+Shape unchanged: `save_version` stays 11. No line is saved, because it follows from who asks and for what. `from` may now be `badgers`.
 
 ## Done means
-- [ ] A new game opens with the prologue and Mushy's first task, and she can play all five tasks to the end by touch, also offline.
-- [ ] The book at the Hall shows five pictures with ticks. "Show me" leads to the right place for each open task.
-- [ ] Every task tells why it is needed before it starts and what it changed afterwards, once each. "Read again" repeats both.
-- [ ] Tasks done in any order count, and nothing can leave her stuck.
-- [ ] An older save with the dorm, the Badgers and the Library opens with those ticked, without telling their stories again.
-- [ ] Closing the game between two bubbles never loses a task. At worst that story starts again.
-- [ ] Every line fits its popup without being cut off, and every button is at least 64 high.
-- [ ] Project check and tests pass, with new tests for each task, any order, and the older save.
+- [ ] Every Order Board card shows one line saying why that friend needs the thing, copied exactly from the plan.
+- [ ] A card asking for two things shows the line of the first, the picture on the left. Both stay the same after closing and opening the game.
+- [ ] Once rescued, the Badgers place orders too, with Badger mum's picture and the family's name, also in the thank-you. Never before. Their waiting orders survive closing the game.
+- [ ] Stomp Stones and Thorn Timber are only asked for once a family is home, and Glow Gear once the Workshop and Library is mended.
+- [ ] Every line fits its card without being cut off, at size 20 or larger, with three cards on the panel and the longest family name. Send and swap stay at least 64 by 64.
+- [ ] The save shape is unchanged. Orders in an older save get their lines too, and it works offline.
+- [ ] Project check and tests pass, with new tests for every friend and thing, the Badgers before and after rescue, two things after a reload, and an older save.
