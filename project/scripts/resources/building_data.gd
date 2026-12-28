@@ -65,6 +65,10 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE }
 @export_multiline var ask := ""
 ## What friends say after each gift, in turn, written like the lines in QuestData.
 @export var thanks: PackedStringArray = []
+## Who comes to help while it is mended. The same pictures as where they usually are, so nobody is seen twice.
+@export var friends: Array[Texture2D] = []
+## Where each of them stands.
+@export var friends_at: PackedVector2Array = []
 
 @export_group("What it gives every battle")
 @export var battle_stardust := 0

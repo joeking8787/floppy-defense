@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/resources/building_data.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/painted/ui/bubble-hammer.webp" id="bubble"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/olivia.webp" id="olivia"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/mushy.webp" id="mushy"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/gregory.webp" id="gregory"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/sydney.webp" id="sydney"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-mum.webp" id="badger-mum"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-dad.webp" id="badger-dad"]
+[ext_resource type="Texture2D" path="res://assets/painted/small/badger-child.webp" id="badger-child"]
 
 [resource]
 script = ExtResource("script")
@@ -29,3 +36,5 @@ gifts = Dictionary[StringName, int]({
 })
 ask = "The Dragon cracked the West Bridge. Bring Bricks and Stomp Stones, a few at a time."
 thanks = PackedStringArray("badger_dad: That's a good, honest stone. It goes right here.", "cakey_little: More! More! It's nearly a bridge! It's bridge-ish!")
+friends = Array[Texture2D]([ExtResource("olivia"), ExtResource("mushy"), ExtResource("gregory"), ExtResource("sydney"), ExtResource("badger-mum"), ExtResource("badger-dad"), ExtResource("badger-child")])
+friends_at = PackedVector2Array(7.1, 32.6, 17.3, 33.4, 18.7, 31.7, 20.4, 32.7, 4.3, 32.7, 5.6, 31.7, 9, 33.7)

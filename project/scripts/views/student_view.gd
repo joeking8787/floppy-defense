@@ -28,6 +28,8 @@ var _next := 0
 var _rest_left := 0.0
 var _hop := 0.0
 var _picture: Person
+## As painted, to know whether they are at the bridge.
+var _texture: Texture2D
 var _bubble := Art.sprite(THOUGHTS[0])
 var _greeting_left := 0.0
 
@@ -35,6 +37,8 @@ var _greeting_left := 0.0
 static func make(texture: Texture2D, home: Vector2, number: int, fur := Color.WHITE, dorm: Academy.Spot = null) -> StudentView:
 	var view := StudentView.new()
 	view._home = home
+	view._texture = texture
+	view.visible = not GameState.is_gathered(texture)
 	view._dorm = dorm
 	view._next = number
 	view._rest_left = 3 + number * 2.5
@@ -60,6 +64,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Their stroll waits while they help at the bridge.
+	visible = not GameState.is_gathered(_texture)
+	if not visible:
+		return
 	_greeting_left -= delta
 	if walker.is_running():
 		walker.advance(Catalog.academy.student_speed * delta)

@@ -242,6 +242,8 @@ func _on_stood(spot: Academy.Spot, has_moved: bool) -> void:
 		for node in shown.nodes:
 			if node is StudentView:
 				node.make_way()
+	for view: SpotView in _views.values():
+		view.place_friends()
 	_sounds.play(&"built")
 	if _view(spot):
 		_hop(spot)
@@ -940,7 +942,8 @@ func _teach() -> void:
 	var text := ""
 	var dorm := _academy.spot(FIRST_DORM)
 	var here := _academy.spot_at(_academy.walker.position)
-	if _guide == here:
+	# There is nothing to do at a bridge that was mended while she was on her way.
+	if _guide and (_guide == here or _guide.is_mended_bridge()):
 		_guide = null
 	if _guide:
 		to = _guide
