@@ -51,7 +51,7 @@ flowchart LR
 | **3. North Room** | A room behind the main room | Chapter 3, River and Beach (R3) | Bricks, Thorn Timber, Shell Tiles |
 | **4. Loft** | A loft, up wooden stairs | Chapter 4, the Farmland (R4) | Bricks, Thorn Timber, Shell Tiles |
 
-- **Each room fits on one screen.** The first idea is 10 by 8 tiles for the main room and 8 by 8 for the others; the earlier plan had 12 by 9. Floppy is almost four Academy tiles tall, so a room needs its own scale. C1 settles it with a picture first.
+- **Each room fits on one screen.** The main room is 14 by 6 squares, larger than the Academy's tiles on the screen, because Floppy is almost four Academy tiles tall. [The picture and the reasons](2026-12-28-floppy-room.md).
 
 ### It grows outside too
 
@@ -161,7 +161,7 @@ The badgers' craft fits the dossier, where the badgers of Cragspire are known fo
 
 **Data:** rooms, furniture and outfits are typed resources with their costs in `project/data/`. One interior scene serves every room, and Student Rooms can use it later.
 
-**Saving:** version 11 is the newest today (2026-12-28), and R1c, G4 and G5 each add one. C1 takes the next free number, with a migration and an old-save test. Later slices do the same if they change the shape. Where the house stands is not in here, because G3 saves that for every building. How much ground it takes follows from `rooms`.
+**Saving:** version 12 is the newest today (2026-12-28), and G4 and G5 each add one. C1a changes nothing in the save. C1b takes the next free number, with a migration and an old-save test. Later slices do the same if they change the shape. Where the house stands is not in here, because G3 saves that for every building. How much ground it takes follows from `rooms`.
 
 ```json
 "home": {
@@ -172,8 +172,8 @@ The badgers' craft fits the dossier, where the badgers of Cragspire are known fo
       "floor": "warm_plank",
       "wall": "cream_plaster",
       "furniture": [
-        { "id": "starter_bed", "x": 1, "y": 2, "turn": 0 },
-        { "id": "wardrobe_chest", "x": 8, "y": 2, "turn": 0 }
+        { "id": "starter_bed", "x": 1, "y": 0, "turn": 0 },
+        { "id": "wardrobe_chest", "x": 11, "y": 0, "turn": 0 }
       ]
     }
   },
@@ -207,12 +207,12 @@ Checked on 2026-12-28, when the owner put decorating Floppy's room second, after
 
 - **No other step has to come first.** C1 waited for buildings that can move with a room inside, and moving is built (G3). The cottage can already be moved. Mending it takes only Bricks, which orders and the first Foray pay.
 - **Its own way to place furniture.** G4 would have brought placing pieces and a tray first. Now C1 builds them for the room, and G4 can use them again outside. That makes C1 larger than planned.
-- **So a suggested split in two,** to agree when its brief is written:
+- **So it is split in two.** C1a is briefed in [CURRENT_SLICE.md](../CURRENT_SLICE.md):
 
 | Slice | She can | Needs painted first |
 | --- | --- | --- |
-| **C1a. Her own front door** | Mend the cottage, walk in, look around with the bed and the wardrobe chest in place, and walk out again | The main room seen from the side, one bed, one chest |
-| **C1b. Decorating** | Place, move and put away furniture, and change windows, wallpaper and floor | The other 22 pieces, 3 windows, 6 wallpapers, 4 floors |
+| **C1a. Her own front door** | Mend the cottage, walk in, look around with the bed and the wardrobe chest in place, and walk out again | [Seven pictures](2026-12-28-floppy-room.md): the room in three layers, a bed, a chest, a window and a doormat |
+| **C1b. Decorating** | Place, move and put away furniture, and change windows, wallpaper and floor | The other 22 pieces, 2 windows, 5 wallpapers, 3 floors |
 
 - **The paintings decide when it can start.** Only the mended cottage is painted. The rest can be painted while R1 is built.
 - **C2 stays after G4:** a new wing puts trees, bushes and paths back in her tray, and outside that tray comes with G4. Its Stomp Stones and Thorn Timber come from Forays (F3 and F4).
