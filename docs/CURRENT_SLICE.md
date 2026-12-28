@@ -1,6 +1,6 @@
 # Current slice: Roads and stones with real texture
 
-Status: draft
+Status: agreed by the owner on 2026-12-28
 Roadmap step: T1, texture back on the ground. Size: one coding session.
 
 ## Goal
