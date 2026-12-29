@@ -11,6 +11,7 @@ static var _expeditions := _load_folder("res://data/expeditions")
 static var _quests := _load_folder("res://data/quests")
 static var _battle_maps := _load_folder("res://data/maps")
 
+static var forays: ForayBalance = preload("res://data/forays/foray_balance.tres")
 static var academy: AcademyData = preload("res://data/academy/academy.tres")
 static var map: MapData = preload("res://data/academy/map.tres")
 static var room: RoomData = preload("res://data/home/room.tres")

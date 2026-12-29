@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ForayBalance" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/foray_balance.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/resources/foray_tier.gd" id="tier"]
+[ext_resource type="Script" path="res://scripts/resources/expedition_data.gd" id="map"]
+[ext_resource type="Resource" path="res://data/forays/clearing.tres" id="clearing_1"]
+[ext_resource type="Resource" path="res://data/forays/clearing_2.tres" id="clearing_2"]
+[ext_resource type="Resource" path="res://data/forays/clearing_3.tres" id="clearing_3"]
+
+[sub_resource type="Resource" id="tier_1"]
+script = ExtResource("tier")
+display_name = "Gentle Drift"
+brings = "Bricks and Dino Pebbles"
+fewest_portals = 2
+most_portals = 2
+waves = PackedStringArray(
+"2 pip_raptor, wait 5, 2 pip_raptor, wait 5, 2 pip_raptor",
+"2 pip_raptor, wait 5, 2 pip_raptor, wait 5, 3 pip_raptor"
+)
+build_sec = 26.0
+resting = Array[StringName]([&"pip_raptor", &"pip_raptor"])
+bricks = 10
+crates = Array[StringName]([])
+crate_count = 2
+
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("tier")
+display_name = "Stirring Rift"
+brings = "More Bricks and Stomp Stones"
+opens_when = "Opens when the Badgers are home"
+fewest_portals = 3
+most_portals = 3
+waves = PackedStringArray(
+"2 pip_raptor, wait 6, 2 pip_raptor",
+"2 pip_raptor, wait 6, 1 stomposaur",
+"2 pip_raptor, wait 6, 3 pip_raptor, wait 5, 1 pip_raptor"
+)
+build_sec = 26.0
+resting = Array[StringName]([&"pip_raptor", &"pip_raptor"])
+bricks = 12
+crates = Array[StringName]([&"stomp_stone"])
+crate_count = 2
+
+[sub_resource type="Resource" id="tier_3"]
+script = ExtResource("tier")
+display_name = "Heavy Breach"
+brings = "The most Bricks, Stomp Stones and Thorn Timber"
+opens_when = "Opens when Clover Path is defended"
+fewest_portals = 3
+most_portals = 4
+waves = PackedStringArray(
+"2 pip_raptor, wait 6, 2 pip_raptor, wait 6, 1 pip_raptor",
+"2 pip_raptor, wait 7, 1 stomposaur",
+"1 shellback, wait 9, 1 pip_raptor",
+"2 pip_raptor, wait 6, 2 pip_raptor, wait 6, 1 pip_raptor"
+)
+build_sec = 26.0
+resting = Array[StringName]([&"pip_raptor", &"pip_raptor", &"stomposaur"])
+bricks = 15
+crates = Array[StringName]([&"stomp_stone", &"thorn_timber"])
+crate_count = 2
+
+[resource]
+script = ExtResource("script")
+tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])
+clearings = Array[ExtResource("map")]([ExtResource("clearing_1"), ExtResource("clearing_2"), ExtResource("clearing_3")])
+least_from_start = 10.0
+least_between_portals = 6.0

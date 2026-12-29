@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ExpeditionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/expedition_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"clearing_3"
+rows = PackedStringArray(
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"TTTTTTTT.....TTTTTT......TTTTTT",
+"T.....b...........TT........TTT",
+"T..S:::::..c..?.....o..?......T",
+"T:::::::::::.......d..b...d...T",
+"T.....:::::::::.....::::::....T",
+"T.b......::::::::::::::::::...T",
+"T.......d...::::::::..d.::::..T",
+"T..~~~~...d..:::..c....c.:::?.T",
+"T..~~~~~.....:::d...TT...:::..T",
+"T...~~~~....:::...TTTTT.:::...T",
+"T........?::::c...?.TT.::::d..T",
+"TT..b..:::::....o.....:::....TT",
+"TTTTTT......TTTTT.......TTTTTTT",
+"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+)

@@ -22,9 +22,13 @@ var waiting_rescue: Expedition
 var rescued: Array[StringName] = []
 ## What the last Expedition she finished paid.
 var expedition_bricks := 0
+## The tier of the Foray she is on, or was on last. Not saved.
+var foray_tier := 1
 ## What this Foray has paid so far. She has it already.
 var foray_bricks := 0
 var foray_pebbles := 0
+## What was in its crates, by item.
+var foray_finds: Dictionary[StringName, int] = {}
 ## What the last portal paid.
 var portal_bricks := 0
 ## Dinosaurs on Expeditions bump softly.
@@ -133,13 +137,30 @@ func start_expedition(map: ExpeditionData) -> void:
 	)
 
 
-## A rescue she is in the middle of waits until leave_foray().
-func start_foray(map: ExpeditionData) -> void:
+## Higher tiers open with what she has done at home. Tiers count from 1.
+func foray_tier_open(tier: int) -> bool:
+	match tier:
+		1: return true
+		2: return &"badgers" in rescued
+		3: return map_stars.has(&"clover_path") and foray_tier_open(2)
+	return false
+
+
+## Another clearing each time, unless a test asks for a seed. A rescue she is in the middle of waits until leave_foray().
+func start_foray(tier: int, seed_number := randi()) -> void:
 	waiting_rescue = unfinished_rescue()
+	foray_tier = tier
+	var map := ForayGenerator.make(tier, seed_number)
 	_set_out(map)
 	foray_bricks = 0
 	foray_pebbles = 0
+	foray_finds.clear()
 	expedition.pebble_found.connect(func(_beast: Expedition.Beast) -> void: foray_pebbles += 1)
+	expedition.crate_opened.connect(
+		func(crate: Expedition.Stop) -> void:
+			var item := map.crates[crate.index]
+			foray_finds[item] = foray_finds.get(item, 0) + map.crate_count
+	)
 	expedition.portal_shut.connect(
 		func(_pylon: WardPylon) -> void:
 			# Together the shares are always the whole, whatever the number of portals.

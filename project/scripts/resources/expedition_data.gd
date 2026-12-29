@@ -5,11 +5,17 @@ extends Resource
 ##
 ## . grass  : path  ~ water  T tree  o boulder  b bush  S start  L lantern  C crate  H hideout  P Blight Portal
 ## p Pip-Raptor  s Stomposaur  k Shellback
+## ? a portal may open here  c a crate may stand here  d a dinosaur may rest here: spare spots, only in the clearings
+## that ForayGenerator makes Forays from.
 ## The ground under a thing is the same as the tile on its left.
 
 const GROUNDS := ".:~"
 const SOLID := "~TobLCHP"
 const DINOSAURS: Dictionary[String, StringName] = {"p": &"pip_raptor", "s": &"stomposaur", "k": &"shellback"}
+const SPARE_PORTAL := "?"
+const SPARE_CRATE := "c"
+const SPARE_DINOSAUR := "d"
+const SPARE := SPARE_PORTAL + SPARE_CRATE + SPARE_DINOSAUR
 
 @export var id: StringName
 @export var display_name := ""

@@ -3813,14 +3813,40 @@ func test_pretend_players_always_bring_the_family_home() -> void:
 # Seal-Light Forays
 
 
-## The first clearing without its resting dinosaurs. Its heroes stand beside the first portal.
+## A Foray where everything stays where it is, for the rules. The game's own are made by ForayGenerator.
+func plain_clearing() -> ExpeditionData:
+	var map := ExpeditionData.new()
+	map.rows = PackedStringArray([
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		"TTTT.....TTTT......TTTT....TTTT",
+		"T.........................b...T",
+		"T....b......P:....o...........T",
+		"T..........::::...............T",
+		"T.....:::::::::...............T",
+		"T..S:::::...:::::.......::::..T",
+		"T:::::.......:::::::::::::P...T",
+		"T::.....o........:::::::::::..T",
+		"T....................:::......T",
+		"T......~~~~....b..............T",
+		"T.b....~~~~.........o......b..T",
+		"TTT..........TTT.......TTT...TT",
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+	])
+	# As far from the top as in the game.
+	map.rows.insert(0, map.rows[0])
+	map.waves = PackedStringArray([
+		"2 pip_raptor, wait 4, 3 pip_raptor, wait 4, 3 pip_raptor", "3 pip_raptor, wait 4, 3 pip_raptor, wait 4, 4 pip_raptor",
+	])
+	return map
+
+
+## Its heroes stand beside the first portal.
 func make_foray() -> Expedition:
 	var balance: BalanceData = Catalog.balance.duplicate()
 	balance.pebble_chance = 0
-	var foray := Expedition.new(balance, load("res://data/forays/clearing.tres"), Catalog.heroes())
+	var foray := Expedition.new(balance, plain_clearing(), Catalog.heroes())
 	foray.random.seed = 7
 	foray.helps_themselves = false
-	foray.beasts.clear()
 	stand_by(foray, foray.pylons[0])
 	foray.portal_swirled.connect(func(_p: WardPylon, _k: EnemyData, count: int) -> void: _events.append("swirl %d" % count))
 	foray.stepped_out.connect(func(_b: Expedition.Beast, _p: WardPylon) -> void: _events.append("out"))
@@ -3843,28 +3869,186 @@ func keep_away(foray: Expedition) -> void:
 		hero.walker.position = Vector2(1.5, 12.5)
 
 
-func test_every_foray_can_be_played() -> void:
+func test_every_clearing_has_room_for_every_tier() -> void:
+	var balance := Catalog.forays
 	for file in ResourceLoader.list_directory("res://data/forays"):
-		var map: ExpeditionData = load("res://data/forays/" + file)
-		var width := map.rows[0].length()
-		same(Array(map.rows).all(func(row: String) -> bool: return row.length() == width), true)
-		same([map.places("S").size(), map.has_hideout(), map.waves.size()], [1, false, map.places("P").size()])
-		same(map.crates.size(), map.places("C").size())
-		var foray := Expedition.new(Catalog.balance, map, Catalog.heroes())
-		var walker := foray.heroes[0].walker
-		same(foray.pylons.is_empty(), false)
-		for pylon in foray.pylons:
-			var tiles := foray._open_beside(pylon.at)
-			same([tiles.size() > 3, tiles.all(walker.can_reach)], [true, true])
-			# Everyone in its line has time to step out.
+		if file.begins_with("clearing"):
+			same([file, load("res://data/forays/" + file) in balance.clearings], [file, true])
+	for clearing in balance.clearings:
+		same([clearing.size(), clearing.places("S").size(), clearing.has_hideout()], [Vector2i(31, 16), 1, false])
+		same(Array(clearing.rows).all(func(row: String) -> bool: return row.length() == 31), true)
+		var spots := clearing.places(ExpeditionData.SPARE_PORTAL)
+		var beds := clearing.places(ExpeditionData.SPARE_DINOSAUR)
+		same([spots.size() >= 5, clearing.places(ExpeditionData.SPARE_CRATE).size() >= 3, beds.size() >= 6], [true, true, true])
+		# With something on every spare spot at once, all can still be reached.
+		var full: ExpeditionData = clearing.duplicate()
+		# A plain duplicate() would write in the clearing itself.
+		full.rows = clearing.rows.duplicate()
+		for i in full.rows.size():
+			full.rows[i] = full.rows[i].replace(ExpeditionData.SPARE_PORTAL, "P").replace(ExpeditionData.SPARE_CRATE, "C")
+		full.waves.resize(spots.size())
+		var foray := Expedition.new(Catalog.balance, full, Catalog.heroes())
+		for at in full.places("P") + full.places("C"):
+			same([clearing.id, at, foray._open_beside(at).filter(foray.heroes[0].walker.can_reach).size() > 3], [clearing.id, at, true])
+		for at in beds:
+			same([clearing.id, at, foray.heroes[0].walker.can_reach(at)], [clearing.id, at, true])
+			# Nobody wakes before she takes a step.
+			same(at.distance_to(clearing.start()) > Catalog.balance.wake_reach + 1, true)
+
+
+func test_two_hundred_forays_of_every_tier_can_be_played() -> void:
+	var balance := Catalog.forays
+	var kinds: Array[Array] = [["p"], ["p", "s"], ["p", "s", "k"]]
+	var portals: Array[Array] = [[2], [3], [3, 4]]
+	var bricks: Array[int] = [10, 12, 15]
+	var crates: Array[Array] = [[], [&"stomp_stone"], [&"stomp_stone", &"thorn_timber"]]
+	for tier in [1, 2, 3]:
+		var counts := {}
+		var looks := {}
+		for number in 200:
+			var map := ForayGenerator.make(tier, number)
+			var wrong: Array[String] = []
+			var at := map.places("P")
+			counts[at.size()] = true
+			looks[map.rows] = true
+			var held := map.crates.duplicate()
+			held.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+			if held != crates[tier - 1] or map.places("C").size() != held.size() or (held and map.crate_count != 2):
+				wrong.append("crates")
+			if map.again_bricks != bricks[tier - 1] or map.waves.size() != at.size() or not map.is_foray():
+				wrong.append("numbers")
+			for i in at.size():
+				if at[i].distance_to(map.start()) < balance.least_from_start:
+					wrong.append("near the start")
+				for j in i:
+					if at[i].distance_to(at[j]) < balance.least_between_portals:
+						wrong.append("near each other")
+			for row in map.rows:
+				for letter in ExpeditionData.SPARE:
+					if letter in row:
+						wrong.append("spare spot left")
+			for letter in ExpeditionData.DINOSAURS:
+				if letter not in kinds[tier - 1] and map.places(letter):
+					wrong.append("resting " + letter)
+			var foray := Expedition.new(Catalog.balance, map, Catalog.heroes())
+			var walker := foray.heroes[0].walker
+			if foray.beasts.size() != balance.tier(tier).resting.size() or not foray.beasts.all(func(beast: Expedition.Beast) -> bool: return walker.can_reach(beast.home)):
+				wrong.append("resting dinosaurs")
+			for crate in foray.crates:
+				if not foray._open_beside(crate.at).any(walker.can_reach):
+					wrong.append("crate out of reach")
+			for pylon in foray.pylons:
+				var tiles := foray._open_beside(pylon.at)
+				if tiles.size() <= 3 or not tiles.all(walker.can_reach):
+					wrong.append("portal out of reach")
+			same([tier, number, wrong], [tier, number, [] as Array[String]])
+		var seen := counts.keys()
+		seen.sort()
+		same([seen, looks.size() > 20], [portals[tier - 1], true])
+		# Everyone in its lines belongs to this tier, and has time to step out.
+		var lines := balance.tier(tier).waves
+		same(lines.size() >= balance.tier(tier).most_portals, true)
+		var made := ExpeditionData.new()
+		made.waves = lines
+		made.build_sec = balance.tier(tier).build_sec
+		var allowed: Array = kinds[tier - 1].map(func(letter: String) -> StringName: return ExpeditionData.DINOSAURS[letter])
+		for i in lines.size():
 			var written := 0
-			for part in map.waves[pylon.index].split(","):
+			for part in lines[i].split(","):
 				var words := part.strip_edges().split(" ")
-				written += 0 if words[0] == "wait" else int(words[0])
-			pylon.place(tiles[0], Catalog.balance.group_gap_sec)
-			same(pylon._arrivals.size(), written)
-		for beast in foray.beasts:
-			same(walker.can_reach(beast.home), true)
+				if words[0] != "wait":
+					written += int(words[0])
+					same([words[1], StringName(words[1]) in allowed], [words[1], true])
+			var pylon := WardPylon.new(made, i, Vector2.ZERO)
+			pylon.place(Vector2.ONE, Catalog.balance.group_gap_sec)
+			same([tier, i, pylon._arrivals.size()], [tier, i, written])
+
+
+func test_the_same_seed_makes_the_same_foray() -> void:
+	for tier in [1, 2, 3]:
+		for number in 20:
+			var one := ForayGenerator.make(tier, number)
+			var other := ForayGenerator.make(tier, number)
+			same([one.rows, one.waves, one.crates], [other.rows, other.waves, other.crates])
+	# The clearing itself is never written in.
+	same(Catalog.forays.clearings.all(func(map: ExpeditionData) -> bool: return map.places("P").is_empty() and map.places(ExpeditionData.SPARE_PORTAL).size() >= 5), true)
+
+
+func test_tiers_open_with_the_badgers_and_clover_path() -> void:
+	var gates := func() -> Array: return [1, 2, 3].map(GameState.foray_tier_open)
+	for case: Array in [
+		['[]', '{}', [true, false, false]],
+		['["badgers"]', '{}', [true, true, false]],
+		['[]', '{"clover_path":3}', [true, false, false]],
+		['["badgers"]', '{"clover_path":1}', [true, true, true]],
+	]:
+		# From the build before tiers. Never change this text: it stands for saves already on iPads.
+		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
+		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
+	same(SaveManager.SAVE_VERSION, 13)
+	GameState.start_new_game()
+	same(gates.call(), [true, false, false])
+
+
+func test_the_portal_circle_asks_which_foray() -> void:
+	for is_open: bool in [false, true]:
+		GameState.start_new_game()
+		GameState.asked.append("academy")
+		if is_open:
+			GameState.rescued.append(&"badgers")
+			GameState.map_stars[&"clover_path"] = 1
+		var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+		add_child(world)
+		if world._popup:
+			world._popup.close()
+		world.expedition_pressed.connect(func() -> void: _events.append("off"))
+		world._choose_foray()
+		await get_tree().process_frame
+		var buttons := world._popup.find_children("*", "Button", true, false)
+		same(buttons.map(func(one: Button) -> String: return one.text), ["Gentle Drift (I)", "Stirring Rift (II)", "Heavy Breach (III)", "Not now"])
+		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, not is_open, not is_open, false])
+		same(buttons.all(func(one: Button) -> bool: return one.size.x >= 64 and one.size.y >= 64), true)
+		var words := world._popup.find_children("*", "Label", true, false).map(func(one: Label) -> String: return one.text)
+		same(["Opens when the Badgers are home" in words, "Opens when Clover Path is defended" in words], [not is_open, not is_open])
+		same(world._popup._page.size.y < PaperPopup.DESIGN_SIZE.y - 40, true)
+		buttons[3].pressed.emit()
+		same([world._popup, GameState.expedition, _events.size()], [null, null, 0])
+		if is_open:
+			world._choose_foray()
+			world._popup.find_children("*", "Button", true, false)[2].pressed.emit()
+			same([GameState.foray_tier, GameState.expedition.map.display_name, _events], [3, "Heavy Breach", ["off"] as Array[String]])
+		world.free()
+	GameState.start_new_game()
+
+
+func test_crates_are_hers_at_once_and_go_again_keeps_the_tier() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("expedition")
+	var foray := set_out_on_a_foray(3)
+	for crate in foray.crates:
+		foray.heroes[0].walker.position = foray._open_beside(crate.at)[0]
+		foray.step(STEP)
+	shut_portal(foray, foray.pylons[0])
+	foray.pebble_found.emit(meet(foray, &"pip_raptor"))
+	same(GameState.foray_finds, {foray.map.crates[0]: 2, foray.map.crates[1]: 2} as Dictionary[StringName, int])
+	same([GameState.academy.count(&"stomp_stone"), GameState.academy.count(&"thorn_timber")], [2, 2])
+	var world: ExpeditionWorld = load("res://scenes/expedition_world.tscn").instantiate()
+	add_child(world)
+	world._show_finds("Time to go home!", "Cakey and Cakey are safe in the hamper,\nand you keep everything you found.")
+	await get_tree().process_frame
+	var words := world._popup.find_children("*", "Label", true, false).map(func(one: Label) -> String: return one.text)
+	for kind: String in ["Bricks", "Dino Pebble", "Stomp Stones", "Thorn Timber"]:
+		same([kind, words.any(func(line: String) -> bool: return line.begins_with("+") and kind in line)], [kind, true])
+	same(world._popup._page.size.y < PaperPopup.DESIGN_SIZE.y - 40, true)
+	world._popup.find_children("*", "Button", true, false)[1].pressed.emit()
+	same([GameState.foray_tier, GameState.expedition == foray, GameState.expedition.map.display_name], [3, false, "Heavy Breach"])
+	same([GameState.foray_finds.is_empty(), GameState.foray_bricks, GameState.foray_pebbles], [true, 0, 0])
+	world.free()
+	# The game is closed in the middle of it.
+	SaveManager.save_game()
+	same([SaveManager.load_game(), GameState.expedition], [true, null])
+	same([GameState.academy.count(&"stomp_stone"), GameState.academy.count(&"thorn_timber")], [2, 2])
+	GameState.start_new_game()
 
 
 func test_a_pylon_needs_a_hero_close_by_and_only_one_is_built_at_a_time() -> void:
@@ -3911,7 +4095,7 @@ func test_each_group_is_announced_before_it_steps_out() -> void:
 
 
 func test_a_portal_never_swirls_for_someone_who_would_be_late() -> void:
-	var map: ExpeditionData = load("res://data/forays/clearing.tres").duplicate()
+	var map := plain_clearing()
 	map.waves = PackedStringArray(["1 pip_raptor, wait 40, 2 pip_raptor"])
 	var pylon := WardPylon.new(map, 0, Vector2.ZERO)
 	pylon.place(Vector2.ONE, 2)
@@ -4053,8 +4237,8 @@ func test_a_pylon_never_stands_hidden_behind_its_portal() -> void:
 
 
 ## On a Foray from the Academy, with nobody about.
-func set_out_on_a_foray() -> Expedition:
-	GameState.start_foray(load("res://data/forays/clearing.tres"))
+func set_out_on_a_foray(tier := 1, seed_number := 7) -> Expedition:
+	GameState.start_foray(tier, seed_number)
 	GameState.expedition.beasts.clear()
 	return GameState.expedition
 
@@ -4076,15 +4260,17 @@ func test_each_portal_pays_its_share_and_the_end_pays_nothing_more() -> void:
 	foray.step(STEP)
 	same([GameState.academy.bricks - before, GameState.foray_bricks, foray.is_over], [10, 10, true])
 	same([GameState.rescued.is_empty(), GameState.academy.home.is_empty()], [true, true])
-	# Again, with a number that can't be shared fairly.
-	var map: ExpeditionData = foray.map.duplicate()
-	map.again_bricks = 11
-	GameState.start_foray(map)
-	same(GameState.foray_bricks, 0)
-	GameState.expedition.beasts.clear()
-	for pylon in GameState.expedition.pylons:
-		shut_portal(GameState.expedition, pylon)
-	same(GameState.foray_bricks, 11)
+	# The others pay all of theirs too, and 15 can't be shared fairly between 4.
+	var shares := {}
+	for tier: int in [2, 3]:
+		for number in 10:
+			foray = set_out_on_a_foray(tier, number)
+			same([GameState.foray_bricks, GameState.foray_finds.size()], [0, 0])
+			for pylon in foray.pylons:
+				shut_portal(foray, pylon)
+			same(GameState.foray_bricks, [12, 15][tier - 2])
+			shares[foray.pylons.size()] = true
+	same([shares.has(3), shares.has(4)], [true, true])
 
 
 func test_a_retreat_or_going_home_early_keeps_what_was_found() -> void:
@@ -4136,9 +4322,10 @@ func test_an_unfinished_rescue_waits_during_a_foray() -> void:
 
 func test_pretend_players_shut_every_portal() -> void:
 	var one: Node = load("res://tests/expedition_balance.gd").new()
-	for number in 3:
-		var foray: Expedition = one._play_one(load("res://data/forays/clearing.tres"), "gentle", "slow", number)
-		same([foray.is_over, foray.has_retreated, foray.seconds < 240], [true, false, true])
+	for tier in [1, 2, 3]:
+		for number in 3:
+			var foray: Expedition = one._play_one(ForayGenerator.make(tier, number), "gentle", "slow", number)
+			same([tier, number, foray.is_over, foray.has_retreated, foray.seconds < 300], [tier, number, true, false, true])
 	one.free()
 
 
