@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"lilac_dots"
+display_name = "Lilac Dots"
+picture = "res://assets/painted/home/wall-lilac-dots.webp"
+swatch = "res://assets/painted/home/swatch-wall-lilac-dots.webp"
+is_floor = false
+cost = 10
+number = 5

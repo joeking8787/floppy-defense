@@ -9,3 +9,4 @@ display_name = "Wardrobe Chest"
 about = "Empty for now. There is plenty of room for something nice."
 picture = "res://assets/painted/home/wardrobe-chest.webp"
 size = Vector2i(2, 1)
+number = 31

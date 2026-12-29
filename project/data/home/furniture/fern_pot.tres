@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"fern_pot"
+display_name = "Potted Fern"
+about = "It likes the quiet corner best."
+picture = "res://assets/painted/home/fern-pot.webp"
+size = Vector2i(1, 1)
+place = 0
+cost = 5
+number = 12

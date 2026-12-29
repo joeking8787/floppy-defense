@@ -9,3 +9,4 @@ display_name = "Starter Bed"
 about = "Cakey and Cakey built it. It only squeaks a little."
 picture = "res://assets/painted/home/starter-bed.webp"
 size = Vector2i(3, 2)
+number = 30

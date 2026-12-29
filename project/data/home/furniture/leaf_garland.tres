@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"leaf_garland"
+display_name = "Leaf Garland"
+about = "A garland for Garland Academy!"
+picture = "res://assets/painted/home/leaf-garland.webp"
+size = Vector2i(4, 1)
+place = 2
+cost = 10
+number = 19

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"nightstand"
+display_name = "Nightstand"
+about = "A good place for a book and a glass of water."
+picture = "res://assets/painted/home/nightstand.webp"
+size = Vector2i(1, 1)
+place = 0
+cost = 5
+number = 5

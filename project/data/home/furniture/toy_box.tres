@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"toy_box"
+display_name = "Toy Box"
+about = "The lid is never quite shut."
+picture = "res://assets/painted/home/toy-box.webp"
+size = Vector2i(2, 1)
+place = 0
+cost = 10
+number = 13

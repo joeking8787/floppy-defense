@@ -5,17 +5,20 @@
 [resource]
 script = ExtResource("script")
 size = Vector2i(14, 6)
+wall_space = Rect2i(0, -4, 14, 4)
 walk_speed = 3.0
-start = Vector2(7, 4.6)
 doormat = Rect2i(6, 5, 2, 1)
 kept_free = Array[Rect2i]([Rect2i(6, 0, 2, 1), Rect2i(0, 3, 1, 2), Rect2i(13, 3, 1, 2)])
 pieces = Dictionary[StringName, Vector2i]({
 &"starter_bed": Vector2i(1, 0),
-&"wardrobe_chest": Vector2i(11, 0)
+&"wardrobe_chest": Vector2i(11, 0),
+&"window_round_top": Vector2i(4, -3)
 })
+gifts = Dictionary[StringName, int]({
+&"braided_rug": 1,
+&"moss_pot": 1
+})
+wall = &"cream_plaster"
+floor = &"warm_plank"
 shell = "res://assets/painted/home/shell.webp"
-wall = "res://assets/painted/home/wall-cream-plaster.webp"
-floor = "res://assets/painted/home/floor-warm-plank.webp"
-window = "res://assets/painted/home/window-round-top.webp"
 doormat_picture = "res://assets/painted/home/doormat.webp"
-window_at = Vector2(5, -1.32)

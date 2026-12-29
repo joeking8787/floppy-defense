@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"evening_stars"
+display_name = "Evening Stars"
+picture = "res://assets/painted/home/wall-evening-stars.webp"
+swatch = "res://assets/painted/home/swatch-wall-evening-stars.webp"
+is_floor = false
+cost = 10
+number = 6

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"long_runner"
+display_name = "Long Runner"
+about = "Just right for a hop, skip and jump."
+picture = "res://assets/painted/home/long-runner.webp"
+size = Vector2i(4, 1)
+place = 1
+cost = 10
+number = 18

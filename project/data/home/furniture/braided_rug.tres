@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"braided_rug"
+display_name = "Braided Rug"
+about = "A present from Mushy. He says it feels like moss."
+picture = "res://assets/painted/home/braided-rug.webp"
+size = Vector2i(3, 2)
+place = 1
+cost = 0
+number = 16

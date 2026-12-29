@@ -56,8 +56,25 @@ BUILDINGS = {
 ROOM = {
     "shell": 2070, "starter-bed": 288, "wardrobe-chest": 192, "window-round-top": 177, "doormat": 192,
 }
+# What she can decorate it with: the most it may be wide and high on the screen, where a square is 64. It keeps its shape.
+FURNITURE = {
+    "cozy-armchair": (124, 140), "wooden-chair": (62, 110), "tea-table": (126, 90), "nightstand": (62, 84),
+    "writing-desk": (126, 110), "bookshelf": (124, 190), "book-pile": (60, 70), "star-lamp": (60, 170),
+    "tall-mirror": (64, 170), "little-stove": (116, 180), "fern-pot": (64, 110), "moss-pot": (60, 70),
+    "toy-box": (120, 84), "blanket-basket": (64, 70), "floor-cushion": (64, 44),
+    "braided-rug": (190, 120), "star-rug": (126, 116), "long-runner": (254, 58),
+    "leaf-garland": (254, 62), "teacup-shelf": (124, 62), "forest-picture": (124, 100), "wall-clock": (58, 62),
+    "window-wide": (186, 126), "window-circle": (122, 122),
+}
 # These fill their place to the edge, behind the shell: how wide and how high.
-ROOM_FILLS = {"wall-cream-plaster": (1344, 405), "floor-warm-plank": (1344, 576)}
+WALL, FLOOR = (1344, 405), (1344, 576)
+ROOM_FILLS = {
+    **{f"wall-{name}": WALL for name in ("cream-plaster", "blue-stripes", "rose-blossom", "green-ferns", "lilac-dots", "evening-stars")},
+    **{f"floor-{name}": FLOOR for name in ("warm-plank", "pale-plank", "honey-tiles", "soft-check")},
+}
+# The piece of each that its card shows, from the middle of its bottom edge, and how wide the card's picture is in pixels.
+SWATCH = (420, 200)
+SWATCH_WIDTH = 200
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -793,6 +810,20 @@ def square(picture: Image.Image, size: int) -> Image.Image:
     return made
 
 
+def within(picture: Image.Image, width: float, height: float) -> Image.Image:
+    """As large as fits in this room."""
+    shrink = min(width / picture.width, height / picture.height)
+    return resized(picture, picture.width * shrink, picture.height * shrink)
+
+
+def swatch(name: str) -> Image.Image:
+    """A little piece of a wallpaper or a floor for its card, so the card needn't load all of it."""
+    width, height = ROOM_FILLS[name]
+    left = (width - SWATCH[0]) / 2
+    part = resized(load(f"home/{name}"), width, height).crop((round(left), height - SWATCH[1], round(left) + SWATCH[0], height))
+    return wide(part, SWATCH_WIDTH).convert("RGB")
+
+
 def swap() -> Image.Image:
     made = Image.new("RGBA", (560, 480))
     over(made, load("academy/icons/arrow-blue"), 0, 0)
@@ -945,7 +976,10 @@ def recipes() -> dict:
         all_of_them[f"small/{name}"] = lambda name=name: fence(name)
     for name, width in ROOM.items():
         all_of_them[f"home/{name}"] = lambda name=name, width=width: wide(load(f"home/{name}"), width * HOME)
+    for name, size in FURNITURE.items():
+        all_of_them[f"home/{name}"] = lambda name=name, size=size: within(load(f"home/{name}"), size[0] * 1.5 * HOME, size[1] * 1.5 * HOME)
     for name, size in ROOM_FILLS.items():
+        all_of_them[f"home/swatch-{name}"] = lambda name=name: swatch(name)
         all_of_them[f"home/{name}"] = lambda name=name, size=size: resized(load(f"home/{name}"), size[0] * HOME, size[1] * HOME).convert("RGB")
     all_of_them["small/details"] = details
     for name in GROUNDS:

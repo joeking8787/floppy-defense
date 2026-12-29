@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"moss_pot"
+display_name = "Moss Pot"
+about = "A little Glow Moss, all for you."
+picture = "res://assets/painted/home/moss-pot.webp"
+size = Vector2i(1, 1)
+place = 0
+cost = 0
+number = 1

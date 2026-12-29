@@ -12,6 +12,8 @@ const PEBBLE := &"dino_pebble"
 ## The battle she is in, or about to start.
 var battle: Battle
 var academy: Academy
+## Her own rooms, and what she has for them.
+var cottage: Cottage
 ## The Expedition or Foray she is on, or null. A Foray is never saved.
 var expedition: Expedition
 ## The rescue she is in the middle of while she is on a Foray, or null.
@@ -69,6 +71,7 @@ func _ready() -> void:
 func start_new_game() -> void:
 	academy = Academy.new(Catalog.academy)
 	academy.built.connect(_on_built)
+	cottage = Cottage.new(Catalog.room, academy)
 	expedition = null
 	waiting_rescue = null
 	rescued.clear()
@@ -355,6 +358,7 @@ func to_save() -> Dictionary:
 		"defeated": defeated,
 		"best_wave": best_wave,
 		"academy": academy_saved,
+		"home": cottage.to_save(),
 		"expedition": unfinished_rescue().to_save() if is_on_expedition() else {},
 		"rescued": rescued,
 		"gentle": gentle,
@@ -399,6 +403,8 @@ func from_save(saved: Dictionary) -> void:
 	helps_themselves = saved["helps_themselves"] if saved.get("helps_themselves") is bool else true
 	academy.home.assign(rescued)
 	academy.from_save(saved.get("academy", {}))
+	if saved.get("home") is Dictionary:
+		cottage.from_save(saved["home"])
 	var journey: Dictionary = saved.get("expedition", {})
 	var where := Catalog.expedition(StringName(str(journey.get("map"))))
 	if where:

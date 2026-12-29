@@ -70,6 +70,16 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		if saved["academy"].get("places") is Dictionary and saved["academy"]["places"].get("west_bridge") is Dictionary:
 			saved["academy"]["places"]["west_bridge"].merge({"stage": 0.0, "left": 0.0, "given": {}}, true)
 		saved["save_version"] = 12.0
+	if saved["save_version"] < 13:
+		# Before she could decorate, every room was the same. Two gifts wait in the tray.
+		saved["home"] = {
+			"rooms": {"center": {"wall": "cream_plaster", "floor": "warm_plank", "furniture": [
+				{"id": "starter_bed", "x": 1.0, "y": 0.0}, {"id": "wardrobe_chest", "x": 11.0, "y": 0.0}, {"id": "window_round_top", "x": 4.0, "y": -3.0},
+			]}},
+			"tray": {"braided_rug": 1.0, "moss_pot": 1.0},
+			"papers": ["cream_plaster", "warm_plank"],
+		}
+		saved["save_version"] = 13.0
 	return saved
 
 
