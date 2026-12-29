@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"rose_blossom"
+display_name = "Rose Blossom"
+picture = "res://assets/painted/home/wall-rose-blossom.webp"
+swatch = "res://assets/painted/home/swatch-wall-rose-blossom.webp"
+is_floor = false
+cost = 10
+number = 3

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"star_rug"
+display_name = "Star Rug"
+about = "Five points, and all of them are soft."
+picture = "res://assets/painted/home/star-rug.webp"
+size = Vector2i(2, 2)
+place = 1
+cost = 10
+number = 17

@@ -13,6 +13,12 @@ scale = Vector2(0.6666667, 0.6666667)
 
 [node name="Flat" type="Node2D" parent="World"]
 
+[node name="Hung" type="Node2D" parent="World"]
+
+[node name="Rugs" type="Node2D" parent="World"]
+
+[node name="Shade" type="Node2D" parent="World"]
+
 [node name="Things" type="Node2D" parent="World"]
 y_sort_enabled = true
 

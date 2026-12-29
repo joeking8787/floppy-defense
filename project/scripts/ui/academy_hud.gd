@@ -1,7 +1,8 @@
 class_name AcademyHud
 extends CanvasLayer
 ## What is always on screen at the Academy: Bricks, Academy stars, the basket, and the joystick when it is on.
-## In Floppy's room only the gear, the hints and what she walks with are left.
+## In Floppy's room only the gear, the hints and what she walks with are left, and Move is Decorate. While she decorates,
+## her Bricks show, and Undo and Done are in the DecorTray.
 
 signal settings_pressed
 signal act_pressed
@@ -25,6 +26,8 @@ const CORNER_BUTTON := Vector2(180, 104)
 const CORNER := Vector2(8, 708)
 ## Where Bricks fly to when they are earned, in the design area.
 const BRICKS_POINT := Vector2(50, 42)
+## In her room they are beside the wall, so nothing of that is hidden.
+const HOME_BRICKS_AREA := Rect2(6, 8, 130, 58)
 
 ## Set in the scene.
 @export var is_indoors := false
@@ -32,7 +35,7 @@ const BRICKS_POINT := Vector2(50, 42)
 var hints := HintBar.slim()
 ## Everything sits in here, centred on screens of any shape.
 var page := Control.new()
-## She is moving her buildings, so whatever is for walking about waits.
+## She is moving her buildings or decorating, so whatever is for walking about waits.
 var is_moving := false
 var can_undo := false
 
@@ -64,7 +67,7 @@ func _ready() -> void:
 	_outside.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_outside.visible = not is_indoors
 	page.add_child(_outside)
-	_bricks = _counter(Rect2(8, 8, 240, BAR_HEIGHT), BRICK)
+	_bricks = _home_counter() if is_indoors else _counter(Rect2(8, 8, 240, BAR_HEIGHT), BRICK)
 	_stars = _counter(Rect2(256, 8, 212, BAR_HEIGHT), STAR)
 	_stars.add_theme_font_size_override("font_size", 30)
 	_shown_bricks = GameState.academy.bricks
@@ -111,7 +114,9 @@ func _ready() -> void:
 	_act_picture = PaperPopup.picture(HAND, 1, 3)
 	_act_picture.position = Vector2(27, 16)
 	_act.add_child(_act_picture)
-	_move = _corner_button("Move", move_pressed, 0)
+	_move = _corner_button("Decorate" if is_indoors else "Move", move_pressed, 0)
+	if is_indoors:
+		_move.reparent(page)
 	_undo = _corner_button("Undo", undo_pressed, 0)
 	_done = _corner_button("", done_pressed, 1)
 	var said := HBoxContainer.new()
@@ -160,6 +165,8 @@ func _process(delta: float) -> void:
 	_gear.visible = not is_moving
 	_secret.visible = not is_moving
 	_move.visible = not is_moving
+	if is_indoors:
+		_bricks.get_parent().visible = is_moving
 	_undo.visible = is_moving
 	_undo.disabled = not can_undo
 	_done.visible = is_moving
@@ -223,6 +230,20 @@ func _counter(area: Rect2, icon: Texture2D) -> Label:
 	words.position = Vector2(72, 0)
 	words.size = Vector2(area.size.x - 88, area.size.y)
 	panel.add_child(words)
+	return words
+
+
+func _home_counter() -> Label:
+	var words := _counter(HOME_BRICKS_AREA, BRICK)
+	var panel: Panel = words.get_parent()
+	panel.reparent(page)
+	var picture: Control = panel.get_child(0)
+	picture.custom_minimum_size *= 0.8
+	picture.size = picture.custom_minimum_size
+	picture.position = Vector2(12, (panel.size.y - picture.size.y) / 2)
+	words.position.x = 48
+	words.size.x = panel.size.x - 58
+	words.add_theme_font_size_override("font_size", 27)
 	return words
 
 

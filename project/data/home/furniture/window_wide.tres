@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"window_wide"
+display_name = "Wide Window"
+about = "Lots of light for a cozy morning."
+picture = "res://assets/painted/home/window-wide.webp"
+size = Vector2i(3, 2)
+place = 2
+cost = 10
+number = 23

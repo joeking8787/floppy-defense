@@ -1707,15 +1707,17 @@ func test_only_a_tap_on_the_mended_cottage_takes_her_in() -> void:
 
 func test_the_room_has_a_place_for_everything() -> void:
 	var data := Catalog.room
-	same([data.size, data.pieces.size()], [Vector2i(14, 6), 2])
+	same([data.size, data.wall_space, data.pieces.size()], [Vector2i(14, 6), Rect2i(0, -4, 14, 4), 3])
 	var floor_area := Rect2i(Vector2i.ZERO, data.size)
 	var taken: Array[Rect2i] = [data.doormat]
 	for id in data.pieces:
 		var piece := Catalog.furniture(id)
-		same([id, piece.id, piece.about.is_empty(), ResourceLoader.exists(piece.picture)], [id, id, false, true])
-		taken.append(Rect2i(data.pieces[id], piece.size))
+		if piece.place == FurnitureData.Place.HANGS:
+			same([id, data.wall_space.encloses(Rect2i(data.pieces[id], piece.size))], [id, true])
+		else:
+			taken.append(Rect2i(data.pieces[id], piece.size))
 	same(data.kept_free, [Rect2i(6, 0, 2, 1), Rect2i(0, 3, 1, 2), Rect2i(13, 3, 1, 2)] as Array[Rect2i])
-	var room := Room.new(data)
+	var room := new_cottage().room
 	for i in taken.size():
 		same([i, floor_area.encloses(taken[i])], [i, true])
 		for other in taken.slice(i + 1) + data.kept_free:
@@ -1726,9 +1728,10 @@ func test_the_room_has_a_place_for_everything() -> void:
 
 
 func test_floppy_goes_around_her_furniture() -> void:
-	var room := Room.new(Catalog.room)
+	var room := new_cottage().room
 	for place in room.places:
-		same([place.data.id, room.walker.is_open(Rect2(place.area).get_center())], [place.data.id, false])
+		if place.data.place == FurnitureData.Place.STANDS:
+			same([place.data.id, room.walker.is_open(Rect2(place.area).get_center())], [place.data.id, false])
 		same([place.data.id, room.walker.can_reach(room.beside(place))], [place.data.id, true])
 	# From one side of the bed to the other.
 	room.walker.position = Vector2(0.6, 1)
@@ -1747,10 +1750,13 @@ func test_floppy_goes_around_her_furniture() -> void:
 		same([way, Rect2(Vector2.ZERO, room.data.size).has_point(room.walker.position), bed.has_point(room.walker.position)], [way, true, false])
 
 
-func test_a_tap_brings_her_to_the_bed_and_the_chest() -> void:
+func test_a_tap_brings_her_to_the_bed_the_chest_and_the_window() -> void:
 	GameState.start_new_game()
+	unpack()
 	var world := open_home()
 	for place in world._room.places:
+		if place.data.place == FurnitureData.Place.LIES:
+			continue
 		var view: FurnitureView = world._views[place]
 		var on_screen_size: Vector2 = view.area().size * world._world.scale
 		same([place.data.id, on_screen_size.x > 63.9 and on_screen_size.y > 63.9], [place.data.id, true])
@@ -1839,7 +1845,7 @@ func test_the_room_works_with_a_held_finger_and_the_arrow_keys() -> void:
 	pass_home(world, 1)
 	Input.action_release(&"walk_right")
 	same(is_equal_approx(world._room.walker.position.x - before.x, Catalog.room.walk_speed), true)
-	same([start, world._room.walker.is_running()], [Catalog.room.start, true])
+	same([start, world._room.walker.is_running()], [Vector2(7, 5.5), true])
 	world.free()
 
 
@@ -1868,13 +1874,24 @@ func test_she_comes_out_at_the_cottage_wherever_it_stands() -> void:
 
 func test_no_picture_of_the_room_is_held_outside_it() -> void:
 	GameState.start_new_game()
-	var pictures := [Catalog.room.shell, Catalog.room.wall, Catalog.room.floor, Catalog.furniture(&"starter_bed").picture]
+	var pictures := [Catalog.room.shell, Catalog.paper(&"cream_plaster").picture, Catalog.paper(&"warm_plank").picture, Catalog.furniture(&"starter_bed").picture]
 	var is_held := func() -> Array: return pictures.map(func(path: String) -> bool: return ResourceLoader.has_cached(path))
 	same(is_held.call(), [false, false, false, false])
 	var world := open_home()
 	same(is_held.call(), [true, true, true, true])
+	# Another wallpaper takes the place of the old one, and the cards go with the tray.
+	GameState.academy.bricks = 10
+	world._start_decorating()
+	world._decorate._tap_card(card_of(world, &"blue_stripes"))
+	same([is_held.call(), ResourceLoader.has_cached(Catalog.paper(&"blue_stripes").picture)], [[true, false, true, true], true])
+	world._tray.open_tab(DecorTray.Tab.STANDS)
+	same(ResourceLoader.has_cached(Catalog.furniture(&"bookshelf").picture), true)
+	world._stop_decorating()
+	await get_tree().process_frame
+	same(ResourceLoader.has_cached(Catalog.furniture(&"bookshelf").picture), false)
 	world.free()
-	same(is_held.call(), [false, false, false, false])
+	same([is_held.call(), ResourceLoader.has_cached(Catalog.paper(&"blue_stripes").picture)], [[false, false, false, false], false])
+	GameState.start_new_game()
 
 
 func test_the_garden_covers_a_screen_of_any_shape() -> void:
@@ -1900,6 +1917,394 @@ func test_a_game_closed_inside_goes_on_at_the_academy() -> void:
 	same(GameState.academy.spot(&"cottage").stage, Academy.Stage.CRACKED)
 	same(SaveManager.load_game(), true)
 	same([GameState.academy.spot(&"cottage").stage, GameState.academy.walker.position, GameState.academy.bricks], [Academy.Stage.BUILT, cottage.data.door, bricks])
+	GameState.start_new_game()
+
+
+# Decorating her room
+
+
+func new_cottage(bricks := 0) -> Cottage:
+	var academy := make_academy()
+	academy.bricks = bricks
+	return Cottage.new(Catalog.room, academy)
+
+
+func piece(id: StringName) -> FurnitureData:
+	return Catalog.furniture(id)
+
+
+func has_piece(cottage: Cottage, id: StringName) -> Room.Place:
+	for place in cottage.room.places:
+		if place.data.id == id:
+			return place
+	return null
+
+
+## Both gifts are in the room, so no hint invites her any more.
+func unpack() -> void:
+	GameState.cottage.put_down(piece(&"braided_rug"), Vector2i(8, 3))
+	GameState.cottage.put_down(piece(&"moss_pot"), Vector2i(13, 0))
+
+
+func test_every_piece_and_paper_is_complete() -> void:
+	same([Catalog.all_furniture().size(), Catalog.papers().size()], [27, 10])
+	var price := 0
+	for kind in Catalog.all_furniture():
+		same([kind.id, kind.display_name.is_empty(), kind.about.is_empty(), ResourceLoader.exists(kind.picture), kind.cost >= 0], [kind.id, false, false, true, true])
+		var is_hers := Catalog.room.pieces.has(kind.id) or Catalog.room.gifts.has(kind.id)
+		same([kind.id, kind.cost == 0], [kind.id, is_hers])
+		price += kind.cost
+		# The picture stays within the squares it takes, but for a pixel or two.
+		var size := Art.size(load(kind.picture)) / HomeWorld.SQUARE
+		same([kind.id, size.x <= kind.size.x + 0.05], [kind.id, true])
+		if kind.place != FurnitureData.Place.STANDS:
+			same([kind.id, size.y <= kind.size.y + 0.05], [kind.id, true])
+	for paper in Catalog.papers():
+		same([paper.id, paper.display_name.is_empty(), ResourceLoader.exists(paper.picture), ResourceLoader.exists(paper.swatch)], [paper.id, false, true, true])
+		price += paper.cost
+	same(price, 300)
+
+
+func test_two_of_the_same_sort_never_overlap() -> void:
+	var cottage := new_cottage(500)
+	var room := cottage.room
+	var fits := Room.Fit.FITS
+	var no_room := Room.Fit.NO_ROOM
+	# A chair on the bed, off the floor and up the wall. A rug under the bed. A clock behind it, and on the window.
+	same([room.fit(piece(&"wooden_chair"), Vector2i(3, 1)), room.fit(piece(&"tea_table"), Vector2i(13, 2)), room.fit(piece(&"wooden_chair"), Vector2i(9, -1))], [no_room, no_room, no_room])
+	same([room.fit(piece(&"braided_rug"), Vector2i(1, 0)), room.fit(piece(&"wall_clock"), Vector2i(2, -1)), room.fit(piece(&"wall_clock"), Vector2i(5, -2))], [fits, fits, no_room])
+	same([room.fit(piece(&"wall_clock"), Vector2i(9, 0)), room.fit(piece(&"window_wide"), Vector2i(12, -4)), room.fit(piece(&"window_wide"), Vector2i(11, -4))], [no_room, no_room, fits])
+	# Rugs may lie in a doorway and nothing else may. Nothing at all covers the doormat.
+	for way in room.data.kept_free:
+		same([way, room.fit(piece(&"wooden_chair"), way.position)], [way, Room.Fit.BLOCKS_THE_WAY])
+	same([room.fit(piece(&"braided_rug"), Vector2i(6, 0)), room.fit(piece(&"braided_rug"), Vector2i(5, 4))], [fits, no_room])
+	for x in [6, 7]:
+		same(room.fit(piece(&"wooden_chair"), Vector2i(x, 5)), Room.Fit.BLOCKS_THE_WAY)
+	# Two rugs, and a chair on one. It can move one square, over where it is now.
+	same([cottage.put_down(piece(&"braided_rug"), Vector2i(8, 2)) != null, cottage.put_down(piece(&"star_rug"), Vector2i(10, 3))], [true, null])
+	var table := cottage.put_down(piece(&"tea_table"), Vector2i(8, 2))
+	same([cottage.move(table, Vector2i(9, 2)), table.area.position], [true, Vector2i(9, 2)])
+	# She walks over the rug and around the table.
+	same([room.walker.is_open(Vector2(8.4, 2.5)), room.walker.is_open(Vector2(10, 2.5))], [true, false])
+
+
+func test_every_corner_can_be_used() -> void:
+	var cottage := new_cottage(500)
+	for at: Vector2i in [Vector2i(0, 0), Vector2i(13, 0), Vector2i(0, 5), Vector2i(13, 5)]:
+		var pot := cottage.put_down(piece(&"fern_pot"), at)
+		same([at, pot != null and cottage.room.walker.can_reach(cottage.room.beside(pot))], [at, true])
+
+
+func test_no_arrangement_traps_floppy() -> void:
+	var cottage := new_cottage(5000)
+	var room := cottage.room
+	# A wall of chairs in front of the doormat, one after the other.
+	var put: Array[bool] = []
+	for at: Vector2i in [Vector2i(5, 5), Vector2i(8, 5), Vector2i(5, 4), Vector2i(8, 4), Vector2i(6, 4), Vector2i(7, 4)]:
+		put.append(cottage.put_down(piece(&"wooden_chair"), at) != null)
+	same(put, [true, true, true, true, true, false])
+	same(room.fit(piece(&"wooden_chair"), Vector2i(7, 4)), Room.Fit.BLOCKS_THE_WAY)
+	# Whatever she does, every doorway and every piece can be reached.
+	var random := RandomNumberGenerator.new()
+	random.seed = 5
+	var kinds := Catalog.all_furniture().filter(func(kind: FurnitureData) -> bool: return kind.cost > 0)
+	for round in 4:
+		cottage = new_cottage(50000)
+		room = cottage.room
+		for i in 120:
+			var at := Vector2i(random.randi_range(0, 13), random.randi_range(-4, 5))
+			if i % 3 == 2:
+				cottage.move(room.places[random.randi() % room.places.size()], at)
+			else:
+				cottage.put_down(kinds[random.randi() % kinds.size()], at)
+		room.come_in()
+		var taken := 0
+		for place in room.places:
+			if place.data.place == FurnitureData.Place.STANDS:
+				taken += 1
+				same([round, place.data.id, room.walker.can_reach(room.beside(place)), place.area.intersects(room.data.doormat)], [round, place.data.id, true, false])
+		same(taken > 8, true)
+		for way in room.data.kept_free:
+			same([round, way, room.walker.can_reach(Rect2(way).get_center().clamp(Vector2(0.625, 0.375), Vector2(13.375, 5.625)))], [round, way, true])
+
+
+func test_each_piece_is_paid_for_once() -> void:
+	var cottage := new_cottage(22)
+	var bricks := func() -> int: return cottage._academy.bricks
+	var chair := piece(&"cozy_armchair")
+	# Nothing for one that doesn't fit.
+	same([cottage.put_down(chair, Vector2i(1, 0)), bricks.call(), cottage.can_undo()], [null, 22, false])
+	var place := cottage.put_down(chair, Vector2i(8, 2))
+	same([place != null, bricks.call()], [true, 7])
+	# Away and back again is free. A second one isn't, and she has too few.
+	cottage.put_away(place)
+	same([cottage.tray[&"cozy_armchair"], cottage.can_take(chair)], [1, true])
+	same([cottage.put_down(chair, Vector2i(9, 2)) != null, bricks.call(), cottage.tray.has(&"cozy_armchair")], [true, 7, false])
+	same([cottage.can_take(chair), cottage.put_down(chair, Vector2i(3, 3)), bricks.call()], [false, null, 7])
+	# Gifts have no price, so there is only one of each.
+	same([cottage.put_down(piece(&"moss_pot"), Vector2i(5, 3)) != null, bricks.call(), cottage.can_take(piece(&"moss_pot"))], [true, 7, false])
+	# A wallpaper is paid for once as well.
+	cottage._academy.bricks = 12
+	var stripes := Catalog.paper(&"blue_stripes")
+	same([cottage.show_paper(stripes), cottage.wall, bricks.call()], [true, &"blue_stripes", 2])
+	same([cottage.show_paper(stripes), cottage.show_paper(Catalog.paper(&"cream_plaster")), cottage.show_paper(stripes), bricks.call()], [false, true, true, 2])
+	same([cottage.show_paper(Catalog.paper(&"soft_check")), cottage.floor], [false, &"warm_plank"])
+
+
+func test_undo_goes_back_step_by_step_and_returns_the_bricks() -> void:
+	var cottage := new_cottage(40)
+	var was: Array[String] = []
+	var now := func() -> String: return JSON.stringify([cottage.to_save(), cottage._academy.bricks])
+	var steps: Array[Callable] = [
+		func() -> void: cottage.put_down(piece(&"bookshelf"), Vector2i(8, 1)),
+		func() -> void: cottage.move(has_piece(cottage, &"bookshelf"), Vector2i(9, 2)),
+		func() -> void: cottage.show_paper(Catalog.paper(&"soft_check")),
+		func() -> void: cottage.put_away(has_piece(cottage, &"starter_bed")),
+		func() -> void: cottage.put_down(piece(&"starter_bed"), Vector2i(2, 2)),
+		func() -> void: cottage.put_down(piece(&"wall_clock"), Vector2i(1, -4)),
+		func() -> void: cottage.put_away(has_piece(cottage, &"bookshelf")),
+	]
+	for step in steps:
+		was.append(now.call())
+		step.call()
+		same(now.call() != was[-1], true)
+	same(cottage._academy.bricks, 5)
+	var paid: Array[int] = []
+	while cottage.can_undo():
+		paid.append(cottage.undo())
+		same(now.call(), was.pop_back())
+	same([paid, cottage.undo(), was.size(), cottage._academy.bricks], [[0, 5, 0, 0, 15, 0, 15] as Array[int], -1, 0, 40])
+	# Not further back than when she tapped Decorate.
+	cottage.put_down(piece(&"bookshelf"), Vector2i(8, 1))
+	cottage.start_decorating()
+	same(cottage.can_undo(), false)
+
+
+func test_a_tapped_card_lands_on_the_first_free_place() -> void:
+	var cottage := new_cottage(500)
+	same(cottage.room.first_free(piece(&"wooden_chair")), Vector2i(0, 0))
+	# The rug isn't hidden under the bed, and the garland has all of the wall.
+	same([cottage.room.first_free(piece(&"braided_rug")), cottage.room.first_free(piece(&"leaf_garland"))], [Vector2i(4, 0), Vector2i(0, -4)])
+	cottage = new_cottage(50000)
+	var clock := piece(&"wall_clock")
+	for i in 56 - 4:
+		cottage.put_down(clock, cottage.room.first_free(clock))
+	same(cottage.room.first_free(clock), null)
+
+
+## The card of this piece or paper, with its tab open.
+func card_of(world: HomeWorld, id: StringName) -> DecorTray.Card:
+	for tab: DecorTray.Tab in DecorTray.Tab.values():
+		world._tray.open_tab(tab)
+		for card in world._tray._cards:
+			if (card.kind.id if card.kind else card.paper.id) == id:
+				return card
+	return null
+
+
+## Down at the first point, through the others, and up at the last. On the screen.
+func pull_in_room(world: HomeWorld, points: Array[Vector2], canceled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = points[0]
+	event.pressed = true
+	world._input(event)
+	world._unhandled_input(event)
+	for point in points.slice(1):
+		var drag := InputEventScreenDrag.new()
+		drag.position = point
+		world._input(drag)
+	var up := InputEventScreenTouch.new()
+	up.position = points[-1]
+	up.canceled = canceled
+	world._input(up)
+
+
+func open_decorating(bricks: int) -> HomeWorld:
+	GameState.start_new_game()
+	GameState.academy.bricks = bricks
+	GameState.calm = true
+	var world := open_home()
+	world._start_decorating()
+	pass_home(world, 1)
+	return world
+
+
+func close_decorating(world: HomeWorld) -> void:
+	world.free()
+	GameState.calm = false
+	GameState.start_new_game()
+
+
+func test_she_pulls_taps_moves_and_puts_away() -> void:
+	var world := open_decorating(20)
+	var cottage := GameState.cottage
+	same([world._room.walker.position, world._world.position.y], [Vector2(7, 5.5), world._low_y - HomeWorld.UP])
+	# Pulled up into the room, where its middle is under her finger.
+	var card := card_of(world, &"wooden_chair").get_global_rect().get_center()
+	pull_in_room(world, [card, card + Vector2(2, -30), in_room(world, Vector2(9.5, 2.2))])
+	var chair := has_piece(cottage, &"wooden_chair")
+	same([chair.area.position, GameState.academy.bricks, world._views[chair].get_parent()], [Vector2i(9, 2), 15, world._things])
+	# On amber it goes back to the tray and costs nothing.
+	pull_in_room(world, [card, card + Vector2(2, -30), in_room(world, Vector2(2.5, 0.8))])
+	same([world._hud.hints._words.text, GameState.academy.bricks], ["Something is in the way", 15])
+	world._decorate.settle()
+	same(cottage.room.places.size(), 4)
+	# Moved, and let go where it can't be.
+	pull_in_room(world, [in_room(world, Vector2(9.5, 2.6)), in_room(world, Vector2(4.5, 3.6))])
+	same(chair.area.position, Vector2i(4, 3))
+	pull_in_room(world, [in_room(world, Vector2(4.5, 3.6)), in_room(world, Vector2(6.5, 5.6))])
+	same([world._hud.hints._words.text, chair.area.position], ["Floppy needs to get past", Vector2i(4, 3)])
+	# A finger that is taken away changes nothing.
+	pull_in_room(world, [in_room(world, Vector2(4.5, 3.6)), in_room(world, Vector2(9.5, 3.6))], true)
+	world._decorate.settle()
+	same([chair.area.position, world._views[chair].square], [Vector2i(4, 3), Vector2(4, 3)])
+	# Onto the tray, and with Undo back again.
+	pull_in_room(world, [in_room(world, Vector2(4.5, 3.6)), world._hud.page.position + Vector2(700, 760)])
+	same([has_piece(cottage, &"wooden_chair"), cottage.tray[&"wooden_chair"], world._views.has(chair)], [null, 1, false])
+	world._decorate.undo()
+	same([has_piece(cottage, &"wooden_chair"), cottage.tray.has(&"wooden_chair"), world._views.has(chair)], [chair, false, true])
+	var shift := world._hud.page.position
+	# A swipe along the cards only scrolls them. A tap puts one in the first free place.
+	pull_in_room(world, [shift + Vector2(800, 750), shift + Vector2(700, 748), shift + Vector2(600, 600)])
+	same([world._tray._row.position.x < -100, cottage.room.places.size()], [true, 4])
+	var pot := card_of(world, &"moss_pot").get_global_rect().get_center()
+	pull_in_room(world, [pot, pot])
+	same([has_piece(cottage, &"moss_pot").area.position, cottage.tray.has(&"moss_pot")], [Vector2i(0, 0), false])
+	# Too few Bricks.
+	GameState.academy.bricks = 2
+	pull_in_room(world, [card, card])
+	same([world._hud.hints._words.text, GameState.academy.bricks, cottage.room.places.size()], ["A few more Bricks first", 2, 5])
+	same(_events, [] as Array[String])
+	world._stop_decorating()
+	same([world._world.position.y, world._tray, world._decorate.is_on], [world._low_y, null, false])
+	close_decorating(world)
+
+
+func test_she_hangs_lays_and_papers() -> void:
+	var world := open_decorating(60)
+	var cottage := GameState.cottage
+	var card := card_of(world, &"star_rug").get_global_rect().get_center()
+	pull_in_room(world, [card, card + Vector2(0, -30), in_room(world, Vector2(3, 1))])
+	card = card_of(world, &"window_wide").get_global_rect().get_center()
+	pull_in_room(world, [card + Vector2(30, 0), card + Vector2(30, -40)])
+	world._decorate.settle()
+	world._tray.scroll(-600)
+	card = world._tray._cards.filter(func(one: DecorTray.Card) -> bool: return one.kind.id == &"window_wide")[0].get_global_rect().get_center()
+	pull_in_room(world, [card, card + Vector2(0, -30), in_room(world, Vector2(9.5, -3))])
+	var rug := has_piece(cottage, &"star_rug")
+	var window := has_piece(cottage, &"window_wide")
+	same([rug.area.position, world._views[rug].get_parent(), window.area.position, world._views[window].get_parent()], [Vector2i(2, 0), world._rugs, Vector2i(8, -4), world._hung])
+	world._decorate._tap_card(card_of(world, &"rose_blossom"))
+	world._decorate._tap_card(card_of(world, &"pale_plank"))
+	same([world._wall.texture.resource_path, world._floor.texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"rose_blossom").picture, Catalog.paper(&"pale_plank").picture, 15])
+	world._decorate.undo()
+	same([world._floor.texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"warm_plank").picture, 30])
+	world._stop_decorating()
+	# Outside decorating a window hops and tells about itself, and a rug is only floor.
+	var view := world._views[window]
+	tap_room(world, view.area().get_center() / HomeWorld.SQUARE)
+	pass_home(world, 5)
+	same([world._about, absf(world._room.walker.position.x - 9.5) < 0.3, world._room.walker.position.y < 1], [window.data.about, true, true])
+	cottage.put_down(piece(&"braided_rug"), Vector2i(8, 3))
+	world._lay_out()
+	tap_room(world, Vector2(9.5, 4))
+	pass_home(world, 5)
+	same([world._about, world._room.walker.position.distance_to(Vector2(9.5, 4)) < 0.1], ["", true])
+	close_decorating(world)
+
+
+func test_everything_in_the_tray_is_large_enough() -> void:
+	var world := open_decorating(7)
+	for i in 3:
+		await get_tree().process_frame
+	var buttons: Array[Rect2] = []
+	for button: Button in world._tray.find_children("*", "Button", true, false):
+		buttons.append(button.get_global_rect())
+		same([button.text, button.size.x >= 64 and button.size.y >= 64], [button.text, true])
+	buttons.append(world._tray._strip.get_global_rect())
+	for i in buttons.size():
+		same([i, Rect2(Vector2.ZERO, Vector2(1180, 820)).encloses(Rect2(buttons[i].position - world._hud.page.position, buttons[i].size))], [i, true])
+		for other in buttons.slice(i + 1):
+			same([i, buttons[i].intersects(other)], [i, false])
+	for tab: DecorTray.Tab in DecorTray.Tab.values():
+		world._tray.open_tab(tab)
+		await get_tree().process_frame
+		for card in world._tray._cards:
+			var inside: Control = card.get_child(0)
+			same([card.get_index(), card.size.x >= 64, inside.get_combined_minimum_size().x <= card.size.x, inside.get_combined_minimum_size().y <= card.size.y], [card.get_index(), true, true, true])
+	same([world._hud._gear.visible, world._hud._move.visible, world._hud._bricks.is_visible_in_tree()], [false, false, true])
+	close_decorating(world)
+
+
+func test_the_hint_goes_once_she_unpacks_a_gift() -> void:
+	GameState.start_new_game()
+	var world := open_home()
+	pass_home(world, 0.1)
+	same(world._hud.hints._hint, HomeWorld.INVITE)
+	GameState.cottage.put_down(piece(&"moss_pot"), Vector2i(4, 3))
+	pass_home(world, 0.1)
+	same(world._hud.hints._hint, "")
+	world.free()
+	GameState.start_new_game()
+
+
+func test_her_room_is_as_she_left_it() -> void:
+	var world := open_decorating(60)
+	var cottage := GameState.cottage
+	var wait_for_card := card_of(world, &"wooden_chair").get_global_rect().get_center()
+	pull_in_room(world, [wait_for_card, wait_for_card + Vector2(0, -30), in_room(world, Vector2(9.5, 2.2))])
+	world._decorate._tap_card(card_of(world, &"green_ferns"))
+	# Closed in the middle of decorating, with one more in her hand. Every change saved itself.
+	var before := JSON.stringify(cottage.to_save())
+	world._decorate.take(in_room(world, Vector2(9.5, 2.6)), world._views[has_piece(cottage, &"wooden_chair")], has_piece(cottage, &"wooden_chair"))
+	world._decorate.drag(in_room(world, Vector2(3.5, 4.6)))
+	same(SaveManager.load_game(), true)
+	same([JSON.parse_string(JSON.stringify(GameState.cottage.to_save())), GameState.academy.bricks], [JSON.parse_string(before), 45])
+	world.free()
+	GameState.calm = false
+	# Out, the cottage somewhere else, and in again.
+	var academy := GameState.academy
+	academy.move(mend_cottage(), somewhere_else(academy, academy.spot(&"cottage"), 6))
+	world = open_home()
+	same([world._views.size(), world._wall.texture.resource_path], [4, Catalog.paper(&"green_ferns").picture])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
+	same(SaveManager.SAVE_VERSION, 13)
+	for stage: int in [0, 2]:
+		_write_save(
+			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
+			+ '"asked":["academy"],"battle":{},"friends":[],"kinds":["twinkle"],"names":{},"rescued":["badgers"],"save_version":12,"skills":["bunny_hop"]}'
+		)
+		same(SaveManager.load_game(), true)
+		var cottage := GameState.cottage
+		var there := cottage.room.places.map(func(place: Room.Place) -> Array: return [place.data.id, place.area.position])
+		same(there, [[&"starter_bed", Vector2i(1, 0)], [&"wardrobe_chest", Vector2i(11, 0)], [&"window_round_top", Vector2i(4, -3)]])
+		same([cottage.tray, cottage.wall, cottage.floor, cottage.papers], [{&"braided_rug": 1, &"moss_pot": 1} as Dictionary[StringName, int], &"cream_plaster", &"warm_plank", [&"cream_plaster", &"warm_plank"] as Array[StringName]])
+		same([GameState.academy.spot(&"cottage").stage, GameState.academy.bricks, GameState.academy.count(&"moss_muffin"), GameState.academy.stars, GameState.rescued, GameState.skills], [stage, 15, 2, 9, [&"badgers"] as Array[StringName], [&"bunny_hop"] as Array[StringName]])
+	GameState.start_new_game()
+
+
+func test_a_muddled_room_loses_nothing_she_owns() -> void:
+	var load_home := func(home: String) -> Cottage:
+		_write_save('{"academy":{},"friends":[],"save_version":13,"home":%s}' % home)
+		same([home, SaveManager.load_game()], [home, true])
+		return GameState.cottage
+	var cottage: Cottage = load_home.call(
+		'{"rooms":{"center":{"wall":"evening_stars","floor":"rose_blossom","furniture":['
+		+ '{"id":"starter_bed","x":1,"y":0},{"id":"wooden_chair","x":2,"y":1},{"id":"tea_table","x":40,"y":2},{"id":"star_lamp"},'
+		+ '{"id":"throne","x":5,"y":3},7,{"id":"wall_clock","x":"a","y":-2},{"id":"wardrobe_chest","x":6,"y":5}]}},'
+		+ '"tray":{"wooden_chair":2,"throne":4,"moss_pot":-3,"braided_rug":"x"},"papers":["soft_check","velvet",9]}'
+	)
+	same(cottage.room.places.map(func(place: Room.Place) -> StringName: return place.data.id), [&"starter_bed"])
+	same(cottage.tray, {&"wooden_chair": 3, &"tea_table": 1, &"star_lamp": 1, &"wall_clock": 1, &"wardrobe_chest": 1} as Dictionary[StringName, int])
+	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"soft_check", &"evening_stars"] as Array[StringName]])
+	# Without anything that makes sense it is the room from the start.
+	for home: String in ["{}", "[]", '{"rooms":3,"tray":[],"papers":{}}', '{"rooms":{"center":{"furniture":"x"}}}']:
+		cottage = load_home.call(home)
+		same([home, cottage.room.places.size(), cottage.has_all_gifts()], [home, 3, true])
 	GameState.start_new_game()
 
 
@@ -2591,7 +2996,6 @@ func write_save_12(bridge: String) -> void:
 
 
 func test_a_version_12_save_finds_the_bridge_in_the_quest_book() -> void:
-	same(SaveManager.SAVE_VERSION, 12)
 	write_save_12('{"given":{},"left":0.0,"stage":0}')
 	same([quests_done(), hear_stories(), GameState.gathering()], [[true, true, true, true, true, false], ["6"] as Array[String], null])
 	# The cottage waits for Bricks, as in every save from before it could be mended.

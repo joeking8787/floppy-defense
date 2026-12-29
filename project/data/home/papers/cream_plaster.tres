@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"cream_plaster"
+display_name = "Cream Plaster"
+picture = "res://assets/painted/home/wall-cream-plaster.webp"
+swatch = "res://assets/painted/home/swatch-wall-cream-plaster.webp"
+is_floor = false
+cost = 0
+number = 1

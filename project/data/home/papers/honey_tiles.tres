@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"honey_tiles"
+display_name = "Honey Tiles"
+picture = "res://assets/painted/home/floor-honey-tiles.webp"
+swatch = "res://assets/painted/home/swatch-floor-honey-tiles.webp"
+is_floor = true
+cost = 15
+number = 9

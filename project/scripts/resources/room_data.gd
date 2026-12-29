@@ -3,16 +3,22 @@ extends Resource
 ## A room of Floppy's Cottage. Points and sizes are in squares, from the top left corner of its floor.
 
 @export var size := Vector2i(14, 6)
+## Where something can hang. The wall is above the floor, so up there is below zero.
+@export var wall_space := Rect2i(0, -4, 14, 4)
 ## Squares each second.
 @export var walk_speed := 3.0
-## Where she stands when she comes in.
-@export var start: Vector2
-## She goes out here.
+## She comes in and goes out here, and waits here while she decorates.
 @export var doormat: Rect2i
 ## Doorways of later rooms. Nothing may stand there.
 @export var kept_free: Array[Rect2i] = []
-## The top left square of each piece of furniture.
+
+@export_group("From the start")
+## The top left square of each piece of furniture that is there already.
 @export var pieces: Dictionary[StringName, Vector2i] = {}
+## What waits in the tray.
+@export var gifts: Dictionary[StringName, int] = {}
+@export var wall: StringName
+@export var floor: StringName
 
 @export_group("Walking")
 ## How far her feet stay from the walls.
@@ -27,9 +33,4 @@ extends Resource
 @export_group("Look")
 ## Only where they are, so they take no picture memory while she is outside.
 @export_file("*.webp") var shell := ""
-@export_file("*.webp") var wall := ""
-@export_file("*.webp") var floor := ""
-@export_file("*.webp") var window := ""
 @export_file("*.webp") var doormat_picture := ""
-## The middle of the window's bottom edge. The wall is above the floor, so up there is below zero.
-@export var window_at: Vector2

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"window_circle"
+display_name = "Round Window"
+about = "Round, like the moon."
+picture = "res://assets/painted/home/window-circle.webp"
+size = Vector2i(2, 2)
+place = 2
+cost = 10
+number = 24

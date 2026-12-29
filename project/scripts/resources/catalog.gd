@@ -15,6 +15,7 @@ static var academy: AcademyData = preload("res://data/academy/academy.tres")
 static var map: MapData = preload("res://data/academy/map.tres")
 static var room: RoomData = preload("res://data/home/room.tres")
 static var _furniture := _load_folder("res://data/home/furniture")
+static var _papers := _load_folder("res://data/home/papers")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
 static var _buildings := _load_folder("res://data/buildings")
@@ -155,6 +156,27 @@ static func buildings() -> Array[BuildingData]:
 
 static func furniture(id: StringName) -> FurnitureData:
 	return _furniture.get(id)
+
+
+## In the order of their cards.
+static func all_furniture() -> Array[FurnitureData]:
+	var all: Array[FurnitureData] = []
+	all.assign(_furniture.values())
+	all.sort_custom(func(a: FurnitureData, b: FurnitureData) -> bool: return a.number < b.number)
+	return all
+
+
+## A wallpaper or a floor.
+static func paper(id: StringName) -> PaperData:
+	return _papers.get(id)
+
+
+## In the order of their cards.
+static func papers() -> Array[PaperData]:
+	var all: Array[PaperData] = []
+	all.assign(_papers.values())
+	all.sort_custom(func(a: PaperData, b: PaperData) -> bool: return a.number < b.number)
+	return all
 
 
 static func decoration(id: StringName) -> DecorationData:

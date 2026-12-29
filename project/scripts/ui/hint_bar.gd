@@ -7,6 +7,8 @@ const TOP := 106.0
 ## The Academy's is slimmer, under a slimmer top bar.
 const SLIM_TOP := 83.0
 const SLIM_FONT := 26
+## While she decorates it is above her wall, where it hides nothing.
+const HIGHEST := 2.0
 
 ## Where its middle is.
 var middle := 590.0
@@ -25,6 +27,10 @@ static func slim() -> HintBar:
 	bar.theme_type_variation = &"SlimPaper"
 	bar._words.add_theme_font_size_override("font_size", SLIM_FONT)
 	return bar
+
+
+func move_up(is_up: bool) -> void:
+	_top = HIGHEST if is_up else SLIM_TOP
 
 
 func _init() -> void:

@@ -62,7 +62,7 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 
 ## Floppy's room
 
-It is drawn at 2/3, so a square of the floor is 96 units in its world and 64 pixels on the screen, and Floppy stands 160 there. `ROOM` and `ROOM_FILLS` in the script have the sizes. The wall and the floor are pictures of their own behind `shell`, which has a clear opening for them. A piece of furniture is a picture and a file in `data/home/furniture/`, and `data/home/room.tres` says where it stands. The code draws the line between wall and floor and the shadows. `ShellView` lays the edge of the garden again, mirrored, on screens that show more than the painting.
+It is drawn at 2/3, so a square of the floor is 96 units in its world and 64 pixels on the screen, and Floppy stands 160 there. `ROOM`, `FURNITURE` and `ROOM_FILLS` in the script have the sizes. The wall and the floor are pictures of their own behind `shell`, which has a clear opening for them; the script also cuts a small `swatch-` from each for its card. **A new piece** is a painting in `art/home/`, a line in `FURNITURE` and a file in `data/home/furniture/`, which says whether it stands, lies or hangs, how many squares it takes and what it costs. **A new wallpaper or floor** is a painting, its name in `ROOM_FILLS` and a file in `data/home/papers/`. `data/home/room.tres` says what is there from the start. The code draws the line between wall and floor and the shadows. `ShellView` lays the edge of the garden again, mirrored, on screens that show more than the painting.
 
 ## A battle
 
