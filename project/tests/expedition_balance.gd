@@ -102,18 +102,14 @@ func _report(map: ExpeditionData, setting: String, player: String) -> void:
 func _report_foray(tier: int, setting: String, player: String) -> void:
 	var times: Array[float] = []
 	var won := 0
-	var opened := 0
-	var crates := 0
 	for number in GAMES:
 		var foray := _play_one(ForayGenerator.make(tier, number), setting, player, number)
 		won += int(foray.is_over and not foray.has_retreated)
-		opened += foray.crates.filter(func(crate: Expedition.Stop) -> bool: return crate.done).size()
-		crates += foray.crates.size()
 		times.append(foray.seconds)
 	times.sort()
 	var middle := times[GAMES / 2]
-	print("%s, %-6s, %-9s: shut every portal %3d%%, %d:%02d in the middle, passed %3d%% of the crates" % [
-		Catalog.forays.tier(tier).display_name, setting, player, won * 100 / GAMES, int(middle) / 60, int(middle) % 60, opened * 100 / maxi(1, crates),
+	print("%s, %-6s, %-9s: shut every portal %3d%%, %d:%02d in the middle" % [
+		Catalog.forays.tier(tier).display_name, setting, player, won * 100 / GAMES, int(middle) / 60, int(middle) % 60,
 	])
 	var target: Array = FORAY_TARGETS[setting][player]
 	_reports += 1

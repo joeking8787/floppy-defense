@@ -82,4 +82,5 @@ In the coding session:
 | --- | --- |
 | When do Tiers II and III open? | II when the Badgers are home; III when Clover Path has a star and II is open |
 | Does Heavy Breach pay both Stomp Stones and Thorn Timber? | Yes, plus 15 Bricks, a little more than replaying Badger Hollow |
+| What happens to crates she hasn't opened when the last portal shuts? | They pop open by themselves on a win. On Go Home or a retreat they stay shut (asked while building) |
 | Are Gentle Drift, Stirring Rift and Heavy Breach the names she sees? | Yes, with I, II and III beside them, as in the Forays plan |

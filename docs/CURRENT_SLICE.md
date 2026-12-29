@@ -30,7 +30,7 @@ Paths are under `project/`, apart from the first.
 - An unfinished Badger rescue still waits behind a Foray (`waiting_rescue`), as today.
 
 ## The owner's answers (2026-12-29)
-Tier II opens when the Badgers are home, Tier III when Clover Path has a star and II is open. Heavy Breach pays both Stomp Stones and Thorn Timber, plus 15 Bricks. She sees the names Gentle Drift, Stirring Rift and Heavy Breach, with I, II and III.
+Tier II opens when the Badgers are home, Tier III when Clover Path has a star and II is open. Heavy Breach pays both Stomp Stones and Thorn Timber, plus 15 Bricks. She sees the names Gentle Drift, Stirring Rift and Heavy Breach, with I, II and III. Crates she hasn't opened pop open by themselves on a win, not on Go Home or a retreat (asked while building).
 
 ## Out of scope
 Picture cards, Home Safe! and a timber crate in Tier II (F4). Sydney (F5). Pylons in a rescue (F6). Locking Clover Path (F7). A bonus chest, Shell Tiles, new dinosaurs, new art. Remembering the last tier.

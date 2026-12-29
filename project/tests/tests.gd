@@ -4021,6 +4021,36 @@ func test_the_portal_circle_asks_which_foray() -> void:
 	GameState.start_new_game()
 
 
+func test_crates_she_walked_past_open_on_a_win_but_not_on_a_retreat() -> void:
+	for wins: bool in [true, false]:
+		GameState.start_new_game()
+		_events.clear()
+		var foray := set_out_on_a_foray(3)
+		foray.crate_opened.connect(func(_crate: Expedition.Stop) -> void: _events.append("crate"))
+		foray.ended.connect(func() -> void: _events.append("won"))
+		# One is opened on the way, and pays only once.
+		foray._open_crate(foray.crates[0])
+		for pylon in foray.pylons:
+			if wins or pylon.index == 0:
+				shut_portal(foray, pylon)
+		foray.beasts.clear()
+		if wins:
+			foray.step(STEP)
+		else:
+			stand_by(foray, foray.pylons[1])
+			foray.place(foray.pylons[1])
+			foray.pylons[1].puff = 1
+			var beast := meet(foray, &"pip_raptor")
+			beast.aim = foray.pylons[1].stand
+			foray._bump(beast)
+		same([foray.is_over, foray.has_retreated], [true, not wins])
+		same(_events, (["crate", "crate", "won"] if wins else ["crate"]) as Array[String])
+		same(GameState.academy.count(foray.map.crates[0]), 2)
+		same(GameState.academy.count(foray.map.crates[1]), 2 if wins else 0)
+		same(GameState.foray_finds.size(), 2 if wins else 1)
+	GameState.start_new_game()
+
+
 func test_crates_are_hers_at_once_and_go_again_keeps_the_tier() -> void:
 	GameState.start_new_game()
 	GameState.asked.append("expedition")
