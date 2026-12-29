@@ -497,11 +497,14 @@ func _show_finds(title: String, details := "") -> void:
 	_add_find(popup, OrdersPanel.BRICK, "+%d Bricks", GameState.foray_bricks)
 	var pebble := Catalog.item(GameState.PEBBLE)
 	_add_find(popup, pebble.icon, "+%d " + pebble.in_words(GameState.foray_pebbles), GameState.foray_pebbles)
+	for id in GameState.foray_finds:
+		var item := Catalog.item(id)
+		_add_find(popup, item.icon, "+%d " + item.in_words(GameState.foray_finds[id]), GameState.foray_finds[id])
 	popup.add_answer("Go home", _leave_foray)
 	popup.add_answer(
 		"Go again",
 		func() -> void:
-			GameState.start_foray(_expedition.map)
+			GameState.start_foray(GameState.foray_tier)
 			again_pressed.emit()
 	)
 	_open(popup)

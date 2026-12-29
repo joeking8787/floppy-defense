@@ -1,7 +1,8 @@
 extends Node
-## Pretend players on every Expedition and Foray, to see how hard each one is. It fails when a result leaves its target, and so
-## do the checks on GitHub. Under a minute for each setting; name one to play only that:
+## Pretend players on every Expedition and every tier of Forays, to see how hard each one is. It fails when a result leaves its target, and so
+## do the checks on GitHub. A minute or two for each setting. Name a setting, a map, or a tier to play only that:
 ##   godot --headless --path project res://tests/expedition_balance.tscn -- gentle
+##   godot --headless --path project res://tests/expedition_balance.tscn -- brave foray_3
 
 const GAMES := 60
 const STEP := 1 / 30.0
@@ -24,43 +25,54 @@ const TARGETS: Dictionary[String, Dictionary] = {
 		"no skills": [Vector2(0, 100), Vector2(1, 3.5)],
 	},
 }
-## For a Foray: the lowest and highest share who shut every portal, then the fewest and most minutes in the middle.
+## For a Foray: the lowest and highest share who shut every portal, then the fewest minutes in the middle.
 const FORAY_TARGETS: Dictionary[String, Dictionary] = {
 	"gentle": {
-		"careful": [Vector2(90, 100), Vector2(1, 4)],
-		"one group": [Vector2(90, 100), Vector2(1, 4)],
-		"slow": [Vector2(90, 100), Vector2(1, 4)],
-		"no skills": [Vector2(90, 100), Vector2(1, 4)],
+		"careful": [Vector2(90, 100), 1],
+		"one group": [Vector2(90, 100), 1],
+		"slow": [Vector2(90, 100), 1],
+		"no skills": [Vector2(90, 100), 1],
 	},
 	"brave": {
-		"careful": [Vector2(70, 100), Vector2(1, 4)],
-		"one group": [Vector2(70, 100), Vector2(1, 4)],
-		"slow": [Vector2(75, 100), Vector2(1, 4)],
+		"careful": [Vector2(70, 100), 1],
+		"one group": [Vector2(70, 100), 1],
+		"slow": [Vector2(75, 100), 1],
 		# Without any skills nobody wins on Brave.
-		"no skills": [Vector2(0, 100), Vector2(0, 4)],
+		"no skills": [Vector2(0, 100), 0],
 	},
 }
-const FORAYS: Array[String] = ["res://data/forays/clearing.tres"]
+## The most minutes in the middle, from Tier I on.
+const FORAY_MINUTES: Array[float] = [4, 4, 5]
 
 var _reports := 0
 var _misses := 0
 
 
 func _ready() -> void:
+	var settings: Array[String] = TARGETS.keys()
+	var places: Array[String] = []
+	for map in Catalog.expeditions():
+		places.append(String(map.id))
+	for tier in range(1, Catalog.forays.tiers.size() + 1):
+		places.append("foray_%d" % tier)
 	var asked := OS.get_cmdline_user_args()
-	for setting in asked:
-		if setting not in TARGETS:
-			printerr("No setting is called %s. There are: %s" % [setting, ", ".join(TARGETS.keys())])
+	for one in asked:
+		if one not in settings and one not in places:
+			printerr("Nothing is called %s. There are: %s" % [one, ", ".join(settings + places)])
 			get_tree().quit(1)
 			return
-	for map in Catalog.expeditions():
-		for setting: String in asked if asked else PackedStringArray(TARGETS.keys()):
+	var is_asked := func(one: String) -> bool: return one in asked
+	if settings.any(is_asked):
+		settings = settings.filter(is_asked)
+	if places.any(is_asked):
+		places = places.filter(is_asked)
+	for place in places:
+		for setting in settings:
 			for player: String in TARGETS[setting]:
-				_report(map, setting, player)
-	for path in FORAYS:
-		for setting: String in asked if asked else PackedStringArray(FORAY_TARGETS.keys()):
-			for player: String in FORAY_TARGETS[setting]:
-				_report_foray(load(path), setting, player)
+				if place.begins_with("foray_"):
+					_report_foray(int(place.trim_prefix("foray_")), setting, player)
+				else:
+					_report(Catalog.expedition(place), setting, player)
 	print("%d results, %d outside their target" % [_reports, _misses])
 	get_tree().quit(1 if _misses or _reports == 0 else 0)
 
@@ -86,22 +98,23 @@ func _report(map: ExpeditionData, setting: String, player: String) -> void:
 	_expect("minutes", times[GAMES / 2] / 60, target[1])
 
 
-func _report_foray(map: ExpeditionData, setting: String, player: String) -> void:
+## Another clearing in every game.
+func _report_foray(tier: int, setting: String, player: String) -> void:
 	var times: Array[float] = []
 	var won := 0
 	for number in GAMES:
-		var foray := _play_one(map, setting, player, number)
+		var foray := _play_one(ForayGenerator.make(tier, number), setting, player, number)
 		won += int(foray.is_over and not foray.has_retreated)
 		times.append(foray.seconds)
 	times.sort()
 	var middle := times[GAMES / 2]
 	print("%s, %-6s, %-9s: shut every portal %3d%%, %d:%02d in the middle" % [
-		map.display_name, setting, player, won * 100 / GAMES, int(middle) / 60, int(middle) % 60,
+		Catalog.forays.tier(tier).display_name, setting, player, won * 100 / GAMES, int(middle) / 60, int(middle) % 60,
 	])
 	var target: Array = FORAY_TARGETS[setting][player]
 	_reports += 1
 	_expect("shut every portal, %", 100.0 * won / GAMES, target[0])
-	_expect("minutes", middle / 60, target[1])
+	_expect("minutes", middle / 60, Vector2(target[1], FORAY_MINUTES[tier - 1]))
 
 
 func _play_one(map: ExpeditionData, setting: String, player: String, number: int) -> Expedition:

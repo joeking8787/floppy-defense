@@ -579,8 +579,7 @@ func _open_beside(at: Vector2) -> Array[Vector2]:
 func _step_stops(delta: float) -> void:
 	for crate in crates:
 		if not crate.done and _is_someone_near(crate.at, balance.crate_reach):
-			crate.done = true
-			crate_opened.emit(crate)
+			_open_crate(crate)
 	for lantern in lanterns:
 		if lantern.done:
 			continue
@@ -596,7 +595,17 @@ func _step_stops(delta: float) -> void:
 		return
 	if not map.has_hideout() or _is_someone_near(door(), balance.lantern_reach):
 		is_over = true
+		# A Foray ends wherever she is, so she can't walk to the crates that are left.
+		if map.is_foray():
+			for crate in crates:
+				if not crate.done:
+					_open_crate(crate)
 		ended.emit()
+
+
+func _open_crate(crate: Stop) -> void:
+	crate.done = true
+	crate_opened.emit(crate)
 
 
 func _is_someone_near(at: Vector2, reach: float) -> bool:

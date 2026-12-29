@@ -33,7 +33,6 @@ const PROLOGUE: PackedStringArray = [
 	"olivia: You always see what is true. Will you help us rebuild, so that everyone has a home to come back to?",
 ]
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
-const FORAY := preload("res://data/forays/clearing.tres")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
 const BEYOND_SCREEN := 8.0
@@ -607,7 +606,7 @@ func _open_portal(spot: Academy.Spot) -> void:
 	panel.add_line("%s: %s" % [map.display_name, "play it again for more building materials." if map.family in GameState.rescued else "a family is hiding there. Lead them home!"])
 	panel.add_button("Back to the Expedition!" if GameState.is_on_expedition() else "Go again" if map.family in GameState.rescued else "Rescue a family", _set_out)
 	panel.add_line("Seal-Light Foray: shut the Blight Portals and bring home what you find.")
-	panel.add_button("Go on a Foray", _set_out_on_foray)
+	panel.add_button("Go on a Foray", _choose_foray)
 	# Three of them only fit when they are a little lower.
 	for made: Button in panel.find_children("*", "Button", true, false):
 		made.custom_minimum_size.y = 72
@@ -620,8 +619,22 @@ func _set_out() -> void:
 	expedition_pressed.emit()
 
 
-func _set_out_on_foray() -> void:
-	GameState.start_foray(FORAY)
+func _choose_foray() -> void:
+	var popup := ChoicePopup.new("Which Foray?")
+	var tiers := Catalog.forays.tiers
+	for number in range(1, tiers.size() + 1):
+		var tier := tiers[number - 1]
+		var is_open := GameState.foray_tier_open(number)
+		popup.add_answer("%s (%s)" % [tier.display_name, "I".repeat(number)], _set_out_on_foray.bind(number), is_open)
+		popup.add_text(tier.brings, 26)
+		if not is_open:
+			popup.add_text(tier.opens_when, 26)
+	popup.add_answer("Not now")
+	_open_popup(popup)
+
+
+func _set_out_on_foray(tier: int) -> void:
+	GameState.start_foray(tier)
 	expedition_pressed.emit()
 
 
