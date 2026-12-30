@@ -7,12 +7,15 @@ enum Fit { FITS, NO_ROOM, BLOCKS_THE_WAY }
 
 ## The ground is looked at in quarters of a square.
 const CELL := 0.25
+## The doorways to the rooms beside this one.
+const WEST_DOOR := Rect2i(0, 3, 1, 2)
+const EAST_DOOR := Rect2i(13, 3, 1, 2)
 const WAYS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
-## Something in the room, or the doormat.
+## Something in the room, or a doorway.
 class Place:
-	## Null for the doormat.
+	## Null for the doormat and other doorways.
 	var data: FurnitureData
 	var area: Rect2i
 
@@ -57,7 +60,31 @@ func come_in() -> void:
 
 
 func doormat_middle() -> Vector2:
-	return Rect2(data.doormat).get_center()
+	return _door_middle(data.doormat)
+
+
+## Off the side wall, where her feet can go.
+func _door_middle(door: Rect2i) -> Vector2:
+	var inside := _inside().grow(-CELL / 2)
+	return Rect2(door).get_center().clamp(inside.position, inside.end)
+
+
+## Moves Floppy straight to a doorway, without coming in over the doormat.
+func place_walker(point: Vector2) -> void:
+	walker.stop()
+	walker.position = point
+
+
+## Which doorway this point is in: "doormat", "west", "east", or "".
+## A side room has the door it is linked by as its doormat, and keeps nothing else free.
+func door_at(point: Vector2) -> String:
+	if is_on_doormat(point):
+		return "doormat"
+	if WEST_DOOR in data.kept_free and Rect2(WEST_DOOR).has_point(point):
+		return "west"
+	if EAST_DOOR in data.kept_free and Rect2(EAST_DOOR).has_point(point):
+		return "east"
+	return ""
 
 
 # What stands where
@@ -154,11 +181,11 @@ func is_on_doormat(point: Vector2) -> bool:
 	return Rect2(data.doormat).has_point(point)
 
 
-## Where she stands to use it: on the doormat, on the floor below what hangs, or at the nearer side of a piece, so she
+## Where she stands to use it: on the doormat or in the doorway, on the floor below what hangs, or at the nearer side of a piece, so she
 ## doesn't hide it. In front of it where neither side is free.
 func beside(place: Place) -> Vector2:
-	if place == doormat:
-		return doormat_middle()
+	if not place.data:
+		return _door_middle(place.area)
 	if place.data.place == FurnitureData.Place.HANGS:
 		return Vector2(Rect2(place.area).get_center().x, data.from_walls.y + CELL / 2)
 	var best := _in_front(place.area)[0]
@@ -199,9 +226,8 @@ func _can_get_about(there: Array) -> bool:
 	var grid := _floor_with(there)
 	var reached := _reached(grid, _cell(doormat_middle()))
 	var can_reach := func(point: Vector2) -> bool: return reached.has(_cell(point))
-	var inside := _inside().grow(-CELL / 2)
 	for way in data.kept_free:
-		if not can_reach.call(Rect2(way).get_center().clamp(inside.position, inside.end)):
+		if not can_reach.call(_door_middle(way)):
 			return false
 	for place: Place in there:
 		if place.data.place == FurnitureData.Place.STANDS and not (_sides(place.area) + _in_front(place.area)).any(can_reach):

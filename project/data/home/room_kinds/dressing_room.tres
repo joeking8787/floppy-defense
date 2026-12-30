@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomKindData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"dressing_room"
+display_name = "Dressing Room"
+about = "A corner for favourite outfits."
+default_wall = &"rose_blossom"
+default_floor = &"soft_check"
+is_open = true
+number = 4

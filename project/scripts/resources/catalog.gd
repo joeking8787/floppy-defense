@@ -17,6 +17,7 @@ static var map: MapData = preload("res://data/academy/map.tres")
 static var room: RoomData = preload("res://data/home/room.tres")
 static var _furniture := _load_folder("res://data/home/furniture")
 static var _papers := _load_folder("res://data/home/papers")
+static var _room_kinds := _load_folder("res://data/home/room_kinds")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
 static var _buildings := _load_folder("res://data/buildings")
@@ -177,6 +178,18 @@ static func papers() -> Array[PaperData]:
 	var all: Array[PaperData] = []
 	all.assign(_papers.values())
 	all.sort_custom(func(a: PaperData, b: PaperData) -> bool: return a.number < b.number)
+	return all
+
+
+static func room_kind(id: StringName) -> RoomKindData:
+	return _room_kinds.get(id)
+
+
+## In the order she can choose them.
+static func room_kinds() -> Array[RoomKindData]:
+	var all: Array[RoomKindData] = []
+	all.assign(_room_kinds.values())
+	all.sort_custom(func(a: RoomKindData, b: RoomKindData) -> bool: return a.number < b.number)
 	return all
 
 

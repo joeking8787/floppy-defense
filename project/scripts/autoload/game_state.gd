@@ -97,6 +97,22 @@ func start_new_game() -> void:
 		if kind.starts_open:
 			kinds.append(kind.id)
 	start_battle(Catalog.battle_maps()[0])
+	academy.set_cottage_wings(cottage.wing_reach())
+
+
+## Builds a wing and pays for it. When anything is in the way, nothing is paid.
+func add_cottage_wing(wing: String) -> Academy.Fit:
+	var local_wing := Cottage.wing_local_rect(wing)
+	if not local_wing.has_area() or wing in cottage.wings:
+		return Academy.Fit.NO_ROOM
+	var fit := academy.can_fit_cottage_wing(local_wing)
+	if fit != Academy.Fit.FITS:
+		return fit
+	if not cottage.add_wing(wing, &"badgers" in rescued):
+		return Academy.Fit.NO_ROOM
+	academy.set_cottage_wings(cottage.wing_reach())
+	EventBus.progress_made.emit()
+	return Academy.Fit.FITS
 
 
 func start_battle(map: BattleMapData) -> void:
@@ -426,6 +442,7 @@ func from_save(saved: Dictionary) -> void:
 	academy.from_save(saved.get("academy", {}))
 	if saved.get("home") is Dictionary:
 		cottage.from_save(saved["home"])
+		academy.set_cottage_wings(cottage.wing_reach())
 	var journey: Dictionary = saved.get("expedition", {})
 	var where := Catalog.expedition(StringName(str(journey.get("map"))))
 	if where:
