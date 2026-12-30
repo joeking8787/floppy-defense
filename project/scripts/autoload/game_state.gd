@@ -38,6 +38,8 @@ var portal_bricks := 0
 var gentle := true
 ## Friends use their skills by themselves.
 var helps_themselves := true
+## Heroes she leaves at home. Only those who once had to join can be, see HeroData.opens_with.
+var stay_home: Array[StringName] = []
 ## Lumari she hatched before the battle maps. They live in the Book.
 var friends: Array[Lumari] = []
 ## Kinds she can put on a tower stone.
@@ -57,8 +59,8 @@ var music := true
 var lesson := 0
 ## Only the names she has changed.
 var names: Dictionary[String, String] = {}
-## What has been asked or told already: "stardust", "kind:<id>", "stars", "academy", the ids of buildings, and
-## "quest:<id>" and "quest:<id>:done" for what comes before and after a task in the Quest Book.
+## What has been asked or told already: "stardust", "kind:<id>", "stars", "academy", the ids of buildings, 
+## "hello:<hero>", and "quest:<id>" and "quest:<id>:done" for what comes before and after a task in the Quest Book.
 ## Nothing comes up twice.
 var asked: Array[String] = []
 ## Pages of the Lumari Book she has filled, see Lumari.glow_page() and Lumari.shimmer_page().
@@ -87,6 +89,7 @@ func start_new_game() -> void:
 	helps_themselves = true
 	joystick = false
 	music = true
+	stay_home.clear()
 	friends.clear()
 	kinds.clear()
 	skills.clear()
@@ -243,11 +246,45 @@ func resume_or_start_rescue(map: ExpeditionData) -> bool:
 		start_expedition(map)
 	elif expedition != active:
 		leave_foray()
+	# Someone may have joined, or stayed home, since she was there last.
+	expedition.bring(squad())
 	return true
 
 
+## True once they can come along. It never closes again.
+func hero_open(hero: HeroData) -> bool:
+	return hero.opens_with.is_empty() or academy.spot(hero.opens_with).stage == Academy.Stage.BUILT
+
+
+## Who comes along, Floppy first.
+func squad() -> Array[HeroData]:
+	return Catalog.heroes().filter(func(hero: HeroData) -> bool: return hero_open(hero) and hero.id not in stay_home)
+
+
+## Takes someone along or leaves them at home. Nothing happens for those who always come, or can't yet.
+func take_along(hero: HeroData, comes: bool) -> void:
+	if hero.opens_with.is_empty() or not hero_open(hero):
+		return
+	stay_home.erase(hero.id)
+	if not comes:
+		stay_home.append(hero.id)
+
+
+## Whoever can come along now and hasn't said hello yet, or null.
+func next_hello() -> HeroData:
+	for hero in Catalog.heroes():
+		if hero.hello and hero_open(hero) and hello_id(hero) not in asked:
+			return hero
+	return null
+
+
+## What stands in `asked` once they have said hello.
+func hello_id(hero: HeroData) -> String:
+	return "hello:%s" % hero.id
+
+
 func _set_out(map: ExpeditionData) -> void:
-	expedition = Expedition.new(Catalog.balance, map, Catalog.heroes())
+	expedition = Expedition.new(Catalog.balance, map, squad())
 	expedition.is_gentle = gentle
 	expedition.helps_themselves = helps_themselves
 	# Paid here and right away, so closing the game a moment later loses nothing.
@@ -442,6 +479,7 @@ func to_save() -> Dictionary:
 		"helps_themselves": helps_themselves,
 		"joystick": joystick,
 		"music": music,
+		"stay_home": stay_home,
 	}
 
 
@@ -484,6 +522,10 @@ func from_save(saved: Dictionary) -> void:
 	if saved.get("home") is Dictionary:
 		cottage.from_save(saved["home"])
 		academy.set_cottage_wings(cottage.wing_reach())
+	# After the buildings, which say who has joined.
+	for hero in Catalog.heroes():
+		if String(hero.id) in saved.get("stay_home", []):
+			take_along(hero, false)
 	var journey: Dictionary = saved.get("expedition", {})
 	var where := Catalog.expedition(StringName(str(journey.get("map"))))
 	if where:
@@ -518,6 +560,9 @@ func debug(what: StringName) -> void:
 		&"materials": debug_add_materials()
 		&"quest": debug_finish_quest(current_quest())
 		&"all_quests": debug_finish_all_quests()
+		&"sydney":
+			if academy.spot(&"library").stage != Academy.Stage.BUILT:
+				_debug_build(academy.spot(&"library"))
 	EventBus.progress_made.emit()
 
 

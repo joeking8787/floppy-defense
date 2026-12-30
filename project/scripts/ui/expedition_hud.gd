@@ -20,6 +20,8 @@ const SKILL := Vector2(136, 128)
 const HOME := Vector2(212, 92)
 ## Between the portraits and the skills.
 const PLACE := Vector2(540, 104)
+## In two lines when three heroes leave less room.
+const NARROW_PLACE := Vector2(266, 128)
 const GAP := 10.0
 const EDGE := 14.0
 
@@ -54,7 +56,12 @@ func _ready() -> void:
 		page.add_child(home)
 	else:
 		_add_gear()
-	_place.position = Vector2((PaperPopup.DESIGN_SIZE.x - PLACE.x) / 2, PaperPopup.DESIGN_SIZE.y - EDGE - PLACE.y)
+	var room := PLACE
+	if _expedition.heroes.size() > 2:
+		room = NARROW_PLACE
+		_place.text = "Place the\nWard Pylon"
+		_place.custom_minimum_size = room
+	_place.position = Vector2((PaperPopup.DESIGN_SIZE.x - room.x) / 2, PaperPopup.DESIGN_SIZE.y - EDGE - room.y)
 	_place.add_theme_font_size_override("font_size", 40)
 	_place.hide()
 	page.add_child(_place)

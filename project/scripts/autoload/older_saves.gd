@@ -92,6 +92,10 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		# Before there was music nobody could turn it off.
 		saved["music"] = true
 		saved["save_version"] = 15.0
+	if saved["save_version"] < 16:
+		# Before Sydney joined, everyone always came along.
+		saved["stay_home"] = []
+		saved["save_version"] = 16.0
 	return saved
 
 

@@ -258,6 +258,11 @@ func carry(thing: Node2D) -> void:
 	_wear()
 
 
+## True while they face left.
+func looks_left() -> bool:
+	return _puppet.scale.x < 0
+
+
 func cheer() -> void:
 	_cheering = CHEER_SEC
 

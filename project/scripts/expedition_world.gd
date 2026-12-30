@@ -48,6 +48,7 @@ const ARROW_OVER_PORTAL := 390.0
 
 var _expedition: Expedition
 var _heroes: Dictionary[Expedition.Member, FloppyView] = {}
+var _partners: Dictionary[Expedition.Member, PartnerView] = {}
 var _rings: Dictionary[Expedition.Member, Node2D] = {}
 var _beasts: Dictionary[Expedition.Beast, BeastView] = {}
 var _stops: Dictionary[Expedition.Stop, StopView] = {}
@@ -124,6 +125,7 @@ func _ready() -> void:
 	_hud.skill_pressed.connect(func(hero: Expedition.Member) -> void: _expedition.use(hero))
 	_expedition.dinosaur_woke.connect(_on_woke)
 	_expedition.sparkle_sent.connect(_on_sparkle_sent)
+	_expedition.partner_sent.connect(_on_partner_sent)
 	_expedition.warned.connect(func(beast: Expedition.Beast) -> void: _flat.add_child(WarnCircle.make(beast, TILE)))
 	_expedition.bumped.connect(_on_bumped)
 	_expedition.beaten.connect(_on_beaten)
@@ -157,6 +159,8 @@ func _process(delta: float) -> void:
 		if target and not hero.is_dizzy:
 			view.wind_up(hero.cooldown, target.walker.position.x < hero.walker.position.x)
 		_rings[hero].position = view.position
+		if hero in _partners:
+			_partners[hero].follow(view.position, view.looks_left(), delta)
 		_rings[hero].is_chosen = _hud.chosen == hero
 	for beast in _beasts:
 		var there := beast.walker.position * TILE
@@ -278,6 +282,12 @@ func _add_hero(hero: Expedition.Member) -> void:
 	ring.color = hero.data.color
 	_rings[hero] = ring
 	_flat.add_child(ring)
+	if hero.data.partner_picture:
+		var partner := PartnerView.make(hero.data)
+		partner.scale = view.scale
+		partner.follow(view.position, false, 0)
+		_partners[hero] = partner
+		_things.add_child(partner)
 
 
 # What the rules say happened
@@ -294,6 +304,18 @@ func _on_sparkle_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
 	var view := _beasts[beast]
 	var to_the_left := view.position.x < _heroes[hero].position.x
 	var from := _heroes[hero].send(to_the_left)
+	_send_bolt(from, beast, hero.data, hero.data.throw_size, 1)
+
+
+## Smaller and softer than the hero's own.
+func _on_partner_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
+	_sounds.play(&"sparkle")
+	_send_bolt(_partners[hero].send(), beast, hero.data, hero.data.partner_ray, 0.4)
+
+
+func _send_bolt(from: Vector2, beast: Expedition.Beast, data: HeroData, across: float, knocks: float) -> void:
+	var view := _beasts[beast]
+	var to_the_left := view.position.x < from.x
 	var last := [Vector2.ZERO]
 	var aim := func() -> Vector2:
 		if is_instance_valid(view):
@@ -302,9 +324,8 @@ func _on_sparkle_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
 	var land := func() -> void:
 		_sounds.play(&"hit")
 		if is_instance_valid(view):
-			view.knock(-1 if to_the_left else 1)
-	var data := hero.data
-	_effects.add_child(MagicBolt.make(from, aim, Catalog.balance.sparkle_flight_sec, data.throw_picture, data.magic_colors, data.throw_size, land))
+			view.knock(-1 if to_the_left else 1, knocks)
+	_effects.add_child(MagicBolt.make(from, aim, Catalog.balance.sparkle_flight_sec, data.throw_picture, data.magic_colors, across, land))
 
 
 func _on_bumped(beast: Expedition.Beast) -> void:
@@ -329,9 +350,10 @@ func _on_pebble_found(beast: Expedition.Beast) -> void:
 
 
 func _on_skill_used(hero: Expedition.Member) -> void:
-	var at := hero.walker.position
-	var beast := _expedition.nearest(at, hero.data.skill_reach, false)
-	var to_the_left := (beast.walker.position.x < at.x) if beast else hero.walker.heading.x < 0
+	var at := hero.skill_at
+	var beast := _expedition.nearest(hero.walker.position, hero.data.skill_reach, false)
+	var looks_at := beast.walker.position if hero.data.skill_spread <= 0 and beast else at
+	var to_the_left := looks_at.x < hero.walker.position.x if looks_at != hero.walker.position else hero.walker.heading.x < 0
 	_heroes[hero].cast(hero.data, _spells[hero][0], to_the_left)
 	var magic := SpellView.make(hero.data, _spells[hero][1], to_the_left)
 	# Just behind the hero, or in front of them on the side of the dinosaurs.
@@ -341,21 +363,25 @@ func _on_skill_used(hero: Expedition.Member) -> void:
 
 
 func _on_skill_landed(hero: Expedition.Member) -> void:
-	var at := hero.walker.position * TILE
+	var at := hero.skill_at * TILE
+	var reach := _expedition.skill_width(hero)
 	var color := hero.data.skill_color
 	_sounds.play(hero.data.skill_sound)
-	_rise(hero.data.skill_words, at + Vector2(0, -hero.data.magic_lift - hero.data.magic_height / 2 - 60), color)
-	_grow_ring(at, hero.data.skill_reach, color)
+	var words_at := at + Vector2(0, -hero.data.magic_lift - hero.data.magic_height / 2 - 60)
+	if hero.data.skill_spread > 0:
+		# Over whoever shouts it, because the magic can land close to the edge of the screen.
+		words_at = _heroes[hero].position + Vector2(0, -hero.data.cast_height * FRIEND_SCALE - 90)
+	_rise(hero.data.skill_words, words_at, color)
+	_grow_ring(at, reach, color)
 	_sounds.play(&"boom")
 	_camera.shake()
-	var bloom := MagicBloom.make(at + Vector2(0, -40), hero.data.magic_colors, hero.data.skill_reach * TILE * 2, 0.6)
+	var bloom := MagicBloom.make(at + Vector2(0, -40), hero.data.magic_colors, reach * TILE * 2, 0.6)
 	# Under everyone, so the painted magic stays in front.
 	bloom.z_index = 0
 	_flat.add_child(bloom)
 	_effects.add_child(Burst.spray(at + Vector2(0, -60), hero.data.magic_colors, 44, Vector2.UP))
-	for beast in _beasts:
-		if beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach:
-			_beasts[beast].knock(-1 if beast.walker.position.x < hero.walker.position.x else 1, 1.8)
+	for beast in _expedition.in_skill_reach(hero):
+		_beasts[beast].knock(-1 if beast.walker.position.x < hero.skill_at.x else 1, 1.8)
 
 
 func _on_hero_dizzy(hero: Expedition.Member) -> void:

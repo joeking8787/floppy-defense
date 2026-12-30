@@ -93,12 +93,12 @@ func _add(piece: PuppetRig.Piece, there: Transform2D, cell: StringName) -> void:
 	var from := rig.sheet.cells[cell]
 	var start := _points.size()
 	for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
-		_add_point(from, there, corner * from.size + (corner * 2 - Vector2.ONE) * PuppetSheet.LINE, piece.pivot * from.size)
+		_add_point(from, there, corner * from.size + (corner * 2 - Vector2.ONE) * rig.sheet.line(), piece.pivot * from.size)
 	_corners.append_array([start, start + 1, start + 2, start, start + 2, start + 3])
 
 
 func _add_point(from: Rect2, there: Transform2D, spot: Vector2, pivot: Vector2) -> void:
-	_push(there * ((spot - pivot) / PuppetSheet.DETAIL), from.position + spot)
+	_push(there * ((spot - pivot) / rig.sheet.detail), from.position + spot)
 
 
 func _push(point: Vector2, spot: Vector2) -> void:
@@ -114,9 +114,9 @@ func _add_arm(piece: PuppetRig.Piece, there: Transform2D, cell: StringName) -> v
 	var from := rig.sheet.cells[cell]
 	var pivot := piece.pivot * from.size
 	var full := from.size.y - pivot.y
-	var top := -pivot.y - PuppetSheet.LINE
+	var top := -pivot.y - rig.sheet.line()
 	var bend := deg_to_rad(pose[piece.second])
-	var step := (full + PuppetSheet.LINE - top) / ARM_STEPS
+	var step := (full + rig.sheet.line() - top) / ARM_STEPS
 	var start := _points.size()
 	var middle := Vector2(0, top)
 	var far := top
@@ -127,13 +127,13 @@ func _add_arm(piece: PuppetRig.Piece, there: Transform2D, cell: StringName) -> v
 		var side := Vector2(ahead.y, -ahead.x)
 		if not is_past_paw and far >= full * PAW:
 			is_past_paw = true
-			var at := there * (middle / PuppetSheet.DETAIL)
+			var at := there * (middle / rig.sheet.detail)
 			if piece.joint == HeroPose.ARM:
 				paw = at
 			else:
 				paw_far = at
-		for edge: float in [-PuppetSheet.LINE, from.size.x + PuppetSheet.LINE]:
-			_push(there * ((middle + side * (edge - pivot.x)) / PuppetSheet.DETAIL), from.position + Vector2(edge, far + pivot.y))
+		for edge: float in [-rig.sheet.line(), from.size.x + rig.sheet.line()]:
+			_push(there * ((middle + side * (edge - pivot.x)) / rig.sheet.detail), from.position + Vector2(edge, far + pivot.y))
 		if i > 0:
 			var here := start + i * 2
 			_corners.append_array([here - 2, here - 1, here + 1, here - 2, here + 1, here])

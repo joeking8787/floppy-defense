@@ -618,7 +618,24 @@ func _short_name(data: BuildingData) -> String:
 	return data.display_name.trim_prefix("Sydney's ").trim_prefix("Floppy's ")
 
 
+## Someone who has just joined says hello first.
 func _open_portal() -> void:
+	var hero := GameState.next_hello()
+	if not hero:
+		_open_picker()
+		return
+	_sounds.play(&"welcome")
+	var popup := ChoicePopup.speech(hero.id, hero.hello)
+	popup.add_answer(
+		"Come along!",
+		func() -> void:
+			_remember(GameState.hello_id(hero))
+			_open_picker()
+	)
+	_open_popup(popup)
+
+
+func _open_picker() -> void:
 	var picker := PortalPicker.new()
 	picker.foray_pressed.connect(_choose_foray)
 	picker.rescue_pressed.connect(

@@ -23,6 +23,7 @@ const ACADEMY_CHOICES: Dictionary[StringName, String] = {
 	&"materials": "Give 10 of all materials",
 	&"quest": "Finish current quest",
 	&"all_quests": "Finish all quests",
+	&"sydney": "Sydney joins now",
 	&"teleport": "Teleport to next building",
 	&"names": "Forget names and news",
 }

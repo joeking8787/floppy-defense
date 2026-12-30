@@ -2,11 +2,19 @@ class_name HeroData
 extends Resource
 ## Someone who goes on Expeditions. Distances are in tiles, times in seconds. What a skill does lives in Expedition.
 
-enum Skill { WORD, STOMP }
+enum Skill { WORD, STOMP, PRISM }
 
 @export var id: StringName
 @export var display_name := ""
 @export var number := 1
+
+@export_group("Coming along")
+## The building that has to be mended before they come along, and what the Portal Circle says until then. Empty for
+## those who always come.
+@export var opens_with: StringName
+@export var opens_when := ""
+## What they say once, the first time she could take them along.
+@export_multiline var hello := ""
 
 @export_group("Walking and helping")
 @export var puff := 100.0
@@ -24,12 +32,23 @@ enum Skill { WORD, STOMP }
 @export var skill := Skill.WORD
 @export var skill_name := ""
 @export var skill_reach := 2.8
+## The spell lands on the nearest dinosaur in reach, and on everyone this close to it. 0 when it goes all round the hero.
+@export var skill_spread := 0.0
 @export var skill_power := 40.0
 @export var skill_daze_sec := 1.2
 @export var skill_wait_sec := 14.0
 ## From the tap until the magic lands. Dinosaurs in reach are held and the hero stands still until then.
 ## Above about half a second Badger Hollow gets clearly harder for slow players.
 @export var skill_lands_sec := 0.5
+
+@export_group("Partner")
+## A Lumari who flies with them and sends a smaller ray at the same dinosaur. No picture for nobody.
+@export var partner_picture: Texture2D
+@export var partner_power := 0.0
+@export var partner_every_sec := 1.5
+## How tall she is in the Academy's units, and how wide her ray is in the world.
+@export var partner_height := 90.0
+@export var partner_ray := 32.0
 
 @export_group("Throwing")
 ## How they send their magic, what flies, how wide it is in the world, and its colours from light to deep.

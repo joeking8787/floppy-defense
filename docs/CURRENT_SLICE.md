@@ -1,6 +1,6 @@
 # Current slice: Sydney joins the squad
 
-Status: draft, waiting for the owner's answers (2026-12-30). Where she can come is answered: every battle mode, Clover Path too.
+Status: agreed by the owner on 2026-12-30. F5a (Forays and rescues) is built. **F5b (Clover Path) is next.**
 Roadmap step: F5 of `docs/plans/2026-12-27-forays-steps.md`. One slice, two pull requests: **F5a** Forays and rescues, then **F5b** Clover Path.
 Art: all in `art/sydney/` since 2026-12-30.
 
@@ -26,18 +26,24 @@ Paths are under `project/`, apart from the first two.
 ## What to know
 - **`Catalog.heroes()` loads every file in `data/heroes/`.** Adding `sydney.tres` would put her in every Expedition and break the tests that expect two heroes. So `_set_out` uses a new `GameState.squad()`: every open hero not in `stay_home`, ordered by `number`. `heroes[0]` stays Floppy. Tests that mean today's pair ask for Floppy and Gregory by id.
 - **Open:** `hero_open(hero)` is true when `opens_with` is empty or that building's stage is BUILT. Sydney's `opens_with = &"library"`.
-- **Sydney** (first numbers, tune with pretend players): puff 70, 4.6 tiles/s, reach 5.0, power 14 every 1.2 s, pull 1.5, `steps_up = false`, throw `PITCH` with `battle/sparkle-prism.webp`, `number = 3`.
-- **Mariposa** is part of Sydney, not a `Member`: no puff, no button, never bumped. Her ray: power 5 every 1.5 s at Sydney's target, picture `battle/mariposa.webp`. Don't touch `data/familiars/mariposa.tres`: that is the Prism Lumari kind for tower stones.
+- **Sydney** (first numbers, tune with pretend players): puff 70, 4.6 tiles/s, reach 5.0, power 9 every 1.2 s (14 made every trip too easy), pull 1.5, `steps_up = false`, throw `PITCH` with `battle/sparkle-prism.webp`, `number = 3`.
+- **Mariposa** is part of Sydney, not a `Member`: no puff, no button, never bumped. Her ray: power 3 every 1.5 s at Sydney's target, picture `battle/mariposa.webp`. Don't touch `data/familiars/mariposa.tres`: that is the Prism Lumari kind for tower stones.
 - **Prism Flash:** aims at the nearest dinosaur within `skill_reach` 5; every dinosaur within `skill_spread` 2 of it is dazed 3 s (the daze that exists, no new dinosaur state) and loses 15; waits 15 s; shout "FLASH!"; a sound the game already has. Cast frames from `art/spells/sydney/`; frame 6 starts as it lands (a test checks it).
 - **Cutting the sheets:** the side sheet's magenta is already taken out. The heads sheet came larger than the others: scale its heads to match the side and front sheets. Pieces: front and back (head, body with wings, pinafore and tail, arms, legs); side (`side-head`, `side-head-shout`, `side-head-blink`, `side-body`, `side-skirt`, `side-wing`, `side-tail`, `side-arm`, `side-arm-open`, `side-leg`); `front-head-blink`, `front-head-laugh`.
 - **The Portal Circle:** a row of three faces under the cards, for every mode. Floppy and Gregory can't be tapped away. Sydney: pale with a lock and "Joins when her Workshop and Library is mended", or lit ("Coming along") and pale ("Staying home") on a tap. At least 64 x 64. One-time hello (an id in `asked`): "Oh! The Workshop's finished! Mariposa and I can help from way back here. Sorry, I'm rambling again, aren't I?"
-- **Library news** gets "Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
+- **Library news** gets "Sydney and Mariposa will come along on Forays, rescues and Clover Path!" F5a says "on Forays and rescues!", so F5b puts in the longer line.
 - **Test panel:** "Sydney joins now" mends the Workshop and Library.
 - **HUD:** three portraits, bars and skills fit on the landscape iPad screen without covering Go Home or the Quest Book button.
 - **Clover Path (F5b):** an optional `helper: Hero` in `Battle`, built from Sydney's `HeroData` when she is in `squad()`. She starts on a lookout beside the Ward Pylon, walks the same area as Floppy, never grips a dinosaur, has her own puff and sits dizzy when reached. A tap that starts on her picks her and the next tap sends her; every other tap moves Floppy. Her reach is scaled to the battle's tiles (Floppy 3.2 to 2.4, so about 3.75), power tuned with `tests/balance.gd`. Mariposa's ray as above. Prism Flash button beside the Word of TRUTH. Whether she comes is worked out when the battle is built, so battle saves don't change; a battle already under way carries on without her.
 
+## What F5a left for F5b
+- `GameState.squad()` says who comes, and `HeroData` has the partner and `skill_spread`. `PartnerView` draws Mariposa.
+- `Expedition.can_use()` keeps Prism Flash pale until a dinosaur is in reach, so it is never wasted. Do the same on Clover Path.
+- "FLASH!" shows over Sydney, not over the dinosaur, because the magic can land at the edge of the screen.
+- Her puppet and spell frames are packed small to stay within 15 MB (14.97 on Heavy Breach). See `PUPPET_DETAILS` and `NARROW_SPELLS`.
+
 ## The owner's answers
-Every battle mode, Clover Path too (2026-12-30). Still open, with defaults: Floppy and Gregory always go, Sydney too once open with a tap to leave her home; Prism Flash as above; Mariposa part of Sydney; numbers as above; the hello above and "FLASH!"; on Clover Path, tap her then tap where to go; two pull requests.
+All agreed on 2026-12-30: every battle mode, Clover Path too; Floppy and Gregory always go, Sydney too once open with a tap to leave her home; Prism Flash as above; Mariposa part of Sydney; numbers as above; the hello above and "FLASH!"; on Clover Path, tap her then tap where to go; two pull requests.
 
 ## Out of scope
 Sydney walking at the Academy. The book of lost tactics. Mushy and picking three of four. F6, F7. Hero levels and traits. New sounds.
@@ -46,17 +52,18 @@ Sydney walking at the Academy. The book of lost tactics. Mushy and picking three
 Version up by one (16 if `main` is at 15). New key `stay_home` (hero ids, default empty), with a migration. Open comes from the Workshop and Library's saved stage; the hello uses `asked`. Tests load a version 15 save with and without the Workshop and Library mended, and one with a Clover Path battle under way.
 
 ## Done means
-- [ ] Before the Workshop and Library is mended: today's heroes in every mode, and Sydney's face pale with what opens her.
-- [ ] After: the news line, a hello once, and she comes along. An older save with it mended has her open straight away.
-- [ ] A tap leaves her at home or brings her back, kept after closing the game. Floppy and Gregory always go. 64 x 64 at least.
-- [ ] In Forays and rescues, three portraits, bars and spell buttons fit without covering Go Home or the Quest Book button.
-- [ ] She walks smoothly from every side, outlined, Floppy's height, and sits dizzy when out of puff.
-- [ ] She reaches further than Floppy; Mariposa flies with her, sends a smaller ray and is never bumped.
-- [ ] Prism Flash plays her cast and dazzles the dinosaurs near its target for a few seconds; "FLASH!".
+Ticked in F5a where it can be checked without an iPad.
+- [x] Before the Workshop and Library is mended: today's heroes in every mode, and Sydney's face pale with what opens her.
+- [x] After: the news line, a hello once, and she comes along. An older save with it mended has her open straight away.
+- [x] A tap leaves her at home or brings her back, kept after closing the game. Floppy and Gregory always go. 64 x 64 at least.
+- [x] In Forays and rescues, three portraits, bars and spell buttons fit without covering Go Home or the Quest Book button.
+- [x] She walks smoothly from every side, outlined, Floppy's height, and sits dizzy when out of puff.
+- [x] She reaches further than Floppy; Mariposa flies with her, sends a smaller ray and is never bumped.
+- [x] Prism Flash plays her cast and dazzles the dinosaurs near its target for a few seconds; "FLASH!".
 - [ ] On Clover Path she starts by the Ward Pylon, moves after a tap on her, never holds a dinosaur, and helps with sparkles, Mariposa and a Prism Flash button; other taps still move Floppy.
 - [ ] A Clover Path battle already under way, and a version 15 save with one, carry on unchanged.
-- [ ] Locked until the Workshop and Library is built; `squad()` keeps Floppy first and leaves out `stay_home`.
-- [ ] Pretend players in targets in Badger Hollow and every Foray tier, Gentle and Brave, with and without her; careful slow players still shut every portal 9 times in 10; with her, the middle time is at most a quarter shorter.
+- [x] Locked until the Workshop and Library is built; `squad()` keeps Floppy first and leaves out `stay_home`.
+- [x] Pretend players in targets in Badger Hollow and every Foray tier, Gentle and Brave, with and without her; careful slow players still shut every portal 9 times in 10; with her, the middle time is at most a quarter shorter.
 - [ ] Clover Path's pretend players in targets with and without her; Gentle careful players still win; the share with 3 stars rises by at most a quarter.
-- [ ] Save version up with a migration and old-save tests. Picture memory on Heavy Breach with her within 15 MB of today.
+- [x] Save version up with a migration and old-save tests. Picture memory on Heavy Breach with her within 15 MB of today.
 - [ ] Offline. Project check and tests pass, with new tests for opening, squad, staying home, Prism Flash, Mariposa, the HUD and Clover Path.

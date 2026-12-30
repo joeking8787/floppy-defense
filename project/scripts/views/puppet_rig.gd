@@ -80,7 +80,10 @@ var scale := 240.0 / 610
 
 
 static func of(id: StringName) -> PuppetRig:
-	return gregory() if id == &"gregory" else floppy()
+	match id:
+		&"gregory": return gregory()
+		&"sydney": return sydney()
+	return floppy()
 
 
 static func floppy() -> PuppetRig:
@@ -155,6 +158,47 @@ static func gregory() -> PuppetRig:
 		Piece.make(&"back-body", Vector2(0, -98), Vector2(0.5, 1)),
 	]
 	return rig
+
+
+static func sydney() -> PuppetRig:
+	var rig := PuppetRig.new()
+	# Not preloaded: most of the time she isn't on screen.
+	rig.sheet = load("res://data/puppets/sydney.tres")
+	rig.hips = -100
+	rig.views[View.SIDE] = [
+		_turned(Piece.make(&"side-wing", Vector2(-20, -258), Vector2(0.97, 0.56), HeroPose.EAR_FAR), -22),
+		Piece.make(&"side-tail", Vector2(-40, -92), Vector2(0.86, 0.42), HeroPose.TAIL),
+		Piece.arm(&"side-arm", Vector2(38, -262), true),
+		Piece.leg(&"side-leg", Vector2(24, -106), Vector2(0.48, 0.16), true, 18),
+		Piece.leg(&"side-leg", Vector2(10, -106), Vector2(0.48, 0.16), false, -14),
+		Piece.make(&"side-skirt", Vector2(8, -205), Vector2(0.5, 0.16)).as_skirt(),
+		Piece.make(&"side-body", Vector2(8, -178), Vector2(0.5, 0.97)),
+		_turned(Piece.make(&"side-wing", Vector2(-44, -252), Vector2(0.97, 0.56), HeroPose.EAR), -46),
+		Piece.arm(&"side-arm", Vector2(-20, -260), false).over_all(),
+		Piece.head(&"side-head", Vector2(10, -296), Vector2(0.45, 0.97)),
+	]
+	rig.views[View.FRONT] = [
+		Piece.leg(&"front-leg-left", Vector2(-42, -118), Vector2(0.55, 0.14), false),
+		Piece.leg(&"front-leg-right", Vector2(42, -118), Vector2(0.45, 0.14), true),
+		Piece.make(&"front-body", Vector2(0, -34), Vector2(0.475, 1)),
+		Piece.arm(&"front-arm", Vector2(-92, -256), false, 20),
+		Piece.arm(&"front-arm", Vector2(92, -256), true, 20, true),
+		Piece.head(&"front-head", Vector2(0, -296), Vector2(0.5, 0.99)),
+	]
+	rig.views[View.BACK] = [
+		Piece.leg(&"back-leg", Vector2(-42, -118), Vector2(0.5, 0.14), false),
+		_mirrored(Piece.leg(&"back-leg", Vector2(42, -118), Vector2(0.5, 0.14), true)),
+		Piece.arm(&"back-arm", Vector2(-80, -268), false, 10),
+		Piece.arm(&"back-arm", Vector2(80, -268), true, 10, true),
+		Piece.make(&"back-body", Vector2(0, -20), Vector2(0.52, 1)),
+		Piece.head(&"back-head", Vector2(0, -292), Vector2(0.5, 0.98)),
+	]
+	return rig
+
+
+static func _turned(piece: Piece, degrees: float) -> Piece:
+	piece.rest = degrees
+	return piece
 
 
 static func _mirrored(piece: Piece) -> Piece:
