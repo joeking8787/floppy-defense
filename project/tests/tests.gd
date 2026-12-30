@@ -1947,7 +1947,7 @@ func unpack() -> void:
 
 
 func test_every_piece_and_paper_is_complete() -> void:
-	same([Catalog.all_furniture().size(), Catalog.papers().size()], [27, 10])
+	same([Catalog.all_furniture().size(), Catalog.papers().size()], [51, 16])
 	var price := 0
 	for kind in Catalog.all_furniture():
 		same([kind.id, kind.display_name.is_empty(), kind.about.is_empty(), ResourceLoader.exists(kind.picture), kind.cost >= 0], [kind.id, false, false, true, true])
@@ -1962,7 +1962,44 @@ func test_every_piece_and_paper_is_complete() -> void:
 	for paper in Catalog.papers():
 		same([paper.id, paper.display_name.is_empty(), ResourceLoader.exists(paper.picture), ResourceLoader.exists(paper.swatch)], [paper.id, false, true, true])
 		price += paper.cost
-	same(price, 300)
+	same(price, 695)
+
+
+func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void:
+	var unkind := RegEx.create_from_string("(?i)\\b(kill|damage|health|death)")
+	var numbers: Array[Array] = [[], []]
+	var ids: Array[StringName] = []
+	for kind in Catalog.all_furniture():
+		same([kind.id, kind.id in ids, kind.number in numbers[0], kind.size.x >= 1 and kind.size.y >= 1], [kind.id, false, false, true])
+		same([kind.id, unkind.search(kind.display_name + " " + kind.about) == null], [kind.id, true])
+		ids.append(kind.id)
+		numbers[0].append(kind.number)
+	for paper in Catalog.papers():
+		same([paper.id, paper.id in ids, paper.number in numbers[1], unkind.search(paper.display_name) == null, paper.cost >= 0], [paper.id, false, false, true, true])
+		ids.append(paper.id)
+		numbers[1].append(paper.number)
+	# The rooms' own sets come last, in the order of the rooms.
+	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
+	same(SaveManager.SAVE_VERSION, 14)
+
+
+func test_the_new_rooms_are_as_she_left_them() -> void:
+	GameState.start_new_game()
+	mend_cottage()
+	GameState.academy.bricks = 1000
+	var cottage := GameState.cottage
+	var sets: Dictionary[StringName, Vector2i] = {
+		&"plush_sofa": Vector2i(8, 1), &"large_floral_rug": Vector2i(8, 2), &"soup_pot_shelf": Vector2i(8, -2), &"tall_wardrobe": Vector2i(9, 4)
+	}
+	for id in sets:
+		same([id, cottage.put_down(piece(id), sets[id]) != null], [id, true])
+	same([cottage.show_paper(Catalog.paper(&"kitchen_sage")), cottage.show_paper(Catalog.paper(&"slate_stone"))], [true, true])
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	for id in sets:
+		same([id, has_piece(GameState.cottage, id).area.position], [id, sets[id]])
+	same([GameState.cottage.wall, GameState.cottage.floor, GameState.academy.bricks], [&"kitchen_sage", &"slate_stone", 1000 - 25 - 15 - 10 - 20 - 10 - 15])
+	GameState.start_new_game()
 
 
 func test_two_of_the_same_sort_never_overlap() -> void:
@@ -2405,6 +2442,87 @@ func test_a_wing_is_built_where_there_is_room_and_moves_with_the_cottage() -> vo
 	SaveManager.save_game()
 	same(SaveManager.load_game(), true)
 	same([GameState.cottage.wings, GameState.academy.spot(&"cottage").space(), GameState.academy.bricks], [["east", "west"] as Array[String], space, 40])
+	GameState.start_new_game()
+
+
+func test_painted_wings_are_measured_and_come_with_the_cottage() -> void:
+	same(SpotView.wing_pictures().size(), 2)
+	var region := Catalog.map.region_at(Catalog.building(&"cottage").foot)
+	var loader := RegionLoader.new(Catalog.map)
+	for picture in SpotView.wing_pictures():
+		var texture: Texture2D = load(picture)
+		var foot := Feet.of(texture)
+		# As wide as the three tiles of ground it takes.
+		same([picture, absf((foot.y - foot.x) * Art.unit(texture) - 3 * AcademyWorld.TILE) <= 12, Feet.edge(texture).is_empty()], [picture, true, false])
+		for other in Catalog.map.regions:
+			same([picture, other.id, picture in loader.pictures(other)], [picture, other.id, other == region])
+	for side in SpotView.WING_LIGHTS:
+		var size := (load(SpotView.COTTAGE_WINGS[side]) as Texture2D).get_size()
+		same([side, Rect2(Vector2.ZERO, size).encloses(SpotView.WING_LIGHTS[side])], [side, true])
+
+
+func test_the_cottage_shows_the_wings_she_built() -> void:
+	var spot := ready_for_wings()
+	var tile := AcademyWorld.TILE
+	var view := SpotView.make(spot)
+	add_child(view)
+	var shadows := ShadowsView.new()
+	add_child(shadows)
+	view.cast(shadows)
+	var alone := view.area()
+	same([view._shown_wings().size(), shadows._buildings.size()], [0, 1])
+	var wide: Array[float] = [alone.size.x]
+	for side: String in ["west", "east"]:
+		same(GameState.add_cottage_wing(side), Academy.Fit.FITS)
+		view._process(0)
+		var wing := view._wings[side]
+		same([side, wing.visible, wing.get_index() < view._picture.get_index(), shadows._buildings.get(wing)], [side, true, true, view.position + wing.position])
+		# Its walls end where its ground does.
+		var foot := Feet.of(wing.texture)
+		var outer := (foot.x if side == "west" else foot.y) - wing.texture.get_width() / 2.0 + wing.position.x
+		same([side, absf(absf(outer) - 7 * tile) < 12], [side, true])
+		wide.append(view.area().size.x)
+	same([wide[1] > wide[0] + 2 * tile, wide[2] > wide[1] + 2 * tile], [true, true])
+	# Lifted, nothing of it is left on the ground, and nothing comes back by itself.
+	view.drop_shadow(shadows)
+	view._process(0)
+	same(shadows._buildings.size(), 0)
+	view.cast(shadows)
+	same(shadows._buildings.size(), 3)
+	# Tapped again while it still hops, everything comes to rest where it stood.
+	var stood := view._wings["west"].position
+	view.hop()
+	await get_tree().create_timer(0.05).timeout
+	view.hop()
+	await get_tree().create_timer(0.4).timeout
+	same([view._wings["west"].position, view._wings["west"].scale], [stood, Vector2.ONE])
+	# A game without them.
+	GameState.cottage.wings.clear()
+	view._process(0)
+	same([view._shown_wings().size(), shadows._buildings.size(), view.area()], [0, 1, alone])
+	view.bubble.free()
+	view.free()
+	shadows.free()
+	GameState.start_new_game()
+
+
+func test_a_cottage_with_wings_is_moved_whole() -> void:
+	var spot := ready_for_wings()
+	for side: String in ["west", "east"]:
+		same(GameState.add_cottage_wing(side), Academy.Fit.FITS)
+	GameState.academy.walker.position = spot.data.door
+	var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+	add_child(world)
+	var view := world._view(spot)
+	var shadows := world._shown_with(view).shadows
+	var before := shadows._buildings.size()
+	world._on_lifted(view)
+	same(shadows._buildings.size(), before - 3)
+	view.carry(Vector2(64, 0))
+	world._on_stood(spot, true)
+	var again := world._view(spot)
+	same([again != view, again._shown_wings().size(), shadows._buildings.size()], [true, 2, before])
+	world.free()
 	GameState.start_new_game()
 
 

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"kitchen_counter"
+display_name = "Kitchen Counter"
+about = "A wide cream counter with a little flour jar ready for baking."
+picture = "res://assets/painted/home/kitchen-counter.webp"
+size = Vector2i(2, 1)
+place = 0
+cost = 15
+number = 32

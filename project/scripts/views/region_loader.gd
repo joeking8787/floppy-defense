@@ -55,6 +55,8 @@ func pictures(region: RegionData) -> Array[String]:
 	for building in Catalog.buildings():
 		if _map.region_at(building.foot) == region and building.picture not in all:
 			all.append(building.picture)
+			if building.id == SpotView.COTTAGE:
+				all.append_array(SpotView.wing_pictures())
 	return all
 
 

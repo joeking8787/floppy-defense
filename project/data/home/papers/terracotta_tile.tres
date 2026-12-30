@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"terracotta_tile"
+display_name = "Terracotta Tiles"
+picture = "res://assets/painted/home/floor-terracotta-tile.webp"
+swatch = "res://assets/painted/home/swatch-floor-terracotta-tile.webp"
+is_floor = true
+cost = 15
+number = 14

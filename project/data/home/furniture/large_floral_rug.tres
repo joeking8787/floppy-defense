@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"large_floral_rug"
+display_name = "Floral Living Rug"
+about = "A wide cream woven rug bordered in gentle sage leaves."
+picture = "res://assets/painted/home/large-floral-rug.webp"
+size = Vector2i(3, 2)
+place = 1
+cost = 15
+number = 47

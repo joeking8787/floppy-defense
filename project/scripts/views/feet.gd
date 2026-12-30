@@ -79,6 +79,7 @@ static func grounded() -> Array[String]:
 	for building in Catalog.buildings():
 		if not building.is_flat and building.picture.begins_with(Scenery.ACADEMY) and building.picture not in all:
 			all.append(building.picture)
+	all.append_array(SpotView.wing_pictures())
 	return all
 
 
@@ -116,4 +117,6 @@ static func standing() -> Dictionary[String, int]:
 	for building in Catalog.buildings():
 		if not building.is_flat:
 			all[building.picture] = building.frames
+	for picture in SpotView.wing_pictures():
+		all[picture] = 1
 	return all

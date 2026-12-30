@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"hearth_log_basket"
+display_name = "Hearth Log Basket"
+about = "A woven basket stacked neat with smooth birch logs."
+picture = "res://assets/painted/home/hearth-log-basket.webp"
+size = Vector2i(1, 1)
+place = 0
+cost = 5
+number = 42

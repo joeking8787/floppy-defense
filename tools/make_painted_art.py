@@ -26,6 +26,8 @@ HOME = 4 / 3
 TILE = 64
 INK = (74, 52, 38, 255)
 PAD = 2
+# Fainter than this, out of 255, is only dust around a painting.
+HAZE = 40
 # The ink line round everyone who is alive, so they stand out from the ground. In pixels of their picture.
 PERSON_LINE = 6
 WALKER_LINE = 7
@@ -46,6 +48,10 @@ PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
 REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570, "cottage": 590}
+# The wings of Floppy's Cottage: the piece of the painting that is used, cut straight where it meets the cottage, and how wide
+# its foot is in the painting. Three tiles of ground are as wide as that foot.
+WINGS = {"cottage-west-wing": ((60, 80, 804, 1114), 589), "cottage-east-wing": ((112, 80, 830, 1114), 612)}
+WING_WIDTH = 3 * TILE
 # The rest: the painting, and how wide it is.
 BUILDINGS = {
     "hall": ("hall", 1600), "cafe": ("cafe", 640),
@@ -66,11 +72,33 @@ FURNITURE = {
     "leaf-garland": (254, 62), "teacup-shelf": (124, 62), "forest-picture": (124, 100), "wall-clock": (58, 62),
     "window-wide": (186, 126), "window-circle": (122, 122),
 }
+# The same for what came with its canvas around it. It is cut out first.
+ROOM_SETS = {
+    # The kitchen
+    "kitchen-counter": (126, 116), "pantry-cupboard": (124, 196), "bread-oven": (124, 166), "checkered-cafe-table": (126, 90),
+    "wooden-stool": (54, 72), "kitchen-rug": (190, 126), "soup-pot-shelf": (126, 64), "herb-drying-rack": (126, 64),
+    # The living area
+    "plush-sofa": (190, 110), "stone-fireplace": (126, 120), "hearth-log-basket": (62, 60), "coffee-table": (126, 60),
+    "floor-lamp-shade": (62, 166), "quilt-rack": (124, 110), "window-bench": (126, 70), "large-floral-rug": (190, 126),
+    # The dressing room
+    "tall-wardrobe": (124, 184), "dress-form": (62, 150), "hat-rack": (64, 164), "vanity-table": (124, 150),
+    "vanity-stool": (60, 56), "shoe-cubby": (126, 70), "oval-dressing-rug": (190, 126), "ribbon-shelf": (126, 64),
+}
+# These were cut out hard, with crumbs of the white paper left along the edge. It also shows through the gaps in some, and a
+# pale rim lies around the rug.
+WITH_CRUMBS = ["kitchen-counter", "pantry-cupboard", "bread-oven", "checkered-cafe-table", "wooden-stool", "kitchen-rug"]
+WITH_GAPS = ["wooden-stool", "herb-drying-rack", "soup-pot-shelf"]
+WITH_RIM = ["kitchen-rug"]
 # These fill their place to the edge, behind the shell: how wide and how high.
 WALL, FLOOR = (1344, 405), (1344, 576)
 ROOM_FILLS = {
     **{f"wall-{name}": WALL for name in ("cream-plaster", "blue-stripes", "rose-blossom", "green-ferns", "lilac-dots", "evening-stars")},
     **{f"floor-{name}": FLOOR for name in ("warm-plank", "pale-plank", "honey-tiles", "soft-check")},
+}
+# These are square and repeat without a seam. One is as high as its place, so six floor tiles are six squares of the room.
+REPEATED = {
+    **{f"wall-{name}": WALL for name in ("kitchen-sage", "living-buttercream", "dressing-peach")},
+    **{f"floor-{name}": FLOOR for name in ("terracotta-tile", "slate-stone", "blush-weave")},
 }
 # The piece of each that its card shows, from the middle of its bottom edge, and how wide the card's picture is in pixels.
 SWATCH = (420, 200)
@@ -191,7 +219,7 @@ SOFT_BROWN = np.array([150, 112, 84])
 SOFT_INK = 0.62
 SOFT_SCENERY = [
     "academy/library", "academy/observatory", "academy/greenhouse", "academy/dorm", "academy/hall", "academy/cafe",
-    "academy/cottage", "academy/manor", "academy/alchemy", "academy/owl-post", "academy/barn", "academy/mill",
+    "academy/cottage", "academy/cottage-west-wing", "academy/cottage-east-wing", "academy/manor", "academy/alchemy", "academy/owl-post", "academy/barn", "academy/mill",
     "academy/scaffold", "academy/benches", "academy/circle", "academy/fountain", "academy/bridge-down",
     "academy/bridge-cracked", "academy/brambles", "academy/bridge-across", "academy/bridge-across-near",
     "small/tree-round", "small/tree-small", "small/tree-blossom", "small/tree-pine", "small/bush", "small/bush-flower",
@@ -816,11 +844,75 @@ def within(picture: Image.Image, width: float, height: float) -> Image.Image:
     return resized(picture, picture.width * shrink, picture.height * shrink)
 
 
+def cut_out(picture: Image.Image) -> Image.Image:
+    """Without the empty canvas around it, or the faint haze that some paintings have there."""
+    pixels = np.array(picture)
+    pixels[pixels[..., 3] <= HAZE] = 0
+    picture = Image.fromarray(pixels, "RGBA")
+    return picture.crop(picture.getbbox())
+
+
+def spreading(start: np.ndarray, into: np.ndarray, steps: int) -> np.ndarray:
+    """What can be reached from `start` over `into`, one pixel a step."""
+    for _ in range(steps):
+        there = np.pad(start, 1)
+        there = there[:-2, 1:-1] | there[2:, 1:-1] | there[1:-1, :-2] | there[1:-1, 2:]
+        grown = start | there & into
+        if (grown == start).all():
+            break
+        start = grown
+    return start
+
+
+def without_paper(picture: Image.Image, name: str) -> Image.Image:
+    """Clears what is left of the white paper: in the gaps, the pale rim, and the crumbs along the edge."""
+    pixels = np.array(picture)
+    colors = pixels[..., :3].astype(int)
+    darkest = colors.min(axis=2)
+    paper = pixels[..., 3] == 0
+    if name in WITH_GAPS:
+        # White all around, so a bright line on a pot or a jug stays.
+        white = darkest >= 250
+        inside = ~spreading(~white, np.ones_like(white), 1)
+        paper |= spreading(inside, darkest >= 236, 4)
+    if name in WITH_RIM:
+        paper = spreading(paper, (colors.max(axis=2) - darkest < 22) & (darkest > 150), 40)
+    if name in WITH_CRUMBS:
+        paper = spreading(paper, darkest >= 215, 3)
+        # One more pixel all around, and nothing that hangs on by a thread.
+        paper = spreading(paper, np.ones_like(paper), 3)
+        paper = ~spreading(~paper, np.ones_like(paper), 2)
+    pixels[paper] = 0
+    return Image.fromarray(pixels, "RGBA")
+
+
+def piece(name: str, width: float, height: float) -> Image.Image:
+    return within(cut_out(without_paper(load(f"home/{name}"), name)), width, height)
+
+
+def wing(name: str) -> Image.Image:
+    """One wing of the cottage, with its straight side flush with the edge of the picture and its foot on the bottom."""
+    part, foot = WINGS[name]
+    picture = cut_out(load(f"academy/{name}").crop(part))
+    return wide(picture, picture.width * WING_WIDTH * BIG / foot)
+
+
+def filled(name: str, width: float, height: float) -> Image.Image:
+    """A wallpaper or a floor in the size of its place: the whole painting, or as often as it fits side by side."""
+    if name in ROOM_FILLS:
+        return resized(load(f"home/{name}"), width, height)
+    once = resized(load(f"home/{name}"), height, height)
+    made = Image.new("RGBA", (round(width), round(height)))
+    for left in range(0, made.width, once.width):
+        made.paste(once, (left, 0))
+    return made
+
+
 def swatch(name: str) -> Image.Image:
     """A little piece of a wallpaper or a floor for its card, so the card needn't load all of it."""
-    width, height = ROOM_FILLS[name]
+    width, height = (ROOM_FILLS | REPEATED)[name]
     left = (width - SWATCH[0]) / 2
-    part = resized(load(f"home/{name}"), width, height).crop((round(left), height - SWATCH[1], round(left) + SWATCH[0], height))
+    part = filled(name, width, height).crop((round(left), height - SWATCH[1], round(left) + SWATCH[0], height))
     return wide(part, SWATCH_WIDTH).convert("RGB")
 
 
@@ -978,9 +1070,13 @@ def recipes() -> dict:
         all_of_them[f"home/{name}"] = lambda name=name, width=width: wide(load(f"home/{name}"), width * HOME)
     for name, size in FURNITURE.items():
         all_of_them[f"home/{name}"] = lambda name=name, size=size: within(load(f"home/{name}"), size[0] * 1.5 * HOME, size[1] * 1.5 * HOME)
-    for name, size in ROOM_FILLS.items():
+    for name, size in ROOM_SETS.items():
+        all_of_them[f"home/{name}"] = lambda name=name, size=size: piece(name, size[0] * 1.5 * HOME, size[1] * 1.5 * HOME)
+    for name in WINGS:
+        all_of_them[f"academy/{name}"] = lambda name=name: wing(name)
+    for name, size in (ROOM_FILLS | REPEATED).items():
         all_of_them[f"home/swatch-{name}"] = lambda name=name: swatch(name)
-        all_of_them[f"home/{name}"] = lambda name=name, size=size: resized(load(f"home/{name}"), size[0] * HOME, size[1] * HOME).convert("RGB")
+        all_of_them[f"home/{name}"] = lambda name=name, size=size: filled(name, size[0] * HOME, size[1] * HOME).convert("RGB")
     all_of_them["small/details"] = details
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)
