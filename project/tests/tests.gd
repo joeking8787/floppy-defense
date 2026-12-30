@@ -4241,7 +4241,7 @@ func test_two_hundred_forays_of_every_tier_can_be_played() -> void:
 	var kinds: Array[Array] = [["p"], ["p", "s"], ["p", "s", "k"]]
 	var portals: Array[Array] = [[2], [3], [3, 4]]
 	var bricks: Array[int] = [10, 12, 15]
-	var crates: Array[Array] = [[], [&"stomp_stone"], [&"stomp_stone", &"thorn_timber"]]
+	var crates: Array[Array] = [[], [&"stomp_stone", &"thorn_timber"], [&"stomp_stone", &"thorn_timber"]]
 	for tier in [1, 2, 3]:
 		var counts := {}
 		var looks := {}
@@ -4359,6 +4359,95 @@ func test_the_portal_circle_asks_which_foray() -> void:
 			same([GameState.foray_tier, GameState.expedition.map.display_name, _events], [3, "Heavy Breach", ["off"] as Array[String]])
 		world.free()
 	GameState.start_new_game()
+
+
+func test_the_rescue_card_follows_the_rescue() -> void:
+	GameState.start_new_game()
+	var hollow := Catalog.expedition(&"badger_hollow")
+	var card := func() -> Array: return [GameState.portal_rescue_map().id, GameState.rescue_card_state(hollow)]
+	same(card.call(), [&"badger_hollow", GameState.RescueCardState.READY])
+	same([GameState.rescue_card_state(null), GameState.resume_or_start_rescue(null)], [GameState.RescueCardState.HOME_SAFE, false])
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition.map], [true, hollow])
+	var rescue := GameState.expedition
+	same(card.call(), [&"badger_hollow", GameState.RescueCardState.IN_PROGRESS])
+	# It is the same one again, not a new one, also from behind a Foray.
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition == rescue], [true, true])
+	GameState.start_foray(1, 7)
+	same(card.call(), [&"badger_hollow", GameState.RescueCardState.IN_PROGRESS])
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition == rescue, GameState.waiting_rescue], [true, true, null])
+	# A Foray she left behind is no rescue.
+	GameState.start_new_game()
+	GameState.start_foray(1, 7)
+	same(card.call(), [&"badger_hollow", GameState.RescueCardState.READY])
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition.map], [true, hollow])
+	# The family is home.
+	GameState.expedition.is_over = true
+	GameState.expedition.ended.emit()
+	var over := GameState.expedition
+	same(card.call(), [&"badger_hollow", GameState.RescueCardState.HOME_SAFE])
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition == over], [false, true])
+	GameState.start_new_game()
+
+
+func test_an_older_save_with_the_badgers_home_is_home_safe() -> void:
+	# From the build before the cards. Never change this text: it stands for saves already on iPads.
+	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
+	same(SaveManager.load_game(), true)
+	var map := GameState.portal_rescue_map()
+	same([map.id, GameState.rescue_card_state(map)], [&"badger_hollow", GameState.RescueCardState.HOME_SAFE])
+	same([GameState.resume_or_start_rescue(map), GameState.expedition], [false, null])
+	GameState.start_new_game()
+
+
+func test_the_portal_circle_shows_three_cards() -> void:
+	var hollow := Catalog.expedition(&"badger_hollow")
+	for state: GameState.RescueCardState in GameState.RescueCardState.values():
+		GameState.start_new_game()
+		GameState.asked.append("academy")
+		_events.clear()
+		match state:
+			GameState.RescueCardState.IN_PROGRESS:
+				GameState.start_expedition(hollow)
+				GameState.start_foray(1, 7)
+			GameState.RescueCardState.HOME_SAFE: GameState.rescued.append(&"badgers")
+		var world: AcademyWorld = load("res://scenes/academy_world.tscn").instantiate()
+		add_child(world)
+		if world._popup:
+			world._popup.close()
+		world.expedition_pressed.connect(func() -> void: _events.append("off"))
+		world.grove_pressed.connect(func() -> void: _events.append("battle"))
+		var open := func() -> Array[Node]:
+			world._open_portal()
+			return world._popup.find_children("*", "Button", true, false)
+		var buttons: Array[Node] = open.call()
+		await get_tree().process_frame
+		# The X, then the three cards.
+		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, false, state == GameState.RescueCardState.HOME_SAFE, false])
+		same(buttons.all(func(one: Button) -> bool: return one.size.x >= 72 and one.size.y >= 72), true)
+		same(world._popup._page.size.x < PaperPopup.DESIGN_SIZE.x - 40 and world._popup._page.size.y < PaperPopup.DESIGN_SIZE.y - 40, true)
+		for card: Button in buttons.slice(1):
+			same(card.get_child(0).get_combined_minimum_size().y <= card.size.y - 16, true)
+		var words := buttons[2].find_children("*", "Label", true, false).map(func(one: Label) -> String: return one.text)
+		same([words[0], words[2]], ["Badger Hollow", ["Rescue", "Back to Rescue!", "Home Safe!"][state]])
+		buttons[0].pressed.emit()
+		same([world._popup, _events.size()], [null, 0])
+		open.call()[3].pressed.emit()
+		same([world._popup, _events], [null, ["battle"] as Array[String]])
+		open.call()[1].pressed.emit()
+		same([world._popup is ChoicePopup, _events.size()], [true, 1])
+		world._popup.close()
+		if state != GameState.RescueCardState.HOME_SAFE:
+			open.call()[2].pressed.emit()
+			same([world._popup, _events.back(), GameState.expedition.map], [null, "off", hollow])
+		world.free()
+	GameState.start_new_game()
+
+
+func test_the_card_paintings_load_only_when_asked() -> void:
+	for one: String in ["foray", "rescue", "battle"]:
+		var path := PortalPicker.PICTURE % one
+		same([one, ResourceLoader.exists(path), ResourceLoader.has_cached(path)], [one, true, false])
+		same(load(path).get_size(), Vector2(552, 414))
 
 
 func test_crates_she_walked_past_open_on_a_win_but_not_on_a_retreat() -> void:

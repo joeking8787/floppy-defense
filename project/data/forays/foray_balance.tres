@@ -26,7 +26,7 @@ crate_count = 2
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("tier")
 display_name = "Stirring Rift"
-brings = "More Bricks and Stomp Stones"
+brings = "More Bricks, Stomp Stones and Thorn Timber"
 opens_when = "Opens when the Badgers are home"
 fewest_portals = 3
 most_portals = 3
@@ -38,7 +38,7 @@ waves = PackedStringArray(
 build_sec = 26.0
 resting = Array[StringName]([&"pip_raptor", &"pip_raptor"])
 bricks = 12
-crates = Array[StringName]([&"stomp_stone"])
+crates = Array[StringName]([&"stomp_stone", &"thorn_timber"])
 crate_count = 2
 
 [sub_resource type="Resource" id="tier_3"]

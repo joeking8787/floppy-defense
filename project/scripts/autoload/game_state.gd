@@ -1,6 +1,9 @@
 extends Node
 ## What is true in the game right now. SaveManager stores it.
 
+## What the Portal Circle's rescue card can say.
+enum RescueCardState { READY, IN_PROGRESS, HOME_SAFE }
+
 ## Things she can name, with the name each one starts with. Kinds of dinosaur are "kind:<id>".
 const DEFAULT_NAMES: Dictionary[String, String] = {"nook": "Cozy Nook", "stardust": "Stardust"}
 const NAME_LENGTH := 16
@@ -204,6 +207,41 @@ func unfinished_rescue() -> Expedition:
 
 func is_on_expedition() -> bool:
 	return unfinished_rescue() != null
+
+
+## The rescue on the Portal Circle's card: the one she is in the middle of, else the first family who isn't home yet,
+## else the last one, which is then Home Safe. Null only when there are no rescues at all.
+func portal_rescue_map() -> ExpeditionData:
+	var active := unfinished_rescue()
+	if active:
+		return active.map
+	var missions := Catalog.expeditions()
+	for mission in missions:
+		if mission.family not in rescued:
+			return mission
+	return missions.back()
+
+
+func rescue_card_state(map: ExpeditionData) -> RescueCardState:
+	if not map:
+		return RescueCardState.HOME_SAFE
+	var active := unfinished_rescue()
+	if active and active.map == map:
+		return RescueCardState.IN_PROGRESS
+	return RescueCardState.HOME_SAFE if map.family in rescued else RescueCardState.READY
+
+
+## Back to the rescue she is in the middle of, even from behind a Foray, or a new one. False when that family is
+## already home: a finished rescue never starts over.
+func resume_or_start_rescue(map: ExpeditionData) -> bool:
+	if rescue_card_state(map) == RescueCardState.HOME_SAFE:
+		return false
+	var active := unfinished_rescue()
+	if not active:
+		start_expedition(map)
+	elif expedition != active:
+		leave_foray()
+	return true
 
 
 func _set_out(map: ExpeditionData) -> void:
