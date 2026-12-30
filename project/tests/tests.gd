@@ -2272,7 +2272,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 13)
+	same(SaveManager.SAVE_VERSION, 14)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -2305,6 +2305,228 @@ func test_a_muddled_room_loses_nothing_she_owns() -> void:
 	for home: String in ["{}", "[]", '{"rooms":3,"tray":[],"papers":{}}', '{"rooms":{"center":{"furniture":"x"}}}']:
 		cottage = load_home.call(home)
 		same([home, cottage.room.places.size(), cottage.has_all_gifts()], [home, 3, true])
+	GameState.start_new_game()
+
+
+# The wings of Floppy's Cottage
+
+
+## The Badgers are home, she has plenty, and the cottage stands where a wing fits on either side.
+func ready_for_wings() -> Academy.Spot:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var cottage := mend_cottage()
+	GameState.rescued.assign([&"badgers"])
+	academy.home.assign([&"badgers"])
+	academy.bricks = 100
+	academy.add(&"stomp_stone", 2)
+	academy.add(&"thorn_timber", 3)
+	for y in range(-40, 41):
+		for x in range(-40, 41):
+			var by := Vector2i(x, y)
+			if academy.fit(cottage, by) != Academy.Fit.FITS:
+				continue
+			cottage.stand(by)
+			var both := academy.can_fit_cottage_wing(Cottage.WEST_WING.merge(Cottage.EAST_WING))
+			cottage.stand(Vector2i.ZERO)
+			if both == Academy.Fit.FITS:
+				same(academy.move(cottage, by), true)
+				return cottage
+	same("a place with room for both wings", "found")
+	return cottage
+
+
+func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
+	# From the build before wings. Never change this text: it stands for saves already on iPads.
+	_write_save(
+		'{"academy":{"bricks":41,"places":{"cottage":{"left":0.0,"stage":2}}},"asked":["academy","cottage"],"friends":[],"kinds":["twinkle"],"rescued":["badgers"],"save_version":13,'
+		+ '"home":{"papers":["cream_plaster","warm_plank","evening_stars"],"rooms":{"center":{"floor":"warm_plank","furniture":[{"id":"starter_bed","x":2,"y":2},{"id":"bookshelf","x":8,"y":1}],"wall":"evening_stars"}},'
+		+ '"tray":{"moss_pot":1,"wardrobe_chest":1,"wooden_chair":2}}}'
+	)
+	same(SaveManager.load_game(), true)
+	var cottage := GameState.cottage
+	same([cottage.wings, cottage.rooms.keys(), cottage.room_kind_of("center").id], [[] as Array[String], ["center"] as Array[String], &"bedroom"])
+	same(cottage.room.places.map(func(place: Room.Place) -> Array: return [place.data.id, place.area.position]), [[&"starter_bed", Vector2i(2, 2)], [&"bookshelf", Vector2i(8, 1)]])
+	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
+	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
+	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 14)
+	same(older, {"save_version": 14.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}})
+	GameState.start_new_game()
+
+
+func test_every_room_kind_is_complete() -> void:
+	same(Catalog.room_kinds().map(func(kind: RoomKindData) -> StringName: return kind.id), [&"bedroom", &"kitchen", &"living_area", &"dressing_room"])
+	for kind in Catalog.room_kinds():
+		var papers := [Catalog.paper(kind.default_wall), Catalog.paper(kind.default_floor)]
+		same([kind.id, papers[0].is_floor, papers[1].is_floor, kind.display_name.is_empty(), kind.about.is_empty()], [kind.id, false, true, false, false])
+
+
+func test_spending_takes_bricks_and_things_or_nothing() -> void:
+	var academy := Academy.new(Catalog.academy)
+	academy.bricks = 30
+	academy.add(&"stomp_stone", 2)
+	academy.add(&"thorn_timber", 3)
+	var too_dear: Dictionary[StringName, int] = {Academy.BRICKS: 31, &"stomp_stone": 1}
+	var too_many: Dictionary[StringName, int] = {Academy.BRICKS: 1, &"stomp_stone": 3}
+	for cost: Dictionary[StringName, int] in [too_dear, too_many]:
+		same([academy.can_afford(cost), academy.spend(cost), academy.bricks, academy.count(&"stomp_stone")], [false, false, 30, 2])
+	same([academy.spend({Academy.BRICKS: 25, &"stomp_stone": 2, &"thorn_timber": 1}), academy.bricks], [true, 5])
+	same(academy.basket, {&"thorn_timber": 2} as Dictionary[StringName, int])
+
+
+func test_a_wing_is_built_where_there_is_room_and_moves_with_the_cottage() -> void:
+	var cottage := ready_for_wings()
+	var academy := GameState.academy
+	var stood := cottage.data.footprint.position
+	# Not before the Badgers are home, and not without the stones.
+	GameState.rescued.clear()
+	same([GameState.add_cottage_wing("east"), academy.bricks], [Academy.Fit.NO_ROOM, 100])
+	GameState.rescued.assign([&"badgers"])
+	academy.basket[&"stomp_stone"] = 1
+	same([GameState.add_cottage_wing("east"), academy.bricks, academy.count(&"stomp_stone")], [Academy.Fit.NO_ROOM, 100, 1])
+	academy.basket[&"stomp_stone"] = 2
+	same([GameState.add_cottage_wing("north"), GameState.cottage.wings], [Academy.Fit.NO_ROOM, [] as Array[String]])
+	same(cottage.space(), Rect2i(stood, Vector2i(8, 4)))
+	same([GameState.add_cottage_wing("east"), academy.bricks, academy.basket.has(&"stomp_stone")], [Academy.Fit.FITS, 75, false])
+	same([cottage.space(), cottage.walls()], [Rect2i(stood, Vector2i(11, 4)), [Rect2i(stood, Vector2i(11, 4))] as Array[Rect2i]])
+	same(academy.walker.is_open(Vector2(stood) + Vector2(9.5, 1.5)), false)
+	same([GameState.add_cottage_wing("east"), academy.bricks], [Academy.Fit.NO_ROOM, 75])
+	# The second one has a price of its own.
+	same([GameState.add_cottage_wing("west"), academy.bricks, academy.count(&"thorn_timber")], [Academy.Fit.FITS, 40, 1])
+	same(cottage.space(), Rect2i(stood + Vector2i(-3, 0), Vector2i(14, 4)))
+	same(shut_ways(academy), [] as Array[StringName])
+	var by := somewhere_else(academy, cottage)
+	same([by != Vector2i.ZERO, academy.move(cottage, by), cottage.space()], [true, true, Rect2i(stood + by + Vector2i(-3, 0), Vector2i(14, 4))])
+	# Where it first stood there is no ground for the wings.
+	same(academy.fit(cottage, -cottage.moved), Academy.Fit.NO_ROOM)
+	# And all of it is there again.
+	var space := cottage.space()
+	SaveManager.save_game()
+	same(SaveManager.load_game(), true)
+	same([GameState.cottage.wings, GameState.academy.spot(&"cottage").space(), GameState.academy.bricks], [["east", "west"] as Array[String], space, 40])
+	GameState.start_new_game()
+
+
+func test_a_wing_never_stands_on_another_place_or_on_blocked_land() -> void:
+	ready_for_wings()
+	var academy := GameState.academy
+	var cottage := academy.spot(&"cottage")
+	same([academy.move(cottage, -cottage.moved), cottage.moved], [true, Vector2i.ZERO])
+	# In the west is a dorm, and in the east the land is in the way.
+	for wing: String in ["west", "east"]:
+		same([wing, academy.can_fit_cottage_wing(Cottage.wing_local_rect(wing)), GameState.add_cottage_wing(wing)], [wing, Academy.Fit.NO_ROOM, Academy.Fit.NO_ROOM])
+	same([academy.bricks, academy.count(&"stomp_stone"), academy.count(&"thorn_timber"), GameState.cottage.wings, cottage.space().size], [100, 2, 3, [] as Array[String], Vector2i(8, 4)])
+	GameState.start_new_game()
+
+
+func test_each_room_keeps_its_own_things() -> void:
+	ready_for_wings()
+	GameState.academy.bricks = 1000
+	GameState.add_cottage_wing("east")
+	GameState.add_cottage_wing("west")
+	var cottage := GameState.cottage
+	cottage.put_down(piece(&"moss_pot"), Vector2i(13, 0))
+	same([cottage.can_undo(), cottage.enter("north"), cottage.active_id], [true, false, "center"])
+	same([cottage.enter("east"), cottage.can_undo(), cottage.room.places.size(), cottage.room.walker.position], [true, false, 0, Vector2(1.4, 4)])
+	cottage.show_paper(Catalog.paper(&"blue_stripes"))
+	same(cottage.put_down(piece(&"tea_table"), Vector2i(6, 2)) != null, true)
+	same([cottage.enter("center", "east"), cottage.room.walker.position], [true, Vector2(12.6, 4)])
+	same([cottage.wall, cottage.floor, cottage.room.places.size(), cottage.room_kind_of("center").id], [&"cream_plaster", &"warm_plank", 4, &"bedroom"])
+	# Something can stand in the west room too, though its doormat is by the far wall.
+	same([cottage.enter("west"), cottage.room.walker.position], [true, Vector2(12.6, 4)])
+	same([cottage.put_down(piece(&"wooden_chair"), Vector2i(3, 2)) != null, cottage.room.fit(piece(&"wooden_chair"), Vector2i(13, 3))], [true, Room.Fit.BLOCKS_THE_WAY])
+	cottage.enter("center", "west")
+	same(cottage.room.walker.position, Vector2(1.4, 4))
+	same([cottage.enter("center"), cottage.room.walker.position], [true, Vector2(7, 5.5)])
+	# Another name for a room changes nothing in it.
+	var before := cottage.to_save()
+	same([cottage.set_room_kind("east", &"kitchen"), cottage.set_room_kind("east", &"dungeon"), cottage.set_room_kind("north", &"kitchen")], [true, false, false])
+	var after := cottage.to_save()
+	same(after["rooms"]["east"]["kind"], &"kitchen")
+	after["rooms"]["east"]["kind"] = before["rooms"]["east"]["kind"]
+	same(after, before)
+	cottage.set_room_kind("east", &"kitchen")
+	SaveManager.save_game()
+	same([SaveManager.load_game(), GameState.cottage == cottage], [true, false])
+	same(JSON.stringify(GameState.cottage.to_save()), JSON.stringify(cottage.to_save()))
+	GameState.start_new_game()
+
+
+func test_a_muddled_wing_loses_nothing_she_owns() -> void:
+	_write_save(
+		'{"academy":{},"friends":[],"save_version":14,"home":{"wings":["east","attic","east",4],"tray":{},"papers":[],"rooms":{'
+		+ '"center":{"kind":"dungeon","furniture":[{"id":"starter_bed","x":1,"y":0}]},"west":{"furniture":[{"id":"tea_table","x":3,"y":2}]},'
+		+ '"east":{"kind":7,"wall":"green_ferns","floor":"green_ferns","furniture":[{"id":"wooden_chair","x":40,"y":2},{"id":"bookshelf","x":5,"y":1}]}}}}'
+	)
+	same(SaveManager.load_game(), true)
+	var cottage := GameState.cottage
+	same([cottage.wings, cottage.rooms.keys(), cottage.active_id], [["east"] as Array[String], ["center", "east"] as Array[String], "center"])
+	same([cottage.rooms["center"].kind, cottage.rooms["east"].kind, cottage.tray], [&"bedroom", &"bedroom", {&"wooden_chair": 1} as Dictionary[StringName, int]])
+	same([cottage.rooms["east"].wall, cottage.rooms["east"].floor, cottage.rooms["east"].room.places.size()], [&"green_ferns", &"warm_plank", 1])
+	GameState.start_new_game()
+
+
+func answers_of(world: HomeWorld) -> Array[Button]:
+	var all: Array[Button] = []
+	all.assign(world._popup.find_children("*", "Button", true, false))
+	return all
+
+
+func test_she_builds_a_room_and_walks_there_and_back() -> void:
+	var spot := ready_for_wings()
+	GameState.rescued.clear()
+	var academy := GameState.academy
+	var world := open_home()
+	same([world._kind_sign.text, world._door_signs["west"].text, world._door_signs["east"].text], ["Bedroom", "+ Room", "+ Room"])
+	for sign: Button in [world._kind_sign] + world._door_signs.values():
+		var size_on_screen := sign.get_global_transform_with_canvas().get_scale() * sign.size
+		same([sign.text, size_on_screen.x > 63.9 and size_on_screen.y > 63.9], [sign.text, true])
+	# What is missing comes one thing at a time.
+	var here := spot.moved
+	for case: Array in [
+		["Rescue the Badgers first to build a wing.", func() -> void: pass],
+		["Move buildings to make room.", func() -> void: GameState.rescued.assign([&"badgers"]); academy.move(spot, -here)],
+		["Gather a few more materials first.", func() -> void: academy.move(spot, here); academy.bricks = 24],
+	]:
+		case[1].call()
+		tap_room(world, Vector2(13.5, 4))
+		pass_home(world, 5)
+		var words := world._popup.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		same([case[0], case[0] in words, "25 Bricks" in words, "2 Stomp Stones" in words, answers_of(world)[0].disabled], [case[0], true, true, true, true])
+		answers_of(world)[1].pressed.emit()
+		same(world._popup, null)
+	academy.bricks = 100
+	world._door_signs["east"].pressed.emit()
+	pass_home(world, 5)
+	same(answers_of(world)[0].disabled, false)
+	answers_of(world)[0].pressed.emit()
+	same([world._popup, GameState.cottage.active_id, world._kind_sign.text, world._views.size(), world._shadows.size(), world._door_signs.size()], [null, "east", "Living Area", 0, 0, 0])
+	same([world._room == GameState.cottage.room, world._floppy.walker == world._room.walker], [true, true])
+	# Nothing of the room before is left.
+	await get_tree().process_frame
+	# Only the wall, the floor, the edge and the mat, and the shell in front.
+	same([world._flat.get_child_count(), world._front.get_child_count(), world._hung.get_child_count(), world._shade.get_child_count()], [4, 1, 0, 0])
+	world._kind_sign.pressed.emit()
+	same(answers_of(world).map(func(answer: Button) -> String: return answer.text), ["Bedroom", "Kitchen", "Living Area", "Dressing Room"])
+	answers_of(world)[1].pressed.emit()
+	same([world._kind_sign.text, GameState.cottage.rooms["east"].kind], ["Kitchen", &"kitchen"])
+	world._start_decorating()
+	pass_home(world, 1)
+	same([world._kind_sign.visible, world._tray != null], [false, true])
+	world._stop_decorating()
+	# Its doormat leads to the first room and not outside.
+	tap_room(world, Vector2(0.5, 4))
+	pass_home(world, 5)
+	same([_events, GameState.cottage.active_id, world._door_signs["east"].text, world._views.size()], [[] as Array[String], "center", "Kitchen", 3])
+	await get_tree().process_frame
+	same([world._flat.get_child_count(), world._front.get_child_count(), world._shade.get_child_count()], [4, 3, 2])
+	# Leaving from a side room, she comes in by the front door again.
+	world._go_to_room("east")
+	world.free()
+	world = open_home()
+	same([GameState.cottage.active_id, world._room.walker.position], ["center", Vector2(7, 5.5)])
+	world.free()
 	GameState.start_new_game()
 
 
@@ -3985,7 +4207,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 13)
+	same(SaveManager.SAVE_VERSION, 14)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 

@@ -44,6 +44,8 @@ class Spot:
 	var decoration: StringName
 	## What she has given to mend it so far.
 	var given: Dictionary[StringName, int] = {}
+	## The ground it takes up with what was built onto it, from the top left corner of its footprint. Empty when nothing was.
+	var extra_reach := Rect2i()
 	## The data file, which every game shares and nobody changes.
 	var first: BuildingData
 
@@ -67,10 +69,14 @@ class Spot:
 
 	## The ground it takes up. Nothing else may stand there.
 	func space() -> Rect2i:
+		if extra_reach.has_area():
+			return Rect2i(data.footprint.position + extra_reach.position, extra_reach.size)
 		return data.room if data.room.has_area() else data.footprint
 
 	## What nobody can walk through now. A mended bridge only has its walls left.
 	func walls() -> Array[Rect2i]:
+		if not is_mended_bridge() and extra_reach.has_area():
+			return [space()]
 		var all := data.footprint
 		if not is_mended_bridge():
 			return [all]
@@ -215,14 +221,14 @@ func move(one: Spot, by: Vector2i) -> bool:
 	return true
 
 
-## Where it first stood the land is never in the way, whatever the map says.
+## Where it first stood the land is never in the way, whatever the map says, unless something was built onto it.
 func _has_room(one: Spot, by := Vector2i.ZERO) -> bool:
 	var space := one.space()
 	space.position += by
 	for other in spots:
 		if other != one and space.intersects(other.space()):
 			return false
-	return one.moved + by == Vector2i.ZERO or AcademyGround.is_free(space)
+	return one.moved + by == Vector2i.ZERO and not one.extra_reach.has_area() or AcademyGround.is_free(space)
 
 
 ## This point if Floppy can walk there, or else the nearest tile where she can.
@@ -275,6 +281,39 @@ func _lay_ground() -> void:
 	_reached.clear()
 
 
+# The wings of Floppy's Cottage
+
+
+## The ground the cottage takes up with its wings, from the top left corner of its footprint. They move with it.
+func set_cottage_wings(local_reach: Rect2i) -> void:
+	var cottage := spot(&"cottage")
+	if not cottage:
+		return
+	cottage.extra_reach = local_reach
+	_lay_ground()
+
+
+## Would a wing fit here, counted the same way? The land is always looked at, even where the cottage first stood.
+func can_fit_cottage_wing(local_wing: Rect2i) -> Fit:
+	var cottage := spot(&"cottage")
+	if not cottage:
+		return Fit.NO_ROOM
+	var wing := Rect2i(cottage.data.footprint.position + local_wing.position, local_wing.size)
+	for other in spots:
+		if other != cottage and wing.intersects(other.space()):
+			return Fit.NO_ROOM
+	if not AcademyGround.is_free(wing):
+		return Fit.NO_ROOM
+	var before := cottage.extra_reach
+	var base := before if before.has_area() else Rect2i(Vector2i.ZERO, cottage.data.footprint.size)
+	# Look at the ways as they are now before the wing stands in them.
+	_look_around()
+	cottage.extra_reach = base.merge(local_wing)
+	var is_open := _keeps_ways_open(cottage, Vector2i.ZERO)
+	cottage.extra_reach = before
+	return Fit.FITS if is_open else Fit.BLOCKS_THE_WAY
+
+
 # The basket
 
 
@@ -298,6 +337,26 @@ func _take(needs: Dictionary[StringName, int]) -> void:
 		basket[item] -= needs[item]
 		if basket[item] <= 0:
 			basket.erase(item)
+
+
+## The same with Bricks among the things it costs.
+func can_afford(cost: Dictionary[StringName, int]) -> bool:
+	return bricks >= cost.get(BRICKS, 0) and has_all(_items_of(cost))
+
+
+## All of it, or nothing and false.
+func spend(cost: Dictionary[StringName, int]) -> bool:
+	if not can_afford(cost):
+		return false
+	bricks -= cost.get(BRICKS, 0)
+	_take(_items_of(cost))
+	return true
+
+
+func _items_of(cost: Dictionary[StringName, int]) -> Dictionary[StringName, int]:
+	var items := cost.duplicate()
+	items.erase(BRICKS)
+	return items
 
 
 # Growing and making

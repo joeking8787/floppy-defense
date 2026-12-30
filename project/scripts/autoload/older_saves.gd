@@ -80,6 +80,14 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 			"papers": ["cream_plaster", "warm_plank"],
 		}
 		saved["save_version"] = 13.0
+	if saved["save_version"] < 14:
+		# Before the cottage had wings its one room was a bedroom.
+		if saved.get("home") is Dictionary:
+			saved["home"]["wings"] = []
+			var rooms: Variant = saved["home"].get("rooms")
+			if rooms is Dictionary and rooms.get("center") is Dictionary:
+				rooms["center"]["kind"] = "bedroom"
+		saved["save_version"] = 14.0
 	return saved
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomKindData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"kitchen"
+display_name = "Kitchen"
+about = "A warm spot for tea and soup."
+default_wall = &"green_ferns"
+default_floor = &"honey_tiles"
+is_open = true
+number = 2

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomKindData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"living_area"
+display_name = "Living Area"
+about = "A soft room for visiting friends."
+default_wall = &"blue_stripes"
+default_floor = &"pale_plank"
+is_open = true
+number = 3
