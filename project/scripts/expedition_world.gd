@@ -565,12 +565,6 @@ func _show_result() -> void:
 	popup.add_row().add_child(_family_picture())
 	popup.add_text("+%d Bricks for the Academy!" % GameState.expedition_bricks, 37)
 	popup.add_answer("Go home", func() -> void: academy_pressed.emit())
-	popup.add_answer(
-		"Play again",
-		func() -> void:
-			GameState.start_expedition(map)
-			again_pressed.emit()
-	)
 	_open(popup)
 
 

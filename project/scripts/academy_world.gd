@@ -378,7 +378,7 @@ func _use(spot: Academy.Spot) -> void:
 		BuildingData.Job.MAKE: _open_make(spot)
 		BuildingData.Job.HOME: _open_home(spot)
 		BuildingData.Job.HALL: _open_hall(spot)
-		BuildingData.Job.PORTAL: _open_portal(spot)
+		BuildingData.Job.PORTAL: _open_portal()
 		BuildingData.Job.BOOK: _open_observatory(spot)
 		BuildingData.Job.PLOT: _open_plot(spot)
 		BuildingData.Job.COTTAGE: home_pressed.emit()
@@ -597,26 +597,17 @@ func _short_name(data: BuildingData) -> String:
 	return data.display_name.trim_prefix("Sydney's ").trim_prefix("Floppy's ")
 
 
-func _open_portal(spot: Academy.Spot) -> void:
-	var battle := GameState.battle
-	var panel := TalkPanel.new(spot, "Portal Circle", null, "Where shall we go?")
-	panel.add_line("%s: defend the Ward Pylon and look for Dino Pebbles." % battle.map.display_name)
-	panel.add_button("Back to the battle!" if battle.wave else "Defend", func() -> void: grove_pressed.emit())
-	var map: ExpeditionData = GameState.expedition.map if GameState.is_on_expedition() else Catalog.expeditions()[0]
-	panel.add_line("%s: %s" % [map.display_name, "play it again for more building materials." if map.family in GameState.rescued else "a family is hiding there. Lead them home!"])
-	panel.add_button("Back to the Expedition!" if GameState.is_on_expedition() else "Go again" if map.family in GameState.rescued else "Rescue a family", _set_out)
-	panel.add_line("Seal-Light Foray: shut the Blight Portals and bring home what you find.")
-	panel.add_button("Go on a Foray", _choose_foray)
-	# Three of them only fit when they are a little lower.
-	for made: Button in panel.find_children("*", "Button", true, false):
-		made.custom_minimum_size.y = 72
-	_open_panel(panel)
-
-
-func _set_out() -> void:
-	if not GameState.is_on_expedition():
-		GameState.start_expedition(Catalog.expeditions()[0])
-	expedition_pressed.emit()
+func _open_portal() -> void:
+	var picker := PortalPicker.new()
+	picker.foray_pressed.connect(_choose_foray)
+	picker.rescue_pressed.connect(
+		func(map: ExpeditionData) -> void:
+			if GameState.resume_or_start_rescue(map):
+				expedition_pressed.emit()
+	)
+	picker.battle_pressed.connect(func() -> void: grove_pressed.emit())
+	_sounds.play(&"place")
+	_open_popup(picker)
 
 
 func _choose_foray() -> void:

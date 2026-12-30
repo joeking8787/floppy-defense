@@ -229,6 +229,8 @@ SOFT_SCENERY = [
 ]
 # These also grow in the woods of an Expedition, which keeps them as they were painted.
 WOODS_TOO = ["tree-round", "tree-small", "tree-blossom", "tree-pine", "bush", "bush-flower", "glowcaps"]
+# What the Portal Circle offers.
+CARDS = ["card-foray", "card-rescue", "card-battle"]
 
 
 def load(name: str) -> Image.Image:
@@ -1031,6 +1033,9 @@ def recipes() -> dict:
         "ui/button": lambda: wide(load("academy/ui/button"), 400),
         "ui/button-down": lambda: wide(load("academy/ui/button-pressed"), 400),
     }
+    for name in CARDS:
+        # The whole painting, edges and all, twice as large as on its card.
+        all_of_them[f"ui/{name}"] = lambda name=name: wide(load(f"ui/{name}"), 276 * FINE).convert("RGB")
     for name in PUPPETS:
         all_of_them[f"puppets/{name}"] = lambda name=name: puppet(name)
     for name in CASTERS:
