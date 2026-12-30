@@ -88,6 +88,13 @@ func _cross_to(show_next: Callable) -> void:
 	var tween := create_tween()
 	tween.tween_property(_curtain, "modulate:a", 1.0, FADE_SEC)
 	tween.tween_callback(show_next)
+	# Loading a song holds the game up for a moment, so it stays dark until that is done.
+	tween.tween_callback(
+		func() -> void:
+			if Music.is_changing():
+				tween.pause()
+				Music.changed.connect(tween.play, CONNECT_ONE_SHOT)
+	)
 	tween.tween_interval(0.1)
 	tween.tween_property(_curtain, "modulate:a", 0.0, FADE_SEC)
 	tween.tween_callback(_curtain.hide)

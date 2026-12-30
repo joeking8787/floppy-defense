@@ -84,6 +84,7 @@ func _ready() -> void:
 	_follow_battle()
 	_announce_offline()
 	_open_first_popups.call_deferred()
+	Music.play(&"defense")
 
 
 ## Shows the battle in GameState. Called again when a new one starts.

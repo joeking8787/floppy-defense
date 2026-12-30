@@ -16,6 +16,7 @@ boot_splash/show_image=false
 EventBus="*res://scripts/autoload/event_bus.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+Music="*res://scripts/autoload/music.gd"
 
 [debug]
 

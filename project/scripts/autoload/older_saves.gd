@@ -88,6 +88,10 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 			if rooms is Dictionary and rooms.get("center") is Dictionary:
 				rooms["center"]["kind"] = "bedroom"
 		saved["save_version"] = 14.0
+	if saved["save_version"] < 15:
+		# Before there was music nobody could turn it off.
+		saved["music"] = true
+		saved["save_version"] = 15.0
 	return saved
 
 

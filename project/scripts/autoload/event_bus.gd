@@ -6,3 +6,5 @@ extends Node
 signal progress_made
 ## She went to another app or tab, so no finger is on the game any more.
 signal page_hidden
+## She came back to the game.
+signal page_shown

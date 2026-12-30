@@ -52,6 +52,7 @@ var moved_bricks := -1
 var won_bricks := 0
 ## Walk at the Academy with a joystick instead of by tapping.
 var joystick := false
+var music := true
 ## How far the first-time arrows have got.
 var lesson := 0
 ## Only the names she has changed.
@@ -85,6 +86,7 @@ func start_new_game() -> void:
 	gentle = true
 	helps_themselves = true
 	joystick = false
+	music = true
 	friends.clear()
 	kinds.clear()
 	skills.clear()
@@ -439,6 +441,7 @@ func to_save() -> Dictionary:
 		"gentle": gentle,
 		"helps_themselves": helps_themselves,
 		"joystick": joystick,
+		"music": music,
 	}
 
 
@@ -487,6 +490,7 @@ func from_save(saved: Dictionary) -> void:
 		start_expedition(where)
 		expedition.load_from(journey)
 	joystick = saved.get("joystick") == true
+	music = saved.get("music") != false
 	var begun: Dictionary = saved.get("battle", {})
 	var map := Catalog.battle_map(str(begun.get("map")))
 	if map:

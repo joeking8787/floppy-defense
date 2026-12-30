@@ -33,6 +33,7 @@ var _is_night := false
 
 
 func _ready() -> void:
+	Music.stop()
 	_continue.pressed.connect(_play_on)
 	_new.pressed.connect(_ask_for_new)
 	_saved.pressed.connect(_show_saved)
