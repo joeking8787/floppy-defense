@@ -1,6 +1,6 @@
 # SLICE_C2A_SPEC: Multi-Room Cottage Rules, Wings & Room-Kind Picker (Code-First)
 
-Status: agreed by the owner on 2026-12-30
+Status: built in PR 66
 Roadmap step: C2a. Size: one coding session.
 
 > **Prerequisite check:** Verify `SaveManager.SAVE_VERSION` is `13` on `main` before starting. If another save-bumping slice merged first, use `CURRENT_VERSION + 1` everywhere `14` appears below.  
@@ -393,7 +393,7 @@ Zero new art, **no preloaded home textures**, all buttons/tap targets `>= 64x64`
        - If unbuilt → opens `_open_build_wing_popup(side)` (`ChoicePopup.new("Add a new room?")`):
          - Lists cost (`Bricks`, `Stomp Stones` or `Thorn Timber`).
          - If first wing and `&"badgers" not in GameState.rescued`: message `"Rescue the Badgers first to build a wing."`, disabled confirm button.
-         - Else if `GameState.academy.can_fit_cottage_wing(Cottage.wing_local_rect(side)) != Academy.Fit.FITS`: message `"Move a nearby building to make room."`, disabled confirm button.
+         - Else if `GameState.academy.can_fit_cottage_wing(Cottage.wing_local_rect(side)) != Academy.Fit.FITS`: message `"Move buildings to make room."`, disabled confirm button.
          - Else if `not _cottage.can_buy_wing(side, &"badgers" in GameState.rescued)`: message `"Gather a few more materials first."`, disabled confirm button.
          - Else: enabled `"Build"` button calling `GameState.add_cottage_wing(side)` → `_cottage.enter(side)` → `_show_active_room()`.
    - In `WEST` / `EAST`:

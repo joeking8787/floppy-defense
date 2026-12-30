@@ -2486,7 +2486,7 @@ func test_she_builds_a_room_and_walks_there_and_back() -> void:
 	var here := spot.moved
 	for case: Array in [
 		["Rescue the Badgers first to build a wing.", func() -> void: pass],
-		["Move a nearby building to make room.", func() -> void: GameState.rescued.assign([&"badgers"]); academy.move(spot, -here)],
+		["Move buildings to make room.", func() -> void: GameState.rescued.assign([&"badgers"]); academy.move(spot, -here)],
 		["Gather a few more materials first.", func() -> void: academy.move(spot, here); academy.bricks = 24],
 	]:
 		case[1].call()

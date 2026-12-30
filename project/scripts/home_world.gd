@@ -438,7 +438,7 @@ func _why_no_wing(side: String) -> String:
 	if _cottage.wings.is_empty() and not badgers_home:
 		return "Rescue the Badgers first to build a wing."
 	if GameState.academy.can_fit_cottage_wing(Cottage.wing_local_rect(side)) != Academy.Fit.FITS:
-		return "Move a nearby building to make room."
+		return "Move buildings to make room."
 	if not _cottage.can_buy_wing(side, badgers_home):
 		return "Gather a few more materials first."
 	return ""
