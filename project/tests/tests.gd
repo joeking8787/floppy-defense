@@ -4389,6 +4389,22 @@ func test_the_rescue_card_follows_the_rescue() -> void:
 	GameState.start_new_game()
 
 
+func test_a_finished_rescue_only_leads_home() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("expedition")
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	var world: ExpeditionWorld = load("res://scenes/expedition_world.tscn").instantiate()
+	add_child(world)
+	world.academy_pressed.connect(func() -> void: _events.append("home"))
+	world._show_result()
+	var buttons := world._popup.find_children("*", "Button", true, false)
+	same(buttons.map(func(one: Button) -> String: return one.text), ["Go home"])
+	buttons[0].pressed.emit()
+	same(_events, ["home"] as Array[String])
+	world.free()
+	GameState.start_new_game()
+
+
 func test_an_older_save_with_the_badgers_home_is_home_safe() -> void:
 	# From the build before the cards. Never change this text: it stands for saves already on iPads.
 	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
