@@ -1,12 +1,14 @@
 class_name SettingsPopup
 extends PaperPopup
-## How she likes to walk, and the way back to the main menu.
+## How she likes to walk, music on or off, and the way back to the main menu.
 
 signal chosen(joystick: bool)
 signal title_pressed
 signal debug_pressed
 
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
+
+var _switch: Button
 
 
 func _init() -> void:
@@ -15,6 +17,7 @@ func _init() -> void:
 	add_text("How should Floppy walk?")
 	_add_way(false, "Tap", "Tap where to go,\nor hold your finger down")
 	_add_way(true, "Joystick", "Left thumb walks,\nthe right button does things")
+	_add_music()
 	var ways_out := add_row()
 	ways_out.add_child(button("Main menu", _leave, Vector2(300, 84)))
 	ways_out.add_child(button("Done", close, Vector2(300, 84)))
@@ -33,6 +36,24 @@ func _add_way(joystick: bool, title: String, about: String) -> void:
 	var words := line(about, 26)
 	words.custom_minimum_size.x = 340
 	row.add_child(words)
+
+
+func _add_music() -> void:
+	var row := add_row(16)
+	row.add_child(line("Music", 30))
+	_switch = button(_on_or_off(), _switch_music, Vector2(160, 76))
+	row.add_child(_switch)
+
+
+func _switch_music() -> void:
+	GameState.music = not GameState.music
+	Music.set_enabled(GameState.music)
+	_switch.text = _on_or_off()
+	EventBus.progress_made.emit()
+
+
+static func _on_or_off() -> String:
+	return "On" if GameState.music else "Off"
 
 
 func _leave() -> void:

@@ -1980,7 +1980,7 @@ func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void
 		numbers[1].append(paper.number)
 	# The rooms' own sets come last, in the order of the rooms.
 	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
-	same(SaveManager.SAVE_VERSION, 14)
+	same(SaveManager.SAVE_VERSION, 15)
 
 
 func test_the_new_rooms_are_as_she_left_them() -> void:
@@ -2309,7 +2309,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 14)
+	same(SaveManager.SAVE_VERSION, 15)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -2387,8 +2387,98 @@ func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
 	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
 	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
 	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
-	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 14)
-	same(older, {"save_version": 14.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}})
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 15)
+	same(older, {"save_version": 15.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true})
+	GameState.start_new_game()
+
+
+func test_a_version_14_save_opens_with_music_on() -> void:
+	# From the build before music. Never change this text: it stands for saves already on iPads.
+	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"joystick":true,"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
+	GameState.music = false
+	same([SaveManager.load_game(), GameState.music, GameState.joystick, GameState.academy.bricks], [true, true, true, 41])
+	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 15), {"save_version": 15.0, "joystick": true, "music": true})
+	GameState.start_new_game()
+
+
+# Music
+
+
+func test_music_stays_off_once_she_turns_it_off() -> void:
+	GameState.start_new_game()
+	var settings := SettingsPopup.new()
+	add_child(settings)
+	same([settings._switch.text, settings._switch.custom_minimum_size >= Vector2(64, 64)], ["On", true])
+	settings._switch.pressed.emit()
+	same([settings._switch.text, GameState.music], ["Off", false])
+	settings.free()
+	GameState.start_new_game()
+	same(GameState.music, true)
+	same([SaveManager.load_game(), GameState.music], [true, false])
+	GameState.start_new_game()
+	Music.set_enabled(true)
+
+
+## A player of its own, with nothing of the scenes before in it.
+func make_music() -> Node:
+	var music: Node = load("res://scripts/autoload/music.gd").new()
+	add_child(music)
+	return music
+
+
+func test_music_without_its_file_is_only_silent() -> void:
+	GameState.start_new_game()
+	var music := make_music()
+	music._paths = {&"peaceful": "res://assets/audio/music/not-there.mp3"} as Dictionary[StringName, String]
+	for track: StringName in [&"peaceful", &"rescue", &"peaceful"]:
+		music.play(track)
+		same([music._player.playing, music._player.stream == null, music.is_changing()], [false, true, false])
+	same(music._missing, [&"peaceful", &"rescue"] as Array[StringName])
+	music.free()
+
+
+func test_one_song_makes_way_for_the_next() -> void:
+	GameState.start_new_game()
+	var music := make_music()
+	var path := func() -> String: return music._player.stream.resource_path if music._player.stream else ""
+	for track: StringName in music.TRACKS:
+		same([track, ResourceLoader.exists(music.TRACKS[track])], [track, true])
+	# A little more than either fade.
+	var past: float = music.FADE_IN_SEC + 0.1
+	music.play(&"peaceful")
+	same([music._player.playing, music._player.stream.loop, path.call()], [true, true, music.TRACKS[&"peaceful"]])
+	# The same again carries on, and so does coming back before the song is gone.
+	music.play(&"peaceful")
+	same(music.is_changing(), false)
+	music.play(&"defense")
+	same([music.is_changing(), path.call()], [true, music.TRACKS[&"peaceful"]])
+	music.play(&"peaceful")
+	same([music.is_changing(), path.call()], [false, music.TRACKS[&"peaceful"]])
+	music.play(&"defense")
+	music._fade.custom_step(past)
+	same([music.is_changing(), music._player.playing, path.call()], [false, true, music.TRACKS[&"defense"]])
+	music._fade.custom_step(past)
+	same(music._player.volume_db, music.MUSIC_DB)
+	# Another app and back.
+	EventBus.page_hidden.emit()
+	same(music._player.stream_paused, true)
+	EventBus.page_shown.emit()
+	same(music._player.stream_paused, false)
+	# Off keeps the song, and coming back to the game doesn't start it.
+	music.set_enabled(false)
+	music._fade.custom_step(past)
+	EventBus.page_shown.emit()
+	same([music._player.stream_paused, path.call()], [true, music.TRACKS[&"defense"]])
+	# In another scene while it is off nothing loads until it is on again.
+	GameState.music = false
+	music.play(&"rescue")
+	same([path.call(), music.is_changing()], ["", false])
+	music.set_enabled(true)
+	same([music._player.playing, path.call()], [true, music.TRACKS[&"rescue"]])
+	music.stop()
+	music._fade.custom_step(past)
+	same([music._player.playing, path.call()], [false, ""])
+	music.free()
 	GameState.start_new_game()
 
 
@@ -4325,7 +4415,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 14)
+	same(SaveManager.SAVE_VERSION, 15)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 

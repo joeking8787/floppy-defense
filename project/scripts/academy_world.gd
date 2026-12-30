@@ -122,6 +122,7 @@ func _ready() -> void:
 	_academy.gave.connect(_on_gave)
 	if "academy" not in GameState.asked:
 		_greet.call_deferred()
+	Music.play(&"peaceful")
 
 
 func _process(delta: float) -> void:

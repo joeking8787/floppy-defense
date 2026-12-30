@@ -2,7 +2,7 @@ extends Node
 ## Keeps up to three games in user://, which is IndexedDB in the browser. The first is in save.json, where the only
 ## game used to be, so whoever played before finds it there.
 
-const SAVE_VERSION := 14
+const SAVE_VERSION := 15
 const PLACES := 3
 
 ## Where the game she is playing is kept, or empty while the title is up and there is nothing to save.
@@ -155,3 +155,5 @@ func _page_shown_or_hidden() -> void:
 	if JavaScriptBridge.eval("document.visibilityState", true) == "hidden":
 		EventBus.page_hidden.emit()
 		save_game()
+	else:
+		EventBus.page_shown.emit()

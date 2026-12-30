@@ -103,6 +103,7 @@ func _ready() -> void:
 	_decorate.changed.connect(_on_changed)
 	_decorate.said.connect(_hud.hints.note)
 	EventBus.page_hidden.connect(_decorate.give_back)
+	Music.play(&"peaceful")
 
 
 ## Everything of the room before goes, and the one she is in now is drawn.

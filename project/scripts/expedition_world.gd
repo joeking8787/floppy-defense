@@ -143,6 +143,7 @@ func _ready() -> void:
 	_expedition.ended.connect(_on_foray_won if map.is_foray() else _on_ended)
 	_expedition.retreated.connect(_on_retreated)
 	_hud.announce("Seal-Light Foray" if map.is_foray() else map.display_name)
+	Music.play(&"foray" if map.is_foray() else &"rescue")
 
 
 func _process(delta: float) -> void:
