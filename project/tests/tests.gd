@@ -1592,6 +1592,10 @@ func test_flowers_give_way_to_where_a_place_stands_now() -> void:
 # Floppy's Cottage
 
 
+## The height her view keeps while she walks about.
+const HOME_MIDDLE := 6.0
+
+
 func open_home() -> HomeWorld:
 	var world: HomeWorld = load("res://scenes/home_world.tscn").instantiate()
 	world.academy_pressed.connect(func() -> void: _events.append("out"))
@@ -1617,6 +1621,8 @@ func tap_room(world: HomeWorld, square: Vector2) -> void:
 func pass_home(world: HomeWorld, seconds: float) -> void:
 	for i in roundi(seconds * 60):
 		world._process(1 / 60.0)
+		world._camera._process(1 / 60.0)
+	world._camera.force_update_scroll()
 
 
 ## The cottage as it stands once Cakey and Cakey are done.
@@ -1762,7 +1768,7 @@ func test_a_tap_brings_her_to_the_bed_the_chest_and_the_window() -> void:
 		same([place.data.id, on_screen_size.x > 63.9 and on_screen_size.y > 63.9], [place.data.id, true])
 		tap_room(world, view.area().get_center() / HomeWorld.SQUARE)
 		pass_home(world, 6)
-		same([place.data.id, world._room.place_at(world._room.walker.position) == place], [place.data.id, true])
+		same([place.data.id, world._room.place_at(world._cottage.house_walker.position) == place], [place.data.id, true])
 		same([place.data.id, world._hud.hints._hint, view._hopping != null], [place.data.id, place.data.about, true])
 		# The line goes once she walks on.
 		tap_room(world, Vector2(7, 4))
@@ -1786,10 +1792,10 @@ func test_she_is_in_front_of_a_piece_below_its_foot_and_behind_it_above() -> voi
 	GameState.start_new_game()
 	var world := open_home()
 	var bed: FurnitureView = world._views[world._room.places[0]]
-	world._room.walker.position = Vector2(0.6, 1)
+	world._cottage.house_walker.position = Vector2(0.6, 1)
 	world._process(0)
 	same([world._things.y_sort_enabled, world._floppy.get_parent() == bed.get_parent(), world._floppy.position.y < bed.position.y], [true, true, true])
-	world._room.walker.position = Vector2(2.5, 2.4)
+	world._cottage.house_walker.position = Vector2(2.5, 2.4)
 	world._process(0)
 	same(world._floppy.position.y > bed.position.y, true)
 	world.free()
@@ -1800,7 +1806,7 @@ func test_only_the_doormat_takes_her_out() -> void:
 	var mat := Rect2(Catalog.room.doormat).get_center()
 	var world := open_home()
 	# Walking over it is not enough.
-	world._room.walker.go_to(mat)
+	world._cottage.house_walker.go_to(mat)
 	pass_home(world, 3)
 	same(_events, [] as Array[String])
 	tap_room(world, Vector2(3, 4))
@@ -1813,10 +1819,10 @@ func test_only_the_doormat_takes_her_out() -> void:
 	_events.clear()
 	GameState.joystick = true
 	world = open_home()
-	world._room.walker.position = Vector2(4, 4)
+	world._cottage.house_walker.position = Vector2(4, 4)
 	world._act()
 	same(_events, [] as Array[String])
-	world._room.walker.position = mat
+	world._cottage.house_walker.position = mat
 	world._act()
 	same(_events, ["out"] as Array[String])
 	world.free()
@@ -1826,7 +1832,7 @@ func test_only_the_doormat_takes_her_out() -> void:
 func test_the_room_works_with_a_held_finger_and_the_arrow_keys() -> void:
 	GameState.start_new_game()
 	var world := open_home()
-	var start := world._room.walker.position
+	var start := world._cottage.house_walker.position
 	var finger := InputEventScreenTouch.new()
 	finger.position = in_room(world, Vector2(9, 4))
 	finger.pressed = true
@@ -1836,16 +1842,16 @@ func test_the_room_works_with_a_held_finger_and_the_arrow_keys() -> void:
 	drag.position = in_room(world, Vector2(3, 4))
 	world._unhandled_input(drag)
 	pass_home(world, 3)
-	same(world._room.walker.position.distance_to(Vector2(3, 4)) < 0.7, true)
+	same(world._cottage.house_walker.position.distance_to(Vector2(3, 4)) < 0.7, true)
 	world._input(finger)
 	finger.pressed = false
 	world._input(finger)
 	Input.action_press(&"walk_right")
-	var before := world._room.walker.position
+	var before := world._cottage.house_walker.position
 	pass_home(world, 1)
 	Input.action_release(&"walk_right")
-	same(is_equal_approx(world._room.walker.position.x - before.x, Catalog.room.walk_speed), true)
-	same([start, world._room.walker.is_running()], [Vector2(7, 5.5), true])
+	same(is_equal_approx(world._cottage.house_walker.position.x - before.x, Catalog.room.walk_speed), true)
+	same([start, world._cottage.house_walker.is_running()], [Vector2(7, 5.5), true])
 	world.free()
 
 
@@ -2175,7 +2181,7 @@ func close_decorating(world: HomeWorld) -> void:
 func test_she_pulls_taps_moves_and_puts_away() -> void:
 	var world := open_decorating(20)
 	var cottage := GameState.cottage
-	same([world._room.walker.position, world._world.position.y], [Vector2(7, 5.5), world._low_y - HomeWorld.UP])
+	same([world._cottage.house_walker.position, world._camera.position.y], [Vector2(7, 5.5), HOME_MIDDLE + HomeWorld.UP / HomeWorld.SCALE])
 	# Pulled up into the room, where its middle is under her finger.
 	var card := card_of(world, &"wooden_chair").get_global_rect().get_center()
 	pull_in_room(world, [card, card + Vector2(2, -30), in_room(world, Vector2(9.5, 2.2))])
@@ -2213,7 +2219,7 @@ func test_she_pulls_taps_moves_and_puts_away() -> void:
 	same([world._hud.hints._words.text, GameState.academy.bricks, cottage.room.places.size()], ["A few more Bricks first", 2, 5])
 	same(_events, [] as Array[String])
 	world._stop_decorating()
-	same([world._world.position.y, world._tray, world._decorate.is_on], [world._low_y, null, false])
+	same([world._camera.position.y, world._tray, world._decorate.is_on], [HOME_MIDDLE, null, false])
 	close_decorating(world)
 
 
@@ -2233,20 +2239,20 @@ func test_she_hangs_lays_and_papers() -> void:
 	same([rug.area.position, world._views[rug].get_parent(), window.area.position, world._views[window].get_parent()], [Vector2i(2, 0), world._rugs, Vector2i(8, -4), world._hung])
 	world._decorate._tap_card(card_of(world, &"rose_blossom"))
 	world._decorate._tap_card(card_of(world, &"pale_plank"))
-	same([world._wall.texture.resource_path, world._floor.texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"rose_blossom").picture, Catalog.paper(&"pale_plank").picture, 15])
+	same([world._walls["center"].texture.resource_path, world._floors["center"].texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"rose_blossom").picture, Catalog.paper(&"pale_plank").picture, 15])
 	world._decorate.undo()
-	same([world._floor.texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"warm_plank").picture, 30])
+	same([world._floors["center"].texture.resource_path, GameState.academy.bricks], [Catalog.paper(&"warm_plank").picture, 30])
 	world._stop_decorating()
 	# Outside decorating a window hops and tells about itself, and a rug is only floor.
 	var view := world._views[window]
 	tap_room(world, view.area().get_center() / HomeWorld.SQUARE)
 	pass_home(world, 5)
-	same([world._about, absf(world._room.walker.position.x - 9.5) < 0.3, world._room.walker.position.y < 1], [window.data.about, true, true])
+	same([world._about, absf(world._cottage.house_walker.position.x - 9.5) < 0.3, world._cottage.house_walker.position.y < 1], [window.data.about, true, true])
 	cottage.put_down(piece(&"braided_rug"), Vector2i(8, 3))
 	world._lay_out()
 	tap_room(world, Vector2(9.5, 4))
 	pass_home(world, 5)
-	same([world._about, world._room.walker.position.distance_to(Vector2(9.5, 4)) < 0.1], ["", true])
+	same([world._about, world._cottage.house_walker.position.distance_to(Vector2(9.5, 4)) < 0.1], ["", true])
 	close_decorating(world)
 
 
@@ -2303,7 +2309,7 @@ func test_her_room_is_as_she_left_it() -> void:
 	var academy := GameState.academy
 	academy.move(mend_cottage(), somewhere_else(academy, academy.spot(&"cottage"), 6))
 	world = open_home()
-	same([world._views.size(), world._wall.texture.resource_path], [4, Catalog.paper(&"green_ferns").picture])
+	same([world._views.size(), world._walls["center"].texture.resource_path], [4, Catalog.paper(&"green_ferns").picture])
 	world.free()
 	GameState.start_new_game()
 
@@ -2546,17 +2552,16 @@ func test_each_room_keeps_its_own_things() -> void:
 	var cottage := GameState.cottage
 	cottage.put_down(piece(&"moss_pot"), Vector2i(13, 0))
 	same([cottage.can_undo(), cottage.enter("north"), cottage.active_id], [true, false, "center"])
-	same([cottage.enter("east"), cottage.can_undo(), cottage.room.places.size(), cottage.room.walker.position], [true, false, 0, Vector2(1.4, 4)])
+	same([cottage.enter("east"), cottage.can_undo(), cottage.room.places.size()], [true, false, 0])
 	cottage.show_paper(Catalog.paper(&"blue_stripes"))
 	same(cottage.put_down(piece(&"tea_table"), Vector2i(6, 2)) != null, true)
-	same([cottage.enter("center", "east"), cottage.room.walker.position], [true, Vector2(12.6, 4)])
+	same(cottage.enter("center"), true)
 	same([cottage.wall, cottage.floor, cottage.room.places.size(), cottage.room_kind_of("center").id], [&"cream_plaster", &"warm_plank", 4, &"bedroom"])
-	# Something can stand in the west room too, though its doormat is by the far wall.
-	same([cottage.enter("west"), cottage.room.walker.position], [true, Vector2(12.6, 4)])
+	# Something can stand in the west room too, though not in its doorway.
+	same(cottage.enter("west"), true)
 	same([cottage.put_down(piece(&"wooden_chair"), Vector2i(3, 2)) != null, cottage.room.fit(piece(&"wooden_chair"), Vector2i(13, 3))], [true, Room.Fit.BLOCKS_THE_WAY])
-	cottage.enter("center", "west")
-	same(cottage.room.walker.position, Vector2(1.4, 4))
-	same([cottage.enter("center"), cottage.room.walker.position], [true, Vector2(7, 5.5)])
+	# Choosing a room to decorate takes her nowhere.
+	same([cottage.enter("center"), cottage.house_walker.position], [true, Vector2(7, 5.5)])
 	# Another name for a room changes nothing in it.
 	var before := cottage.to_save()
 	same([cottage.set_room_kind("east", &"kitchen"), cottage.set_room_kind("east", &"dungeon"), cottage.set_room_kind("north", &"kitchen")], [true, false, false])
@@ -2619,33 +2624,236 @@ func test_she_builds_a_room_and_walks_there_and_back() -> void:
 	pass_home(world, 5)
 	same(answers_of(world)[0].disabled, false)
 	answers_of(world)[0].pressed.emit()
-	same([world._popup, GameState.cottage.active_id, world._kind_sign.text, world._views.size(), world._shadows.size(), world._door_signs.size()], [null, "east", "Living Area", 0, 0, 0])
-	same([world._room == GameState.cottage.room, world._floppy.walker == world._room.walker], [true, true])
-	# Nothing of the room before is left.
+	# It is there at once, and she goes in by herself.
+	same([world._popup, world._walls.keys(), world._door_signs.keys(), world._views.size()], [null, ["center", "east"] as Array[String], ["west"] as Array[String], 3])
+	pass_home(world, 5)
+	same([GameState.cottage.active_id, world._kind_sign.text, world._cottage.house_walker.position], ["east", "Living Area", GameState.cottage.safe_spot("east")])
 	await get_tree().process_frame
-	# Only the wall, the floor, the edge and the mat, and the shell in front.
-	same([world._flat.get_child_count(), world._front.get_child_count(), world._hung.get_child_count(), world._shade.get_child_count()], [4, 1, 0, 0])
+	# Two walls, floors, edges, one doorway and one mat. In front the shell and one sign.
+	same([world._flat.get_child_count(), world._front.get_child_count(), world._hung.get_child_count(), world._shade.get_child_count()], [8, 2, 1, 2])
 	world._kind_sign.pressed.emit()
 	same(answers_of(world).map(func(answer: Button) -> String: return answer.text), ["Bedroom", "Kitchen", "Living Area", "Dressing Room"])
 	answers_of(world)[1].pressed.emit()
 	same([world._kind_sign.text, GameState.cottage.rooms["east"].kind], ["Kitchen", &"kitchen"])
-	world._start_decorating()
-	pass_home(world, 1)
-	same([world._kind_sign.visible, world._tray != null], [false, true])
-	world._stop_decorating()
-	# Its doormat leads to the first room and not outside.
-	tap_room(world, Vector2(0.5, 4))
+	# Its doorway is only a way through, and leads nowhere else.
+	tap_room(world, Vector2(16.5, 4))
 	pass_home(world, 5)
-	same([_events, GameState.cottage.active_id, world._door_signs["east"].text, world._views.size()], [[] as Array[String], "center", "Kitchen", 3])
-	await get_tree().process_frame
-	same([world._flat.get_child_count(), world._front.get_child_count(), world._shade.get_child_count()], [4, 3, 2])
+	same([_events, world._popup, GameState.cottage.active_id], [[] as Array[String], null, "east"])
+	tap_room(world, Vector2(12, 4))
+	pass_home(world, 5)
+	same([GameState.cottage.active_id, world._kind_sign.text, world._views.size()], ["center", "Bedroom", 3])
 	# Leaving from a side room, she comes in by the front door again.
-	world._go_to_room("east")
+	world._cottage.house_walker.position = Vector2(22, 4)
+	world._process(0)
+	same(GameState.cottage.active_id, "east")
 	world.free()
 	world = open_home()
-	same([GameState.cottage.active_id, world._room.walker.position], ["center", Vector2(7, 5.5)])
+	same([GameState.cottage.active_id, world._cottage.house_walker.position], ["center", Vector2(7, 5.5)])
 	world.free()
 	GameState.start_new_game()
+
+
+# Her rooms are one house
+
+
+## With both wings, and plenty of Bricks.
+func new_house() -> Cottage:
+	ready_for_wings()
+	for side: String in ["west", "east"]:
+		same(GameState.add_cottage_wing(side), Academy.Fit.FITS)
+	GameState.academy.bricks = 1000
+	return GameState.cottage
+
+
+func test_one_floor_goes_through_all_her_rooms() -> void:
+	var cottage := new_house()
+	var walker := cottage.house_walker
+	same([cottage.rooms_in_order(), cottage.house_area()], [["west", "center", "east"] as Array[String], Rect2i(-16, 0, 46, 6)])
+	for room_id in cottage.rooms_in_order():
+		cottage.enter(room_id)
+		for id: StringName in [&"tea_table", &"bookshelf", &"wooden_chair"]:
+			same([room_id, id, cottage.put_down(piece(id), cottage.room.first_free(piece(id))) != null], [room_id, id, true])
+	var ends: Array[Vector2] = [Vector2(-10, 4), Vector2(7, 4), Vector2(22, 4)]
+	for from in ends:
+		walker.position = from
+		for to in ends:
+			same([from, to, walker.can_reach(to)], [from, to, true])
+	# Only the doorways go through the walls, for a push as well.
+	same([Vector2(-1, 4), Vector2(15, 4), Vector2(-1, 1), Vector2(15, 1), Vector2(-1, 5.6)].map(walker.is_open), [true, true, false, false, false])
+	walker.position = Vector2(-3.5, 4)
+	for i in 200:
+		walker.push(Vector2.RIGHT, 0.05)
+	same(walker.position.x > 1, true)
+	# Each room is as wide as before, and the outer walls are shut.
+	same([Vector2(-15.7, 4), Vector2(29.7, 4), Vector2(40, 4)].map(walker.is_open), [false, false, false])
+	GameState.start_new_game()
+
+
+func test_every_place_in_the_house_knows_its_room() -> void:
+	var cottage := new_house()
+	same([-16.0, -1.1, -1.0, 0.0, 14.9, 15.0, 29.0].map(cottage.room_id_at_x), ["west", "west", "center", "center", "center", "east", "east"])
+	same([Cottage.to_house_square("west", Vector2i(3, 2)), Cottage.to_house_square("center", Vector2i(3, 2)), Cottage.to_house_square("east", Vector2i(3, 2))], [Vector2i(-13, 2), Vector2i(3, 2), Vector2i(19, 2)])
+	same([Vector2(7, 5.5), Vector2(-9, 5.5), Vector2(23, 5.5), Vector2(-2.5, 4), Vector2(16.5, 4)].map(cottage.is_on_front_doormat), [true, false, false, false, false])
+	cottage.enter("east")
+	var table := cottage.put_down(piece(&"tea_table"), Vector2i(6, 2))
+	# From two rooms away she comes to it through the doorways, and stands at it.
+	cottage.house_walker.position = Vector2(-10, 4)
+	var spot := cottage.beside_in_house("east", table)
+	same([cottage.house_walker.can_reach(spot), cottage.place_at_house(spot)], [true, {"room_id": "east", "place": table}])
+	same([spot.x < 22.0, cottage.place_at_house(Vector2(-10, 4))], [true, {}])
+	GameState.start_new_game()
+	same([-5.0, 20.0].map(GameState.cottage.room_id_at_x), ["center", "center"])
+
+
+func test_the_floor_of_the_house_follows_every_change() -> void:
+	var cottage := new_house()
+	var walker := cottage.house_walker
+	var there := Vector2(22.5, 2.5)
+	cottage.enter("east")
+	same(walker.is_open(there), true)
+	var chair := cottage.put_down(piece(&"wooden_chair"), Vector2i(6, 2))
+	same(walker.is_open(there), false)
+	same([cottage.move(chair, Vector2i(9, 2)), walker.is_open(there), walker.is_open(there + Vector2(3, 0))], [true, true, false])
+	cottage.undo()
+	same(walker.is_open(there), false)
+	cottage.put_away(chair)
+	same(walker.is_open(there), true)
+	# Whatever she tries, the way through stays free.
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var kinds := Catalog.all_furniture().filter(func(kind: FurnitureData) -> bool: return kind.place == FurnitureData.Place.STANDS)
+	GameState.academy.bricks = 100000
+	for room_id in cottage.rooms_in_order():
+		cottage.enter(room_id)
+		for i in 60:
+			cottage.put_down(kinds[random.randi() % kinds.size()], Vector2i(random.randi_range(0, 13), random.randi_range(0, 5)))
+	for from in cottage.rooms_in_order():
+		walker.position = cottage.safe_spot(from)
+		for to in cottage.rooms_in_order():
+			same([from, to, walker.can_reach(cottage.safe_spot(to))], [from, to, true])
+			for place in cottage.rooms[to].room.places.filter(func(one: Room.Place) -> bool: return one.data.place == FurnitureData.Place.STANDS):
+				same([from, to, place.data.id, walker.can_reach(cottage.beside_in_house(to, place))], [from, to, place.data.id, true])
+	# And it is all there again after loading.
+	SaveManager.save_game()
+	same([SaveManager.load_game(), SaveManager.SAVE_VERSION, GameState.cottage == cottage], [true, 14, false])
+	walker = GameState.cottage.house_walker
+	same([walker.position, walker.can_reach(GameState.cottage.safe_spot("west")), walker.can_reach(GameState.cottage.safe_spot("east"))], [Vector2(7, 5.5), true, true])
+	GameState.start_new_game()
+
+
+## What the view shows, in the world.
+func seen_at_home(world: HomeWorld) -> Rect2:
+	var size := world.get_viewport_rect().size / HomeWorld.SCALE
+	return Rect2(world._camera.position - size / 2, size)
+
+
+func test_the_view_glides_with_her_and_stops_at_the_garden() -> void:
+	GameState.start_new_game()
+	var world := open_home()
+	# One room is where it always was: its corner at (142, 406) on a screen of the size it was made for.
+	var corner := in_room(world, Vector2.ZERO) - world._hud.page.position
+	same(corner.distance_to(Vector2(142, 406)) < 1.1, true)
+	tap_room(world, Vector2(2, 4))
+	pass_home(world, 4)
+	same(in_room(world, Vector2.ZERO).distance_to(corner + world._hud.page.position) < 0.1, true)
+	world.free()
+	var cottage := new_house()
+	world = open_home()
+	same([world._door_signs.size(), world._walls.size(), world._views.size()], [0, 3, 3])
+	for side: Array in [["west", Vector2(-10, 4), Vector2(-15, 4), "Living Area"], ["east", Vector2(20, 4), Vector2(29, 4), "Living Area"]]:
+		# A tap brings her as far as she can see, and then on.
+		var before := world._camera.position.x
+		tap_room(world, Vector2(-1 if side[0] == "west" else 15, 4))
+		pass_home(world, 6)
+		tap_room(world, side[1])
+		pass_home(world, 8)
+		tap_room(world, side[2])
+		pass_home(world, 8)
+		same([side[0], cottage.active_id, world._kind_sign.text, world._cottage.house_walker.position.distance_to(side[2]) < 0.5], [side[0], side[0], side[3], true])
+		# However tall the screen is, nothing beside the garden shows.
+		var seen := seen_at_home(world)
+		var bounds := world._camera.bounds
+		same([side[0], absf(world._camera.position.x - before) > 500, seen.position.x > bounds.position.x - 1, seen.end.x < bounds.end.x + 1], [side[0], true, true, true])
+		same([side[0], is_equal_approx(world._camera.position.y, HOME_MIDDLE)], [side[0], true])
+		world._cottage.come_in_house()
+		pass_home(world, 3)
+	# The arrow keys go through the doorways too.
+	world._cottage.house_walker.position = Vector2(11, 4)
+	Input.action_press(&"walk_right")
+	pass_home(world, 3)
+	Input.action_release(&"walk_right")
+	same([cottage.active_id, world._cottage.house_walker.position.x > 18], ["east", true])
+	# What stands in another room is used from here.
+	cottage.enter("east")
+	var table := cottage.put_down(piece(&"tea_table"), Vector2i(1, 1))
+	world._lay_out()
+	world._cottage.come_in_house()
+	world._cottage.house_walker.position = Vector2(12, 4)
+	pass_home(world, 3)
+	tap_room(world, world._views[table].area().get_center() / HomeWorld.SQUARE)
+	pass_home(world, 5)
+	same([world._about, cottage.active_id], [table.data.about, "east"])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_she_decorates_one_room_after_the_other() -> void:
+	var cottage := new_house()
+	GameState.calm = true
+	var world := open_home()
+	world._start_decorating()
+	pass_home(world, 1)
+	same([world._kind_sign.visible, world._step_back.visible, world._step_back.disabled, world._step_on.disabled], [true, true, false, false])
+	await get_tree().process_frame
+	var signs: Array[Button] = [world._kind_sign, world._step_back, world._step_on]
+	for one in signs:
+		same([one.text, one.size.x >= 64 and one.size.y >= 64, one.get_global_rect().end.x <= in_room(world, Vector2.ZERO).x], [one.text, true, true])
+		for other in signs:
+			same([one.text, other.text, one != other and one.get_global_rect().intersects(other.get_global_rect())], [one.text, other.text, false])
+	# In both wings a piece lands on the square under her finger.
+	for side: Array in [[world._step_on, "east"], [world._step_back, "west"]]:
+		while cottage.active_id != side[1]:
+			side[0].pressed.emit()
+		pass_home(world, 3)
+		same([side[1], side[0].disabled, world._cottage.house_walker.position], [side[1], true, cottage.safe_spot(side[1])])
+		var shift := Vector2(Cottage.room_offset(side[1]))
+		var middle := in_room(world, shift + Vector2(7, 3)).x
+		same([side[1], absf(middle - world.get_viewport_rect().size.x / 2) < 2], [side[1], true])
+		var card := card_of(world, &"wooden_chair").get_global_rect().get_center()
+		pull_in_room(world, [card, card + Vector2(2, -30), in_room(world, shift + Vector2(9.5, 2.2))])
+		var chair := has_piece(cottage, &"wooden_chair")
+		same([side[1], chair.area.position, world._views[chair].square], [side[1], Vector2i(9, 2), shift + Vector2(9, 2)])
+		pull_in_room(world, [in_room(world, shift + Vector2(9.5, 2.6)), in_room(world, shift + Vector2(4.5, 3.6))])
+		same([side[1], chair.area.position], [side[1], Vector2i(4, 3)])
+		# Let go where it can't be, it goes back to its own room.
+		pull_in_room(world, [in_room(world, shift + Vector2(4.5, 3.6)), in_room(world, shift + Vector2(4.5, -2))])
+		world._decorate.settle()
+		same([side[1], chair.area.position, world._views[chair].square], [side[1], Vector2i(4, 3), shift + Vector2(4, 3)])
+	world._decorate._tap_card(card_of(world, &"blue_stripes"))
+	same([cottage.rooms["west"].wall, cottage.rooms["center"].wall, world._walls["west"].texture.resource_path], [&"blue_stripes", &"cream_plaster", Catalog.paper(&"blue_stripes").picture])
+	# Undo stays in the room she is in.
+	world._kind_sign.pressed.emit()
+	same([cottage.active_id, cottage.can_undo(), world._tray._undo.disabled], ["center", false, true])
+	# A finger on the next room's floor goes there.
+	world._camera.position.x = 0
+	world._camera.force_update_scroll()
+	world._take(in_room(world, Vector2(-3, 1)))
+	same(cottage.active_id, "west")
+	pass_home(world, 3)
+	# Something of the next room is taken up as it is, and stays in that room.
+	world._camera.position.x = 0
+	world._camera.force_update_scroll()
+	var bed := has_piece(GameState.cottage, &"starter_bed")
+	same(bed, null)
+	bed = cottage.rooms["center"].room.places[0]
+	world._take(in_room(world, Vector2(2, 1)))
+	same([cottage.active_id, world._decorate._view == world._views[bed], world._decorate._square], ["center", true, Vector2i(1, 0)])
+	world._decorate.give_back()
+	world._decorate.settle()
+	same([bed.area.position, cottage.can_undo()], [Vector2i(1, 0), false])
+	world._stop_decorating()
+	same([world._kind_sign.position, world._kind_sign.size.y, world._step_on.visible], [HomeWorld.KIND_SIGN.position, HomeWorld.KIND_SIGN.size.y, false])
+	close_decorating(world)
 
 
 # Moving them with a finger

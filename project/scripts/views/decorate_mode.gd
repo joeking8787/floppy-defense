@@ -3,6 +3,7 @@ extends Node2D
 ## She decorates her room with a finger: what she holds, the squares that show where it fits, and the cards of the tray.
 ## It feels like MoveMode outside. The rules are in Room.fit() and Cottage, and nothing changes until she lets go.
 ## It lies under what stands in the room and over the rest.
+## A piece's own square counts from the corner of its room. Where its view is drawn counts from the corner of the house.
 
 ## She took this one up. It may be one that isn't in the room yet.
 signal lifted(view: FurnitureView)
@@ -26,6 +27,8 @@ var is_on := false
 var _view: FurnitureView
 ## Where it is in the room, or null for one from the tray.
 var _place: Room.Place
+## The room that has it, or that it would come to.
+var _room_id := Cottage.CENTER
 var _square := Vector2i.ZERO
 var _fit := Room.Fit.FITS
 ## From its top left corner to the finger, in the world.
@@ -43,6 +46,12 @@ var _finger := Vector2.ZERO
 var _last_msec := 0
 
 
+## The view glides from room to room while she holds something, and that stays under her finger.
+func _process(_delta: float) -> void:
+	if _is_held:
+		_follow()
+
+
 func start(with: DecorTray) -> void:
 	tray = with
 	is_on = true
@@ -56,6 +65,14 @@ func finish() -> void:
 	is_on = false
 	tray = null
 	queue_redraw()
+
+
+## Another room is decorated from here on. Undo goes back no further.
+func go_to_room(room_id: String) -> void:
+	settle()
+	if room_id != cottage.active_id and cottage.enter(room_id):
+		tray.refresh()
+		queue_redraw()
 
 
 ## The finger goes down: on a card, on this piece of furniture, or on nothing. Call settle() first.
@@ -207,11 +224,12 @@ func _put_down(kind: FurnitureData, at: Vector2i) -> void:
 
 func _hold(view: FurnitureView, grip: Vector2) -> void:
 	_view = view
+	_room_id = cottage.active_id
 	_grip = grip
 	_is_held = true
 	_is_over_tray = false
 	lifted.emit(view)
-	_square = Vector2i(view.square)
+	_square = Vector2i(view.square) - Cottage.room_offset(_room_id)
 	_fit = Room.Fit.FITS
 	_follow(true)
 
@@ -220,11 +238,11 @@ func _follow(is_new := false) -> void:
 	_is_over_tray = tray.is_over(_finger)
 	_view.visible = not _is_over_tray
 	tray.carry(_view.picture() if _is_over_tray else null, _finger)
-	var square := Vector2i(((_to_world(_finger) - _grip) / SQUARE).round())
+	var square := Vector2i(((_to_world(_finger) - _grip) / SQUARE).round()) - Cottage.room_offset(_room_id)
 	if square != _square or is_new:
 		_square = square
-		_fit = cottage.room.fit(_view.kind, square, _place)
-		_view.put(square)
+		_fit = cottage.rooms[_room_id].room.fit(_view.kind, square, _place)
+		_view.put(Cottage.to_house_square(_room_id, square))
 	queue_redraw()
 
 
@@ -233,7 +251,7 @@ func _glide_home() -> void:
 	queue_redraw()
 	_view.show()
 	var from := _view.square
-	var to := Vector2(_place.area.position) if _place else Vector2(from.x, cottage.room.data.size.y + 2)
+	var to := Vector2(Cottage.to_house_square(_room_id, _place.area.position)) if _place else Vector2(from.x, cottage.room.data.size.y + 2)
 	_glide = create_tween()
 	_glide.tween_method(_view.put, from, to, MoveMode.GLIDE_SEC).set_trans(Tween.TRANS_SINE)
 	_glide.tween_callback(settle)
@@ -259,6 +277,7 @@ func _draw() -> void:
 	if not is_on:
 		return
 	var data := cottage.room.data
+	draw_set_transform(Vector2(Cottage.room_offset(cottage.active_id)) * SQUARE)
 	_draw_lines(Rect2i(Vector2i.ZERO, data.size))
 	if not _view or not _is_held or _is_over_tray:
 		return

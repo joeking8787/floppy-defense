@@ -12,15 +12,24 @@ const WING_IDS: Array[String] = [WEST, EAST]
 const BASE_REACH := Rect2i(0, 0, 8, 4)
 const WEST_WING := Rect2i(-3, 0, 3, 4)
 const EAST_WING := Rect2i(8, 0, 3, 4)
-## Where she stands when she comes in by a side door.
-const BY_WEST_DOOR := Vector2(1.4, 4)
-const BY_EAST_DOOR := Vector2(12.6, 4)
+## Inside, the rooms are side by side with a wall between them, this many squares thick.
+const ROOM_GAP := 2
+## From the left edge of one room to the left edge of the next.
+const ROOM_STRIDE := 16
+## From left to right.
+const ORDER: Array[String] = [WEST, CENTER, EAST]
+## Where her feet go through a wall between two rooms, from the top left corner of that wall. It reaches half a square
+## into each room, to where the floor begins.
+const PASSAGE := Rect2(-0.5, 3.25, ROOM_GAP + 1, 1.5)
 ## More of one thing than this in a save is a muddle.
 const MOST := 999
 
 ## Every room she has, by name.
 var rooms: Dictionary[String, RoomState] = {}
-## The room she is in. She always starts in the middle.
+## Floppy, walking through all her rooms. Her points are in squares of the whole house, from the top left corner of the
+## middle room. A Room and its own walker count from the corner of that room.
+var house_walker := Room.RoomWalker.new()
+## The room she is in, or the one she decorates. She always starts in the middle.
 var active_id := CENTER
 ## In the order she built them.
 var wings: Array[String] = []
@@ -84,6 +93,8 @@ func _start_over() -> void:
 		room.put(Catalog.furniture(id), _base_data.pieces[id])
 	tray = _base_data.gifts.duplicate()
 	papers = [wall, floor]
+	rebuild_house_grid()
+	come_in_house()
 
 
 func _add_room(room_id: String, kind: StringName) -> void:
@@ -152,6 +163,7 @@ func add_wing(wing: String, badgers_home: bool) -> bool:
 	if not can_buy_wing(wing, badgers_home) or not _academy.spend(wing_cost(wing)):
 		return false
 	_open_wing(wing)
+	rebuild_house_grid()
 	return true
 
 
@@ -162,18 +174,12 @@ func _open_wing(wing: String) -> void:
 	_own(Catalog.paper(_base_data.floor))
 
 
-## Goes into a room, from the wing on this side or else over the doormat. What she changed before stays as it is.
-func enter(room_id: String, from_side := "") -> bool:
+## This is the room she decorates or looks at now. Nobody walks anywhere, and what she changed before stays as it is.
+func enter(room_id: String) -> bool:
 	if room_id not in rooms:
 		return false
 	_steps.clear()
 	active_id = room_id
-	if room_id == EAST or room_id == CENTER and from_side == WEST:
-		room.place_walker(BY_WEST_DOOR)
-	elif room_id == WEST or room_id == CENTER and from_side == EAST:
-		room.place_walker(BY_EAST_DOOR)
-	else:
-		room.come_in()
 	return true
 
 
@@ -187,6 +193,115 @@ func set_room_kind(room_id: String, kind_id: StringName) -> bool:
 
 func room_kind_of(room_id: String) -> RoomKindData:
 	return Catalog.room_kind(rooms[room_id].kind) if room_id in rooms else null
+
+
+# The whole house
+
+
+## Where the top left corner of a room's floor is.
+static func room_offset(room_id: String) -> Vector2i:
+	match room_id:
+		WEST: return Vector2i(-ROOM_STRIDE, 0)
+		EAST: return Vector2i(ROOM_STRIDE, 0)
+	return Vector2i.ZERO
+
+
+## From a square of a room to a square of the house.
+static func to_house_square(room_id: String, local_square: Vector2i) -> Vector2i:
+	return room_offset(room_id) + local_square
+
+
+## The rooms she has, from left to right.
+func rooms_in_order() -> Array[String]:
+	return ORDER.filter(func(room_id: String) -> bool: return room_id in rooms)
+
+
+## The floor of all her rooms and the walls between them.
+func house_area() -> Rect2i:
+	var there := rooms_in_order()
+	return Rect2i(room_offset(there[0]), _base_data.size).merge(Rect2i(room_offset(there[-1]), _base_data.size))
+
+
+## Whose floor this is. In the middle of a wall between two rooms one ends and the other begins.
+func room_id_at_x(house_x: float) -> String:
+	if WEST in rooms and house_x < -ROOM_GAP / 2.0:
+		return WEST
+	if EAST in rooms and house_x >= _base_data.size.x + ROOM_GAP / 2.0:
+		return EAST
+	return CENTER
+
+
+## Call it after anything changed that she could bump into.
+func rebuild_house_grid() -> void:
+	var cells := _cells_of(Rect2(house_area()))
+	var grid := Walker.make_grid(cells, Room.CELL, Vector2.ONE * Room.CELL / 2)
+	grid.fill_solid_region(cells)
+	var there := rooms_in_order()
+	for room_id in there:
+		# Each room knows its own floor.
+		var shift := Vector2(room_offset(room_id))
+		var walker := rooms[room_id].room.walker
+		var here := _cells_of(Rect2(shift, _base_data.size))
+		for y in range(here.position.y, here.end.y):
+			for x in range(here.position.x, here.end.x):
+				var cell := Vector2i(x, y)
+				grid.set_point_solid(cell, not walker.is_open(grid.get_point_position(cell) - shift))
+	for room_id in there.slice(1):
+		var wall_at := room_offset(room_id) - Vector2i(ROOM_GAP, 0)
+		grid.fill_solid_region(_cells_of(Rect2(Vector2(wall_at) + PASSAGE.position, PASSAGE.size)), false)
+	house_walker.go_by(grid)
+
+
+static func _cells_of(area: Rect2) -> Rect2i:
+	return Rect2i(Vector2i((area.position / Room.CELL).round()), Vector2i((area.size / Room.CELL).round()))
+
+
+## Over the front doormat, which is in the middle room.
+func come_in_house() -> void:
+	active_id = CENTER
+	house_walker.stop()
+	house_walker.position = safe_spot(CENTER)
+
+
+## The only doormat that leads outside.
+func is_on_front_doormat(house_point: Vector2) -> bool:
+	return rooms[CENTER].room.is_on_doormat(house_point)
+
+
+## What she stands at, as {"room_id", "place"}, or empty.
+func place_at_house(house_point: Vector2) -> Dictionary:
+	var nearest := room_id_at_x(house_point.x)
+	var place := rooms[nearest].room.place_at(house_point - Vector2(room_offset(nearest)))
+	return {"room_id": nearest, "place": place} if place else {}
+
+
+## Where she stands to use something in this room. See Room.beside().
+func beside_in_house(room_id: String, place: Room.Place) -> Vector2:
+	var there := rooms[room_id].room
+	var shift := Vector2(room_offset(room_id))
+	var from := house_walker.position - shift
+	# From another room she comes in through the doorway on that side.
+	if not there.walker.is_open(from) and (from.x < 1 or from.x > there.data.size.x - 1):
+		from = there.beside(Room.Place.new(Room.WEST_DOOR if from.x < 1 else Room.EAST_DOOR))
+	there.walker.position = from
+	return shift + there.beside(place)
+
+
+## On the front doormat, or in the doorway of a wing. Nothing can be put on her there, and there is always a way to it.
+func safe_spot(room_id: String) -> Vector2:
+	return Vector2(room_offset(room_id)) + rooms[room_id].room.doormat_middle()
+
+
+## Sends her out of the way of what is about to be moved in this room.
+func park_for_decorating() -> void:
+	house_walker.go_to(safe_spot(active_id))
+
+
+## If she is still on her way there, she is there now.
+func finish_parking() -> void:
+	if house_walker.is_running():
+		house_walker.stop()
+		house_walker.position = safe_spot(active_id)
 
 
 # Paying
@@ -236,6 +351,7 @@ func put_down(kind: FurnitureData, at: Vector2i) -> Room.Place:
 		before.paid = kind.cost
 		_academy.bricks -= kind.cost
 	_steps.append(before)
+	rebuild_house_grid()
 	return place
 
 
@@ -245,6 +361,7 @@ func move(place: Room.Place, at: Vector2i) -> bool:
 	if at == place.area.position or not room.shift(place, at):
 		return false
 	_steps.append(before)
+	rebuild_house_grid()
 	return true
 
 
@@ -252,6 +369,7 @@ func put_away(place: Room.Place) -> void:
 	_steps.append(_now())
 	room.take(place)
 	_count(place.data.id, 1)
+	rebuild_house_grid()
 
 
 ## Puts up a wallpaper or lays a floor. False when it is there already, or when she has too few Bricks.
@@ -274,6 +392,7 @@ func undo() -> int:
 		return -1
 	var before: Step = _steps.pop_back()
 	room.put_back(before.areas)
+	rebuild_house_grid()
 	tray = before.tray
 	papers = before.papers
 	wall = before.wall
@@ -342,6 +461,7 @@ func from_save(saved: Dictionary) -> void:
 		for room_id in rooms:
 			if saved_rooms.get(room_id) is Dictionary:
 				_read_room(rooms[room_id], saved_rooms[room_id])
+	rebuild_house_grid()
 
 
 func _read_room(state: RoomState, saved: Dictionary) -> void:

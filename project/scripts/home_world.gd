@@ -1,8 +1,9 @@
 class_name HomeWorld
 extends Node2D
-## Floppy's cottage on screen, one room at a time: she walks where she is sent, looks at her furniture, decorates, goes
-## to the rooms beside this one, and goes out over the doormat.
-## The rules live in Room and Cottage. Points here are in the World node, where a square is 96 wide and 64 on the screen.
+## Floppy's cottage on screen, all her rooms side by side: she walks where she is sent, through the doorways too, looks at
+## her furniture, decorates, and goes out over the doormat. The view glides along with her.
+## The rules live in Room and Cottage. Points here are in the World node, where a square is 96 wide and 64 on the screen,
+## and the top left corner of the middle room's floor is zero.
 ##
 ## Its pictures are loaded as it opens and let go with it. Preload none of them, here or anywhere.
 
@@ -27,6 +28,10 @@ const SHADE := Color("3b2415")
 const PIECE_SHADE := 0.55
 ## While she decorates the room is this much higher on the screen, so the tray fits below it.
 const UP := 100.0
+## How much garden shows beside the house, and the height the view keeps. In the world.
+const SIDE_MARGIN := 213.0
+const TOP := -609.0
+const TALL := 1230.0
 const SLIDE_SEC := 0.3
 ## Squares each second, to be on the doormat before anything can land on her.
 const HURRY := 14.0
@@ -35,29 +40,43 @@ const HOW := "Pull things up into your room"
 const NEW_ROOM := "+ Room"
 ## The sign with what this room is, where her Bricks are while she decorates.
 const KIND_SIGN := Rect2(8, 8, 180, 69)
+## While she decorates a house with wings it is smaller, below her Bricks, and has the way to the next rooms under it.
+## All of that is beside the room, so it hides nothing.
+const SMALL_KIND_SIGN := Rect2(6, 72, 130, 80)
+const STEP_BACK := Rect2(4, 158, 66, 66)
+const STEP_ON := Rect2(72, 158, 66, 66)
 ## The signs beside the side doors, on the screen. They stay off the floor, and clear of the buttons in the corners.
 const DOOR_SIGN := Vector2(130, 80)
 const DOOR_SIGN_FONT := 23
 const DOOR_SIGN_GAP := 4.0
 
 var _cottage := GameState.cottage
-var _room := _cottage.room
+## The room she is in, or decorates.
+var _room: Room:
+	get:
+		return _cottage.room
 var _floppy := FloppyView.new()
 var _views: Dictionary[Room.Place, FurnitureView] = {}
 var _shadows: Dictionary[Room.Place, ContactShadow] = {}
-var _wall: Sprite2D
-var _floor: Sprite2D
-## The shell, the doormat and the signs of the room on show. They go when she does.
-var _static_room_nodes: Array[Node] = []
+## Which room each piece is in.
+var _place_to_room: Dictionary[Room.Place, String] = {}
+var _walls: Dictionary[String, Sprite2D] = {}
+var _floors: Dictionary[String, Sprite2D] = {}
+## The house itself: walls, floors, shell, doormat and signs. All of it is drawn anew when she builds a room.
+var _static_nodes: Array[Node] = []
 var _shell_tex: Texture2D
 var _doormat_tex: Texture2D
 var _kind_sign: Button
-## Which way each doorway leads.
+var _step_back: Button
+var _step_on: Button
+## Where there is no room yet.
 var _side_doors: Dictionary[Room.Place, String] = {}
 var _door_signs: Dictionary[String, Button] = {}
 var _decorate := DecorateMode.new()
 var _tray: DecorTray
-var _sliding: Tween
+## How far the view has gone down, which lifts the house on the screen.
+var _tray_lift := 0.0
+var _lift_tween: Tween
 ## What she reads about the thing she looks at.
 var _about := ""
 var _popup: PaperPopup
@@ -68,7 +87,7 @@ var _held_at := Vector2.ZERO
 var _held_sec := 0.0
 
 @onready var _world: Node2D = $World
-@onready var _low_y := _world.position.y
+@onready var _camera: FollowCamera = $World/Camera
 @onready var _flat: Node2D = $World/Flat
 @onready var _hung: Node2D = $World/Hung
 @onready var _rugs: Node2D = $World/Rugs
@@ -81,13 +100,17 @@ var _held_sec := 0.0
 
 
 func _ready() -> void:
-	_cottage.enter(Cottage.CENTER)
+	_cottage.come_in_house()
 	_shell_tex = load(_room.data.shell)
 	_doormat_tex = load(_room.data.doormat_picture)
-	_kind_sign = PaperPopup.button("", _open_kind_popup, KIND_SIGN.size)
-	_kind_sign.position = KIND_SIGN.position
+	_kind_sign = PaperPopup.button("", _tap_kind_sign, KIND_SIGN.size)
 	_hud.page.add_child(_kind_sign)
-	_show_active_room()
+	_step_back = _add_step("<", STEP_BACK, -1)
+	_step_on = _add_step(">", STEP_ON, 1)
+	_floppy.walker = _cottage.house_walker
+	_paint_house()
+	_lay_out()
+	_place_kind_sign()
 	_floppy.shadow = ContactShadow.make(Person.SHADOW)
 	_floppy.shadow.tint = SHADE
 	_things.add_child(_floppy)
@@ -101,33 +124,14 @@ func _ready() -> void:
 	_decorate.changed.connect(_on_changed)
 	_decorate.said.connect(_hud.hints.note)
 	EventBus.page_hidden.connect(_decorate.give_back)
-
-
-## Everything of the room before goes, and the one she is in now is drawn.
-func _show_active_room() -> void:
-	_wanted = null
-	_about = ""
-	_is_held = false
-	_room = _cottage.room
-	_floppy.walker = _room.walker
-	_floppy.position = _room.walker.position * SQUARE
-	for old: Node in _views.values() + _shadows.values() + _static_room_nodes:
-		old.queue_free()
-	_views.clear()
-	_shadows.clear()
-	_static_room_nodes.clear()
-	_side_doors.clear()
-	_door_signs.clear()
-	_paint_room()
-	_lay_out()
-	if _cottage.active_id == Cottage.CENTER:
-		_add_side_door(Cottage.WEST, Room.WEST_DOOR)
-		_add_side_door(Cottage.EAST, Room.EAST_DOOR)
-	_kind_sign.text = _cottage.room_kind_of(_cottage.active_id).display_name
+	_floppy.position = _cottage.house_walker.position * SQUARE
+	_aim_camera()
+	_camera.make_current()
+	_camera.jump()
 
 
 func _process(delta: float) -> void:
-	var walker := _room.walker
+	var walker := _cottage.house_walker
 	if _popup:
 		walker.push(Vector2.ZERO, 0)
 	elif _decorate.is_on:
@@ -143,7 +147,12 @@ func _process(delta: float) -> void:
 		else:
 			walker.advance(distance)
 	_floppy.position = walker.position * SQUARE
-	_kind_sign.visible = not _decorate.is_on
+	if not _decorate.is_on:
+		var now_room := _cottage.room_id_at_x(walker.position.x)
+		if now_room != _cottage.active_id:
+			_cottage.enter(now_room)
+			_place_kind_sign()
+	_aim_camera()
 	for side in _door_signs:
 		_door_signs[side].visible = not _decorate.is_on
 	if _decorate.is_on:
@@ -153,7 +162,16 @@ func _process(delta: float) -> void:
 		_about = ""
 	_arrive()
 	_hud.hints.hint(_about if _about or walker.is_running() or not _cottage.has_all_gifts() else INVITE)
-	_hud.offer(OUT if _room.door_at(walker.position) else LOOK if _room.place_at(walker.position) else null)
+	_hud.offer(OUT if _doorway_at(walker.position) else LOOK if _cottage.place_at_house(walker.position) else null)
+
+
+func _aim_camera() -> void:
+	var house := _cottage.house_area()
+	_camera.bounds = Rect2(house.position.x * SQUARE - SIDE_MARGIN, TOP + _tray_lift, house.size.x * SQUARE + 2 * SIDE_MARGIN, TALL)
+	var across := _floppy.position.x
+	if _decorate.is_on:
+		across = (Cottage.room_offset(_cottage.active_id).x + _room.data.size.x / 2.0) * SQUARE
+	_camera.target = Vector2(across, _camera.bounds.get_center().y)
 
 
 func _notification(what: int) -> void:
@@ -207,13 +225,14 @@ func _start_decorating() -> void:
 	_hud.is_moving = true
 	_hud.hints.move_up(true)
 	_hud.hints.hint(HOW)
-	_room.walker.go_to(_room.doormat_middle())
+	_cottage.park_for_decorating()
 	_tray = DecorTray.new(_cottage)
 	_tray.undo_pressed.connect(_decorate.undo)
 	_tray.done_pressed.connect(_stop_decorating)
 	_hud.page.add_child(_tray)
 	_decorate.start(_tray)
-	_slide(_low_y - UP)
+	_place_kind_sign()
+	_lift(UP / SCALE)
 
 
 func _stop_decorating() -> void:
@@ -225,25 +244,57 @@ func _stop_decorating() -> void:
 	_hud.hints.hush()
 	_hud.hints.move_up(false)
 	_hud.let_go_of_joystick()
-	_slide(_low_y)
+	_place_kind_sign()
+	_lift(0)
 
 
-func _slide(to: float) -> void:
-	if _sliding:
-		_sliding.kill()
+func _lift(to: float) -> void:
+	if _lift_tween:
+		_lift_tween.kill()
 	if GameState.calm:
-		_world.position.y = to
+		_tray_lift = to
+		_aim_camera()
+		_camera.jump()
 		return
-	_sliding = create_tween()
-	_sliding.tween_property(_world, "position:y", to, SLIDE_SEC).set_trans(Tween.TRANS_SINE)
+	_lift_tween = create_tween()
+	_lift_tween.tween_property(self, "_tray_lift", to, SLIDE_SEC).set_trans(Tween.TRANS_SINE)
 
 
 func _take(at: Vector2) -> void:
 	_decorate.settle()
-	# She may still be on her way to the doormat.
-	_room.come_in()
-	var place: Room.Place = null if _tray.is_over(at) else _piece_under(_to_world(at), true)
+	_cottage.finish_parking()
+	var place: Room.Place
+	if not _tray.is_over(at):
+		var point := _to_world(at)
+		place = _piece_under(point, true)
+		# What she can see of the next room she can decorate too.
+		_decorate_room(_place_to_room[place] if place else _floor_at(point / SQUARE))
 	_decorate.take(at, _views.get(place), place)
+
+
+## The room whose floor or wall is here. In a wall between two rooms it is still the one she decorates.
+func _floor_at(square: Vector2) -> String:
+	for room_id in _cottage.rooms_in_order():
+		var from := Cottage.room_offset(room_id).x
+		if square.x >= from and square.x < from + _room.data.size.x:
+			return room_id
+	return _cottage.active_id
+
+
+func _decorate_room(room_id: String) -> void:
+	if room_id == _cottage.active_id:
+		return
+	_decorate.go_to_room(room_id)
+	_cottage.park_for_decorating()
+	_place_kind_sign()
+
+
+## To the next room on this side, if there is one.
+func _step_room(by: int) -> void:
+	var there := _cottage.rooms_in_order()
+	var to := there.find(_cottage.active_id) + by
+	if _decorate.is_on and to >= 0 and to < there.size():
+		_decorate_room(there[to])
 
 
 func _on_lifted(view: FurnitureView) -> void:
@@ -274,7 +325,7 @@ func _on_changed(place: Room.Place, has_paid: bool) -> void:
 	if place or has_paid:
 		_sounds.play(&"sparkle" if has_paid else &"place")
 	if has_paid:
-		_effects.add_child(Burst.make(_views[place].area().get_center() if place else Vector2(_room.data.size.x / 2.0, 0) * SQUARE, GOLD, 16))
+		_effects.add_child(Burst.make(_views[place].area().get_center() if place else Vector2(Cottage.room_offset(_cottage.active_id).x + _room.data.size.x / 2.0, 0) * SQUARE, GOLD, 16))
 	EventBus.progress_made.emit()
 
 
@@ -286,12 +337,12 @@ func _tap(at: Vector2) -> void:
 	var tapped := _place_under(point)
 	if tapped:
 		_wanted = tapped
-		_room.walker.go_to(_room.beside(tapped))
+		_walk_to(tapped)
 	elif GameState.joystick:
 		return
 	else:
 		_wanted = null
-		_room.walker.go_to(point / SQUARE)
+		_cottage.house_walker.go_to(point / SQUARE)
 		_effects.add_child(Burst.make(point, GOLD, 5))
 	_is_held = not GameState.joystick
 	_held_at = at
@@ -310,23 +361,31 @@ func _follow_finger(delta: float) -> void:
 	if _wanted and _place_under(point) == _wanted:
 		return
 	_wanted = null
-	if (point / SQUARE).distance_to(_room.walker.position) > 0.4:
-		_room.walker.go_to(point / SQUARE)
+	if (point / SQUARE).distance_to(_cottage.house_walker.position) > 0.4:
+		_cottage.house_walker.go_to(point / SQUARE)
+
+
+func _walk_to(place: Room.Place) -> void:
+	_cottage.house_walker.go_to(_cottage.beside_in_house(_place_to_room.get(place, Cottage.CENTER), place))
 
 
 func _to_world(at: Vector2) -> Vector2:
 	return _world.get_global_transform_with_canvas().affine_inverse() * at
 
 
-## What she can walk up to at this point. The doormat and the doorways lie under everything.
+## What she can walk up to at this point. The doormat, and the places for new rooms, lie under everything.
 func _place_under(point: Vector2) -> Room.Place:
 	var front := _piece_under(point, false)
 	return front if front else _doorway_at(point / SQUARE)
 
 
 func _doorway_at(square: Vector2) -> Room.Place:
-	var door := _room.door_at(square)
-	return _room.doormat if door == "doormat" else _side_doors.find_key(door)
+	if _cottage.is_on_front_doormat(square):
+		return _cottage.rooms[Cottage.CENTER].room.doormat
+	for door in _side_doors:
+		if Rect2(door.area).has_point(square):
+			return door
+	return null
 
 
 ## The piece that is drawn at this point, the front one first: what stands, then what lies or hangs.
@@ -342,12 +401,13 @@ func _piece_under(point: Vector2, with_rugs: bool) -> Room.Place:
 
 
 func _mat_area() -> Rect2:
-	return Rect2(Vector2(_room.data.doormat.position) * SQUARE, Vector2(_room.data.doormat.size) * SQUARE)
+	var mat := _cottage.rooms[Cottage.CENTER].room.doormat.area
+	return Rect2(Vector2(mat.position) * SQUARE, Vector2(mat.size) * SQUARE)
 
 
 ## She has stopped: use what she was sent to.
 func _arrive() -> void:
-	if not _wanted or _room.walker.is_running():
+	if not _wanted or _cottage.house_walker.is_running():
 		return
 	var place := _wanted
 	_wanted = null
@@ -357,23 +417,20 @@ func _arrive() -> void:
 func _act() -> void:
 	if _popup:
 		return
-	var at := _room.walker.position
+	var at := _cottage.house_walker.position
 	var doorway := _doorway_at(at)
-	var place := doorway if doorway else _room.place_at(at)
+	var place: Room.Place = doorway if doorway else _cottage.place_at_house(at).get("place")
 	if place:
 		_use(place)
 
 
 func _use(place: Room.Place) -> void:
 	_sounds.play(&"place")
-	if place == _room.doormat:
-		if _cottage.active_id == Cottage.CENTER:
-			academy_pressed.emit()
-		else:
-			_go_to_room(Cottage.CENTER, _cottage.active_id)
+	if place == _cottage.rooms[Cottage.CENTER].room.doormat:
+		academy_pressed.emit()
 		return
 	if place in _side_doors:
-		_use_side_door(_side_doors[place])
+		_open_build_wing_popup(_side_doors[place])
 		return
 	_views[place].hop()
 	_about = place.data.about
@@ -391,7 +448,7 @@ func _open_settings() -> void:
 func _show_popup(popup: PaperPopup) -> void:
 	_is_held = false
 	_wanted = null
-	_room.walker.stop()
+	_cottage.house_walker.stop()
 	_hud.let_go_of_joystick()
 	popup.closed.connect(func() -> void: _popup = null)
 	_popup = popup
@@ -399,18 +456,6 @@ func _show_popup(popup: PaperPopup) -> void:
 
 
 # The other rooms
-
-
-func _go_to_room(room_id: String, from_side := "") -> void:
-	if _cottage.enter(room_id, from_side):
-		_show_active_room()
-
-
-func _use_side_door(side: String) -> void:
-	if side in _cottage.wings:
-		_go_to_room(side)
-	else:
-		_open_build_wing_popup(side)
 
 
 func _open_build_wing_popup(side: String) -> void:
@@ -447,9 +492,66 @@ func _why_no_wing(side: String) -> String:
 func _build_wing(side: String) -> void:
 	if GameState.add_cottage_wing(side) != Academy.Fit.FITS:
 		return
-	_go_to_room(side)
+	_paint_house()
+	_lay_out()
+	# In she goes, through the new doorway.
+	_cottage.house_walker.go_to(_cottage.safe_spot(side))
 	_sounds.play(&"sparkle")
-	_effects.add_child(Burst.make(Vector2(_room.data.size) / 2 * SQUARE, GOLD, 16))
+	_effects.add_child(Burst.make((Vector2(Cottage.room_offset(side)) + Vector2(_room.data.size) / 2) * SQUARE, GOLD, 16))
+
+
+## What the room is, for changing that. While she decorates it goes on to the next room instead.
+func _tap_kind_sign() -> void:
+	if _decorate.is_on:
+		var there := _cottage.rooms_in_order()
+		_decorate_room(there[(there.find(_cottage.active_id) + 1) % there.size()])
+	else:
+		_open_kind_popup()
+
+
+func _place_kind_sign() -> void:
+	var there := _cottage.rooms_in_order()
+	var has_steps := _decorate.is_on and there.size() > 1
+	var area := SMALL_KIND_SIGN if has_steps else KIND_SIGN
+	var words := _cottage.room_kind_of(_cottage.active_id).display_name
+	_kind_sign.visible = has_steps or not _decorate.is_on
+	_kind_sign.text = words.replace(" ", "\n") if has_steps else words
+	if has_steps:
+		_kind_sign.add_theme_font_size_override("font_size", DOOR_SIGN_FONT)
+		_kind_sign.add_theme_constant_override("line_spacing", -7)
+		_narrow(_kind_sign)
+	else:
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+			_kind_sign.remove_theme_stylebox_override(state)
+		_kind_sign.remove_theme_font_size_override("font_size")
+		_kind_sign.remove_theme_constant_override("line_spacing")
+	_kind_sign.custom_minimum_size = area.size
+	_kind_sign.position = area.position
+	_kind_sign.update_minimum_size()
+	_kind_sign.size = area.size
+	_step_back.visible = has_steps
+	_step_on.visible = has_steps
+	_step_back.disabled = _cottage.active_id == there[0]
+	_step_on.disabled = _cottage.active_id == there[-1]
+
+
+func _add_step(words: String, area: Rect2, by: int) -> Button:
+	var made := PaperPopup.button(words, _step_room.bind(by), area.size)
+	_narrow(made)
+	made.position = area.position
+	_hud.page.add_child(made)
+	made.size = area.size
+	return made
+
+
+## Words may come close to the edge, so the button can be small.
+func _narrow(button: Button) -> void:
+	var theme_of := ThemeDB.get_project_theme()
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box: PaintedBox = theme_of.get_stylebox(state, &"Button").duplicate()
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		button.add_theme_stylebox_override(state, box)
 
 
 func _open_kind_popup() -> void:
@@ -464,25 +566,23 @@ func _open_kind_popup() -> void:
 
 func _choose_kind(kind: RoomKindData) -> void:
 	_cottage.set_room_kind(_cottage.active_id, kind.id)
-	_kind_sign.text = kind.display_name
+	_place_kind_sign()
 	EventBus.progress_made.emit()
 
 
-## A doorway, and the sign beside it. A tap on either sends her there.
+## Where a new room could begin, and the sign beside it. A tap on either sends her there.
 func _add_side_door(side: String, door: Rect2i) -> void:
 	var place := Room.Place.new(door)
 	_side_doors[place] = side
-	var words := _cottage.room_kind_of(side).display_name.replace(" ", "\n") if side in _cottage.wings else NEW_ROOM
-	var made := PaperPopup.button(words, _go_to_door.bind(place), DOOR_SIGN)
+	var made := PaperPopup.button(NEW_ROOM, _go_to_door.bind(place), DOOR_SIGN)
 	made.add_theme_font_size_override("font_size", DOOR_SIGN_FONT)
-	made.add_theme_constant_override("line_spacing", -7)
 	# As large as the other buttons, whatever the size of the room.
 	made.scale = Vector2.ONE / SCALE
 	var size_here := DOOR_SIGN / SCALE
 	var across := -size_here.x - DOOR_SIGN_GAP if side == Cottage.WEST else _room.data.size.x * SQUARE + DOOR_SIGN_GAP
 	made.position = Vector2(across, door.position.y * SQUARE - size_here.y / 2)
 	_front.add_child(made)
-	_static_room_nodes.append(made)
+	_static_nodes.append(made)
 	_door_signs[side] = made
 
 
@@ -490,65 +590,106 @@ func _go_to_door(place: Room.Place) -> void:
 	if _popup or _decorate.is_on:
 		return
 	_wanted = place
-	_room.walker.go_to(_room.beside(place))
+	_walk_to(place)
 
 
 # The pictures
 
 
-## The wall and the floor are pictures of their own behind the shell, which has a hole for them.
-func _paint_room() -> void:
-	var data := _room.data
-	_wall = _lay_flat(null)
-	_floor = _lay_flat(null)
+## The walls and the floors are pictures of their own behind the shell, which has a hole for each room.
+func _paint_house() -> void:
+	for old in _static_nodes:
+		old.queue_free()
+	_static_nodes.clear()
+	_walls.clear()
+	_floors.clear()
+	_side_doors.clear()
+	_door_signs.clear()
+	var data := _cottage.rooms[Cottage.CENTER].room.data
+	var there := _cottage.rooms_in_order()
+	for room_id in there:
+		var corner := Vector2(Cottage.room_offset(room_id)) * SQUARE
+		for sheets: Dictionary[String, Sprite2D] in [_walls, _floors]:
+			sheets[room_id] = _lay_flat(null)
+			sheets[room_id].position = corner
+		var edge := Line2D.new()
+		edge.position = corner
+		edge.points = [Vector2.ZERO, Vector2(data.size.x * SQUARE, 0)]
+		edge.width = EDGE_WIDTH
+		edge.default_color = EDGE
+		_keep(edge, _flat)
 	_hang_papers()
-	var edge := Line2D.new()
-	edge.points = [Vector2.ZERO, Vector2(data.size.x * SQUARE, 0)]
-	edge.width = EDGE_WIDTH
-	edge.default_color = EDGE
-	_flat.add_child(edge)
-	_static_room_nodes.append(edge)
+	for room_id in there.slice(1):
+		_add_doorway(Vector2(Cottage.room_offset(room_id) - Vector2i(Cottage.ROOM_GAP, 0)) * SQUARE)
 	var mat := _lay_flat(_doormat_tex)
 	mat.centered = true
 	mat.position = _mat_area().get_center()
-	if data.doormat.size.y > data.doormat.size.x:
-		mat.rotation = PI / 2
-	var shell := ShellView.make(_shell_tex)
-	shell.position = SHELL_AT
-	_front.add_child(shell)
-	_static_room_nodes.append(shell)
+	var shell := ShellView.make(_shell_tex, there.size())
+	shell.position = SHELL_AT + Vector2(_cottage.house_area().position) * SQUARE
+	_keep(shell, _front)
+	if Cottage.WEST not in there:
+		_add_side_door(Cottage.WEST, Room.WEST_DOOR)
+	if Cottage.EAST not in there:
+		_add_side_door(Cottage.EAST, Room.EAST_DOOR)
+
+
+## The wall between two rooms, from its top left corner on the floor, and the planks where she goes through it.
+func _add_doorway(corner: Vector2) -> void:
+	var way := Rect2(0, Room.WEST_DOOR.position.y, Cottage.ROOM_GAP, Room.WEST_DOOR.size.y)
+	var planks := ShellView.Threshold.make(_shell_tex, way.size * SQUARE)
+	planks.position = corner + way.position * SQUARE
+	_keep(planks, _flat)
+	var front := way.position.y * SQUARE
+	var divider := ShellView.Divider.make(_shell_tex, way.size.x * SQUARE, front - SHELL_AT.y - (ShellView.HOLE.position.y - ShellView.RAGGED) * Art.unit(_shell_tex))
+	divider.position = corner + Vector2(0, front)
+	_keep(divider, _things)
+
+
+func _keep(node: Node, layer: Node2D) -> void:
+	layer.add_child(node)
+	_static_nodes.append(node)
 
 
 func _lay_flat(picture: Texture2D) -> Sprite2D:
 	var made := Art.sprite(picture) if picture else Sprite2D.new()
 	made.centered = false
-	_flat.add_child(made)
-	_static_room_nodes.append(made)
+	_keep(made, _flat)
 	return made
 
 
-## Only the wallpaper and the floor on show are held. The old ones go as soon as nothing shows them.
+## Only the wallpapers and the floors on show are held. The old ones go as soon as nothing shows them.
 func _hang_papers() -> void:
-	for sheet: Sprite2D in [_wall, _floor]:
-		var paper := Catalog.paper(_cottage.wall if sheet == _wall else _cottage.floor)
-		if not sheet.texture or sheet.texture.resource_path != paper.picture:
-			sheet.texture = null
-			Art.dress(sheet, load(paper.picture))
-	_wall.position.y = -Art.size(_wall.texture).y
+	for room_id in _walls:
+		var state := _cottage.rooms[room_id]
+		_dress(_walls[room_id], state.wall)
+		_dress(_floors[room_id], state.floor)
+		_walls[room_id].position.y = -Art.size(_walls[room_id].texture).y
 
 
-## Every piece is where the room has it now, and only those.
+func _dress(sheet: Sprite2D, paper_id: StringName) -> void:
+	var paper := Catalog.paper(paper_id)
+	if not sheet.texture or sheet.texture.resource_path != paper.picture:
+		sheet.texture = null
+		Art.dress(sheet, load(paper.picture))
+
+
+## Every piece is where its room has it now, and only those.
 func _lay_out() -> void:
+	_place_to_room.clear()
+	for room_id in _cottage.rooms:
+		for place in _cottage.rooms[room_id].room.places:
+			_place_to_room[place] = room_id
 	for place: Room.Place in _views.keys():
-		if place not in _room.places:
+		if place not in _place_to_room:
 			_views[place].queue_free()
 			_views.erase(place)
 			if place in _shadows:
 				_shadows[place].queue_free()
 				_shadows.erase(place)
-	for place in _room.places:
+	for place in _place_to_room:
+		var square := Cottage.to_house_square(_place_to_room[place], place.area.position)
 		if place not in _views:
-			_views[place] = FurnitureView.make(place.data, place.area.position)
+			_views[place] = FurnitureView.make(place.data, square)
 			if _views[place].stands():
 				_shadows[place] = _shadow_of(_views[place])
 				_shade.add_child(_shadows[place])
@@ -559,7 +700,7 @@ func _lay_out() -> void:
 		elif view.get_parent() != layer:
 			view.reparent(layer)
 		view.show()
-		view.put(place.area.position)
+		view.put(square)
 		if place in _shadows:
 			_shadows[place].position = view.position + Vector2(0, -8)
 			_shadows[place].show()
