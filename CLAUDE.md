@@ -8,7 +8,7 @@ An offline storybook game for iPad: build a town, and defend it in gentle battle
 2. **The Vault is closed in coding sessions:** `docs/story-dossier.md`, `docs/game-lore-sheet.md`, `docs/GAME_SPINE.md`, `ROADMAP.md`, `docs/archive/`, `docs/screenshots/`. Don't open or search them, in any tool, unless the prompt or `docs/CURRENT_SLICE.md` names the file. The brief already holds the lines you need. If one is missing, ask.
 3. **Open another file** only when a listed one leads there, such as a signal, a data type or a test. Search first, then read the lines you need. Never open a whole `.tscn` or log.
 4. **Open these only when the slice touches them:** the matching section of `docs/tech-notes.md` (web and saving, architecture, art, balance), `docs/painted-art.md` (pictures), and one plan in `docs/plans/`.
-5. **Planning sessions** may read the Vault. They write documents, not code.
+5. **Planning sessions** (plan mode, or the skill `slice-brief`) may read the Vault. They write documents, not code. Start each one with `docs/SLICE_MATRIX.md`: what each remaining slice depends on, which files and save keys it owns, and what the owner still has to decide. Check it against `main`, and correct the rows of slices that have merged. Coding sessions leave it closed unless the prompt or `docs/CURRENT_SLICE.md` names it.
 
 ## Must hold
 
