@@ -4,12 +4,14 @@ extends PaperPopup
 
 signal chosen(joystick: bool)
 signal title_pressed
+signal debug_pressed
 
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 
 
 func _init() -> void:
-	super("Settings", 760)
+	super("", 760)
+	DebugPopup.add_gears(self, "Settings", _count_tap)
 	add_text("How should Floppy walk?")
 	_add_way(false, "Tap", "Tap where to go,\nor hold your finger down")
 	_add_way(true, "Joystick", "Left thumb walks,\nthe right button does things")
@@ -36,3 +38,8 @@ func _add_way(joystick: bool, title: String, about: String) -> void:
 func _leave() -> void:
 	close()
 	title_pressed.emit()
+
+func _count_tap() -> void:
+	if DebugPopup.record_settings_tap():
+		close()
+		debug_pressed.emit()

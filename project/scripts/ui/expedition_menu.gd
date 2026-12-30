@@ -3,10 +3,12 @@ extends PaperPopup
 ## How hard dinosaurs bump, whether Gregory helps by himself, and the way home.
 
 signal home_pressed
+signal debug_pressed
 
 
 func _init() -> void:
-	super("Expedition", 760)
+	super("", 760)
+	DebugPopup.add_gears(self, "Expedition", _count_tap)
 	_add_choice("Dinosaurs", "Gentle", "Brave", GameState.gentle, func(first: bool) -> void: GameState.gentle = first)
 	_add_choice("Gregory's Frost Stomp", "By himself", "I tap it", GameState.helps_themselves, func(first: bool) -> void: GameState.helps_themselves = first)
 	add_row().add_child(button("Keep going", close, Vector2(420, 84)))
@@ -35,3 +37,8 @@ func _add_choice(about: String, first: String, second: String, is_first: bool, c
 func _go_home() -> void:
 	close()
 	home_pressed.emit()
+
+func _count_tap() -> void:
+	if DebugPopup.record_settings_tap():
+		close()
+		debug_pressed.emit()

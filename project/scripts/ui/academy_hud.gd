@@ -1,7 +1,7 @@
 class_name AcademyHud
 extends CanvasLayer
 ## What is always on screen at the Academy: Bricks, Academy stars, the basket, and the joystick when it is on.
-## In Floppy's room only the gear, the hints and what she walks with are left, and Move is Decorate. While she decorates,
+## In Floppy's room only the gear, the Quest Book, the hints and what she walks with are left, and Move is Decorate. While she decorates,
 ## her Bricks show, and Undo and Done are in the DecorTray.
 
 signal settings_pressed
@@ -10,10 +10,12 @@ signal debug_pressed
 signal move_pressed
 signal undo_pressed
 signal done_pressed
+signal quest_book_pressed
 
 const BRICK := preload("res://assets/painted/ui/item-brick.webp")
 const STAR := preload("res://assets/painted/ui/item-academy-star.webp")
 const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
+const BOOK := preload("res://assets/painted/ui/icon-book.webp")
 const HAND := preload("res://assets/painted/ui/bubble-talk.webp")
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 const DESIGN_SIZE := PaperPopup.DESIGN_SIZE
@@ -21,6 +23,8 @@ const BAR_HEIGHT := 69.0
 const BASKET_AREA := Rect2(476, 8, 578, BAR_HEIGHT)
 ## The gear can be tapped a little below its picture, so it is no harder to hit than the bar was tall.
 const GEAR_AREA := Rect2(1064, 8, 108, 92)
+## Under the Bricks, or the name of her room.
+const QUEST_BOOK_AREA := Rect2(8, 84, 72, 72)
 ## Move is in the corner. While she moves things, Undo and the tick are there instead.
 const CORNER_BUTTON := Vector2(180, 104)
 const CORNER := Vector2(8, 708)
@@ -52,6 +56,7 @@ var _act: Button
 var _act_picture: TextureRect
 var _taps: Array[int] = []
 var _gear: Button
+var _quest_book: Button
 var _secret: Button
 var _move: Button
 var _undo: Button
@@ -95,7 +100,7 @@ func _ready() -> void:
 		_items[item.id].custom_minimum_size.x = 64
 		_items[item.id].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	var gear := PaperPopup.button("", func() -> void: settings_pressed.emit(), GEAR_AREA.size)
+	var gear := PaperPopup.button("", _press_gear, GEAR_AREA.size)
 	gear.position = GEAR_AREA.position
 	page.add_child(gear)
 	_gear = gear
@@ -107,6 +112,13 @@ func _ready() -> void:
 	var picture := PaperPopup.picture(GEAR, 1, 2.2)
 	picture.position = (Vector2(GEAR_AREA.size.x, BAR_HEIGHT) - picture.custom_minimum_size) / 2
 	gear.add_child(picture)
+
+	_quest_book = PaperPopup.button("", func() -> void: quest_book_pressed.emit(), QUEST_BOOK_AREA.size)
+	_quest_book.position = QUEST_BOOK_AREA.position
+	page.add_child(_quest_book)
+	var book := PaperPopup.picture(BOOK, 1, 2.2)
+	book.position = (QUEST_BOOK_AREA.size - book.custom_minimum_size) / 2
+	_quest_book.add_child(book)
 
 	_act = PaperPopup.button("", func() -> void: act_pressed.emit(), Vector2(156, 148))
 	_act.position = Vector2(1004, 652)
@@ -163,6 +175,7 @@ func _process(delta: float) -> void:
 	_nothing.visible = academy.basket.is_empty()
 	_joystick.visible = GameState.joystick and not is_moving
 	_gear.visible = not is_moving
+	_quest_book.visible = not is_moving
 	_secret.visible = not is_moving
 	_move.visible = not is_moving
 	if is_indoors:
@@ -245,6 +258,13 @@ func _home_counter() -> Label:
 	words.size.x = panel.size.x - 58
 	words.add_theme_font_size_override("font_size", 27)
 	return words
+
+
+func _press_gear() -> void:
+	if DebugPopup.record_settings_tap():
+		debug_pressed.emit()
+	else:
+		settings_pressed.emit()
 
 
 func _count_taps() -> void:

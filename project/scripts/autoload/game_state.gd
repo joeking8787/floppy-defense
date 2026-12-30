@@ -461,3 +461,64 @@ func from_save(saved: Dictionary) -> void:
 func _file(page: String) -> void:
 	if page not in found:
 		found.append(page)
+
+
+# For the test panel
+
+
+## What the test panel can do wherever she is. The rest needs the Academy on screen.
+func debug(what: StringName) -> void:
+	match what:
+		&"bricks": academy.bricks += 200
+		&"pebbles": academy.add(PEBBLE, 5)
+		&"stars": academy.stars += 5
+		&"timers": academy.finish_timers()
+		&"materials": debug_add_materials()
+		&"quest": debug_finish_quest(current_quest())
+		&"all_quests": debug_finish_all_quests()
+	EventBus.progress_made.emit()
+
+
+func debug_add_materials(each := 10) -> void:
+	academy.bricks += 200
+	for item in Catalog.items():
+		academy.add(item.id, each)
+	EventBus.progress_made.emit()
+
+
+## Makes a task's goal true, with nothing left to tell about it. False when there was nothing to do.
+func debug_finish_quest(quest: QuestData) -> bool:
+	if not quest or is_quest_done(quest):
+		return false
+	match quest.goal:
+		QuestData.Goal.SEND_ORDER:
+			academy.sent += 1
+		QuestData.Goal.BUILD:
+			var building := academy.spot(quest.target)
+			if building.data.level > 0:
+				academy.stars = maxi(academy.stars, academy.data.level_stars[building.data.level - 1])
+			_debug_build(building)
+		QuestData.Goal.SHUT_PORTAL:
+			asked.append(PORTAL_SHUT)
+		QuestData.Goal.RESCUE:
+			rescued.append(quest.target)
+			academy.home.assign(rescued)
+		QuestData.Goal.MEND:
+			var bridge := academy.spot(quest.target)
+			bridge.given.assign(bridge.data.needs)
+			_debug_build(bridge)
+	_mark_quest(quest, true)
+	EventBus.progress_made.emit()
+	return true
+
+
+## How many it finished.
+func debug_finish_all_quests() -> int:
+	return Catalog.quests().filter(debug_finish_quest).size()
+
+
+## The builders are done at once. The Academy finishes it as always, so a mended bridge can be walked on.
+func _debug_build(place: Academy.Spot) -> void:
+	place.stage = Academy.Stage.SCAFFOLD
+	place.left = 0
+	academy.step(0)

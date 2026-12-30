@@ -48,6 +48,8 @@ var _loader := RegionLoader.new(Catalog.map)
 ## The tiles around the screen that were drawn last.
 var _seen := Rect2i()
 var _panel: SidePanel
+## The panel closes once she walks away from here: its door, or where she opened the Quest Book.
+var _panel_at := Vector2.ZERO
 var _popup: PaperPopup
 ## The place she was sent to, to use it when she gets there.
 var _wanted: Academy.Spot
@@ -102,6 +104,7 @@ func _ready() -> void:
 	_hud.settings_pressed.connect(_open_settings)
 	_hud.act_pressed.connect(_act)
 	_hud.debug_pressed.connect(_open_debug)
+	_hud.quest_book_pressed.connect(_press_quest_book)
 	_hud.move_pressed.connect(_start_moving)
 	_hud.undo_pressed.connect(_move.undo)
 	_hud.done_pressed.connect(_stop_moving)
@@ -190,6 +193,7 @@ func _input(event: InputEvent) -> void:
 func _open_settings() -> void:
 	var settings := SettingsPopup.new()
 	settings.title_pressed.connect(title_pressed.emit)
+	settings.debug_pressed.connect(_open_debug)
 	_open_popup(settings)
 
 
@@ -361,7 +365,7 @@ func _look_around() -> void:
 		view.is_near = view.spot == near and not _panel
 		view.is_quiet = _move.is_on
 	_hud.offer(_view(near).bubble.texture if near and not _panel and not _academy.is_for_later(near) else null)
-	if _panel and _academy.walker.position.distance_to(_panel.spot.data.door) > Catalog.academy.leave_reach:
+	if _panel and _academy.walker.position.distance_to(_panel_at) > Catalog.academy.leave_reach:
 		_panel.close()
 
 
@@ -401,6 +405,7 @@ func _open_panel(panel: SidePanel) -> void:
 	if _panel:
 		_panel.close()
 	_panel = panel
+	_panel_at = panel.spot.data.door
 	_sounds.play(&"place")
 	_hud.page.add_child(panel)
 	_camera.covered = SidePanel.AREA.size.x / _world.scale.x
@@ -571,6 +576,21 @@ func _open_hall(spot: Academy.Spot, chosen: QuestData = null) -> void:
 			_speak(_quest_lines(quest, lines), "Next", _open_hall.bind(spot, quest))
 	)
 	_open_panel(panel)
+	# From the button she can read it anywhere.
+	if _academy.walker.position.distance_to(spot.data.door) > Catalog.academy.leave_reach:
+		_panel_at = _academy.walker.position
+
+
+## The button opens the book of Garland Hall wherever she is, and closes it again.
+func _press_quest_book() -> void:
+	if _popup or _move.is_on:
+		return
+	if _panel is QuestPanel:
+		_panel.close()
+		return
+	_wanted = null
+	_academy.walker.stop()
+	_open_hall(_academy.spot(&"hall"))
 
 
 func _quest_lines(quest: QuestData, lines: PackedStringArray) -> PackedStringArray:
@@ -922,10 +942,6 @@ func _open_debug() -> void:
 
 func _debug(what: StringName) -> void:
 	match what:
-		&"bricks": _academy.bricks += 200
-		&"pebbles": _academy.add(GameState.PEBBLE, 5)
-		&"stars": _academy.stars += 5
-		&"timers": _academy.finish_timers()
 		&"teleport":
 			# Only to where she could have walked.
 			for i in _academy.spots.size():
@@ -942,6 +958,13 @@ func _debug(what: StringName) -> void:
 				GameState.asked.erase(String(spot.data.id))
 			for level in range(2, _academy.data.level_stars.size() + 1):
 				GameState.asked.erase("level:%d" % level)
+		_:
+			var were_home := GameState.rescued.duplicate()
+			GameState.debug(what)
+			for mission in Catalog.expeditions():
+				var region := Catalog.map.region_at(mission.home)
+				if mission.family in GameState.rescued and mission.family not in were_home and _shown.has(region):
+					_welcome_family(mission, _shown[region])
 	EventBus.progress_made.emit()
 
 

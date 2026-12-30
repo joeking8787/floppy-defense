@@ -4995,6 +4995,142 @@ func test_the_title_knows_day_from_night() -> void:
 		["Played today", "Played yesterday", "Played 3 days ago", "Played before"])
 
 
+func test_the_seventh_quick_tap_on_the_gear_opens_the_test_panel() -> void:
+	GameState.start_new_game()
+	DebugPopup._settings_taps.clear()
+	for again in 2:
+		same(range(7).map(func(_i: int) -> bool: return DebugPopup.record_settings_tap()), [false, false, false, false, false, false, true])
+	# Slow taps are only taps.
+	DebugPopup._settings_taps.assign(range(6).map(func(_i: int) -> int: return Time.get_ticks_msec() - DebugPopup.SETTINGS_WINDOW_MSEC - 1))
+	same(DebugPopup.record_settings_tap(), false)
+	GameState.asked.append("academy")
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	for place: String in ["academy", "home", "expedition"]:
+		DebugPopup._settings_taps.clear()
+		var world: Node2D = load("res://scenes/%s_world.tscn" % place).instantiate()
+		add_child(world)
+		# Real taps in one place, so whatever is on top gets them.
+		for tap in 7:
+			await tap_at(world._hud.page.position + DebugPopup.GEAR_AREA.get_center())
+			same([place, tap, world._popup is DebugPopup, world._popup != null], [place, tap, tap == 6, true])
+		var bricks := GameState.academy.bricks
+		world._popup._choose(&"materials")
+		same([place, world._popup, GameState.academy.bricks - bricks], [place, null, 200])
+		world.free()
+	GameState.start_new_game()
+
+
+func tap_at(point: Vector2) -> void:
+	for is_down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = is_down
+		click.position = point
+		get_viewport().push_input(click, true)
+	await get_tree().process_frame
+
+
+func test_the_test_panel_gives_all_materials() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.add(&"glow_moss", 3)
+	var bricks := academy.bricks
+	GameState.debug_add_materials()
+	same(academy.bricks - bricks, 200)
+	for item in Catalog.items():
+		same([item.id, academy.count(item.id)], [item.id, 13 if item.id == &"glow_moss" else 10])
+	GameState.start_new_game()
+
+
+func test_the_test_panel_finishes_quests() -> void:
+	GameState.start_new_game()
+	for quest in Catalog.quests():
+		same([GameState.current_quest(), GameState.debug_finish_quest(quest)], [quest, true])
+		same([GameState.is_quest_done(quest), GameState.debug_finish_quest(quest)], [true, false])
+	same([GameState.debug_finish_quest(null), GameState.debug_finish_all_quests(), hear_stories()], [false, 0, [] as Array[String]])
+	SaveManager.save_game()
+	same([SaveManager.load_game(), quests_done()], [true, [true, true, true, true, true, true]])
+	GameState.start_new_game()
+	finish_quest(2)
+	same([GameState.debug_finish_all_quests(), GameState.current_quest()], [5, null])
+	# The bridge can be crossed, not only looked at.
+	var bridge := GameState.academy.spot(&"west_bridge")
+	same([bridge.is_mended_bridge(), GameState.academy._ground.grid.is_point_solid(bridge.data.deck.get_center())], [true, false])
+	GameState.start_new_game()
+
+
+func test_the_test_panel_finishes_quests_while_the_academy_shows() -> void:
+	GameState.start_new_game()
+	var world := open_academy()
+	world._debug(&"all_quests")
+	same(GameState.current_quest(), null)
+	world._debug(&"quest")
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_quest_book_is_in_the_corner_away_from_battles() -> void:
+	GameState.start_new_game()
+	var huds: Array[CanvasLayer] = []
+	for is_indoors: bool in [false, true]:
+		var hud := AcademyHud.new()
+		hud.is_indoors = is_indoors
+		huds.append(hud)
+		add_child(hud)
+		hud.is_moving = true
+		hud._process(0)
+		same(hud._quest_book.visible, false)
+		hud.is_moving = false
+		hud._process(0)
+	GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+	huds.append(ExpeditionHud.new())
+	add_child(huds[-1])
+	set_out_on_a_foray()
+	huds.append(ExpeditionHud.new())
+	add_child(huds[-1])
+	for hud in huds:
+		var book: Button = hud._quest_book
+		same([book.is_visible_in_tree(), book.size.x >= 64, book.size.y >= 64, book.position.x < 100, book.position.y < 200], [true, true, true, true, true])
+		hud.free()
+	GameState.start_new_game()
+
+
+func test_the_quest_book_opens_anywhere() -> void:
+	GameState.start_new_game()
+	GameState.asked.append("academy")
+	hear_stories()
+	var world := open_academy()
+	var walker := GameState.academy.walker
+	walker.position = GameState.academy.spot(&"portal").data.door
+	world._hud._quest_book.pressed.emit()
+	# Far from Garland Hall it stays open until she walks on.
+	world._look_around()
+	same(world._panel is QuestPanel, true)
+	walker.position = GameState.academy.spot(&"dorm_1").data.door
+	world._look_around()
+	same(world._panel, null)
+	for is_open: bool in [true, false]:
+		world._hud._quest_book.pressed.emit()
+		same(world._panel is QuestPanel, is_open)
+	world.free()
+	set_out_on_a_foray()
+	for place: String in ["home", "expedition"]:
+		var other: Node2D = load("res://scenes/%s_world.tscn" % place).instantiate()
+		add_child(other)
+		other._hud._quest_book.pressed.emit()
+		var book: QuestBookPopup = other._popup
+		same([book.chosen.number, book._words.text, book._help.text], [1, Catalog.quests()[0].book, QuestPanel.help_for(Catalog.quests()[0])])
+		same(book.get_child(1).get_combined_minimum_size().y <= PaperPopup.DESIGN_SIZE.y, true)
+		book.close()
+		same(other._popup, null)
+		other.free()
+	GameState.debug_finish_all_quests()
+	var done := QuestBookPopup.new()
+	same([done.chosen, done._words.text, done._help.visible], [null, QuestPanel.ALL_DONE, false])
+	done.free()
+	GameState.start_new_game()
+
+
 ## Tests never touch the saves of whoever runs them.
 func _set_aside(file: String) -> void:
 	if FileAccess.file_exists(file):
