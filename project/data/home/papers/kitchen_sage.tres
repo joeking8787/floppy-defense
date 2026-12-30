@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaperData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/paper_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"kitchen_sage"
+display_name = "Sage Beadboard"
+picture = "res://assets/painted/home/wall-kitchen-sage.webp"
+swatch = "res://assets/painted/home/swatch-wall-kitchen-sage.webp"
+is_floor = false
+cost = 10
+number = 11

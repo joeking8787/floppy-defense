@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"wooden_stool"
+display_name = "Wooden Stool"
+about = "Just the right height for helping stir a pot of soup."
+picture = "res://assets/painted/home/wooden-stool.webp"
+size = Vector2i(1, 1)
+place = 0
+cost = 5
+number = 36

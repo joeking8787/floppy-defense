@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"plush_sofa"
+display_name = "Plush Sofa"
+about = "Soft oatmeal cushions with plenty of room for friends."
+picture = "res://assets/painted/home/plush-sofa.webp"
+size = Vector2i(3, 1)
+place = 0
+cost = 25
+number = 40

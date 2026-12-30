@@ -42,6 +42,19 @@ const OVER_THINGS := 2
 ## Seconds the windows take to light up once she has mended a building.
 const LIGHT_SEC := 1.5
 
+## The wings of Floppy's Cottage. They come with its region, so never preload them.
+const COTTAGE := &"cottage"
+const COTTAGE_WINGS: Dictionary[String, String] = {
+	"west": "res://assets/painted/academy/cottage-west-wing.webp",
+	"east": "res://assets/painted/academy/cottage-east-wing.webp",
+}
+## The glow around the window of each, in pixels of its picture, reaching as far past the panes as the cottage's own do.
+const WING_LIGHTS: Dictionary[String, Rect2] = {"west": Rect2(82, 145, 132, 160), "east": Rect2(27, 138, 132, 160)}
+## How far a wing goes on behind the wall it is built against.
+const WING_SEAM := 2.0
+
+## How it squashes when she uses it.
+const HOP := Vector2(1.08, 0.92)
 ## How high friends hop when they come to a bridge, in the world, and how long after each other.
 const HOP_HEIGHT := 46.0
 const HOP_SEC := 0.16
@@ -60,6 +73,13 @@ var _sign: Sprite2D
 var _scaffold: Sprite2D
 ## In its windows, once it is whole.
 var _light: WarmLight
+## Of the cottage: a picture for each side, shown once that wing is built.
+var _wings: Dictionary[String, Sprite2D] = {}
+## Where each stands, seen from the foot of the cottage, when nothing hops.
+var _wings_at: Dictionary[Sprite2D, Vector2] = {}
+var _wing_lights: Array[WarmLight] = []
+## Where its shadow is, or null while she carries it.
+var _shadows: ShadowsView
 ## What stands on a garden plot.
 var _decoration: Sprite2D
 var _keeper: Person
@@ -77,6 +97,15 @@ static func make(for_spot: Academy.Spot) -> SpotView:
 	view.spot = for_spot
 	view.position = for_spot.data.foot * TILE
 	return view
+
+
+## The wings that are painted.
+static func wing_pictures() -> Array[String]:
+	var all: Array[String] = []
+	for picture: String in COTTAGE_WINGS.values():
+		if ResourceLoader.exists(picture):
+			all.append(picture)
+	return all
 
 
 ## Its other parts stand beside it, so Floppy can walk between them. Whoever takes it away takes them too.
@@ -134,6 +163,8 @@ func _ready() -> void:
 	if spot.data.lights:
 		_light = WarmLight.hang(_picture, spot.data.lights, spot.data.light_strength)
 		_light.lit = 1.0 if spot.stage == Academy.Stage.BUILT else 0.0
+	if spot.data.id == COTTAGE:
+		_add_wings()
 	add_child(_picture)
 	if spot.data.job == BuildingData.Job.PLOT:
 		_decoration = Sprite2D.new()
@@ -159,6 +190,9 @@ func _process(delta: float) -> void:
 		_scaffold.visible = spot.stage == Academy.Stage.SCAFFOLD
 	if _light:
 		_light.lit = move_toward(_light.lit, 1, delta / LIGHT_SEC) if spot.stage == Academy.Stage.BUILT else 0.0
+	for light in _wing_lights:
+		light.lit = move_toward(light.lit, 1, delta / LIGHT_SEC) if spot.stage == Academy.Stage.BUILT else 0.0
+	sync_wings()
 	if _decoration:
 		_show_decoration()
 	if _sign:
@@ -172,6 +206,64 @@ func _process(delta: float) -> void:
 	if _friends:
 		_gather()
 	_show_bubble()
+
+
+## Behind the cottage, so its eaves lie over the seam.
+func _add_wings() -> void:
+	var texture := _picture.texture
+	var frames := _picture.hframes
+	var foot := Feet.of(texture)
+	var middle := texture.get_width() / float(frames) / 2
+	var walls := Feet.edge(texture, frames, frames - 1)
+	for side in COTTAGE_WINGS:
+		if not ResourceLoader.exists(COTTAGE_WINGS[side]):
+			continue
+		var picture: Texture2D = load(COTTAGE_WINGS[side])
+		var wing := Art.sprite(picture)
+		Feet.stand(wing)
+		var wing_foot := Feet.of(picture)
+		var wing_middle := picture.get_width() / 2.0
+		if side == "west":
+			wing.position.x = (foot.x - middle) * Art.unit(texture) - (wing_foot.y - wing_middle) * Art.unit(picture) + WING_SEAM
+		else:
+			wing.position.x = (foot.y - middle) * Art.unit(texture) - (wing_foot.x - wing_middle) * Art.unit(picture) - WING_SEAM
+		var wing_walls := Feet.edge(picture)
+		if walls and wing_walls:
+			# The doorstep of the cottage is lower than its walls, and the wing is level with the wall beside it.
+			wing.position.y = walls[0][0].y - wing_walls[-1][-1].y if side == "west" else walls[-1][-1].y - wing_walls[0][0].y
+			Tufts.grow_along(wing, spot.data, 1, picture)
+		var light := WarmLight.hang(wing, [WING_LIGHTS[side]], spot.data.light_strength)
+		light.lit = 1.0 if spot.stage == Academy.Stage.BUILT else 0.0
+		_wing_lights.append(light)
+		wing.hide()
+		add_child(wing)
+		_wings[side] = wing
+		_wings_at[wing] = wing.position
+	sync_wings()
+
+
+## Shows the wings she has built, each with its shadow.
+func sync_wings() -> void:
+	for side in _wings:
+		var wing := _wings[side]
+		var is_there := side in GameState.cottage.wings and spot.stage == Academy.Stage.BUILT
+		if wing.visible == is_there:
+			continue
+		wing.visible = is_there
+		if not _shadows:
+			continue
+		if is_there:
+			_shadows.add(wing, position + _wings_at[wing])
+		else:
+			_shadows.drop(wing)
+
+
+func _shown_wings() -> Array[Sprite2D]:
+	var shown: Array[Sprite2D] = []
+	for wing: Sprite2D in _wings.values():
+		if wing.visible:
+			shown.append(wing)
+	return shown
 
 
 ## A building may stand where they would, now that she can move them.
@@ -205,6 +297,8 @@ func _hop_up(friend: Person, wait: float) -> void:
 func area() -> Rect2:
 	var size := Art.size(_picture.texture, _picture.hframes)
 	var all := Rect2(position - Vector2(size.x / 2, size.y), size).merge(Rect2(spot.data.door * TILE - Vector2.ONE * TILE, Vector2.ONE * TILE * 2))
+	for wing in _shown_wings():
+		all = all.merge(Rect2(position + wing.transform * wing.get_rect().position, Art.size(wing.texture)))
 	var more := (Vector2.ONE * LEAST_AREA - all.size).max(Vector2.ZERO) / 2
 	return all.grow_individual(more.x, more.y, more.x, more.y)
 
@@ -218,11 +312,17 @@ func top() -> Vector2:
 ## Its own shadow is drawn with everything else that stands still.
 func cast(shadows: ShadowsView) -> void:
 	if not spot.data.is_flat:
+		_shadows = shadows
 		shadows.add(_picture, position)
+		for wing in _shown_wings():
+			shadows.add(wing, position + _wings_at[wing])
 
 
 func drop_shadow(shadows: ShadowsView) -> void:
+	_shadows = null
 	shadows.drop(_picture)
+	for wing in _shown_wings():
+		shadows.drop(wing)
 
 
 ## It and everything that belongs to it float this far from where they stand. Only a new view stands on the ground again.
@@ -246,9 +346,18 @@ func is_bubble_tapped(point: Vector2) -> bool:
 
 
 func hop() -> void:
-	var tween := create_tween()
-	tween.tween_property(_picture, "scale", Vector2.ONE * Art.unit(_picture.texture) * Vector2(1.08, 0.92), 0.08)
-	tween.tween_property(_picture, "scale", Vector2.ONE * Art.unit(_picture.texture), 0.14)
+	for picture: Sprite2D in [_picture] + _shown_wings():
+		var still := Vector2.ONE * Art.unit(picture.texture)
+		var tween := create_tween()
+		tween.tween_property(picture, "scale", still * HOP, 0.08)
+		tween.tween_property(picture, "scale", still, 0.14)
+		if picture == _picture:
+			continue
+		# It gives way to the cottage, so no gap opens between them.
+		var stood := _wings_at[picture]
+		var moves := create_tween()
+		moves.tween_property(picture, "position", stood * HOP, 0.08)
+		moves.tween_property(picture, "position", stood, 0.14)
 
 
 func _show_decoration() -> void:

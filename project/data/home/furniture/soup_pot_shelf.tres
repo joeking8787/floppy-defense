@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"soup_pot_shelf"
+display_name = "Soup Pot Shelf"
+about = "Enamel pots above, with a copper ladle hanging ready."
+picture = "res://assets/painted/home/soup-pot-shelf.webp"
+size = Vector2i(2, 1)
+place = 2
+cost = 10
+number = 38

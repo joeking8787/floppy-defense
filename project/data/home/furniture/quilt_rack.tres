@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"quilt_rack"
+display_name = "Quilt Rack"
+about = "Holds a patchwork quilt stitched in soft sunlit squares."
+picture = "res://assets/painted/home/quilt-rack.webp"
+size = Vector2i(2, 1)
+place = 0
+cost = 10
+number = 45

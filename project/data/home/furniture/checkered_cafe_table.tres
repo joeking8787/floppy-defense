@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/furniture_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"checkered_cafe_table"
+display_name = "Kitchen Table"
+about = "A sturdy oak table dressed in a woven runner."
+picture = "res://assets/painted/home/checkered-cafe-table.webp"
+size = Vector2i(2, 1)
+place = 0
+cost = 15
+number = 35

@@ -17,6 +17,9 @@ var _wide := 0.0
 var _seed := 0
 ## The building it grows along, or null.
 var _building: BuildingData
+## The picture whose foot it follows, and how many frames that has.
+var _texture: Texture2D
+var _frames := 1
 ## Where it stands in the world, so the wind reaches it together with the grass around it.
 var _at := Vector2.ZERO
 
@@ -37,10 +40,13 @@ static func grow(sprite: Sprite2D, tile: Vector2i) -> void:
 	sprite.add_child(tufts)
 
 
-## Along the foot of a building's walls, wherever there is lawn, but never on its doorstep.
-static func grow_along(sprite: Sprite2D, building: BuildingData) -> void:
+## Along the foot of a building's walls, wherever there is lawn, but never on its doorstep. A wing has a picture of its
+## own, and stands beside the foot of its building.
+static func grow_along(sprite: Sprite2D, building: BuildingData, frames := -1, for_texture: Texture2D = null) -> void:
 	var tufts := Tufts.new()
 	tufts._building = building
+	tufts._texture = for_texture if for_texture else building.sprite_texture
+	tufts._frames = frames if frames > 0 else building.frames
 	tufts._seed = hash(building.id)
 	tufts._at = building.foot * DetailsView.TILE
 	tufts.material = DetailsView.wind()
@@ -49,17 +55,18 @@ static func grow_along(sprite: Sprite2D, building: BuildingData) -> void:
 	sprite.add_child(tufts)
 
 
-## The roots of the grass along a building, seen from its foot.
-static func along(building: BuildingData, frame: int) -> PackedVector2Array:
+## The roots of the grass along a building, or along a wing that stands `beside` its foot, seen from the foot of that picture.
+static func along(building: BuildingData, frame: int, frames := -1, for_texture: Texture2D = null, beside := Vector2.ZERO) -> PackedVector2Array:
+	var texture := for_texture if for_texture else building.sprite_texture
 	var roots := PackedVector2Array()
 	var map := Catalog.map
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(building.id)
-	for line in Feet.edge(building.sprite_texture, building.frames, frame):
-		var step := WALL_APART / (Feet.EVERY * Art.unit(building.sprite_texture))
+	for line in Feet.edge(texture, frames if frames > 0 else building.frames, frame):
+		var step := WALL_APART / (Feet.EVERY * Art.unit(texture))
 		for i in int(line.size() / step) + 1:
 			var root := line[mini(roundi(i * step), line.size() - 1)] + Vector2(random.randf_range(-8, 8), random.randf_range(3, 9))
-			var tile := building.foot + root / DetailsView.TILE
+			var tile := building.foot + (beside + root) / DetailsView.TILE
 			var is_bare := sin(tile.x * 2.1) * 0.5 + 0.5 < WALL_BARE
 			if is_bare or absf(tile.x - building.door.x) < building.doorstep / 2:
 				continue
@@ -97,7 +104,8 @@ func _draw_along() -> void:
 	var cell := picture.get_size() / Vector2(DetailsView.COLUMNS, ceilf(DetailsView.FRAMES / float(DetailsView.COLUMNS)))
 	var random := RandomNumberGenerator.new()
 	random.seed = _seed
-	for root in along(_building, (get_parent() as Sprite2D).frame):
+	var sprite := get_parent() as Sprite2D
+	for root in along(_building, sprite.frame, _frames, _texture, sprite.position):
 		var larger := random.randf_range(WALL_SIZES.x, WALL_SIZES.y)
 		var frame := DetailsView.BLADES if random.randf() < 0.45 else DetailsView.STROKES
 		var size := cell * Art.unit(picture) * larger
@@ -105,4 +113,4 @@ func _draw_along() -> void:
 		if random.randf() < 0.5:
 			at.size.x *= -1
 		var from := Vector2(frame % DetailsView.COLUMNS, frame / DetailsView.COLUMNS) * cell
-		draw_texture_rect_region(picture, at, Rect2(from, cell), DetailsView.leaning(frame, DetailsView.BLADES_TALL, larger, _at + root))
+		draw_texture_rect_region(picture, at, Rect2(from, cell), DetailsView.leaning(frame, DetailsView.BLADES_TALL, larger, _at + sprite.position + root))
