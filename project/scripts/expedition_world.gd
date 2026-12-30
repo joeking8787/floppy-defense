@@ -116,6 +116,8 @@ func _ready() -> void:
 	_camera.make_current()
 	_camera.jump()
 	_hud.menu_pressed.connect(_open_menu)
+	_hud.debug_pressed.connect(_open_debug)
+	_hud.quest_book_pressed.connect(_open_quest_book)
 	_hud.home_pressed.connect(_ask_to_leave)
 	_hud.place_pressed.connect(_place_pylon)
 	_hud.hero_pressed.connect(func(hero: Expedition.Member) -> void: _hud.chosen = null if _hud.chosen == hero or hero.is_dizzy else hero)
@@ -586,6 +588,7 @@ func _open_menu() -> void:
 		return
 	var menu := ExpeditionMenu.new()
 	menu.home_pressed.connect(func() -> void: academy_pressed.emit())
+	menu.debug_pressed.connect(_open_debug)
 	menu.closed.connect(
 		func() -> void:
 			_expedition.is_gentle = GameState.gentle
@@ -593,6 +596,19 @@ func _open_menu() -> void:
 			EventBus.progress_made.emit()
 	)
 	_open(menu)
+
+
+func _open_quest_book() -> void:
+	if not _popup and not _is_ending:
+		_open(QuestBookPopup.new())
+
+
+func _open_debug() -> void:
+	if _popup or _is_ending:
+		return
+	var popup := DebugPopup.away()
+	popup.chosen.connect(GameState.debug)
+	_open(popup)
 
 
 func _teach() -> void:

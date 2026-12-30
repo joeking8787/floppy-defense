@@ -92,6 +92,8 @@ func _ready() -> void:
 	_floppy.shadow.tint = SHADE
 	_things.add_child(_floppy)
 	_hud.settings_pressed.connect(_open_settings)
+	_hud.debug_pressed.connect(_open_debug)
+	_hud.quest_book_pressed.connect(_open_quest_book)
 	_hud.act_pressed.connect(_act)
 	_hud.move_pressed.connect(_start_decorating)
 	_decorate.cottage = _cottage
@@ -385,7 +387,21 @@ func _open_settings() -> void:
 		return
 	var settings := SettingsPopup.new()
 	settings.title_pressed.connect(title_pressed.emit)
+	settings.debug_pressed.connect(_open_debug)
 	_show_popup(settings)
+
+
+func _open_quest_book() -> void:
+	if not _popup and not _decorate.is_on:
+		_show_popup(QuestBookPopup.new())
+
+
+func _open_debug() -> void:
+	if _popup or _decorate.is_on:
+		return
+	var popup := DebugPopup.away()
+	popup.chosen.connect(GameState.debug)
+	_show_popup(popup)
 
 
 func _show_popup(popup: PaperPopup) -> void:

@@ -1,15 +1,20 @@
 class_name ExpeditionHud
 extends CanvasLayer
-## What is always on screen on an Expedition: Ward Pylons lit, a portrait and a skill for each hero, and the menu.
+## What is always on screen on an Expedition: Ward Pylons lit, a portrait and a skill for each hero, the Quest Book and the menu.
 ## On a Foray it counts shut portals, has Go Home instead of the menu, and the button that places a Ward Pylon.
 
 signal menu_pressed
 signal home_pressed
+signal quest_book_pressed
+signal debug_pressed
 signal place_pressed
 signal hero_pressed(hero: Expedition.Member)
 signal skill_pressed(hero: Expedition.Member)
 
 const GEAR := preload("res://assets/painted/ui/icon-gear.webp")
+const BOOK := preload("res://assets/painted/ui/icon-book.webp")
+## Under the counter.
+const QUEST_BOOK_AREA := Rect2(8, 108, 72, 72)
 const PORTRAIT := Vector2(136, 148)
 const SKILL := Vector2(136, 128)
 const HOME := Vector2(212, 92)
@@ -26,6 +31,7 @@ var chosen: Expedition.Member
 
 var _expedition: Expedition
 var _lit := PaperPopup.line("", 39)
+var _quest_book: Button
 var _place := PaperPopup.button("Place the Ward Pylon", place_pressed.emit, PLACE)
 var _portraits: Dictionary[Expedition.Member, Button] = {}
 var _bars: Dictionary[Expedition.Member, LittleBar] = {}
@@ -41,6 +47,7 @@ func _ready() -> void:
 	add_child(page)
 	_expedition = GameState.expedition
 	_add_counter()
+	_add_quest_book()
 	if _expedition.map.is_foray():
 		var home := PaperPopup.button("Go Home", func() -> void: home_pressed.emit(), HOME)
 		home.position = Vector2(PaperPopup.DESIGN_SIZE.x - 8 - HOME.x, 8)
@@ -94,12 +101,28 @@ func announce(text: String, color := Color("fff3a0")) -> void:
 
 
 func _add_gear() -> void:
-	var gear := PaperPopup.button("", func() -> void: menu_pressed.emit(), Vector2(108, 92))
+	var gear := PaperPopup.button("", _press_gear, Vector2(108, 92))
 	gear.position = Vector2(1064, 8)
 	page.add_child(gear)
 	var picture := PaperPopup.picture(GEAR, 1, 3)
 	picture.position = Vector2(18, 10)
 	gear.add_child(picture)
+
+
+func _press_gear() -> void:
+	if DebugPopup.record_settings_tap():
+		debug_pressed.emit()
+	else:
+		menu_pressed.emit()
+
+
+func _add_quest_book() -> void:
+	_quest_book = PaperPopup.button("", func() -> void: quest_book_pressed.emit(), QUEST_BOOK_AREA.size)
+	_quest_book.position = QUEST_BOOK_AREA.position
+	page.add_child(_quest_book)
+	var picture := PaperPopup.picture(BOOK, 1, 2.2)
+	picture.position = (QUEST_BOOK_AREA.size - picture.custom_minimum_size) / 2
+	_quest_book.add_child(picture)
 
 
 func _add_counter() -> void:
