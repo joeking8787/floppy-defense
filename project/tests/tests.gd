@@ -1980,7 +1980,7 @@ func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void
 		numbers[1].append(paper.number)
 	# The rooms' own sets come last, in the order of the rooms.
 	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
-	same(SaveManager.SAVE_VERSION, 15)
+	same(SaveManager.SAVE_VERSION, 16)
 
 
 func test_the_new_rooms_are_as_she_left_them() -> void:
@@ -2309,7 +2309,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 15)
+	same(SaveManager.SAVE_VERSION, 16)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -2387,8 +2387,8 @@ func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
 	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
 	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
 	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
-	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 15)
-	same(older, {"save_version": 15.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true})
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 16)
+	same(older, {"save_version": 16.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -2397,7 +2397,7 @@ func test_a_version_14_save_opens_with_music_on() -> void:
 	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"joystick":true,"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
 	GameState.music = false
 	same([SaveManager.load_game(), GameState.music, GameState.joystick, GameState.academy.bricks], [true, true, true, 41])
-	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 15), {"save_version": 15.0, "joystick": true, "music": true})
+	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 16), {"save_version": 16.0, "joystick": true, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -3927,11 +3927,16 @@ func test_an_unreadable_save_starts_a_new_game_and_is_kept() -> void:
 # Expeditions
 
 
+## The two who always come along.
+func pair() -> Array[HeroData]:
+	return Catalog.heroes().filter(func(hero: HeroData) -> bool: return hero.id in [&"floppy", &"gregory"])
+
+
 ## Both heroes and every dinosaur, with luck that is the same each time.
 func make_expedition(dinosaurs := true) -> Expedition:
 	var balance: BalanceData = Catalog.balance.duplicate()
 	balance.pebble_chance = 0
-	var expedition := Expedition.new(balance, Catalog.expedition(&"badger_hollow"), Catalog.heroes())
+	var expedition := Expedition.new(balance, Catalog.expedition(&"badger_hollow"), pair())
 	expedition.random.seed = 7
 	expedition.helps_themselves = false
 	if not dinosaurs:
@@ -3953,7 +3958,7 @@ func pass_time(expedition: Expedition, seconds: float) -> void:
 
 
 func test_every_expedition_is_complete_and_can_be_walked() -> void:
-	same(Catalog.heroes().map(func(hero: HeroData) -> StringName: return hero.id), [&"floppy", &"gregory"])
+	same(Catalog.heroes().map(func(hero: HeroData) -> StringName: return hero.id), [&"floppy", &"gregory", &"sydney"])
 	for hero in Catalog.heroes():
 		same(hero.portrait != null and hero.skill_icon != null and hero.puff > 0 and hero.reach > 0, true)
 		same([ResourceLoader.exists(hero.cast_path), ResourceLoader.exists(hero.magic_path)], [true, true])
@@ -4274,7 +4279,7 @@ func plain_clearing() -> ExpeditionData:
 func make_foray() -> Expedition:
 	var balance: BalanceData = Catalog.balance.duplicate()
 	balance.pebble_chance = 0
-	var foray := Expedition.new(balance, plain_clearing(), Catalog.heroes())
+	var foray := Expedition.new(balance, plain_clearing(), pair())
 	foray.random.seed = 7
 	foray.helps_themselves = false
 	stand_by(foray, foray.pylons[0])
@@ -4415,7 +4420,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 15)
+	same(SaveManager.SAVE_VERSION, 16)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 
@@ -4527,11 +4532,11 @@ func test_the_portal_circle_shows_three_cards() -> void:
 			return world._popup.find_children("*", "Button", true, false)
 		var buttons: Array[Node] = open.call()
 		await get_tree().process_frame
-		# The X, then the three cards.
-		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, false, state == GameState.RescueCardState.HOME_SAFE, false])
+		# The X, then the three cards, then Sydney, who can't come yet.
+		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, false, state == GameState.RescueCardState.HOME_SAFE, false, true])
 		same(buttons.all(func(one: Button) -> bool: return one.size.x >= 72 and one.size.y >= 72), true)
 		same(world._popup._page.size.x < PaperPopup.DESIGN_SIZE.x - 40 and world._popup._page.size.y < PaperPopup.DESIGN_SIZE.y - 40, true)
-		for card: Button in buttons.slice(1):
+		for card: Button in buttons.slice(1, 4):
 			same(card.get_child(0).get_combined_minimum_size().y <= card.size.y - 16, true)
 		var words := buttons[2].find_children("*", "Label", true, false).map(func(one: Label) -> String: return one.text)
 		same([words[0], words[2]], ["Badger Hollow", ["Rescue", "Back to Rescue!", "Home Safe!"][state]])
@@ -4546,6 +4551,185 @@ func test_the_portal_circle_shows_three_cards() -> void:
 			open.call()[2].pressed.emit()
 			same([world._popup, _events.back(), GameState.expedition.map], [null, "off", hollow])
 		world.free()
+	GameState.start_new_game()
+
+
+# Sydney joins
+
+
+## A new game where her Workshop and Library is mended.
+func let_sydney_join() -> void:
+	GameState.start_new_game()
+	GameState.asked.assign(["academy", "library"])
+	GameState.debug(&"sydney")
+
+
+func ids(team: Array) -> Array:
+	return team.map(func(one: Variant) -> StringName: return one.id if one is HeroData else one.data.id)
+
+
+## Everyone, beside dinosaurs a test sends in, with nothing done by itself.
+func make_trio() -> Expedition:
+	var balance: BalanceData = Catalog.balance.duplicate()
+	balance.pebble_chance = 0
+	var expedition := Expedition.new(balance, Catalog.expedition(&"badger_hollow"), Catalog.heroes())
+	expedition.helps_themselves = false
+	expedition.beasts.clear()
+	for hero in expedition.heroes:
+		hero.cooldown = 99
+		hero.partner_left = 99
+	return expedition
+
+
+func test_sydney_joins_once_her_workshop_is_mended() -> void:
+	GameState.start_new_game()
+	var sydney := Catalog.heroes()[2]
+	same([GameState.hero_open(sydney), ids(GameState.squad()), GameState.next_hello()], [false, [&"floppy", &"gregory"], null])
+	# Nobody can be sent home who isn't there, or who always comes.
+	for hero in Catalog.heroes():
+		GameState.take_along(hero, false)
+	same(GameState.stay_home.is_empty(), true)
+	GameState.academy.spot(&"library").stage = Academy.Stage.SCAFFOLD
+	same(GameState.hero_open(sydney), false)
+	let_sydney_join()
+	same([GameState.hero_open(sydney), ids(GameState.squad()), GameState.next_hello()], [true, [&"floppy", &"gregory", &"sydney"], sydney])
+	same("Sydney and Mariposa will come along" in Catalog.building(&"library").news, true)
+	GameState.start_foray(1, 7)
+	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory", &"sydney"])
+	GameState.take_along(sydney, false)
+	GameState.start_foray(1, 7)
+	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory"])
+	SaveManager.save_game()
+	GameState.start_new_game()
+	same([SaveManager.load_game(), GameState.stay_home, ids(GameState.squad())], [true, [&"sydney"] as Array[StringName], [&"floppy", &"gregory"]])
+	GameState.take_along(sydney, true)
+	same(ids(GameState.squad()), [&"floppy", &"gregory", &"sydney"])
+	GameState.start_new_game()
+
+
+func test_a_rescue_goes_on_with_whoever_comes_along_now() -> void:
+	GameState.start_new_game()
+	var hollow := Catalog.expedition(&"badger_hollow")
+	GameState.start_expedition(hollow)
+	var rescue := GameState.expedition
+	var gregory := rescue.heroes[1]
+	gregory.puff = 12
+	GameState.debug(&"sydney")
+	same([GameState.resume_or_start_rescue(hollow), GameState.expedition == rescue, ids(rescue.heroes)], [true, true, [&"floppy", &"gregory", &"sydney"]])
+	same([rescue.heroes[1] == gregory, gregory.puff, rescue.heroes[2].walker.position.distance_to(rescue.heroes[0].walker.position) < 2], [true, 12.0, true])
+	meet(rescue, &"shellback").target = rescue.heroes[2]
+	GameState.take_along(Catalog.heroes()[2], false)
+	GameState.resume_or_start_rescue(hollow)
+	same([ids(rescue.heroes), rescue.beasts.back().target], [[&"floppy", &"gregory"], null])
+	GameState.start_new_game()
+
+
+func test_a_version_15_save_opens_with_and_without_sydney() -> void:
+	# From the build before Sydney joined. Never change this text: it stands for saves already on iPads.
+	for stage: int in [0, 2]:
+		_write_save(
+			'{"academy":{"bricks":41,"places":{"library":{"left":0.0,"stage":%d}},"stars":9},"asked":["academy","library"],"friends":[],"gentle":false,' % stage
+			+ '"expedition":{"beaten":[0,1],"crates":[],"lanterns":[0],"last":0,"map":"badger_hollow"},"battle":{"lights":18,"map":"clover_path","stardust":77,"towers":[],"wave":2},'
+			+ '"kinds":["twinkle"],"music":false,"rescued":[],"save_version":15}'
+		)
+		same([SaveManager.load_game(), GameState.academy.bricks, GameState.music, GameState.gentle], [true, 41, false, false])
+		same([GameState.battle.wave, GameState.battle.stardust, GameState.expedition.lit()], [2, 77, 1])
+		same([GameState.stay_home.is_empty(), GameState.next_hello() != null, GameState.expedition.heroes.size()], [true, stage == 2, 3 if stage == 2 else 2])
+	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 16), {"save_version": 16.0, "music": false, "stay_home": []})
+	# Strangers and those who always come can't stay at home.
+	_write_save('{"academy":{"places":{"library":{"left":0.0,"stage":2}}},"friends":[],"save_version":16,"stay_home":["floppy","who","sydney","sydney",7]}')
+	same([SaveManager.load_game(), GameState.stay_home], [true, [&"sydney"] as Array[StringName]])
+	GameState.start_new_game()
+
+
+func test_prism_flash_dazzles_those_near_one_dinosaur() -> void:
+	var expedition := make_trio()
+	var sydney := expedition.heroes[2]
+	var at := sydney.walker.position
+	same([expedition.can_use(sydney), expedition.use(sydney), sydney.skill_left], [false, false, 0.0])
+	var beasts: Array[Expedition.Beast] = []
+	for away: float in [4.0, 5.5, 6.5]:
+		beasts.append(meet(expedition, &"shellback"))
+		beasts[-1].walker.position = at + Vector2(away, 0)
+		beasts[-1].think_left = 99
+	expedition.skill_landed.connect(func(_hero: Expedition.Member) -> void: _events.append("landed"))
+	same([expedition.use(sydney), sydney.skill_at, sydney.skill_left], [true, beasts[0].walker.position, 15.0])
+	same(beasts.map(func(one: Expedition.Beast) -> bool: return one.mood == Expedition.Mood.DAZED), [true, true, false])
+	beasts[2].mood = Expedition.Mood.TIRED
+	beasts[2].left = 99
+	pass_time(expedition, 0.55)
+	same([_events, beasts.map(func(one: Expedition.Beast) -> float: return one.blight)], [["landed"] as Array[String], [305.0, 305.0, 320.0]])
+	same([beasts[0].left > 2.9, beasts[0].walker.position], [true, at + Vector2(4, 0)])
+	# Someone awake is aimed at rather than someone asleep who is closer.
+	beasts[0].mood = Expedition.Mood.REST
+	beasts[1].walker.position = at + Vector2(0, 4.5)
+	same(expedition.skill_target(sydney), beasts[1])
+
+
+func test_mariposa_sends_a_smaller_ray_at_the_same_dinosaur() -> void:
+	var expedition := make_trio()
+	var sydney := expedition.heroes[2]
+	var beast := meet(expedition, &"shellback")
+	beast.walker.position = sydney.walker.position + Vector2(4.5, 0)
+	beast.mood = Expedition.Mood.TIRED
+	beast.left = 99
+	expedition.partner_sent.connect(func(hero: Expedition.Member, at: Expedition.Beast) -> void: _events.append("%s %s" % [hero.data.id, at == beast]))
+	sydney.partner_left = 0
+	expedition.step(STEP)
+	same([_events, beast.blight, sydney.partner_left], [["sydney true"] as Array[String], 320.0 - sydney.data.partner_power, sydney.data.partner_every_sec])
+	same(sydney.data.partner_power < sydney.data.power, true)
+	# She reaches further than Floppy, and than any dinosaur bumps.
+	same(sydney.data.reach > expedition.heroes[0].data.reach, true)
+	for kind in Catalog.enemies():
+		same(sydney.data.reach > kind.circle + Expedition.TOUCH, true)
+	sydney.partner_left = 0
+	sydney.is_dizzy = true
+	expedition.step(STEP)
+	same(_events.size(), 1)
+
+
+func test_three_heroes_fit_on_the_screen() -> void:
+	let_sydney_join()
+	for is_foray: bool in [false, true]:
+		if is_foray:
+			set_out_on_a_foray()
+		else:
+			GameState.start_expedition(Catalog.expedition(&"badger_hollow"))
+		var hud := ExpeditionHud.new()
+		add_child(hud)
+		await get_tree().process_frame
+		var areas: Array[Rect2] = []
+		for one: Button in hud._portraits.values() + hud._skills.values() + [hud._place, hud._quest_book] + hud.page.get_children().filter(func(child: Node) -> bool: return child is Button and child.text == "Go Home"):
+			areas.append(Rect2(one.position, one.size))
+		same(areas.size(), 9 if is_foray else 8)
+		for i in areas.size():
+			same([i, Rect2(Vector2.ZERO, PaperPopup.DESIGN_SIZE).encloses(areas[i]), areas[i].size.x >= 64 and areas[i].size.y >= 64], [i, true, true])
+			for j in i:
+				same([i, j, areas[i].intersects(areas[j])], [i, j, false])
+		hud.free()
+	GameState.start_new_game()
+
+
+func test_sydney_says_hello_once_and_a_tap_leaves_her_at_home() -> void:
+	let_sydney_join()
+	hear_stories()
+	var world := open_academy()
+	world._open_portal()
+	same([world._popup is ChoicePopup, world._popup.find_children("*", "Label", true, false).any(func(one: Label) -> bool: return one.text == Catalog.heroes()[2].hello)], [true, true])
+	world._popup.find_children("*", "Button", true, false)[0].pressed.emit()
+	same([world._popup is PortalPicker, GameState.next_hello()], [true, null])
+	await get_tree().process_frame
+	var chip: Button = world._popup.find_children("*", "Button", true, false).back()
+	var words := func() -> String: return chip.find_children("*", "Label", true, false)[1].text
+	same([chip.disabled, chip.size.x >= 64 and chip.size.y >= 64, words.call()], [false, true, "Coming along"])
+	chip.pressed.emit()
+	same([GameState.stay_home, words.call()], [[&"sydney"] as Array[StringName], "Staying home"])
+	chip.pressed.emit()
+	same([GameState.stay_home.is_empty(), words.call()], [true, "Coming along"])
+	world._popup.close()
+	world._open_portal()
+	same(world._popup is PortalPicker, true)
+	world.free()
 	GameState.start_new_game()
 
 
@@ -4889,7 +5073,7 @@ func test_pretend_players_shut_every_portal() -> void:
 	var one: Node = load("res://tests/expedition_balance.gd").new()
 	for tier in [1, 2, 3]:
 		for number in 3:
-			var foray: Expedition = one._play_one(ForayGenerator.make(tier, number), "gentle", "slow", number)
+			var foray: Expedition = one._play_one(ForayGenerator.make(tier, number), "gentle", "slow", number, number % 2 == 0)
 			same([tier, number, foray.is_over, foray.has_retreated, foray.seconds < 300], [tier, number, true, false, true])
 	one.free()
 

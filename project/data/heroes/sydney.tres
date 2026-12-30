@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/face-sydney.webp" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/skill-prism.webp" id="skill"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/sparkle-prism.webp" id="throw"]
+[ext_resource type="Texture2D" path="res://assets/painted/battle/mariposa.webp" id="partner"]
+[ext_resource type="Texture2D" path="res://assets/painted/puppets/sydney-dizzy.webp" id="dizzy"]
+
+[resource]
+script = ExtResource("script")
+id = &"sydney"
+display_name = "Sydney"
+number = 3
+opens_with = &"library"
+opens_when = "Joins when her Workshop and Library is mended"
+hello = "Oh! The Workshop's finished! Mariposa and I can help from way back here. Sorry, I'm rambling again, aren't I?"
+puff = 70.0
+tiles_per_sec = 4.6
+reach = 5.0
+power = 9.0
+every_sec = 1.2
+pull = 1.5
+steps_up = false
+skill = 2
+skill_name = "Prism Flash"
+skill_reach = 5.0
+skill_spread = 2.0
+skill_power = 15.0
+skill_daze_sec = 3.0
+skill_wait_sec = 15.0
+skill_lands_sec = 0.5
+partner_picture = ExtResource("partner")
+partner_power = 3.0
+partner_every_sec = 1.5
+partner_height = 104.0
+partner_ray = 34.0
+throw = 0
+throw_picture = ExtResource("throw")
+throw_size = 58.0
+magic_colors = Array[Color]([Color(1, 0.98, 1, 1), Color(0.96, 0.67, 0.86, 1), Color(0.5, 0.72, 0.95, 1)])
+dizzy_picture = ExtResource("dizzy")
+dizzy_height = 222.0
+portrait = ExtResource("portrait")
+skill_icon = ExtResource("skill")
+color = Color(0.68, 0.86, 0.45, 1)
+cast_path = "res://assets/painted/spells/sydney-cast.webp"
+magic_path = "res://assets/painted/spells/sydney-magic.webp"
+cast_times = PackedFloat32Array(0.06, 0.08, 0.1, 0.14, 0.12, 0.42, 0.24, 0.1, 0.14)
+magic_times = PackedFloat32Array(0.08, 0.08, 0.08, 0.08, 0.08, 0.45, 0.2, 0.16, 0.12)
+magic_starts_sec = 0.1
+cast_height = 314.0
+magic_height = 396.6
+magic_ahead = 0.0
+magic_lift = 130.0
+skill_words = "FLASH!"
+skill_color = Color(0.98, 0.8, 0.95, 1)
+skill_sound = &"word"

@@ -34,7 +34,9 @@ WALKER_LINE = 7
 # Heroes are painted smaller when they cast, so this comes out as thick as when they walk.
 SPELL_LINE = 6
 # Heroes whose spells are in the game.
-CASTERS = ["floppy", "gregory"]
+CASTERS = ["floppy", "gregory", "sydney"]
+# These lose the empty sides of their frames, the same on the left as on the right, so three heroes fit in memory.
+NARROW_SPELLS = ["sydney"]
 # A softer map behind them: how much colour is left, how far it goes towards PALE, and how much fine detail goes.
 # Keep the colours in step with scenes/soft.gdshaderinc, for scenery that isn't one picture.
 COLOR_LEFT = 0.8
@@ -160,10 +162,20 @@ PUPPETS = {
         "front-leg-right": 0.85, "front-arm": 0.8,
         "back-head": 0.83, "back-body": 0.84, "back-leg": 0.6, "back-arm": 0.6,
     },
+    # Her front was painted small, and her blinking and laughing heads large.
+    "sydney": {
+        "side-head": 1.07, "side-head-blink": 0.297, "side-head-shout": 1.07, "side-body": 0.8, "side-skirt": 0.86,
+        "side-wing": 0.86, "side-tail": 0.72, "side-arm": 0.62, "side-arm-open": 0.62, "side-leg": 0.66,
+        "front-head": 1.9, "front-head-blink": 0.306, "front-head-laugh": 0.306, "front-body": 1.86, "front-arm": 1.18,
+        "front-leg-left": 1.2, "front-leg-right": 1.2,
+        "back-head": 1.33, "back-body": 1.34, "back-leg": 0.86, "back-arm": 0.88,
+    },
 }
 # How many pixels a puppet has for each of its units, and the ink round it. Keep in step with PuppetSheet.
 PUPPET_DETAIL = 0.7
 PUPPET_LINE = 8
+# Sydney is only a puppet in battles, where everyone is drawn small, so she needs fewer pixels and less memory.
+PUPPET_DETAILS = {"sydney": 0.52}
 ICONS = ["book", "gate", "gear", "tick"]
 # What floats over a door: the picture inside the bubble.
 BUBBLES = {
@@ -344,6 +356,14 @@ def spell(name: str, part: str, columns=3) -> Image.Image:
     frames = [load(f"spells/{name}/{part}-{i}") for i in range(1, 10)]
     if part == "cast":
         frames = [outlined(frame, SPELL_LINE) for frame in frames]
+    if name in NARROW_SPELLS:
+        middle_x = frames[0].width / 2
+        boxes = [frame.getchannel("A").point(lambda alpha: 255 * (alpha > 8)).getbbox() for frame in frames]
+        half = min(middle_x, max(max(middle_x - box[0], box[2] - middle_x) for box in boxes) + 2 * PAD)
+        # The magic floats, so it can lose as much above as below. The hero has to keep the ground under their feet.
+        middle_y = frames[0].height / 2
+        tall = middle_y if part == "cast" else max(max(middle_y - box[1], box[3] - middle_y) for box in boxes) + 2 * PAD
+        frames = [frame.crop((round(middle_x - half), round(middle_y - tall), round(middle_x + half), round(middle_y + tall))) for frame in frames]
     width, height = frames[0].size
     made = Image.new("RGBA", (columns * width, len(frames) // columns * height))
     for i, frame in enumerate(frames):
@@ -354,11 +374,13 @@ def spell(name: str, part: str, columns=3) -> Image.Image:
 def puppet(name: str, width=1024) -> Image.Image:
     """Every piece of a hero in one picture. The lower half has each piece again as flat ink, a little larger: drawn behind
     all of them, it makes one line round the whole hero and none between the pieces. Also writes where each piece is."""
-    room = PUPPET_LINE + 2
+    detail = PUPPET_DETAILS.get(name, PUPPET_DETAIL)
+    line = round(PUPPET_LINE * detail / PUPPET_DETAIL)
+    room = line + 2
     pieces = {}
     for piece, size in PUPPETS[name].items():
         picture = load(f"puppets/{name}/{piece}")
-        pieces[piece] = resized(picture, picture.width * size * PUPPET_DETAIL, picture.height * size * PUPPET_DETAIL)
+        pieces[piece] = resized(picture, picture.width * size * detail, picture.height * size * detail)
     cells, x, y, row = {}, 0, 0, 0
     for piece, picture in sorted(pieces.items(), key=lambda item: -item[1].height):
         if x + picture.width + 2 * room > width:
@@ -371,10 +393,10 @@ def puppet(name: str, width=1024) -> Image.Image:
     for piece, (left, top) in cells.items():
         picture = pieces[piece]
         made.paste(picture, (left, top))
-        ink = outlined(picture, PUPPET_LINE)
+        ink = outlined(picture, line)
         flat = Image.new("RGBA", ink.size, INK)
         flat.putalpha(ink.getchannel("A"))
-        made.paste(flat, (left - PUPPET_LINE, top - PUPPET_LINE + half))
+        made.paste(flat, (left - line, top - line + half))
     places = ",\n".join(f'&"{piece}": Rect2({x}, {y}, {pieces[piece].width}, {pieces[piece].height})' for piece, (x, y) in cells.items())
     sheet = ROOT / f"project/data/puppets/{name}.tres"
     sheet.parent.mkdir(parents=True, exist_ok=True)
@@ -383,7 +405,8 @@ def puppet(name: str, width=1024) -> Image.Image:
         '[ext_resource type="Script" path="res://scripts/resources/puppet_sheet.gd" id="script"]\n'
         f'[ext_resource type="Texture2D" path="res://assets/painted/puppets/{name}.webp" id="picture"]\n\n'
         '[resource]\nscript = ExtResource("script")\npicture = ExtResource("picture")\n'
-        f"cells = Dictionary[StringName, Rect2]({{\n{places}\n}})\n"
+        + (f"detail = {detail}\n" if detail != PUPPET_DETAIL else "")
+        + f"cells = Dictionary[StringName, Rect2]({{\n{places}\n}})\n"
     )
     return made
 
@@ -995,11 +1018,14 @@ def recipes() -> dict:
         "floppy": lambda: alive("floppy/front-stand", 384),
         "puppets/floppy-dizzy": lambda: alive("floppy/sleepy", 317),
         "puppets/gregory-dizzy": lambda: alive("gregory/dizzy", 331),
+        "puppets/sydney-dizzy": lambda: alive("sydney/dizzy", 317),
         "academy/hideout": lambda: open_and_shut("expedition/hideout-shut", "expedition/hideout-open", 640 * BIG),
         "small/crate": lambda: open_and_shut("expedition/crate-shut", "expedition/crate-open", 190 * SMALL),
         "small/blight-portal": lambda: open_and_shut("expedition/blight-portal-shut", "expedition/blight-portal-open", 240 * SMALL),
         "ui/face-floppy": lambda: face("floppy/front-stand", 0.62),
         "ui/face-gregory": lambda: face("academy/people/gregory-stand", 0.52),
+        # Without the wide shoulders, so her head is as large as the others'.
+        "ui/face-sydney": lambda: square(load("sydney/sydney-portrait").crop((90, 0, 678, 590)), 96 * FINE),
         "twinkle": lambda: outlined(load("twinkle"), WALKER_LINE),
         "title-day": lambda: wide(load("title-day"), 2360).convert("RGB"),
         "title-night": lambda: wide(load("title-night"), 2360).convert("RGB"),

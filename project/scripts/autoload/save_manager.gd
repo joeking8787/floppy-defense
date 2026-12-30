@@ -2,7 +2,7 @@ extends Node
 ## Keeps up to three games in user://, which is IndexedDB in the browser. The first is in save.json, where the only
 ## game used to be, so whoever played before finds it there.
 
-const SAVE_VERSION := 15
+const SAVE_VERSION := 16
 const PLACES := 3
 
 ## Where the game she is playing is kept, or empty while the title is up and there is nothing to save.
@@ -136,7 +136,7 @@ func _keep_unreadable() -> void:
 func is_usable(saved: Variant) -> bool:
 	if saved is not Dictionary or saved.get("save_version") is not float:
 		return false
-	for part: String in ["friends", "lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars", "rescued"]:
+	for part: String in ["friends", "lumari", "eggs", "kinds", "skills", "promised", "asked", "found", "familiars", "rescued", "stay_home"]:
 		if saved.get(part, []) is not Array:
 			return false
 	for part: String in ["names", "defeated", "academy", "map_stars", "battle", "expedition"]:

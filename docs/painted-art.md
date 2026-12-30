@@ -105,27 +105,28 @@ Everyone else at the Academy has three poses, stand, blink and wave, and `Person
 
 ## Puppets
 
-Floppy and Gregory are puppets: separate painted pieces in `art/puppets/`, moved by the game, so they are smooth at any speed. Nobody needs a new picture for a new movement.
+Floppy, Gregory and Sydney are puppets: separate painted pieces in `art/puppets/`, moved by the game, so they are smooth at any speed. Nobody needs a new picture for a new movement.
 
 - Pieces are named `side-`, `front-` or `back-` and what they are. The side faces right.
 - **An arm is one piece**, sleeve and paw together, painted straight. The game bends it along a curve. Never cut it at the elbow.
 - **Shoulders:** hang the near arm in the middle of the armhole painted on the body, not by eye. In `PuppetRig` that is the `at` of the arm.
 - The packed picture has the paint in its top half and the pieces' shapes in ink below. The game draws all the ink first, a little larger, and the paint over it, so a hero has one outline round everything.
 - `PuppetRig` hangs the pieces together, and `HeroPose` has the movements.
-- To add a hero: ask for separate parts of a paper puppet with round joints painted longer than they show, on a flat background, with the character's own picture as reference. Then add the scales to `PUPPETS` in `make_painted_art.py` and a rig to `PuppetRig`.
+- To add a hero: ask for separate parts of a paper puppet with round joints painted longer than they show, on a flat background, with the character's own picture as reference. A hero who is only ever drawn small gets fewer pixels in `PUPPET_DETAILS`. Then add the scales to `PUPPETS` in `make_painted_art.py` and a rig to `PuppetRig`.
 
 ## Expeditions
 
 - The ground is painted from the letters of the map with the Academy's shader, twice as large and twice as fine.
-- Painted and waiting for their code: `art/siege/`, `art/maps/`, `art/sydney/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
+- Painted and waiting for their code: `art/siege/`, `art/maps/`, the charms, treats and other materials in `art/academy/items/`, the traits in `art/academy/icons/`, two more skill buttons, and the hedgehog and owl families.
 
 ## Spells
 
-`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. Floppy's and Gregory's are in the game. The others are painted and waiting for their code.
+`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. All but Mushy's are in the game. His is painted and waiting for its code.
 
 - `cast-1` to `cast-9` is the hero, facing right, and `magic-1` to `magic-9` is the spell, drawn apart so that it can land on a dinosaur. Both play in order. Frame 6 is the strongest moment of the magic, so hold it longest.
 - Every frame is 420 x 380. Heroes stand on the line at 366 and are centred on the body, so the frames line up as they are: don't trim them. A hero stands about 300 tall in them.
 - `make_painted_art.py` packs a hero named in `CASTERS` into two sheets of 3 x 3. The hero gets the outline. The magic doesn't, because it swallows thin ribbons and sparkles.
+- A hero named in `NARROW_SPELLS` loses the empty edges of the frames, to save memory. When the magic's frames get lower, make `magic_height` smaller by the same share.
 - `HeroData` says how long each frame shows, how big it is and where the magic appears. Frame 6 has to start just as the spell lands, and a test checks that.
 - `friends/` has Twinkle, Grizzla and Mariposa gathering, bursting and swooping.
 

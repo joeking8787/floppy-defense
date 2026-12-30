@@ -1,6 +1,6 @@
 # Sydney joins the squad
 
-Status: brief, waiting for the owner's answers to the choices at the end (where she can come was answered on 2026-12-30). Roadmap step: F5 of [the Forays steps](2026-12-27-forays-steps.md). Size: two pull requests in one slice: **F5a** Forays and rescues, then **F5b** Clover Path. Save version up by one (16 if `main` is still at 15). Art: all in the repository since 2026-12-30.
+Status: agreed by the owner on 2026-12-30, with the defaults at the end. Roadmap step: F5 of [the Forays steps](2026-12-27-forays-steps.md). Size: two pull requests in one slice: **F5a** Forays and rescues, then **F5b** Clover Path. Save version up by one (16 if `main` is still at 15). Art: all in the repository since 2026-12-30.
 
 ## Why
 
@@ -125,3 +125,4 @@ Cut every piece to `art/puppets/sydney/` with those names before packing.
 | --- | --- |
 | Where can she come? | Every battle mode, Clover Path too |
 | Is the art ready? | Yes: side sheet and the three heads were added to `art/sydney/` |
+| Questions 1 to 7 above | Agreed as written, with her hello and "FLASH!" |

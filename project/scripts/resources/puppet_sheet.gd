@@ -7,5 +7,12 @@ const DETAIL := 0.7
 const LINE := 9.0
 
 @export var picture: Texture2D
+## Fewer than DETAIL for someone who is only ever drawn small.
+@export var detail := DETAIL
 ## Where each piece is. The same piece as flat ink is half the picture lower.
 @export var cells: Dictionary[StringName, Rect2] = {}
+
+
+## The ink round a piece in the pixels of this picture.
+func line() -> float:
+	return LINE * detail / DETAIL

@@ -11,6 +11,8 @@ extends RefCounted
 
 signal dinosaur_woke(beast: Beast)
 signal sparkle_sent(hero: Member, beast: Beast)
+## The Lumari who flies with a hero sends her own ray.
+signal partner_sent(hero: Member, beast: Beast)
 signal warned(beast: Beast)
 signal bumped(beast: Beast)
 signal beaten(beast: Beast)
@@ -56,6 +58,10 @@ class Member:
 	var skill_left := 0.0
 	## Seconds until the magic lands, while they cast.
 	var cast_left := 0.0
+	## The middle of the spell they cast last.
+	var skill_at := Vector2.ZERO
+	## Seconds until their partner's next ray.
+	var partner_left := 0.0
 	var is_dizzy := false
 
 	func share() -> float:
@@ -133,11 +139,7 @@ func _init(balance_data: BalanceData, map_data: ExpeditionData, team: Array[Hero
 		for at in map.places(letter):
 			_add_beast(Catalog.enemy(ExpeditionData.DINOSAURS[letter]), at)
 	for data in team:
-		var hero := Member.new()
-		hero.data = data
-		hero.puff = data.puff
-		_put_on_grid(hero.walker)
-		heroes.append(hero)
+		heroes.append(_make_hero(data))
 	_gather_at(map.start())
 
 
@@ -231,6 +233,18 @@ func aim_of(hero: Member) -> Beast:
 	return nearest(at, hero.data.reach)
 
 
+## Who a spell would land on: someone awake rather than someone asleep. Null when nobody is in reach.
+func skill_target(hero: Member) -> Beast:
+	var at := hero.walker.position
+	var awake := nearest(at, hero.data.skill_reach)
+	return awake if awake else nearest(at, hero.data.skill_reach, false)
+
+
+## How far from its middle a spell reaches.
+func skill_width(hero: Member) -> float:
+	return hero.data.skill_spread if hero.data.skill_spread > 0 else hero.data.skill_reach
+
+
 ## Where she should go next: the first dark lantern, then the first portal that isn't shut, then the hideout.
 func next_goal() -> Vector2:
 	for lantern in lanterns:
@@ -287,7 +301,10 @@ func help_with(beast: Beast) -> void:
 
 
 func can_use(hero: Member) -> bool:
-	return not is_over and not hero.is_dizzy and hero.skill_left <= 0
+	if is_over or hero.is_dizzy or hero.skill_left > 0:
+		return false
+	# A spell that needs a dinosaur waits for one, so it is never wasted.
+	return hero.data.skill_spread <= 0 or skill_target(hero) != null
 
 
 func use(hero: Member) -> bool:
@@ -295,7 +312,8 @@ func use(hero: Member) -> bool:
 		return false
 	hero.skill_left = hero.data.skill_wait_sec
 	hero.cast_left = hero.data.skill_lands_sec
-	for beast in _in_skill_reach(hero):
+	hero.skill_at = skill_target(hero).walker.position if hero.data.skill_spread > 0 else hero.walker.position
+	for beast in in_skill_reach(hero):
 		_daze(beast, hero.data.skill_lands_sec + hero.data.skill_daze_sec)
 	skill_used.emit(hero)
 	return true
@@ -322,7 +340,7 @@ func place(pylon: WardPylon) -> bool:
 ## The magic arrives, even if the hero became dizzy on the way.
 func _land(hero: Member) -> void:
 	skill_landed.emit(hero)
-	for beast in _in_skill_reach(hero):
+	for beast in in_skill_reach(hero):
 		_daze(beast, hero.data.skill_daze_sec)
 		if hero.data.skill == HeroData.Skill.WORD:
 			var far := beast.walker.position - hero.walker.position
@@ -331,9 +349,10 @@ func _land(hero: Member) -> void:
 		_wear(beast, hero.data.skill_power)
 
 
-func _in_skill_reach(hero: Member) -> Array[Beast]:
+## Everyone the spell reaches from where it landed.
+func in_skill_reach(hero: Member) -> Array[Beast]:
 	return beasts.filter(
-		func(beast: Beast) -> bool: return beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach
+		func(beast: Beast) -> bool: return beast.walker.position.distance_to(hero.skill_at) <= skill_width(hero)
 	)
 
 
@@ -364,6 +383,7 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 		hero.walker.advance(hero.data.tiles_per_sec * delta)
 	hero.skill_left = maxf(0, hero.skill_left - delta)
 	hero.cooldown = maxf(0, hero.cooldown - delta)
+	hero.partner_left = maxf(0, hero.partner_left - delta)
 	if not busy:
 		_refresh(hero, balance.calm_breath * delta)
 	var at := hero.walker.position
@@ -376,6 +396,13 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 		var next := focus if focus else nearest(at, STEP_UP) if hero.data.steps_up else null
 		if next:
 			_step_up_to(hero, next)
+	if hero.data.partner_picture and hero.partner_left <= 0:
+		# The hero's own magic may just have beaten the one it was for.
+		beast = aim_of(hero)
+		if beast:
+			hero.partner_left = hero.data.partner_every_sec
+			partner_sent.emit(hero, beast)
+			_wear(beast, hero.data.partner_power)
 	if helps_themselves and hero.data.steps_up and hero.skill_left <= 0 and _is_worth_it(hero):
 		use(hero)
 
@@ -447,8 +474,8 @@ func _chase(beast: Beast, delta: float) -> void:
 		if _is_after_someone(beast):
 			# Each comes from its own side, so they don't stand inside each other.
 			var goal := _quarry(beast) + Vector2.from_angle(beast.index * 2.4) * 0.7
-			# That side can be inside a portal, and the way to it might end behind the portal.
-			if pylons and not beast.walker.is_open(goal):
+			# That side can be inside a tree or a portal, and the way to it might end too far from them.
+			if not beast.walker.is_open(goal):
 				goal = _quarry(beast)
 			beast.walker.go_to(goal)
 	if not _is_after_someone(beast):
@@ -647,6 +674,37 @@ func _gather_at(point: Vector2) -> void:
 			if walker.is_open(at):
 				walker.position = at
 				break
+
+
+func _make_hero(data: HeroData) -> Member:
+	var hero := Member.new()
+	hero.data = data
+	hero.puff = data.puff
+	_put_on_grid(hero.walker)
+	return hero
+
+
+## From now on this is who comes along. Those who are here already stay as they are, and the others arrive beside the first.
+func bring(team: Array[HeroData]) -> void:
+	var were := heroes
+	heroes = []
+	for data in team:
+		var here := were.filter(func(hero: Member) -> bool: return hero.data == data)
+		if here:
+			heroes.append(here[0])
+			continue
+		var hero := _make_hero(data)
+		var first := were[0].walker.position
+		hero.walker.position = first
+		for turn in 8:
+			var at := first + Vector2.from_angle(turn * TAU / 8)
+			if hero.walker.is_open(at) and were[0].walker.can_reach(at):
+				hero.walker.position = at
+				break
+		heroes.append(hero)
+	for beast in beasts:
+		if beast.target not in heroes:
+			beast.target = null
 
 
 func _make_stop(at: Vector2, index: int) -> Stop:
