@@ -105,7 +105,7 @@ A character is painted as a 3 x 3 sheet of poses and cut into single pictures. E
 
 In the packed sheet all frames are one size, stand on the same line, and are centred on the body rather than the hands or ears. Keep the poses at the size they were painted beside each other; never stretch one to match another.
 
-Everyone else at the Academy has three poses, stand, blink and wave, and `Person` plays them. Movement comes from the code: small hops, a slight breath, a gentle sway. The Calm setting turns those off.
+Everyone else at the Academy has three poses in the game, stand, blink and wave, and `Person` plays them. New paintings have six, with talk, act-1 and act-2 as well (the skill `gemini-pictures` has the list); those three wait for their code. A dinosaur gets a second sheet of nine, its attack, guard and rocked poses, which waits for F8a. Movement comes from the code: small hops, a slight breath, a gentle sway. The Calm setting turns those off.
 
 ## Puppets
 

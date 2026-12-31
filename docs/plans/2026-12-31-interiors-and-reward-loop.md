@@ -10,7 +10,7 @@ Dec 31, 2026. The one plan for walk-in interiors and the reward loop she plays i
 
 **Order:** I1 (built), F5b, I2 Greenhouse with golden harvests, U1 Keepers' wishes (the wish engine), W2 Finds and the Pantry, I3 Hall ground floor, I4 Student Dorms with wish chains, I5 Hall first floor, I6 Hall second floor and tower, I7 Workshop and Library with recipe books, I8 Observatory, then Level 3 one building at a time. The five buildings with no job yet get their insides in the slices that give them jobs.
 
-**Art:** 199 new paintings: 174 for the interiors (10 of them already painted for I1), 2 inside pieces for U1, and 23 for the reward loop. Gemini requests are at the end.
+**Art:** 223 new paintings: 198 for the interiors (10 of them already painted for I1), 2 inside pieces for U1, and 23 for the reward loop. Gemini requests are at the end.
 
 **Saving:** only U1 changes the save (one version up from `main` at the time). Every slice after it reuses U1's wish keys, the `asked` list and the cottage's `tray`.
 
@@ -566,13 +566,13 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 
 ## Art list
 
-199 new paintings in all: 174 for the interiors (147 for I1 to I8 and 27 for the five later buildings), 2 inside pieces U1 adds, and 23 for the reward loop (below). Reusing more than 20 cottage pieces and every character painting already in `art/academy/people/` keeps it to that.
+223 new paintings in all: 198 for the interiors (171 for I1 to I8 and 27 for the five later buildings), 2 inside pieces U1 adds, and 23 for the reward loop (below). Reusing more than 20 cottage pieces and every character painting already in `art/academy/people/` keeps it to that.
 
 **Where they go,** following the repo’s rules (`docs/painted-art.md`):
 
 - Cut-outs: `art/interiors/<building>/<name>.webp`, and pieces more than one building uses in `art/interiors/shared/`. The paintings as they came: `art/originals/interiors-<slice>/`.
 - Packed by `tools/make_painted_art.py` into `project/assets/painted/interiors/`, drawn at the Academy’s scale, unlike `home/`. Each piece gets a data file in `project/data/interiors/pieces/<id>.tres`, with `_` where the file name has `-`.
-- People: `art/academy/people/<id>-stand.webp`, `-blink` and `-wave`, painted about 600 x 1,370 like Olivia, standing about 300 tall at the Academy’s scale.
+- People: `art/academy/people/<id>-stand.webp`, `-blink`, `-wave`, `-talk`, `-act-1` and `-act-2` (six since 2026-12-31; the game plays the first three until the others get their code), painted about 600 x 1,370 like Olivia, standing about 300 tall at the Academy’s scale.
 - Walls are painted faces seen square on, 4 tiles tall, that repeat seamlessly left to right; the game cuts them into tile-wide pieces. Floors are seen from straight above and repeat on all four sides, like the Academy’s grounds. No shell pieces are needed: past the walls is black.
 - Sizes are squares (wide x deep for what stands or lies, wide x high for what hangs) and pixels on the cottage’s screen, as in the decorating plan. On the map one square is 1.5 tiles, so every piece keeps its size next to Floppy.
 
@@ -591,7 +591,7 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 | `shared/door-back-timber` | 2 x 3, hangs | 128 x 200 |
 | floor-terracotta-top (the kitchen’s tiles, seen from above) | floor | repeats |
 
-**I2, the Greenhouse: 17.** Folder `art/interiors/greenhouse/`.
+**I2, the Greenhouse: 20.** Folder `art/interiors/greenhouse/`.
 
 | Picture | Squares | On screen |
 | --- | --- | --- |
@@ -609,9 +609,9 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 | `mushroom-terrarium` | 2 x 1, stands | 124 x 110 |
 | `root-chart` | 2 x 2, hangs | 124 x 120 |
 | `shared/door-back-glass` | 2 x 3, hangs | 128 x 170, so it fits a wall 4 tiles tall |
-| `prof-bio-arcana` stand, blink, wave | person | 3 poses |
+| `prof-bio-arcana` stand, blink, wave, talk, act-1, act-2 | person | 6 poses |
 
-**I3, Academy Hall ground floor: 27.** Folder `art/interiors/hall/`.
+**I3, Academy Hall ground floor: 30.** Folder `art/interiors/hall/`.
 
 | Picture | Squares | On screen |
 | --- | --- | --- |
@@ -633,7 +633,7 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 | `practice-mat` | 3 x 2, lies | 190 x 110 |
 | `balance-beam` | 4 x 1, stands | 254 x 80 |
 | `breathing-chimes` | 2 x 1, stands | 124 x 170 |
-| `prof-kinetic` stand, blink, wave | person | 3 poses |
+| `prof-kinetic` stand, blink, wave, talk, act-1, act-2 | person | 6 poses |
 
 **I4, the Student Dorms and the wish chains: 17.** Folder `art/interiors/dorm/`.
 
@@ -650,7 +650,7 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 
 Added for the wish chains: six keepsakes for the cottage, painted at the cottage’s scale in `art/home/` like the decorating pieces: `fox-fire-lantern` (1 x 1, stands), `book-nook-shelf` (2 x 1, stands), `star-mobile` (1 x 1, hangs), `cake-stand` (1 x 1, stands), `mushroom-tea-set` (1 x 1, stands), `badger-stone-planter` (1 x 1, stands); and `tansys-swing` (2 x 2, hangs) for the Glass Hall in `art/interiors/greenhouse/`. Students’ Bedroom gifts reuse cottage pieces (star lamp, teacup shelf, bookshelf). The trophy case in I6 shows the keepsakes small, from the same pictures.
 
-**I5, Academy Hall first floor: 34.** Folder `art/interiors/hall/`.
+**I5, Academy Hall first floor: 46.** Folder `art/interiors/hall/`.
 
 | Picture | Squares | On screen |
 | --- | --- | --- |
@@ -673,11 +673,11 @@ Added for the wish chains: six keepsakes for the cottage, painted at the cottage
 | `wall-infirmary`, `floor-infirmary-tiles` | wall, floor | repeat |
 | `infirmary-bed` | 3 x 1, stands | 190 x 110 |
 | `remedy-shelf` | 2 x 1, stands | 124 x 170 |
-| `prof-mathematica`, `prof-engineering`, `prof-philology`, `healer` | people | 3 poses each, 12 |
+| `prof-mathematica`, `prof-engineering`, `prof-philology`, `healer` | people | 6 poses each, 24 |
 
 Added for the portraits on the Classroom Landing: `portrait-frame` (1 x 2, hangs, 60 x 120), an empty oval frame the game fills with each resident’s picture.
 
-**I6, Academy Hall second floor and tower: 26.** Folder `art/interiors/hall/`.
+**I6, Academy Hall second floor and tower: 32.** Folder `art/interiors/hall/`.
 
 | Picture | Squares | On screen |
 | --- | --- | --- |
@@ -698,7 +698,7 @@ Added for the portraits on the Classroom Landing: `portrait-frame` (1 x 2, hangs
 | `easel` | 2 x 1, stands | 124 x 170 |
 | `tower-window` | 3 x 3, hangs | 186 x 186 |
 | `glass-bookcase` | 2 x 1, stands | 124 x 190 |
-| `prof-relicology`, `prof-aurora` | people | 3 poses each, 6 |
+| `prof-relicology`, `prof-aurora` | people | 6 poses each, 12 |
 
 Added for the Show rooms: `region-map` (4 x 2, hangs, 254 x 120), with the four regions painted as separate areas the game can light, and `trophy-case` (2 x 1, stands, 124 x 170), with empty shelves for her keepsakes.
 
@@ -788,7 +788,7 @@ I2-4. Paint six separate pieces for a cosy magic-school classroom: (1) a teacher
 ```
 
 ```text
-I2-5. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind grown-up stag professor of plant magic at a woodland magic school, with gentle antlers, a long moss-green scholar's robe over trousers and a satchel of seedlings. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I2-5. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) holding a small potted seedling low in both hands and looking down at it; (6) lifting the same pot up to the light beside the face and smiling at it. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind grown-up stag professor of plant magic at a woodland magic school, with gentle antlers, a long moss-green scholar's robe over trousers and a satchel of seedlings. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 (For I2-5 attach `art/academy/people/olivia-stand.webp` and `art/floppy/front-stand.webp`, as for every person below.)
@@ -816,7 +816,7 @@ I3-6. Paint three separate pieces for a gentle movement-and-breathing class at a
 ```
 
 ```text
-I3-7. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. Commander India, a calm and confident grown-up bunny who teaches movement and breathing at a woodland magic school: a fitted dawn-gold tunic and trousers with a short cape, soft boots, ears up. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I3-7. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) breathing out, knees soft, both arms low and wide with the palms down, eyes lowered; (6) breathing in, standing tall, both arms raised in a wide circle overhead, chin up. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. Commander India, a calm and confident grown-up bunny who teaches movement and breathing at a woodland magic school: a fitted dawn-gold tunic and trousers with a short cape, soft boots, ears up. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 **I4, the Student Dorms** (attach `art/academy/buildings/dorm-mended.webp`, `art/home/starter-bed.webp`, `art/home/wall-cream-plaster.webp`)
@@ -862,19 +862,19 @@ I5-5. Paint four separate pieces for a castle staff room and infirmary: (1) a wo
 ```
 
 ```text
-I5-6. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind grown-up brown bear professor of number magic at a woodland magic school, with small round spectacles, a deep blue scholar's robe over trousers and a rolled scroll under one arm. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I5-6. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) holding the scroll open low in both hands and reading it, head bent; (6) holding the scroll up in one hand and pointing at it with the other, eyebrows raised. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind grown-up brown bear professor of number magic at a woodland magic school, with small round spectacles, a deep blue scholar's robe over trousers and a rolled scroll under one arm. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 ```text
-I5-7. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind grown-up raven professor of light and gears at a woodland magic school, with a leather apron over a charcoal robe, brass goggles pushed up and a small gear in one wing. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I5-7. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) holding the gear close to the eye and peering at it, head bent; (6) holding the gear up high in one wing to show it, chest out. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind grown-up raven professor of light and gears at a woodland magic school, with a leather apron over a charcoal robe, brass goggles pushed up and a small gear in one wing. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 ```text
-I5-8. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind grown-up heron professor of words and runes at a woodland magic school, tall and slender, in a soft grey-blue robe with a small tuning fork on a ribbon. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I5-8. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) holding the tuning fork out at arm's length, head tilted; (6) holding the tuning fork close to the ear, eyes half closed, listening. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind grown-up heron professor of words and runes at a woodland magic school, tall and slender, in a soft grey-blue robe with a small tuning fork on a ribbon. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 ```text
-I5-9. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. Valkyrie Margot, a gentle grown-up axolotl healer with soft pink frills, in a pale sea-green healer's coat with a satchel of moss and sap. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I5-9. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) looking down into the open satchel with one hand inside it; (6) holding out a soft tuft of pale moss in both hands, head tilted kindly. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. Valkyrie Margot, a gentle grown-up axolotl healer with soft pink frills, in a pale sea-green healer's coat with a satchel of moss and sap. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure green background (#00FF00). PNG.
 ```
 
 **I6, Academy Hall second floor and tower** (attach `art/academy/buildings/hall.webp`, `art/home/starter-bed.webp`, `art/home/wall-cream-plaster.webp`, `art/home/floor-warm-plank.webp`)
@@ -896,11 +896,11 @@ I6-4. Paint four separate pieces for the study of a wise rabbit headmistress who
 ```
 
 ```text
-I6-5. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind, wise grown-up elephant professor of history and old relics at a woodland magic school, with small round spectacles and a rust-brown robe, holding a magnifying glass on a chain. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I6-5. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) bending forward and looking through the magnifying glass held at one eye; (6) standing tall with the magnifying glass lowered and one finger raised, as if an idea came. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind, wise grown-up elephant professor of history and old relics at a woodland magic school, with small round spectacles and a rust-brown robe, holding a magnifying glass on a chain. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 ```text
-I6-6. Paint one character in three poses side by side, the same size and standing on the same line: standing, blinking with eyes closed, and waving one hand. A kind grown-up snowy owl professor of northern-lights magic at a woodland magic school, in a pale icy-blue robe with a fur-trimmed collar. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
+I6-6. Paint one character sheet: the same character six times, in two rows of three, all the same size, whole, with wide space between them, the feet in the same place under the body in all six. Top row: (1) standing relaxed, weight on one leg, arms loose; (2) exactly the same with the eyes closed; (3) waving, one arm raised high with an open hand, body leaning a little to the other side, head tilted, a big smile. Bottom row: (4) talking, mouth open, one hand held out palm up at waist height, the other on the chest, leaning a little forward; (5) wings folded close around the body, head sunk into the collar; (6) both wings spread wide and high, as if showing the whole sky, looking up. Keep the face, clothes, colours, height and what they carry the same in all six, and make every pose but 1 and 2 easy to tell apart from its outline alone. A kind grown-up snowy owl professor of northern-lights magic at a woodland magic school, in a pale icy-blue robe with a fur-trimmed collar. Full body, facing the viewer, clearly taller than the attached student, Floppy. Paint in the style of the attached Headmistress Olivia: soft watercolour with fine brown ink lines, warm light, a gentle face. No outline around the figure, no words, no shadow on the ground, no wand or weapon. Flat pure magenta background (#FF00FF). PNG.
 ```
 
 **I7, Sydney’s Workshop and Library** (attach `art/academy/buildings/library-mended.webp`, `art/home/starter-bed.webp`, `art/home/wall-cream-plaster.webp`, `art/home/floor-warm-plank.webp`)
