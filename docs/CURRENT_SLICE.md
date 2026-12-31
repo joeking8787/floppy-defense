@@ -1,50 +1,62 @@
-# Current slice: Sydney helps on Clover Path (F5b)
+# Current slice: three heroes, Sydney mends, aimed spells (F5b and F5c)
 
-Status: agreed by the owner on 2026-12-30 as the second pull request of F5. The one new build choice, the battle save remembering whether Sydney came (see Saving), was kept by the owner on 2026-12-31.
-Roadmap step: F5b of `docs/plans/2026-12-27-forays-steps.md`. F5a (Forays and rescues) merged in PR 71. Size: one coding session, one pull request. I1 (Mushy's Café inside) merged first, in PR 73, so check the line numbers below against `main`.
+Status: agreed by the owner on 2026-12-31 (from their message, then "Push it" after seeing the defaults marked below). It replaces the first F5b brief (now in `docs/archive/`; PR 74 built it and is not merged: the challenge wasn't right).
+Roadmap step: F5 of `docs/plans/2026-12-27-forays-steps.md`. One slice, two pull requests: **F5b** Sydney's new kit and aimed spells (Forays and rescues), then **F5c** three heroes on Clover Path. Mini Dragons come after, in `docs/plans/2026-12-31-mini-dragons.md` (F8).
 
 ## Goal
-Once Sydney is open and not staying home, she and Mariposa come to Clover Path as a helper beside Floppy. Floppy still holds dinosaurs and goes where she is tapped. Sydney waits on a lookout by the Ward Pylon, goes where she is sent after a tap on her, sends sparkles from far away with Mariposa's smaller ray, and has a Prism Flash button beside the Word of TRUTH.
+Every open hero comes into every battle: Floppy and Gregory always, Sydney once her Workshop and Library is mended. Sydney becomes the long-range helper who also mends: her sparkles reach far, Mariposa gives puff back, and her spell is aimed. Gregory's Frost Stomp is aimed too, at a shorter range. Floppy's Word of TRUTH stays a shout that pushes back everyone near her. Clover Path gets Gregory and Sydney and is rebalanced so it stays a challenge.
 
 ## Fits the game
-- **Pillar and loop:** "These are my friends": the mended Workshop and Library gives Clover Path a third hero. Locked decisions 8 (her light goes through Mariposa, no wand), 9, 11 (Clover Path stays a tower battle; she helps, she isn't a tower), 17 (save version up, migration, old-save test). None change.
+- **Pillar and loop:** "These are my friends": each hero has a job (Floppy holds and shouts, Gregory holds and freezes, Sydney reaches and mends). Locked decisions 8 (mending is puff back, gentle words), 9, 11 (Clover Path stays a tower battle), 17 (save version up in F5c). None change.
+- **The owner's change to canon:** Sydney was a sniper in the lore sheet; she is now a sniper who mends. Prism Flash is gone, because Gregory already stops dinosaurs.
 
 ## Files
-Paths are under `project/`.
-1. `scripts/grove/battle.gd` (edit): `hero` 83 and 129, `step` 146, `retry` 288, `_snapshot` 302, `load_from` 324, `_hold` 419, `speak_word` 546 to 560, sparkles 575 to 609, `_slow` 650. Add `helper: Hero` (null when she isn't there), her sparkles, Mariposa's ray, `can_prism_flash()` and `prism_flash()`.
-2. `scripts/grove/hero.gd` (edit): a helper takes her own puff and start point and uses the same walking grid. `scripts/grove/grip.gd` (read): she gets a `Grip` with room 0, so she never holds anyone.
-3. `scripts/autoload/game_state.gd` (edit): `start_battle` 126, `squad()` 260, load 536 to 540. `scripts/resources/balance_data.gd` and `data/balance.tres` (edit): a "Helper on Clover Path" group.
-4. `scripts/grove_world.gd` (edit): setup 92 to 134, `_process` 137, `_tap` 171 to 186, the Word 401. `scripts/ui/hud.gd` (edit): the Word button 111 to 121; the Prism Flash button beside it.
-5. `scripts/autoload/save_manager.gd` (5), `scripts/autoload/older_saves.gd` (after 98), `data/buildings/library.tres` (26), edit.
-6. `tests/tests.gd` (Clover Path battles near 44 and 339; `test_a_version_15_save_opens_with_and_without_sydney` 4627) and `tests/balance.gd` (`_ready` 28 to 43), edit.
+Paths are under `project/`. **F5b:**
+1. `data/heroes/sydney.tres`, `data/heroes/gregory.tres`, `scripts/resources/hero_data.gd` (edit): `Skill.PRISM` becomes Prism Light; new `skill_aimed`, `skill_mend`, `partner_mend` (no new art).
+2. `scripts/expedition/expedition.gd` (edit): `skill_target` 237, `can_use` 303, `use` 310 becomes `use_at(hero, point)`, `_land` 341, the partner ray in `_step_hero` 369 to 405.
+3. `scripts/expedition_world.gd` (125, `_tap` 188) and `scripts/ui/expedition_hud.gd` (`_add_skill` 173, 91) (edit): aiming.
+4. `scripts/autoload/game_state.gd` (`squad` 260, `take_along` 265) and `scripts/ui/portal_picker.gd` (`_can_stay` 78) (edit): the stay-home tap goes.
+5. `tests/tests.gd` (Sydney 4885 to 5040), `tests/expedition_balance.gd` (48, 84) (edit).
+
+**F5c:** start from PR 74's branch `claude/relaxed-tesla-hn4rx3` for Sydney's lookout, picking with a tap and the battle's save key, then: `scripts/grove/battle.gd`, `scripts/grove/hero.gd`, `scripts/grove/grip.gd` (room 2 for Gregory), `scripts/grove_world.gd`, `scripts/ui/hud.gd`, `data/balance.tres` and its script, `scripts/autoload/save_manager.gd`, `older_saves.gd`, `data/buildings/library.tres`, `tests/balance.gd`. Close PR 74 once F5c's pull request is open.
 
 ## What to know
-- **Who comes:** `GameState.squad()` has Sydney when she is open and not in `stay_home`. The battle in `GameState` lives from New Game on, so "built" is not "fresh": she joins (or is dropped after a tap at the Portal Circle) only while no wave has been called (`battle.wave == 0`). Work it out each time Clover Path opens and in `start_battle`. Once a wave is called, the battle keeps whoever it had until it ends.
-- **Lookout:** the nearest walkable cell beside the Ward Pylon (end of `curve`), not on Floppy's start (`curve` end minus 3 tiles). Same walking grid as Floppy (`Hero.ROAM`, `TOP`, stones blocked).
-- **Puff:** 70 from `sydney.tres`. She never stops a dinosaur. While an out, non-flying dinosaur is within `hold_reach` (0.7) of her, her puff goes down by its `kind.tires` each second; at 0 she sits dizzy `dizzy_sec` (5), then is full again, as Floppy does. Out of reach, she gets her breath back as Floppy does. `retry()` rests her too.
-- **First numbers** (in data, tuned with `tests/balance.gd`; Clover Path's tiles are smaller, so Floppy's reach of 3.2 in Expeditions is 2.4 here): reach 3.75, power 7 every 1.2 s, walks 4.6 tiles/s (no Bunny Hop). Mariposa: power 2 every 1.5 s at Sydney's target, no puff, never touched. Prism Flash: nearest out dinosaur within 3.75 of Sydney; everyone within 1.5 of it is stopped 3 s with the slow that exists (`_slow(dinosaur, 1.0, 3)`, no new state) and loses 30 (the Word is 40 in Expeditions and 80 here); waits 15 s. No Twinkle Twins for her: that skill is Floppy's.
-- **Button:** pale until a dinosaur is in her reach, while she's dizzy, and while it waits, so it is never wasted (as `Expedition.can_use`). Icon `skill-prism.webp`, beside the Word, at least 64 x 64, not covering the end card, the wave bubble or the top buttons. Hidden when she isn't there.
-- **Taps:** the bubble and the stones first, as today. A tap that starts on Sydney (at least 64 x 64 round her) picks her: her foot ring lights. The next tap on the ground sends her there, snapped to the path as Floppy's is, and drops the pick; a tap on a stone opens it and drops the pick; a tap on her again drops it. Every other tap moves Floppy.
-- **Looks:** `FloppyView.new(sydney)` at `FLOPPY_SCALE`, `PartnerView` for Mariposa, a `FootRing` in her colour, her prism sparkle, and her cast and magic frames as in `expedition_world.gd` (273 to 290). "FLASH!" rises over Sydney, not over the dinosaur. The sound is her `skill_sound` ("word"). Her sparkles need their own signal or a flag, because a null tower means Floppy today.
-- **Library news:** line 26 becomes "Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
+- **Who comes (default):** everyone open, always. The Portal Circle keeps the row of faces but loses the stay-home tap; Sydney's face stays pale with "Joins when her Workshop and Library is mended" until then. `squad()` stops reading `stay_home`.
+- **Aiming (both modes):** a tap on a spell button shows a ring of the cast range round that hero and the landing circle at its true size under the finger. The battle runs at half speed while she aims. A tap inside the ring casts there; a tap outside it, the button again, 6 seconds, or the hero sitting dizzy cancels it, and nothing is spent. The button is pale only while the spell waits or the hero is dizzy. The magic lands 0.5 s after the tap, at the point, as today's spells do.
+- **Floppy:** the Word of TRUTH stays as it is, round her, not aimed (Expeditions 2.8 tiles, Clover Path 2.4). She has no other spell, so nothing of hers is aimed.
+- **Gregory, Frost Stomp (aimed, short):** Expeditions: cast up to 2.5 tiles from him; everyone within 2.0 of the point is dazed 3 s and loses 20; waits 16 s. Clover Path: up to 1.9 tiles; within 1.5, stopped 3 s (`_slow(dinosaur, 1.0, 3)`) and loses 40; waits 16 s.
+- **Sydney, sparkles:** Expeditions reach 5.0, power 11 every 1.2 s (up from 9, since Mariposa no longer sends a ray). Clover Path reach 3.75, power 9 every 1.2 s.
+- **Mariposa, mending:** every 2 s she gives 6 puff (Clover Path 5) to the hero within Sydney's reach with the smallest share of puff left, not dizzy and not full, Sydney included. A small sparkle flies to them. No ray at dinosaurs.
+- **Sydney, Prism Light (aimed, long; a working name the owner can change):** cast up to 5.0 tiles (Clover Path 3.75). Dinosaurs within 1.5 (1.2) of the point lose 25 (50). Heroes within 2.0 (1.5) get 40 puff back, and a dizzy hero there gets up at once with half their puff. Waits 16 s. "PRISM!" rises over Sydney; her cast and magic frames as today.
+- **Kind words:** "mend" and "puff back" in code and on screen, never "heal" or "health".
+- **F5c, Clover Path:** Gregory starts beside Floppy, Sydney on PR 74's lookout. A tap that starts on a hero picks them (their foot ring lights) and the next tap sends them; every other tap moves Floppy. Gregory: puff 190, reach 1.2, power 10 every 0.9 s, walks 4.2, holds up to 2 dinosaurs (Floppy holds 1). Sydney never holds; dinosaurs within 0.7 of her tire her as in PR 74. Three spell buttons in a row by the Word, at least 64 x 64, clear of the card and the wave bubble, and a small puff bar under each hero.
+- **F5c, the challenge:** every dinosaur's Blight goes up by `squad_blight` (first guess 0.25) for each hero after Floppy, so two heroes or three face harder waves. Tune it and the numbers above with `tests/balance.gd`.
+- **Library news:** "Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
 
 ## Out of scope
-Sydney as a tower or holding dinosaurs. New sounds or art. F6, F7 (Clover Path as the finale). Hero levels. Bunny Hop or Twinkle Twins for her.
+Mini Dragons and new enemies (F8). New art or sounds. Hero levels. A second spell for Floppy.
 
 ## Saving
-Version 16 to 17. The battle's saved state gets `"helper"`: a hero id, or "" for none. A battle restored from a save keeps exactly that, and so does `retry()`. The migration sets `"helper": ""` on a saved battle, so an older battle carries on without her. Tests load a version 15 and a version 16 save with a Clover Path battle under way and the Workshop and Library mended: no helper, waves, towers and Stardust unchanged. The plan said battle saves need not change, but a reload rebuilds the battle, so without this key she would appear in, or vanish from, a battle under way.
+F5b: shape unchanged (`stay_home` stays in the save, unread). F5c: version 16 to 17. The battle's save gets `"squad"`, the hero ids it started with (replacing PR 74's `"helper"`); she joins only while no wave has been called, and a battle restored from a save or retried keeps its squad. The migration sets `"squad": ["floppy"]` on a saved battle and empties `stay_home`. Tests load version 15 and 16 saves with a battle under way: Floppy alone, waves, towers and Stardust unchanged.
 
 ## Done means
-- [ ] With Sydney open and coming, a Clover Path battle with no wave called yet has her on the lookout, with Mariposa and the Prism Flash button. Locked, or left home: today's battle, no button.
-- [ ] A tap on her then a tap on the ground sends her there, inside Floppy's area; every other tap still moves Floppy; stones still open.
-- [ ] She never holds a dinosaur; dinosaurs walking past her tire her, and at 0 puff she sits dizzy, then gets up.
-- [ ] Her sparkles and Mariposa's ray reach further than Floppy's and come from her; Prism Flash plays her cast, stops the dinosaurs near its target for 3 s, shows "FLASH!" over her, and stays pale with nothing in reach.
-- [ ] A battle with a wave called keeps who it had; closing and reopening the game, or a retry, keeps her or keeps her away.
-- [ ] Save version 17 with a migration; version 15 and 16 saves with a battle under way load unchanged and without her.
-- [ ] `tests/balance.gd` also plays each map with her (good, clumsy, still): clumsy players still win every battle, still players still never win, and good players' share with 3 stars rises by at most a quarter of today's. Today's numbers are written in the PR.
-- [ ] Offline. Project check and tests pass, with new tests for joining at wave 0 only, staying home, the tap to pick, puff and dizzy, Mariposa, Prism Flash, the button, the news line and the old saves.
+**F5b**
+- [ ] With the Workshop and Library mended, all three come on every Foray and rescue; no stay-home tap; before it, Floppy and Gregory with Sydney's face pale.
+- [ ] Prism Light and Frost Stomp are aimed: ring, landing circle, half speed, cancel spends nothing; they land where tapped, never beyond their range.
+- [ ] Floppy's Word still goes off at once round her.
+- [ ] Mariposa gives puff to the most tired hero in reach; Prism Light gives 40 puff and gets a dizzy hero up; no daze from Sydney.
+- [ ] Pretend players in targets in Badger Hollow and every Foray tier, Gentle and Brave, with two heroes and with three; careful slow players still shut every portal 9 times in 10; with three, the middle time is at most a quarter shorter than with two.
 
-## Build prompt
-Paste into a new Claude Code session on this repository:
+**F5c**
+- [ ] On Clover Path, Gregory and Sydney (once open) come; a tap on a hero then the ground sends them; other taps move Floppy; Gregory holds up to 2, Sydney none.
+- [ ] Three aimed or shouted spells work as above; puff bars show; mending shows.
+- [ ] Pretend players on Clover Path with two heroes and with three: good players win every battle and 60 to 90% with 3 stars; clumsy players win every battle, 10 to 50% with 3 stars, at most 1 retry; still players never win. Today's numbers and PR 74's are written in the PR.
+- [ ] Save version 17 with a migration; older saves with a battle under way carry on unchanged.
+- [ ] Offline. Project check and tests pass, with new tests for aiming and cancelling, the ranges, mending, Prism Light, the squad without stay-home, Gregory's grip on Clover Path, `squad_blight` and the old saves.
 
-> Build F5b: read `docs/CURRENT_SLICE.md`, then only the files it lists. Run `tests/balance.gd -- good` and `-- clumsy` on `main` first and note the numbers. Build it in one pull request into `main`, with screenshots of Sydney on Clover Path and 3 to 6 iPad steps (tap her, send her, Prism Flash, close and reopen mid-battle, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+## Build prompts
+Paste into a new Claude Code session, one at a time; F5c after F5b is merged.
+
+> Build F5b: read `docs/CURRENT_SLICE.md`, then only the F5b files it lists. Run `tests/expedition_balance.gd` on `main` first and note the numbers. One pull request into `main` with screenshots of aiming and 3 to 6 iPad steps (aim, cancel, mend, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+
+> Build F5c: read `docs/CURRENT_SLICE.md`, then only the F5c files it lists. Start from the branch `claude/relaxed-tesla-hn4rx3` (PR 74), brought up to date with `main`. Run `tests/balance.gd -- good` and `-- clumsy` first and note the numbers. One pull request into `main` with screenshots of three heroes on Clover Path and 3 to 6 iPad steps (pick and send, aim, close and reopen mid-battle, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.

@@ -398,7 +398,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Sydney on Clover Path (F5b)** is [the current slice](docs/CURRENT_SLICE.md). F5a is built (PR 71).
+2. **Three heroes, Sydney mends, aimed spells (F5b, then F5c on Clover Path)** is [the current slice](docs/CURRENT_SLICE.md), reworked on 2026-12-31 after the first F5b (PR 74, not merged) was too easy. F5a is built (PR 71). Then **[Mini Dragons](docs/plans/2026-12-31-mini-dragons.md) (F8)**.
 3. **[Interiors and Reward Loop](docs/plans/2026-12-31-interiors-and-reward-loop.md)**, in its order: I2 the Greenhouse with golden harvests, U1 Keepers' wishes (the wish engine, the only one of these that changes the save), W2 Finds and the Pantry, I3 the Hall's ground floor, I4 the Student Dorms with wish chains, I5 and I6 the rest of the Hall, I7 the Workshop and Library, I8 the Observatory, then a third level a building at a time. I1, the Café, is built (PR 73). Each slice's art is painted first. The owner agreed the plan on 2026-12-31.
 4. The Quest Book (R1) is built up to task 6. Its last page, Clover Path as the finale, is F7.
 5. **The groundwork for the building world, G4 and G5**, in that order, and **F7**. They share no save keys with the interiors, so they can go between interior slices. C3 and C4 come beside R2.
