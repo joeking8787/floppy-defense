@@ -1,6 +1,6 @@
 # Current slice: Sydney helps on Clover Path (F5b)
 
-Status: agreed by the owner on 2026-12-30 as the second pull request of F5. One build choice is new here and flagged for the owner: the battle save remembers whether Sydney came (see Saving).
+Status: agreed by the owner on 2026-12-30 as the second pull request of F5. The one new build choice, the battle save remembering whether Sydney came (see Saving), was kept by the owner on 2026-12-31.
 Roadmap step: F5b of `docs/plans/2026-12-27-forays-steps.md`. F5a (Forays and rescues) merged in PR 71. Size: one coding session, one pull request.
 
 ## Goal
