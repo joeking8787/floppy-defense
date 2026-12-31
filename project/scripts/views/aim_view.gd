@@ -9,7 +9,7 @@ const SHADE := Color("3a2a34", 0.5)
 const MEND := Color("a8f0a0")
 const PALE := Color("b9b4c0")
 
-var hero: Expedition.Member
+var walker: Walker
 
 var _data: HeroData
 var _tile := 128.0
@@ -17,10 +17,10 @@ var _tile := 128.0
 var _landing := Vector2.ZERO
 
 
-static func make(for_hero: Expedition.Member, tile: float) -> AimView:
+static func make(for_walker: Walker, data: HeroData, tile: float) -> AimView:
 	var view := AimView.new()
-	view.hero = for_hero
-	view._data = for_hero.data
+	view.walker = for_walker
+	view._data = data
 	view._tile = tile
 	view.scale = Vector2(tile, tile)
 	return view
@@ -28,8 +28,8 @@ static func make(for_hero: Expedition.Member, tile: float) -> AimView:
 
 ## Call it every frame with where the spell would land, in tiles.
 func follow(landing: Vector2) -> void:
-	position = hero.walker.position * _tile
-	_landing = landing - hero.walker.position
+	position = walker.position * _tile
+	_landing = landing - walker.position
 	queue_redraw()
 
 

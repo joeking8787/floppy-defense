@@ -84,6 +84,13 @@ extends Resource
 @export var word_push := 1.5
 @export var word_recharge_sec := 20.0
 
+@export_group("Friends on Clover Path")
+@export var friends: Array[BattleHeroData]
+## Every dinosaur brings this share more Blight for each friend who came with Floppy.
+@export var squad_blight := 0.5
+## A lookout is at least this far from the Ward Pylon and from where Floppy starts.
+@export var lookout_off := 1.4
+
 @export_group("The Dragon")
 @export var fire_sleep_sec := 4.0
 

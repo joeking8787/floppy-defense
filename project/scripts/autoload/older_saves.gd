@@ -96,6 +96,13 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		# Before Sydney joined, everyone always came along.
 		saved["stay_home"] = []
 		saved["save_version"] = 16.0
+	if saved["save_version"] < 17:
+		# Before friends came to Clover Path, Floppy was always there alone. A battle under way goes on like that.
+		if saved.get("battle") is Dictionary and saved["battle"]:
+			saved["battle"]["squad"] = ["floppy"]
+		# Everyone who can comes along now.
+		saved["stay_home"] = []
+		saved["save_version"] = 17.0
 	return saved
 
 

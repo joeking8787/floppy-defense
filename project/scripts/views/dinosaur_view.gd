@@ -70,7 +70,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var kind := dinosaur.kind
-	_bar.share = dinosaur.blight / kind.base_blight
+	_bar.share = dinosaur.blight / dinosaur.most_blight
 	_bar.position.y = maxf(FEET - kind.flies_at - _size.y - 18, BAR_TOP - position.y)
 	# The pictures face left, the way most of the path goes.
 	if absf(position.x - _last_x) > 1:
