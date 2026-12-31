@@ -1,6 +1,6 @@
 extends Node
 ## Plays whole battles with pretend players, to see how hard each map is. Every glow is Common, because no map may
-## depend on luck. Run it after changing a number. It fails when a result leaves its target, and so do the checks on
+## depend on luck. Each battle is also played with Sydney, who may help but not make it too easy. Run it after changing a number. It fails when a result leaves its target, and so do the checks on
 ## GitHub, which run "good". About 15 seconds for each player:
 ##   godot --headless --path project res://tests/balance.tscn -- good
 
@@ -8,6 +8,10 @@ const BATTLES := 20
 const STEP := 0.05
 ## A player who still hasn't won by now has given up.
 const MOST_TRIES := 12
+## With Sydney the share of battles good players win with 3 stars may be this many times what it is without her.
+const MOST_HELP := 1.25
+## They send Sydney this far down the path from the first dinosaur, in tiles.
+const HELPER_BEHIND := 2.5
 ## Seconds between looks at the grove, how far off a tap can land in tiles, and how many towers they build at most.
 ## "still" never moves Floppy, grows nothing and stops building after three.
 const PLAYERS: Dictionary[String, Vector3] = {"good": Vector3(1.0, 0.2, 9), "clumsy": Vector3(4.0, 0.8, 4), "still": Vector3(1.0, 0, 3)}
@@ -37,14 +41,19 @@ func _ready() -> void:
 			return
 	for map in Catalog.battle_maps():
 		for player: String in asked if asked else PackedStringArray(PLAYERS.keys()):
-			_report(map, player, [&"twinkle"])
-			_report(map, player, [&"twinkle", &"mariposa", &"grizzla"])
-			_report(map, player, [&"twinkle", &"mariposa"], true)
+			for plan: Array in [[[&"twinkle"], false], [[&"twinkle", &"mariposa", &"grizzla"], false], [[&"twinkle", &"mariposa"], true]]:
+				var kinds: Array[StringName] = []
+				kinds.assign(plan[0])
+				var alone := _report(map, player, kinds, plan[1])
+				var helped := _report(map, player, kinds, plan[1], true)
+				if player == "good":
+					_expect("won with 3 stars with Sydney, %", helped, Vector2(0, alone * MOST_HELP))
 	print("%d results, %d outside their target" % [_reports, _misses])
 	get_tree().quit(1 if _misses or _reports == 0 else 0)
 
 
-func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_academy := false) -> void:
+## Returns the share of battles won with 3 stars.
+func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_academy: bool, with_sydney := false) -> float:
 	var stars := [0, 0, 0, 0]
 	var won := 0
 	var tries := 0
@@ -60,6 +69,10 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_
 				all.reduce(func(sum: int, one: BuildingData) -> int: return sum + one.battle_stardust, 0),
 				all.reduce(func(sum: int, one: BuildingData) -> int: return sum + one.battle_lights, 0)
 			)
+		if with_sydney:
+			for who in Catalog.heroes():
+				if who.id == Catalog.balance.helper:
+					battle.bring(who)
 		battle.random.seed = i
 		battle.pebble_random.seed = i
 		for retry in MOST_TRIES:
@@ -73,8 +86,8 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_
 			won += 1
 			stars[battle.stars()] += 1
 			lights += battle.lights
-	print("%s, %s, %d kinds%s: won %d%%. 3 stars %d%%, 2 stars %d%%, 1 star %d%%. %.1f lights left, %.1f retries, %.1f minutes. Lost on waves %s" % [
-		map.display_name, player, kinds.size(), " and the whole Academy" if with_academy else "", 100 * won / BATTLES, 100 * stars[3] / BATTLES, 100 * stars[2] / BATTLES, 100 * stars[1] / BATTLES,
+	print("%s, %s, %d kinds%s%s: won %d%%. 3 stars %d%%, 2 stars %d%%, 1 star %d%%. %.1f lights left, %.1f retries, %.1f minutes. Lost on waves %s" % [
+		map.display_name, player, kinds.size(), " and the whole Academy" if with_academy else "", " with Sydney" if with_sydney else "", 100 * won / BATTLES, 100 * stars[3] / BATTLES, 100 * stars[2] / BATTLES, 100 * stars[1] / BATTLES,
 		float(lights) / maxi(1, won), float(tries) / BATTLES, seconds / 60 / BATTLES, lost_on
 	])
 	var target := TARGETS[player]
@@ -83,6 +96,7 @@ func _report(map: BattleMapData, player: String, kinds: Array[StringName], with_
 	_expect("won with 3 stars, %", 100.0 * stars[3] / BATTLES, Vector2(target["three_stars"], 100))
 	_expect("retries", float(tries) / BATTLES, Vector2(0, target["retries"]))
 	_expect("minutes", seconds / 60 / BATTLES, target["minutes"])
+	return 100.0 * stars[3] / BATTLES
 
 
 func _expect(what: String, result: float, target: Vector2) -> void:
@@ -105,6 +119,9 @@ func _play(battle: Battle, player: Vector3, is_still: bool, kinds: Array[StringN
 				battle.call_wave()
 			if not is_still:
 				battle.hero.go_to(_wanted(battle) + Vector2.from_angle(_random.randf() * TAU) * _random.randf() * player.y)
+				if battle.helper:
+					battle.helper.go_to(_helper_wanted(battle) + Vector2.from_angle(_random.randf() * TAU) * _random.randf() * player.y)
+					battle.prism_flash()
 		battle.step(STEP)
 	return time
 
@@ -117,6 +134,12 @@ func _wanted(battle: Battle) -> Vector2:
 	if walking:
 		return battle.curve.sample_baked(walking[0].along + walking[0].speed)
 	return battle.drops[0].position if battle.drops else battle.hero.position
+
+
+## Where her magic reaches whoever is closest to the Ward Pylon, but they don't walk past her yet.
+func _helper_wanted(battle: Battle) -> Vector2:
+	var walking := battle.in_reach(Vector2.ZERO, INF)
+	return battle.curve.sample_baked(walking[0].along + HELPER_BEHIND) if walking else battle.helper.position
 
 
 func _shop(battle: Battle, most_towers: int, grows: bool, kinds: Array[StringName]) -> void:

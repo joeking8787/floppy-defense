@@ -3,6 +3,7 @@ extends Node2D
 ## What is always on screen in a battle: the Ward Pylon's lights, Stardust, the wave, the way to the Academy and the Book.
 
 signal word_pressed
+signal flash_pressed
 signal book_pressed
 signal academy_pressed
 signal debug_pressed
@@ -12,6 +13,8 @@ const PYLON := preload("res://assets/painted/battle/ward-pylon.webp")
 const BOOK := preload("res://assets/painted/ui/icon-book.webp")
 const GATE := preload("res://assets/painted/ui/icon-gate.webp")
 const WORD := preload("res://assets/painted/ui/skill-word.webp")
+const FLASH := preload("res://assets/painted/ui/skill-prism.webp")
+const SKILL := Vector2(132, 124)
 const TAPS_FOR_DEBUG := 3
 const TAPS_WITHIN_MSEC := 900
 
@@ -26,6 +29,9 @@ var _wave_note := Label.new()
 var _gate: Button
 var _word: Button
 var _word_label := Label.new()
+## Sydney's Prism Flash, only while she helps.
+var _flash: Button
+var _flash_label := Label.new()
 var _hints := HintBar.new()
 var _banner := Art.label(106, 1180)
 var _banner_tween: Tween
@@ -108,19 +114,9 @@ func _ready() -> void:
 	add_child(book)
 	_place_picture(PaperPopup.picture(BOOK, 1, 3), Vector2(1079, 18))
 
-	_word = PaperPopup.button("", func() -> void: word_pressed.emit(), Vector2(132, 124))
-	_word.position = Vector2(524, 690)
-	add_child(_word)
-	var icon := PaperPopup.picture(WORD, 1, 3)
-	icon.position = Vector2(30, 24)
-	_word.add_child(icon)
-	_word_label.size = Vector2(132, 124)
-	_word_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_word_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_word_label.theme_type_variation = &"ForestLabel"
-	_word_label.add_theme_font_size_override("font_size", 53)
-	_word_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_word.add_child(_word_label)
+	_word = _skill_button(WORD, func() -> void: word_pressed.emit(), Vector2(524, 690), _word_label)
+	# On the left, because cards come up on the right.
+	_flash = _skill_button(FLASH, func() -> void: flash_pressed.emit(), Vector2(382, 690), _flash_label)
 
 	add_child(_hints)
 
@@ -146,6 +142,10 @@ func _process(delta: float) -> void:
 	_word.visible = battle.knows(&"word_of_truth")
 	_word.disabled = not battle.can_speak_word()
 	_word_label.text = str(ceili(battle.hero.word_left)) if battle.hero.word_left > 0 else ""
+	_flash.visible = battle.helper != null
+	if battle.helper:
+		_flash.disabled = not battle.can_prism_flash()
+		_flash_label.text = str(ceili(battle.helper.flash_left)) if battle.helper.flash_left > 0 else ""
 
 
 ## Stays until it changes. Empty takes it away.
@@ -201,6 +201,24 @@ func _count_taps() -> void:
 	if _taps.size() >= TAPS_FOR_DEBUG:
 		_taps.clear()
 		debug_pressed.emit()
+
+
+## A picture to tap, with the seconds until it can be used again on top.
+func _skill_button(picture: Texture2D, press: Callable, at: Vector2, wait: Label) -> Button:
+	var button := PaperPopup.button("", press, SKILL)
+	button.position = at
+	add_child(button)
+	var icon := PaperPopup.picture(picture, 1, 3)
+	icon.position = Vector2(30, 24)
+	button.add_child(icon)
+	wait.size = SKILL
+	wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wait.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wait.theme_type_variation = &"ForestLabel"
+	wait.add_theme_font_size_override("font_size", 53)
+	wait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(wait)
+	return button
 
 
 func _panel(area: Rect2) -> void:

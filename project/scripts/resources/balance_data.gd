@@ -84,6 +84,20 @@ extends Resource
 @export var word_push := 1.5
 @export var word_recharge_sec := 20.0
 
+@export_group("Helper on Clover Path")
+## Who comes to help Floppy once they are open and not staying home. Their puff, their pace and how often they send
+## magic are their own, but tiles are smaller here than on an Expedition, so how far and how strong is not.
+@export var helper: StringName = &"sydney"
+@export var helper_reach := 3.75
+@export var helper_power := 7.0
+## For the ray of the Lumari who flies with them.
+@export var helper_partner_power := 2.0
+@export var helper_skill_reach := 3.75
+@export var helper_skill_spread := 1.5
+@export var helper_skill_power := 30.0
+## They wait at least this far from the Ward Pylon and from where Floppy starts.
+@export var helper_stands_off := 1.4
+
 @export_group("The Dragon")
 @export var fire_sleep_sec := 4.0
 

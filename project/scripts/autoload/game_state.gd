@@ -126,6 +126,7 @@ func add_cottage_wing(wing: String) -> Academy.Fit:
 func start_battle(map: BattleMapData) -> void:
 	battle = Battle.new(Catalog.balance, map, skills)
 	battle.add_head_start(academy.battle_stardust(), academy.battle_lights())
+	update_helper()
 	# Counted here, not by the scene, so closing the game a moment later loses nothing.
 	battle.defeated.connect(
 		func(dinosaur: Battle.Dinosaur) -> void:
@@ -146,6 +147,14 @@ func start_battle(map: BattleMapData) -> void:
 				academy.bricks += won_bricks
 				map_stars[battle.map.id] = maxi(map_stars.get(battle.map.id, 0), battle.stars())
 	)
+
+
+## Brings Sydney, or leaves her at home, as things are now. Once a wave was called the battle keeps whoever it had.
+func update_helper() -> void:
+	if battle.wave > 0 or battle.retried:
+		return
+	var coming := squad().filter(func(hero: HeroData) -> bool: return hero.id == battle.balance.helper)
+	battle.bring(coming[0] if coming else null)
 
 
 func start_expedition(map: ExpeditionData) -> void:

@@ -8,7 +8,9 @@ signal academy_pressed
 const TILE := 128.0
 ## What a tap on a stone, or on the Lumari standing on it, can land on.
 const STONE_AREA := Rect2(-84, -136, 168, 200)
-## A tap this close to the path sends Floppy onto it, in tiles, so she stands in the way.
+## What a tap on Sydney can land on, seen from her feet.
+const HELPER_AREA := Rect2(-72, -164, 144, 190)
+## A tap this close to the path sends Floppy or Sydney onto it, in tiles.
 const PATH_SNAP := 0.6
 ## The portal stands a little behind the start of the path, and the Ward Pylon on its end.
 const PORTAL_OFFSET := Vector2(56, -70)
@@ -36,6 +38,18 @@ const DINO_IDEAS: Array[String] = ["Chomper", "Stompy", "Zoomy", "Grumbles", "Bu
 
 var _battle: Battle
 var _floppy := FloppyView.new()
+## Sydney, the Lumari who flies with her, and the ring under her feet. Null while she isn't there.
+var _sydney: FloppyView
+var _mariposa: PartnerView
+var _ring: FootRing
+## Her casting pictures and her magic.
+var _spell: Array[Texture2D] = []
+## The next tap on the ground sends her there instead of Floppy.
+var _is_sydney_picked := false:
+	set(value):
+		_is_sydney_picked = value
+		if _ring:
+			_ring.is_chosen = value
 var _pylon := PylonView.new()
 var _stones: Array[StoneView] = []
 var _dinosaurs: Dictionary[Battle.Dinosaur, DinosaurView] = {}
@@ -74,6 +88,7 @@ func _ready() -> void:
 	_bubble.pressed.connect(_call_wave)
 	_hud.add_child(_bubble)
 	_hud.word_pressed.connect(func() -> void: _battle.speak_word())
+	_hud.flash_pressed.connect(func() -> void: _battle.prism_flash())
 	_hud.book_pressed.connect(_open_book)
 	_hud.debug_pressed.connect(_open_debug)
 	_hud.academy_pressed.connect(
@@ -81,6 +96,8 @@ func _ready() -> void:
 			if not _popup and _battle.is_calm() and not _waiting_for_card:
 				_leave()
 	)
+	# Someone may have joined, or stayed home, since she was here last.
+	GameState.update_helper()
 	_follow_battle()
 	_announce_offline()
 	_open_first_popups.call_deferred()
@@ -99,6 +116,7 @@ func _follow_battle() -> void:
 	_pylon.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + PYLON_OFFSET
 	_floppy.walker = _battle.hero
 	_floppy.position = _point(_battle.hero.position)
+	_show_helper()
 	for stone in _stones:
 		stone.queue_free()
 	_stones.clear()
@@ -125,6 +143,11 @@ func _follow_battle() -> void:
 	_battle.stardust_landed.connect(_on_stardust_landed)
 	_battle.fire_breathed.connect(_on_fire_breathed)
 	_battle.word_spoken.connect(_on_word_spoken)
+	_battle.helper_sent.connect(_on_helper_sent)
+	_battle.partner_sent.connect(_on_partner_sent)
+	_battle.helper_dizzy.connect(_on_helper_dizzy)
+	_battle.flash_cast.connect(_on_flash_cast)
+	_battle.flash_landed.connect(_on_flash_landed)
 	_battle.out_of_puff.connect(_on_out_of_puff)
 	_battle.star_caught.connect(_on_star_caught)
 	_battle.ended.connect(_on_ended)
@@ -132,6 +155,46 @@ func _follow_battle() -> void:
 	_battle.weather.cleared.connect(_sky.clear)
 	_battle.weather.star_fell.connect(_on_star_fell)
 	_battle.weather.star_faded.connect(_on_star_faded)
+
+
+func _show_helper() -> void:
+	for old: Node2D in [_sydney, _mariposa, _ring]:
+		if old:
+			old.queue_free()
+	_sydney = null
+	_mariposa = null
+	_ring = null
+	_spell.clear()
+	_is_sydney_picked = false
+	if not _battle.helper:
+		return
+	var hero := _battle.helper.data
+	_spell = [load(hero.cast_path), load(hero.magic_path)]
+	_ring = FootRing.new()
+	_ring.color = hero.color
+	_world.add_child(_ring)
+	# On the ground, under everyone.
+	_world.move_child(_ring, _things.get_index())
+	_sydney = FloppyView.new(hero)
+	_sydney.walker = _battle.helper
+	_sydney.scale = _floppy.scale
+	_sydney.position = _point(_battle.helper.position)
+	_ring.position = _sydney.position
+	_things.add_child(_sydney)
+	_mariposa = PartnerView.make(hero)
+	_mariposa.scale = _floppy.scale
+	_mariposa.follow(_sydney.position, false, 0)
+	_things.add_child(_mariposa)
+
+
+func _follow_helper(delta: float) -> void:
+	var helper := _battle.helper
+	_sydney.position = _point(helper.position)
+	_ring.position = _sydney.position
+	_mariposa.follow(_sydney.position, _sydney.looks_left(), delta)
+	var target := _battle.helper_target()
+	if target:
+		_sydney.wind_up(helper.cooldown / _speed, target.position.x < helper.position.x)
 
 
 func _process(delta: float) -> void:
@@ -143,6 +206,8 @@ func _process(delta: float) -> void:
 	var near := _battle.hero_target()
 	if near:
 		_floppy.wind_up(_battle.hero.cooldown / _speed, near.position.x < _battle.hero.position.x)
+	if _sydney:
+		_follow_helper(delta)
 	for dinosaur in _dinosaurs:
 		_dinosaurs[dinosaur].position = _point(dinosaur.position)
 	var can_build := _battle.stardust >= _cheapest()
@@ -174,15 +239,21 @@ func _tap(point: Vector2) -> void:
 		return
 	for stone in _stones:
 		if STONE_AREA.has_point(point - stone.position):
+			_is_sydney_picked = false
 			_open_stone(stone)
 			return
+	if _sydney and HELPER_AREA.has_point(point - _sydney.position):
+		_is_sydney_picked = not _is_sydney_picked
+		_sounds.play(&"place")
+		return
 	var goal := point / TILE
 	var on_path := _battle.curve.get_closest_point(goal)
 	if on_path.distance_to(goal) < PATH_SNAP:
 		goal = on_path
-		if _dinosaurs:
+		if _dinosaurs and not _is_sydney_picked:
 			_learned(Lesson.MOVE)
-	_battle.hero.go_to(goal)
+	(_battle.helper if _is_sydney_picked else _battle.hero).go_to(goal)
+	_is_sydney_picked = false
 	_effects.add_child(Burst.make(point, TAP_COLORS, 5))
 
 
@@ -313,6 +384,11 @@ func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
 	else:
 		start = _floppy.send(view.position.x < _floppy.position.x)
 		_sounds.play(&"throw")
+	_send_bolt(start, view, texture, colors, across, 0.3 if dinosaur.kind.is_boss else 0.6 if tower else 1.0)
+
+
+## `knocks` is how hard it rocks whoever it lands on.
+func _send_bolt(start: Vector2, view: DinosaurView, texture: Texture2D, colors: Array[Color], across: float, knocks: float) -> void:
 	var last := [Vector2.ZERO]
 	var aim := func() -> Vector2:
 		if is_instance_valid(view):
@@ -321,7 +397,7 @@ func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
 	var land := func() -> void:
 		_sounds.play(&"hit")
 		if is_instance_valid(view):
-			view.knock(signf(view.position.x - start.x), 0.3 if view.dinosaur.kind.is_boss else 0.6 if tower else 1.0)
+			view.knock(signf(view.position.x - start.x), knocks)
 	_effects.add_child(MagicBolt.make(start, aim, _battle.balance.sparkle_flight_sec, texture, colors, across, land))
 
 
@@ -408,6 +484,50 @@ func _on_word_spoken() -> void:
 	_effects.add_child(MagicBloom.make(_floppy.position + Vector2(0, -60), colors, _battle.balance.word_reach * TILE * 1.4, 0.5))
 	_effects.add_child(Burst.spray(_floppy.position + Vector2(0, -80), colors, 40, Vector2.UP))
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -60), DUST_COLORS, 30))
+
+
+func _on_helper_sent(dinosaur: Battle.Dinosaur) -> void:
+	_sounds.play(&"throw")
+	var hero := _battle.helper.data
+	var view := _dinosaurs[dinosaur]
+	_send_bolt(_sydney.send(view.position.x < _sydney.position.x), view, hero.throw_picture, hero.magic_colors, hero.throw_size, 0.3 if dinosaur.kind.is_boss else 1.0)
+
+
+## Smaller and softer than Sydney's own.
+func _on_partner_sent(dinosaur: Battle.Dinosaur) -> void:
+	_sounds.play(&"sparkle")
+	var hero := _battle.helper.data
+	_send_bolt(_mariposa.send(), _dinosaurs[dinosaur], hero.throw_picture, hero.magic_colors, hero.partner_ray, 0.3)
+
+
+func _on_helper_dizzy() -> void:
+	_sounds.play(&"dim")
+	_hud.note("%s is out of puff!" % _battle.helper.data.display_name)
+
+
+func _on_flash_cast() -> void:
+	var hero := _battle.helper.data
+	var to_the_left := _battle.flash_at.x < _battle.helper.position.x
+	_sydney.cast(hero, _spell[0], to_the_left)
+	var magic := SpellView.make(hero, _spell[1], to_the_left)
+	# Just behind the dinosaurs.
+	magic.position = _point(_battle.flash_at) + Vector2(0, -1)
+	_things.add_child(magic)
+	_sounds.play(&"shimmer")
+
+
+func _on_flash_landed() -> void:
+	var hero := _battle.helper.data
+	var at := _point(_battle.flash_at)
+	var reach := _battle.balance.helper_skill_spread
+	_sounds.play(hero.skill_sound)
+	_sounds.play(&"boom")
+	_rise(hero.skill_words, _sydney.position + Vector2(0, -hero.cast_height * FLOPPY_SCALE + 20), hero.skill_color)
+	_grow_ring(at, reach, hero.skill_color)
+	_effects.add_child(MagicBloom.make(at + Vector2(0, -40), hero.magic_colors, reach * TILE * 1.4, 0.5))
+	_effects.add_child(Burst.spray(at + Vector2(0, -60), hero.magic_colors, 40, Vector2.UP))
+	for dinosaur in _battle.in_reach(_battle.flash_at, reach):
+		_dinosaurs[dinosaur].knock(-1 if dinosaur.position.x < _battle.flash_at.x else 1, 0.3 if dinosaur.kind.is_boss else 1.8)
 
 
 func _on_out_of_puff(tower: Tower) -> void:

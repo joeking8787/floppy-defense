@@ -2204,7 +2204,7 @@ func test_a_version_16_save_opens_the_cafe_and_comes_out_at_its_door() -> void:
 	same(SaveManager.load_game(), true)
 	academy = GameState.academy
 	var cafe := academy.spot(&"cafe")
-	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 16])
+	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 17])
 	var main: Node2D = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	main._show_interior(&"cafe")
@@ -2278,7 +2278,7 @@ func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void
 		numbers[1].append(paper.number)
 	# The rooms' own sets come last, in the order of the rooms.
 	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 
 
 func test_the_new_rooms_are_as_she_left_them() -> void:
@@ -2607,7 +2607,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -2685,8 +2685,8 @@ func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
 	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
 	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
 	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
-	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 16)
-	same(older, {"save_version": 16.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 17)
+	same(older, {"save_version": 17.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -2695,7 +2695,7 @@ func test_a_version_14_save_opens_with_music_on() -> void:
 	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"joystick":true,"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
 	GameState.music = false
 	same([SaveManager.load_game(), GameState.music, GameState.joystick, GameState.academy.bricks], [true, true, true, 41])
-	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 16), {"save_version": 16.0, "joystick": true, "music": true, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 17), {"save_version": 17.0, "joystick": true, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -4721,7 +4721,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 
@@ -4894,7 +4894,7 @@ func test_sydney_joins_once_her_workshop_is_mended() -> void:
 	same(GameState.hero_open(sydney), false)
 	let_sydney_join()
 	same([GameState.hero_open(sydney), ids(GameState.squad()), GameState.next_hello()], [true, [&"floppy", &"gregory", &"sydney"], sydney])
-	same("Sydney and Mariposa will come along" in Catalog.building(&"library").news, true)
+	same("Sydney and Mariposa will come along on Forays, rescues and Clover Path!" in Catalog.building(&"library").news, true)
 	GameState.start_foray(1, 7)
 	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory", &"sydney"])
 	GameState.take_along(sydney, false)
@@ -4936,7 +4936,7 @@ func test_a_version_15_save_opens_with_and_without_sydney() -> void:
 		same([SaveManager.load_game(), GameState.academy.bricks, GameState.music, GameState.gentle], [true, 41, false, false])
 		same([GameState.battle.wave, GameState.battle.stardust, GameState.expedition.lit()], [2, 77, 1])
 		same([GameState.stay_home.is_empty(), GameState.next_hello() != null, GameState.expedition.heroes.size()], [true, stage == 2, 3 if stage == 2 else 2])
-	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 16), {"save_version": 16.0, "music": false, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 17), {"save_version": 17.0, "music": false, "stay_home": []})
 	# Strangers and those who always come can't stay at home.
 	_write_save('{"academy":{"places":{"library":{"left":0.0,"stage":2}}},"friends":[],"save_version":16,"stay_home":["floppy","who","sydney","sydney",7]}')
 	same([SaveManager.load_game(), GameState.stay_home], [true, [&"sydney"] as Array[StringName]])
@@ -4987,6 +4987,325 @@ func test_mariposa_sends_a_smaller_ray_at_the_same_dinosaur() -> void:
 	sydney.is_dizzy = true
 	expedition.step(STEP)
 	same(_events.size(), 1)
+
+
+# Sydney on Clover Path
+
+
+func make_helped_battle() -> Battle:
+	var battle := make_battle()
+	battle.bring(Catalog.heroes()[2])
+	battle.helper_sent.connect(func(_d: Battle.Dinosaur) -> void: _events.append("sydney"))
+	battle.partner_sent.connect(func(_d: Battle.Dinosaur) -> void: _events.append("mariposa"))
+	battle.helper_dizzy.connect(func() -> void: _events.append("sydney dizzy"))
+	battle.flash_landed.connect(func() -> void: _events.append("flash"))
+	return battle
+
+
+## She is there, but her sparkles and Mariposa's wait.
+func hush(battle: Battle) -> void:
+	battle.helper.cooldown = 999
+	battle.helper.partner_left = 999
+
+
+func open_grove() -> GroveWorld:
+	GameState.asked.append("stardust")
+	var world: GroveWorld = load("res://scenes/grove_world.tscn").instantiate()
+	add_child(world)
+	world.set_process(false)
+	return world
+
+
+func test_sydney_comes_to_clover_path_until_a_wave_is_called() -> void:
+	GameState.start_new_game()
+	var sydney := Catalog.heroes()[2]
+	GameState.update_helper()
+	same(GameState.battle.helper, null)
+	let_sydney_join()
+	GameState.update_helper()
+	same(GameState.battle.helper.data, sydney)
+	GameState.take_along(sydney, false)
+	GameState.update_helper()
+	same(GameState.battle.helper, null)
+	GameState.battle.call_wave()
+	GameState.take_along(sydney, true)
+	GameState.update_helper()
+	same(GameState.battle.helper, null)
+	# The first wave tried again is still the same battle.
+	GameState.battle._end(false)
+	GameState.battle.retry()
+	GameState.update_helper()
+	same([GameState.battle.wave, GameState.battle.helper], [0, null])
+	GameState.start_battle(GameState.battle.map)
+	same(GameState.battle.helper.data, sydney)
+	GameState.battle.call_wave()
+	GameState.take_along(sydney, false)
+	GameState.update_helper()
+	same(GameState.battle.helper.data, sydney)
+	GameState.start_battle(GameState.battle.map)
+	same(GameState.battle.helper, null)
+	GameState.start_new_game()
+
+
+func test_closing_the_game_or_a_retry_keeps_who_was_there() -> void:
+	for comes: bool in [true, false]:
+		let_sydney_join()
+		GameState.take_along(Catalog.heroes()[2], comes)
+		GameState.start_battle(GameState.battle.map)
+		GameState.battle.wave = 1
+		GameState.battle.call_wave()
+		GameState.take_along(Catalog.heroes()[2], not comes)
+		SaveManager.save_game()
+		same([SaveManager.load_game(), GameState.battle.wave, GameState.battle.helper != null], [true, 1, comes])
+		GameState.update_helper()
+		same(GameState.battle.helper != null, comes)
+		GameState.battle.call_wave()
+		if comes:
+			GameState.battle.helper.grip.puff = 1
+			GameState.battle.helper.grip.dizzy_left = 3
+		GameState.battle._end(false)
+		# Closed while the card is up.
+		SaveManager.save_game()
+		GameState.battle.retry()
+		same(GameState.battle.helper != null, comes)
+		if comes:
+			same([GameState.battle.helper.is_dizzy(), GameState.battle.helper.grip.puff], [false, 70.0])
+		same([SaveManager.load_game(), GameState.battle.helper != null], [true, comes])
+	# Only someone who helps on Clover Path can be there.
+	for who: Variant in ["gregory", "who", 7.0, null]:
+		GameState.battle.load_from({"wave": 1.0, "lights": 9.0, "helper": who})
+		same(GameState.battle.helper, null)
+	GameState.start_new_game()
+
+
+func test_older_saves_carry_on_without_sydney() -> void:
+	# From the builds before she helped on Clover Path. Never change this text: it stands for saves already on iPads.
+	for version: int in [15, 16]:
+		_write_save(
+			'{"academy":{"bricks":41,"places":{"library":{"left":0.0,"stage":2}},"stars":9},"asked":["academy","library","hello:sydney"],"friends":[],'
+			+ '"battle":{"beaten":31,"glows":[0,2,-1,-1,-1,-1,-1,-1],"lights":18,"map":"clover_path","retried":false,"scooped":12,"stardust":77,'
+			+ '"towers":[{"kind":"twinkle","shimmer":"","spent":150,"stone":0,"tier":2},{"kind":"twinkle","shimmer":"","spent":60,"stone":1,"tier":1}],"wave":2},'
+			+ '"kinds":["twinkle"],"music":false,"rescued":[],"save_version":%d%s}' % [version, ',"stay_home":[]' if version == 16 else ""]
+		)
+		same([SaveManager.load_game(), ids(GameState.squad())], [true, [&"floppy", &"gregory", &"sydney"]])
+		GameState.update_helper()
+		var battle := GameState.battle
+		same([battle.helper, battle.wave, battle.stardust, battle.lights], [null, 2, 77, 18])
+		same(battle.towers.map(func(tower: Tower) -> Array: return [tower.stone, tower.tier, tower.glow]), [[0, 2, 0], [1, 1, 2]])
+	same(SaveManager.SAVE_VERSION, 17)
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {"wave": 2.0}}, 17), {"save_version": 17.0, "battle": {"wave": 2.0, "helper": ""}})
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {}}, 17), {"save_version": 17.0, "battle": {}})
+	same(OlderSaves.migrate({"save_version": 16.0}, 17), {"save_version": 17.0})
+	GameState.start_new_game()
+
+
+func test_sydney_waits_on_a_lookout_by_the_ward_pylon() -> void:
+	for map in Catalog.battle_maps():
+		var battle := Battle.new(Catalog.balance, map, [])
+		var floppy := battle.hero.position
+		battle.bring(Catalog.heroes()[2])
+		var at := battle.helper.position
+		var pylon := battle.curve.sample_baked(battle.curve.get_baked_length())
+		same([battle.helper.is_open(at), at.distance_to(pylon) < 2, at.distance_to(floppy) > 1, battle.hero.can_reach(at), battle.hero.position], [true, true, true, true, floppy])
+		# Mariposa flies beside her, and is on the screen too.
+		same(at.x > 1 and at.x < PaperPopup.DESIGN_SIZE.x / BattleMapData.TILE - 1, true)
+		# Nobody walks into her there.
+		same(battle.curve.get_closest_point(at).distance_to(at) > Catalog.balance.hold_reach, true)
+		var goal := battle.curve.sample_baked(battle.curve.get_baked_length() / 2)
+		battle.helper.go_to(goal)
+		run(battle, 12)
+		same([battle.helper.position, battle.hero.position], [goal, floppy])
+
+
+func test_sydney_and_mariposa_send_magic_from_far_away() -> void:
+	var battle := make_helped_battle()
+	var one := stand(battle, &"thornback")
+	battle.helper.position = one.position + Vector2(3.7, 0)
+	same([battle.helper_target(), battle.hero_target()], [one, null])
+	battle.sparkle_sent.connect(func(_t: Tower, _d: Battle.Dinosaur) -> void: _events.append("floppy"))
+	battle.step(STEP)
+	same(_events, ["sydney", "mariposa"] as Array[String])
+	run(battle, 0.3)
+	same(one.blight, 900.0 - battle.balance.helper_power - battle.balance.helper_partner_power)
+	run(battle, 0.9)
+	same(_events, ["sydney", "mariposa", "sydney"] as Array[String])
+	run(battle, 0.3)
+	same(_events, ["sydney", "mariposa", "sydney", "mariposa"] as Array[String])
+	battle.helper.position = one.position + Vector2(3.8, 0)
+	same(battle.helper_target(), null)
+	same([battle.balance.helper_reach > battle.balance.hero_reach, battle.balance.helper_partner_power < battle.balance.helper_power], [true, true])
+
+
+func test_dinosaurs_tire_sydney_but_she_never_holds_one() -> void:
+	var battle := make_helped_battle()
+	hush(battle)
+	var one := stand(battle, &"stomposaur")
+	battle.helper.position = one.position + Vector2(0.5, 0)
+	run(battle, 1)
+	same([one.is_held, battle.helper.grip.held.size()], [false, 0])
+	same(battle.helper.grip.puff, 70.0 - one.kind.tires)
+	# Out of reach she gets her breath back.
+	battle.helper.position = AWAY
+	run(battle, 8)
+	same(battle.helper.grip.puff, 70.0)
+	battle.helper.position = one.position
+	battle.helper.grip.puff = 0.1
+	battle.helper.go_to(battle.stones[1])
+	battle.step(STEP)
+	same([battle.helper.is_dizzy(), battle.helper.is_running(), _events], [true, false, ["sydney dizzy"] as Array[String]])
+	battle.helper.cooldown = 0
+	battle.helper.partner_left = 0
+	battle.helper.flash_left = 0
+	run(battle, 4.9)
+	same([battle.helper_target(), battle.can_prism_flash(), _events.size()], [null, false, 1])
+	battle.helper.position = AWAY
+	run(battle, 0.15)
+	same([battle.helper.is_dizzy(), battle.helper.grip.puff], [false, 70.0])
+
+
+func test_flyers_never_tire_sydney() -> void:
+	var battle := make_helped_battle()
+	hush(battle)
+	var flyers := Catalog.enemies().filter(func(kind: EnemyData) -> bool: return kind.flies())
+	same(flyers.size() > 0, true)
+	for kind: EnemyData in flyers:
+		battle.helper.position = stand(battle, kind.id).position
+	run(battle, 1)
+	same(battle.helper.grip.puff, 70.0)
+
+
+func test_prism_flash_stops_those_near_its_target() -> void:
+	var battle := make_helped_battle()
+	hush(battle)
+	same([battle.can_prism_flash(), battle.prism_flash(), battle.helper.flash_left], [false, false, 0.0])
+	var three: Array[Battle.Dinosaur] = []
+	var middle := battle.curve.get_closest_offset(battle.stones[0])
+	for along: float in [0.0, 1.0, 5.0]:
+		var one := battle.arrive(Catalog.enemy(&"thornback"))
+		one.along = middle - along
+		one.position = battle.curve.sample_baked(one.along)
+		three.append(one)
+	battle.helper.position = three[0].position + Vector2(2.5, 0).rotated((three[0].position - three[1].position).angle())
+	battle.helper.go_to(battle.stones[1])
+	var from := battle.helper.position
+	same([battle.can_prism_flash(), battle.prism_flash(), battle.can_prism_flash(), battle.helper.flash_left], [true, true, false, 15.0])
+	run(battle, 0.6)
+	# She stands still while she casts.
+	same([_events, battle.helper.position.distance_to(from) < 1], [["flash"] as Array[String], true])
+	same(three.map(func(one: Battle.Dinosaur) -> float: return one.blight), [870.0, 870.0, 900.0])
+	same([three[0].along, three[1].along, three[2].along > middle - 5], [middle, middle - 1, true])
+	run(battle, 2.8)
+	same(three[0].along, middle)
+	run(battle, 0.3)
+	same([three[0].along > middle, three[0].slow_percent], [true, 0.0])
+	three[0].speed = 0
+	run(battle, 11)
+	same(battle.can_prism_flash(), false)
+	battle.helper.position = three[0].position + Vector2(0, 2)
+	run(battle, 0.4)
+	same(battle.can_prism_flash(), true)
+
+
+func test_a_flash_on_its_way_is_gone_when_the_battle_ends() -> void:
+	var battle := make_helped_battle()
+	battle.call_wave()
+	hush(battle)
+	battle.helper.position = stand(battle, &"stomposaur").position + Vector2(2, 0)
+	same(battle.prism_flash(), true)
+	battle._end(false)
+	same(battle.can_prism_flash(), false)
+	battle.retry()
+	run(battle, 1)
+	same([_events.has("flash"), battle.helper.flash_left], [false, 0.0])
+
+
+func test_the_prism_flash_button_is_there_with_sydney() -> void:
+	let_sydney_join()
+	GameState.skills.append(&"word_of_truth")
+	var world := open_grove()
+	var hud := world._hud
+	await get_tree().process_frame
+	same([GameState.battle.helper != null, hud._flash.visible, hud._flash.disabled], [true, true, true])
+	var area := Rect2(hud._flash.position, hud._flash.size)
+	same([area.size.x >= 64 and area.size.y >= 64, Rect2(Vector2.ZERO, PaperPopup.DESIGN_SIZE).encloses(area)], [true, true])
+	for other: Button in hud.find_children("*", "Button", true, false):
+		if other != hud._flash and other.is_visible_in_tree():
+			same([other.name, area.intersects(other.get_global_rect())], [other.name, false])
+	var battle := GameState.battle
+	var one := stand(battle, &"stomposaur")
+	battle.helper.position = one.position + Vector2(2, 0)
+	hud._process(0)
+	same(hud._flash.disabled, false)
+	hud._flash.pressed.emit()
+	hud._process(0)
+	same([battle.helper.flash_left, hud._flash.disabled, hud._flash_label.text], [15.0, true, "15"])
+	world.free()
+	GameState.take_along(Catalog.heroes()[2], false)
+	world = open_grove()
+	await get_tree().process_frame
+	same([GameState.battle.helper, world._hud._flash.visible, world._sydney], [null, false, null])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_tap_on_sydney_and_one_on_the_ground_sends_her() -> void:
+	let_sydney_join()
+	var world := open_grove()
+	var battle := GameState.battle
+	var tile := GroveWorld.TILE
+	var on_her := battle.helper.position * tile + Vector2(0, -60)
+	var ground := battle.curve.sample_baked(battle.curve.get_baked_length() / 2)
+	same(GroveWorld.HELPER_AREA.size * world._world.scale >= Vector2(64, 64), true)
+	# Without a tap on her first, Floppy goes.
+	world._tap(ground * tile)
+	same([battle.hero.goal(), battle.helper.is_running()], [ground, false])
+	battle.hero.stop()
+	world._tap(on_her)
+	same([world._is_sydney_picked, world._ring.is_chosen, battle.hero.is_running()], [true, true, false])
+	# A little beside the path is on it, as for Floppy.
+	world._tap((ground + Vector2(0.1, 0.1)) * tile)
+	same([world._is_sydney_picked, battle.helper.goal().distance_to(battle.curve.get_closest_point(battle.helper.goal())) < 0.01, battle.helper.is_running(), battle.hero.is_running()], [false, true, true, false])
+	battle.helper.stop()
+	world._tap(ground * tile)
+	same([battle.helper.is_running(), battle.hero.is_running()], [false, true])
+	battle.hero.stop()
+	# Far off in the trees she stops where Floppy would.
+	world._tap(on_her)
+	world._tap(Vector2(11, 12) * tile)
+	same(battle.helper.is_open(battle.helper.goal()), true)
+	battle.helper.stop()
+	for again: Vector2 in [on_her, battle.stones[1] * tile]:
+		world._tap(on_her)
+		world._tap(again)
+		same([world._is_sydney_picked, world._popup != null, battle.helper.is_running(), battle.hero.is_running()], [false, again != on_her, false, false])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_sydney_shows_what_she_does_on_clover_path() -> void:
+	let_sydney_join()
+	var world := open_grove()
+	var battle := GameState.battle
+	battle.dinosaur_arrived.connect(func(one: Battle.Dinosaur) -> void: one.speed = 0)
+	var one := stand(battle, &"stomposaur")
+	battle.helper.position = one.position + Vector2(3, 0)
+	battle.hero.position = AWAY
+	world._process(STEP)
+	same([world._sydney.position, world._sydney._is_throwing, world._floppy._is_throwing, world._mariposa != null], [battle.helper.position * GroveWorld.TILE, true, false, true])
+	same(battle.prism_flash(), true)
+	same(world._sydney._casting != null, true)
+	for i in 12:
+		world._process(STEP)
+	var words := world._effects.get_children().filter(func(one_of: Node) -> bool: return one_of is Label and one_of.text == "FLASH!")
+	same(words.size(), 1)
+	same(absf(words[0].position.x + words[0].size.x / 2 - world._sydney.position.x) < 10, true)
+	# Another battle without her takes her away.
+	GameState.take_along(Catalog.heroes()[2], false)
+	world._battle.dinosaurs.clear()
+	world._start_map_again()
+	same([world._sydney, world._mariposa, world._ring], [null, null, null])
+	world.free()
+	GameState.start_new_game()
 
 
 func test_three_heroes_fit_on_the_screen() -> void:
