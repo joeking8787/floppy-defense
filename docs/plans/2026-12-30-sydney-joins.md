@@ -1,6 +1,6 @@
 # Sydney joins the squad
 
-> **2026-12-31:** F5a is built (PR 71). Everything here about Clover Path, Prism Flash, the stay-home tap and Mariposa's ray is replaced by [`docs/CURRENT_SLICE.md`](../CURRENT_SLICE.md) (F5b and F5c).
+> **2026-12-31:** F5a is built (PR 71). Everything here about Clover Path, Prism Flash, the stay-home tap and Mariposa's ray was replaced by a new brief, built in PRs 75 (F5b) and 76 (F5c).
 
 Status: agreed by the owner on 2026-12-30, with the defaults at the end. Roadmap step: F5 of [the Forays steps](2026-12-27-forays-steps.md). Size: two pull requests in one slice: **F5a** Forays and rescues, then **F5b** Clover Path. Save version up by one (16 if `main` is still at 15). Art: all in the repository since 2026-12-30.
 

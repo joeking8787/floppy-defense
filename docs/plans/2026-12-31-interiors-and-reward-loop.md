@@ -6,7 +6,7 @@ Dec 31, 2026. The one plan for walk-in interiors and the reward loop she plays i
 
 **What it is.** Every mended building gets one walkable map inside, like the Academy's, with black past its walls. Each building's keeper and job move inside. On top of that runs one reward loop: friends make wishes, she gathers and brings what they need a few at a time, the room changes for good, the friend thanks her, and something new arrives. Building upgrades, lessons, friends' wish chains and wishes to move a building are all the same kind of wish.
 
-**Where it stands.** I1, the way in and Mushy's Café, is built (PR 73, from `main` at `5572414`, save version 16). The next coding slice is F5b, Sydney on Clover Path, in `docs/CURRENT_SLICE.md`. After F5b comes I2.
+**Where it stands.** I1, the way in and Mushy's Café, is built (PR 73, from `main` at `5572414`, save version 16). F5b and F5c are built too (PRs 75 and 76, save version 17). The next coding slice is I2, in `docs/CURRENT_SLICE.md`, once its paintings are in.
 
 **Order:** I1 (built), F5b, I2 Greenhouse with golden harvests, U1 Keepers' wishes (the wish engine), W2 Finds and the Pantry, I3 Hall ground floor, I4 Student Dorms with wish chains, I5 Hall first floor, I6 Hall second floor and tower, I7 Workshop and Library with recipe books, I8 Observatory, then Level 3 one building at a time. The five buildings with no job yet get their insides in the slices that give them jobs.
 
@@ -143,7 +143,7 @@ Each building is one map with the rooms its name promises: a café has a dining 
 | Dining Room | 18 x 9 | West, front door in the south wall | Mushy behind the counter (Make panel); friends with an open order at the tables | Long counter, pastry case, menu board, mushroom lamps; café tables, stools and wide windows *reused* |
 | Kitchen | 11 x 9 | East, through an open doorway | Cakey and Cakey | Oven (the bread oven *reused* until U1 paints the bigger one), Mushy’s hamper, flour sacks; counter, pantry, soup-pot shelf and herb rack *reused* |
 
-**Bio-Arcana Greenhouse:** one map of 56 x 27 tiles, scrolls
+**Bio-Arcana Greenhouse:** one map of 56 x 30 tiles with its walls, scrolls
 
 | Room | Floor | Where on the map | Who | What stands there |
 | --- | --- | --- | --- | --- |
@@ -425,7 +425,7 @@ Each step is one slice and one pull request. The order builds the shared map cod
 | Step | Slice | What she gets | Size | Needs first | New art | Save |
 | --- | --- | --- | --- | --- | --- | --- |
 | **I1**, built | The way in, and Mushy's Café | Walks into the Café, finds Mushy at his counter for muffins, goes through to the kitchen; friends with an open order sit at the tables | Done (PR 73) | | 10, painted | None |
-| **F5b** | Sydney on Clover Path | As in `docs/CURRENT_SLICE.md` | One session | F5a (built) | None | 16 to 17 |
+| **F5b, F5c** (built, PRs 75 and 76) | Sydney mends, aimed spells, three heroes on Clover Path | As in those pull requests | One session | F5a (built) | None | 16 to 17 |
 | **I2** | The Greenhouse, with golden harvests | Walks the long Glass Hall, tends Glow Moss on its tables, meets the Bio-Arcana class; now and then a pot comes up golden and gives double | M | I1 | 17 | None |
 | **U1** | Keepers' wishes: the wish engine | Mushy and the Badgers wish; needed items glow; the Cakeys build; she walks in to see the big oven and the sunroof; Mushy thanks her beside it; a "New!" card for Star Sap Tea, Moon-berry Tart and moon-berries | L | I1, I2 | 5 outside + 2 inside | +1 |
 | **W2** | Finds and the Pantry | Sparkly finds on the map and in the Café and Greenhouse, a golden one now and then, gift-wrapped first finds, and the Pantry page from the Café's pantry cupboard | M | U1 | 8 | None |
@@ -440,7 +440,7 @@ Each step is one slice and one pull request. The order builds the shared map cod
 
 **Until a building's interior lands,** its door works as it does today. After I8 every building she can mend has an inside, and the later five keep the rule because they can't be mended before their slice.
 
-**Saving across slices:** check `SaveManager.SAVE_VERSION` on `main` when a slice starts; only U1 bumps it (17 to 18 if F5b has merged). Interiors are data, a first hello is an id in `asked`, a lesson heard or a family settled is an id in `asked`, keepsakes land in the cottage's `tray`, and Show rooms only read the save.
+**Saving across slices:** check `SaveManager.SAVE_VERSION` on `main` when a slice starts; only U1 bumps it (17 to 18). Interiors are data, a first hello is an id in `asked`, a lesson heard or a family settled is an id in `asked`, keepsakes land in the cottage's `tray`, and Show rooms only read the save.
 
 ## U1, Keepers' wishes: the wish engine
 
@@ -558,7 +558,7 @@ The planning session writes its brief once U1 has merged. What it holds: five fi
 
 ### Golden harvests in I2
 
-I2 already moves the Greenhouse's job onto its tables indoors. Add: when a pot is picked, about one in ten comes up golden (shimmer drawn by the game) and gives double; the number lives in `data/balance.tres`. Garden beds outside use the same rule. Nothing is saved.
+I2 already moves the Greenhouse's job onto its tables indoors. Add: when a pot is picked, about one in ten comes up golden (shimmer drawn by the game) and gives double; the number lives in `data/academy/academy.tres`. Garden beds outside use the same rule. Nothing is saved.
 
 ### I4's wish chains
 
@@ -597,7 +597,7 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 | --- | --- | --- |
 | `wall-glass-hall` | wall | 896 x 270, repeats |
 | `floor-flagstone` | floor | 896 x 384, repeats |
-| `growing-table` | 3 x 1, stands | 190 x 110 |
+| `growing-table` (its three pots empty; the game draws what grows) | 3 x 1, stands | 190 x 110 |
 | `potting-bench` | 2 x 1, stands | 124 x 120 |
 | `seed-drawers` | 2 x 1, stands | 124 x 130 |
 | `hanging-basket` | 1 x 1, hangs | 60 x 90 |
@@ -608,7 +608,7 @@ I4's brief adds the six chains above as WishData files, three move wishes (`move
 | `shared/chalkboard` | 3 x 2, hangs | 186 x 120 |
 | `mushroom-terrarium` | 2 x 1, stands | 124 x 110 |
 | `root-chart` | 2 x 2, hangs | 124 x 120 |
-| `shared/door-back-glass` | 2 x 3, hangs | 128 x 200 |
+| `shared/door-back-glass` | 2 x 3, hangs | 128 x 170, so it fits a wall 4 tiles tall |
 | `prof-bio-arcana` stand, blink, wave | person | 3 poses |
 
 **I3, Academy Hall ground floor: 27.** Folder `art/interiors/hall/`.
@@ -780,7 +780,7 @@ I2-2. Paint three textures for a glasshouse and its classroom in a storybook gam
 ```
 
 ```text
-I2-3. Paint five separate pieces for the inside of a magical greenhouse: (1) a long wooden growing table with three clay pots of pale blue glowing moss like the attached moss picture; (2) a potting bench with a trowel and stacked pots; (3) a chest of small wooden seed drawers with brass handles; (4) a hanging basket of trailing ferns; (5) a round copper watering can. Soft watercolour with fine brown ink lines and warm light, seen square on like a dollhouse with its front wall open. No people, no words or letters, no shadows on the ground, no sparkles. Each piece separate with space between them, on a flat pure magenta background (#FF00FF). PNG.
+I2-3. Paint five separate pieces for the inside of a magical greenhouse: (1) a long wooden growing table with three wide clay pots standing on it in a row, evenly spaced, filled with dark soil and with nothing growing in them; (2) a potting bench with a trowel and stacked pots; (3) a chest of small wooden seed drawers with brass handles; (4) a hanging basket of trailing ferns; (5) a round copper watering can. Soft watercolour with fine brown ink lines and warm light, seen square on like a dollhouse with its front wall open. No people, no words or letters, no shadows on the ground, no sparkles. Each piece separate with space between them, on a flat pure magenta background (#FF00FF). PNG.
 ```
 
 ```text

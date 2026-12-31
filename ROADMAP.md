@@ -53,7 +53,7 @@ The first slices of phases 1 and 2 are in the game. [The game spine](docs/GAME_S
 
 ## The building world
 
-Designed 2026-12-26 from the owner's brief. Built so far: G1, G2, G3, T1, R1, C1, C2, F1 to F4 and I1. Names of regions are working names, prices are first guesses, and what the owner decided is under [What the owner answered](#what-the-owner-answered).
+Designed 2026-12-26 from the owner's brief. Built so far: G1, G2, G3, T1, R1, C1, C2, F1 to F5 and I1. Names of regions are working names, prices are first guesses, and what the owner decided is under [What the owner answered](#what-the-owner-answered).
 
 ### The grid
 
@@ -197,7 +197,7 @@ Each step is one slice she can play. Agree the finish line of each with the owne
 | **R1**, built | [The Quest Book and the first gate](docs/plans/2026-12-28-quest-book.md): the book with five tasks (R1a, built), a reason on every order (R1b, built), mending the West Bridge (R1c, built), the bridge as task 6 (R1d, built) | Follow picture tasks and mend the West Bridge | The five steps work from start to finish |
 | **C1**, built | [Floppy's room](docs/plans/2026-12-26-floppy-cottage.md): her own front door (C1a), then decorating (C1b) | Mend the cottage, walk in, and decorate the main room with furniture, wallpaper and floors | Moving the house keeps everything inside, and an older save opens with nothing lost |
 | **F1 to F4**, built | [Seal-Light Forays](docs/plans/2026-12-27-forays-steps.md): the Ward Pylon rules, the first Foray, a new one every time, and the three cards at the Portal Circle | Fetch Bricks and materials as often as she likes. The Badgers are home for good | Forays pay for the town before the replays stop |
-| **F5**, F5a built, F5b now | [Sydney joins](docs/plans/2026-12-30-sydney-joins.md): Forays and rescues (F5a), then Clover Path ([the current slice](docs/CURRENT_SLICE.md)) | Take Sydney and Mariposa into every kind of battle | Older saves load with and without her |
+| **F5**, built | [Sydney joins](docs/plans/2026-12-30-sydney-joins.md): Forays and rescues (F5a, F5b), then Clover Path (F5c) | Take Sydney and Mariposa into every kind of battle | Older saves load with and without her |
 | **G4** | Paths and ground | Lay paths, repaint the ground, place and move pieces | 300 pieces and 2,000 path tiles still run smoothly |
 | **G5** | Building and taking down | Build from the Hall's list with Bricks and materials, and take down with everything returned | Building and taking down ten times loses nothing |
 | **F7** | [Clover Path as the finale](docs/plans/2026-12-27-forays-steps.md) | Earn the battle by finishing the chapter, and win it once | An older save loses no star, Lumari or building |
@@ -264,7 +264,6 @@ Still open: which family comes to the Farmland, and what the regions are called.
 | --- | --- |
 | Olivia's Quest Book leads each chapter | Chapter 1 has its first six tasks. The finale (F7) is still missing from the page |
 | Clover Path is chapter 1's finale, won once | It is open from the start |
-| Sydney joins the squad once her Workshop and Library is mended | She joins Forays and rescues (F5a). Clover Path comes with F5b |
 | The Observatory opens in chapter 2 | It can be rebuilt from Academy level 1 |
 | Academy perks for battles come later | The Workshop and the Greenhouse already help every new battle |
 
@@ -320,7 +319,7 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 | --- | --- | --- | --- |
 | The rescue mission | 4 | Badger Hollow: five Ward Pylons, two crates, a hideout, starting again at the last lit pylon | More maps, each with one new idea |
 | Moving the squad | 4 | Everyone together, one hero alone, or everyone on one dinosaur | Dragging from a hero to a place |
-| Heroes | 3 | Floppy, Gregory and Sydney (F5a), one skill each | Sydney on Clover Path (F5b), Mushy |
+| Heroes | 3 | Floppy, Gregory and Sydney in every battle, one skill each; Gregory's and Sydney's are aimed, and Mariposa gives puff back (F5b and F5c, PRs 75 and 76) | Mushy, the owner's verdict on the iPad |
 | Spell-casting animations | 3 | Floppy's golden lioness and Gregory's ice bear. Dinosaurs stop at the tap, and the spell works when the magic lands | Sydney, Mushy, Twinkle, Grizzla and Mariposa (all painted), and the Word on Clover Path |
 | Smooth heroes and throws | 4 | Floppy and Gregory are puppets everywhere they appear: they run, wind up and throw from the paw, and the magic streaks and bursts. [The plan](docs/plans/2026-12-25-smooth-heroes.md) | Sydney and Mushy (their pieces are made), and the owner's verdict on the iPad |
 | Dinosaurs that chase and bump | 3 | Pip-Raptor, Stomposaur, Shellback, with warning circles | Thornback, Ember |
@@ -361,6 +360,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 
 | Date | What |
 | --- | --- |
+| 2026-12-31 | Three heroes on Clover Path, with waves that are harder to match (F5c) |
+| 2026-12-31 | Sydney mends, and Frost Stomp and Prism Light are aimed (F5b) |
 | 2026-12-31 | Mushy's Café has an inside (I1): she walks in, finds Mushy at his counter and friends at the tables |
 | 2026-12-30 | Sydney and Mariposa join Forays and rescues (F5a) |
 | 2026-12-30 | Background music for each mode, with an on/off button |
@@ -398,8 +399,8 @@ The plan is [docs/plans/2026-12-25-expeditions.md](docs/plans/2026-12-25-expedit
 ## Next
 
 1. The owner plays Badger Hollow on the iPad whenever it suits. New work doesn't wait for that, and what they notice comes first when it arrives.
-2. **Three heroes, Sydney mends, aimed spells (F5b, then F5c on Clover Path)** is [the current slice](docs/CURRENT_SLICE.md), reworked on 2026-12-31 after the first F5b (PR 74, not merged) was too easy. F5a is built (PR 71). Then **[Mini Dragons](docs/plans/2026-12-31-mini-dragons.md) (F8)**.
-3. **[Interiors and Reward Loop](docs/plans/2026-12-31-interiors-and-reward-loop.md)**, in its order: I2 the Greenhouse with golden harvests, U1 Keepers' wishes (the wish engine, the only one of these that changes the save), W2 Finds and the Pantry, I3 the Hall's ground floor, I4 the Student Dorms with wish chains, I5 and I6 the rest of the Hall, I7 the Workshop and Library, I8 the Observatory, then a third level a building at a time. I1, the Café, is built (PR 73). Each slice's art is painted first. The owner agreed the plan on 2026-12-31.
+2. **[Mini Dragons](docs/plans/2026-12-31-mini-dragons.md) (F8)**, once its art is painted. Three heroes, mending and aimed spells (F5b and F5c) are built (PRs 75 and 76).
+3. **[Interiors and Reward Loop](docs/plans/2026-12-31-interiors-and-reward-loop.md)**, in its order: I2 the Greenhouse with golden harvests ([the current slice](docs/CURRENT_SLICE.md); its 17 paintings come first), U1 Keepers' wishes (the wish engine, the only one of these that changes the save), W2 Finds and the Pantry, I3 the Hall's ground floor, I4 the Student Dorms with wish chains, I5 and I6 the rest of the Hall, I7 the Workshop and Library, I8 the Observatory, then a third level a building at a time. I1, the Café, is built (PR 73). Each slice's art is painted first. The owner agreed the plan on 2026-12-31.
 4. The Quest Book (R1) is built up to task 6. Its last page, Clover Path as the finale, is F7.
 5. **The groundwork for the building world, G4 and G5**, in that order, and **F7**. They share no save keys with the interiors, so they can go between interior slices. C3 and C4 come beside R2.
 6. The hedgehog rescue, a second Expedition with a Ward Pylon as its new idea (F6), and then **R2**, the Forest.

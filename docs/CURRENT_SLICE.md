@@ -1,62 +1,55 @@
-# Current slice: three heroes, Sydney mends, aimed spells (F5b and F5c)
+# Current slice: walk into the Greenhouse, and golden harvests (I2)
 
-Status: agreed by the owner on 2026-12-31 (from their message, then "Push it" after seeing the defaults marked below). It replaces the first F5b brief (now in `docs/archive/`; PR 74 built it and is not merged: the challenge wasn't right).
-Roadmap step: F5 of `docs/plans/2026-12-27-forays-steps.md`. One slice, two pull requests: **F5b** Sydney's new kit and aimed spells (Forays and rescues), then **F5c** three heroes on Clover Path. Mini Dragons come after, in `docs/plans/2026-12-31-mini-dragons.md` (F8).
+Status: agreed by the owner on 2026-12-31. Its 17 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
+Roadmap step: I2. Size: one coding session, one pull request.
 
 ## Goal
-Every open hero comes into every battle: Floppy and Gregory always, Sydney once her Workshop and Library is mended. Sydney becomes the long-range helper who also mends: her sparkles reach far, Mariposa gives puff back, and her spell is aimed. Gregory's Frost Stomp is aimed too, at a shorter range. Floppy's Word of TRUTH stays a shout that pushes back everyone near her. Clover Path gets Gregory and Sydney and is rebalanced so it stays a challenge.
+She walks into the mended Greenhouse and finds a long Glass Hall, where she plants and picks Glow Moss at its growing tables, and a classroom behind it with Professor Hartwood. Now and then a harvest comes up golden and gives double.
 
 ## Fits the game
-- **Pillar and loop:** "These are my friends": each hero has a job (Floppy holds and shouts, Gregory holds and freezes, Sydney reaches and mends). Locked decisions 8 (mending is puff back, gentle words), 9, 11 (Clover Path stays a tower battle), 17 (save version up in F5c). None change.
-- **The owner's change to canon:** Sydney was a sniper in the lore sheet; she is now a sniper who mends. Prism Flash is gone, because Gregory already stops dinosaurs.
+- **Pillar and loop:** the town is the heart; this is the "grow" step. It takes nothing new and gives Glow Moss for orders, muffins and (next, in U1) wishes. The Greenhouse's extra light in battles stays.
+- **Locked decisions:** 29 (jobs and keepers move inside), 7 (growing only while the game is open), 9 (a harvest that isn't golden loses nothing). None change.
 
 ## Files
-Paths are under `project/`. **F5b:**
-1. `data/heroes/sydney.tres`, `data/heroes/gregory.tres`, `scripts/resources/hero_data.gd` (edit): `Skill.PRISM` becomes Prism Light; new `skill_aimed`, `skill_mend`, `partner_mend` (no new art).
-2. `scripts/expedition/expedition.gd` (edit): `skill_target` 237, `can_use` 303, `use` 310 becomes `use_at(hero, point)`, `_land` 341, the partner ray in `_step_hero` 369 to 405.
-3. `scripts/expedition_world.gd` (125, `_tap` 188) and `scripts/ui/expedition_hud.gd` (`_add_skill` 173, 91) (edit): aiming.
-4. `scripts/autoload/game_state.gd` (`squad` 260, `take_along` 265) and `scripts/ui/portal_picker.gd` (`_can_stay` 78) (edit): the stay-home tap goes.
-5. `tests/tests.gd` (Sydney 4885 to 5040), `tests/expedition_balance.gd` (48, 84) (edit).
-
-**F5c:** start from PR 74's branch `claude/relaxed-tesla-hn4rx3` for Sydney's lookout, picking with a tap and the battle's save key, then: `scripts/grove/battle.gd`, `scripts/grove/hero.gd`, `scripts/grove/grip.gd` (room 2 for Gregory), `scripts/grove_world.gd`, `scripts/ui/hud.gd`, `data/balance.tres` and its script, `scripts/autoload/save_manager.gd`, `older_saves.gd`, `data/buildings/library.tres`, `tests/balance.gd`. Close PR 74 once F5c's pull request is open.
+Paths are under `project/`. The Café (I1) is the pattern to follow.
+1. `data/interiors/greenhouse_map.tres` and its pieces in `data/interiors/pieces/` (new; read `cafe_map.tres`); `data/buildings/greenhouse.tres` (edit: `interior`, `about`).
+2. `scripts/resources/interior_data.gd`, `interior_person_data.gd`, `interior_piece_data.gd` (edit): tables to tend, who has to have moved in first, a door that opens.
+3. `scripts/interior_world.gd` (edit: `_ready` 41, `_keeper` 165, `_tap` 175, `_arrive` 228, `_open_job` 273, `_hop` 325) and a new `scripts/views/growing_table_view.gd`.
+4. `scripts/academy/academy.gd` (edit: `collect` 376), `scripts/resources/academy_data.gd`, `building_data.gd`, `data/academy/academy.tres`, `data/buildings/moss_bed_1.tres`, `moss_bed_2.tres` (edit), `scripts/map_world.gd` (`_on_collected` 253): golden harvests.
+5. `scripts/ui/orders_panel.gd` (edit: `FACES` 12) and `../tools/make_painted_art.py` (edit: `PEOPLE`, `INTERIOR_PIECES` 113, `INTERIOR_WALLS` 118, `INTERIOR_FLOORS` 122; then `measure_feet.gd`).
+6. `tests/tests.gd` (edit: insides 1951 to 2215, growing 3811).
 
 ## What to know
-- **Who comes (default):** everyone open, always. The Portal Circle keeps the row of faces but loses the stay-home tap; Sydney's face stays pale with "Joins when her Workshop and Library is mended" until then. `squad()` stops reading `stay_home`.
-- **Aiming (both modes):** a tap on a spell button shows a ring of the cast range round that hero and the landing circle at its true size under the finger. The battle runs at half speed while she aims. A tap inside the ring casts there; a tap outside it, the button again, 6 seconds, or the hero sitting dizzy cancels it, and nothing is spent. The button is pale only while the spell waits or the hero is dizzy. The magic lands 0.5 s after the tap, at the point, as today's spells do.
-- **Floppy:** the Word of TRUTH stays as it is, round her, not aimed (Expeditions 2.8 tiles, Clover Path 2.4). She has no other spell, so nothing of hers is aimed.
-- **Gregory, Frost Stomp (aimed, short):** Expeditions: cast up to 2.5 tiles from him; everyone within 2.0 of the point is dazed 3 s and loses 20; waits 16 s. Clover Path: up to 1.9 tiles; within 1.5, stopped 3 s (`_slow(dinosaur, 1.0, 3)`) and loses 40; waits 16 s.
-- **Sydney, sparkles:** Expeditions reach 5.0, power 11 every 1.2 s (up from 9, since Mariposa no longer sends a ray). Clover Path reach 3.75, power 9 every 1.2 s.
-- **Mariposa, mending:** every 2 s she gives 6 puff (Clover Path 5) to the hero within Sydney's reach with the smallest share of puff left, not dizzy and not full, Sydney included. A small sparkle flies to them. No ray at dinosaurs.
-- **Sydney, Prism Light (aimed, long; a working name the owner can change):** cast up to 5.0 tiles (Clover Path 3.75). Dinosaurs within 1.5 (1.2) of the point lose 25 (50). Heroes within 2.0 (1.5) get 40 puff back, and a dizzy hero there gets up at once with half their puff. Waits 16 s. "PRISM!" rises over Sydney; her cast and magic frames as today.
-- **Kind words:** "mend" and "puff back" in code and on screen, never "heal" or "health".
-- **F5c, Clover Path:** Gregory starts beside Floppy, Sydney on PR 74's lookout. A tap that starts on a hero picks them (their foot ring lights) and the next tap sends them; every other tap moves Floppy. Gregory: puff 190, reach 1.2, power 10 every 0.9 s, walks 4.2, holds up to 2 dinosaurs (Floppy holds 1). Sydney never holds; dinosaurs within 0.7 of her tire her as in PR 74. Three spell buttons in a row by the Word, at least 64 x 64, clear of the card and the wave bubble, and a small puff bar under each hero.
-- **F5c, the challenge:** every dinosaur's Blight goes up by `squad_blight` (first guess 0.25) for each hero after Floppy, so two heroes or three face harder waves. Tune it and the numbers above with `tests/balance.gd`.
-- **Library news:** "Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
+- **The map:** 56 x 30 tiles, scrolls both ways at 0.6. Rows from the top: Classroom wall face 0 to 3 and floor 4 to 13 (columns 19 to 36, black beside it); a wall top `|` in row 14; Glass Hall wall face 15 to 18 and floor 19 to 28 (all 56 columns); front wall 29 with the doormat at 27 to 29. The way to the Classroom is `=` in columns 27 to 29, rows 14 to 18. The plan said 27 rows, which didn't count the walls. Both rooms have the flagstone floor.
+- **The glass door** hangs in that opening and fades to see-through while Floppy is within 3 tiles, so she never walks through a shut door. Pack it 128 x 170, not 128 x 200, so it fits a wall 4 tiles tall.
+- **Glass Hall:** 8 growing tables (3 squares, so 5 x 1 tiles) in two rows, two on each side of the middle in each row, with at least 2 free rows around them. Leave room for the two more tables U1 adds. Along the back wall: potting bench, seed drawers, watering can, hanging baskets, the cottage's `fern-pot`. **Classroom:** teacher's desk, 4 student desks, chalkboard, mushroom terrarium, root chart.
+- **Tending:** the Greenhouse stays one planting with one timer (30 s, 4 Glow Moss), so all tables show the same and a tap on any of them plants or picks everything, by `_academy.collect` and `plant` as `AcademyWorld._tend` (326) does. The table is painted with three empty pots; the game draws `glow-moss` in each: nothing, then growing with `spot.growth()`, then full size with a soft glow. The one bubble (seed, sleep or ready) floats over the table nearest to Floppy. Moss flies out of the table she used.
+- **No keeper here:** `_hop` and `_comes_from` use the table instead, and `test_every_inside_is_complete` accepts tables in place of a keeper.
+- **Outside**, the ready bubble still shows over the Greenhouse. A tap on it leads in; nothing is picked outside any more.
+- **Golden harvest:** at the moment of picking, `golden_chance` (0.1) decides once for the whole harvest, with `Academy.random`. Golden gives double: 8 from the Greenhouse, 4 from a bed. The icons shimmer gold, more sparkles, and "Golden harvest! +8 Glow Moss" rises. It holds for the Greenhouse and both moss beds, not the Star Sap tree. The number goes in `academy.tres`; the plan said `balance.tres`, but that file is for battles.
+- **Who is there:** Professor Hartwood, always, at his desk. Pip (the mouse) in the Classroom once `dorm_1` is mended. Hollyhock (Badger mum) in the Glass Hall and Tansy (Badger child) in the Classroom once `badgers` is in `GameState.rescued`. New `FACES`: `hartwood` "Professor Hartwood" (`small/prof-bio-arcana`), `pip` "Pip" (`small/mouse`), `hollyhock` "Hollyhock" (`small/badger-mum`), `tansy` "Tansy" (`small/badger-child`). The old `mouse` and `badger_mum` stay for orders.
+- **Lines** (defaults; 120 letters at most):
+  - Hello, once: "hartwood: Welcome to the Glass Hall! Tap a table to plant Glow Moss. When it glows, tap again to pick it."
+  - Hartwood: "I'm Professor Hartwood. Glow Moss draws the Dragon's Blight out of whatever it touches." / "It needs warmth and a little water. Without them, even magic can't make it grow."
+  - Pip: "I'm Pip! I helped paint the roots on that chart. My paws were green for a week." / "The Professor says plants talk to each other through their roots. I'm listening!"
+  - Hollyhock: "The Blight took our garden at the Hollow. It's good to have soil on my paws again." / "Now and then a harvest comes up golden. Keep planting, dear!"
+  - Tansy: "Mama says don't poke the moss. I only poked it once!" / "When I'm big, I'll grow a carrot as tall as Gregory."
 
 ## Out of scope
-Mini Dragons and new enemies (F8). New art or sounds. Hero levels. A second spell for Floppy.
+The sunroof, moon-berries, the Badgers' wish and Hartwood's lesson (U1). Finds under the tables (W2). Tansy's swing (I4). Golden Star Sap. Each table growing by itself.
 
 ## Saving
-F5b: shape unchanged (`stay_home` stays in the save, unread). F5c: version 16 to 17. The battle's save gets `"squad"`, the hero ids it started with (replacing PR 74's `"helper"`); she joins only while no wave has been called, and a battle restored from a save or retried keeps its squad. The migration sets `"squad": ["floppy"]` on a saved battle and empties `stay_home`. Tests load version 15 and 16 saves with a battle under way: Floppy alone, waves, towers and Stardust unchanged.
+Shape unchanged, `save_version` stays 17. The hello is `inside:greenhouse` in `asked`; golden is never saved. A test loads a version 17 save with moss growing in the Greenhouse, walks in, picks it, and comes out at its door.
 
 ## Done means
-**F5b**
-- [ ] With the Workshop and Library mended, all three come on every Foray and rescue; no stay-home tap; before it, Floppy and Gregory with Sydney's face pale.
-- [ ] Prism Light and Frost Stomp are aimed: ring, landing circle, half speed, cancel spends nothing; they land where tapped, never beyond their range.
-- [ ] Floppy's Word still goes off at once round her.
-- [ ] Mariposa gives puff to the most tired hero in reach; Prism Light gives 40 puff and gets a dizzy hero up; no daze from Sydney.
-- [ ] Pretend players in targets in Badger Hollow and every Foray tier, Gentle and Brave, with two heroes and with three; careful slow players still shut every portal 9 times in 10; with three, the middle time is at most a quarter shorter than with two.
+- [ ] A tap on the mended Greenhouse leads into the Glass Hall, and the doormat leads back to its door, wherever she has moved it. Cracked, it still shows its mend panel.
+- [ ] She walks the whole hall and through the glass door into the Classroom, never through a wall or a table; the view follows her and shows only black past the walls.
+- [ ] A tap on any table plants, shows it growing, and picks 4 Glow Moss when it glows, in the same 30 seconds as today. It keeps growing while she is in or out.
+- [ ] About 1 harvest in 10 is golden and gives double, here and in the two moss beds, with a gold shimmer and its own words. The others give what they give today.
+- [ ] Professor Hartwood says hello once. Pip is there only once the Student Dorm is mended, Hollyhock and Tansy only once the Badgers are home; each says two lines.
+- [ ] Everything she taps is at least 64 x 64, and no picture of the Greenhouse's inside stays in memory outside it, apart from the Professor's small one.
+- [ ] Close and reopen while moss grows: it goes on from there, outside at the Academy. An older save works. It plays offline.
+- [ ] The project check and all tests pass, with new tests for the tables, golden and plain harvests, who is there, and the version 17 save.
 
-**F5c**
-- [ ] On Clover Path, Gregory and Sydney (once open) come; a tap on a hero then the ground sends them; other taps move Floppy; Gregory holds up to 2, Sydney none.
-- [ ] Three aimed or shouted spells work as above; puff bars show; mending shows.
-- [ ] Pretend players on Clover Path with two heroes and with three: good players win every battle and 60 to 90% with 3 stars; clumsy players win every battle, 10 to 50% with 3 stars, at most 1 retry; still players never win. Today's numbers and PR 74's are written in the PR.
-- [ ] Save version 17 with a migration; older saves with a battle under way carry on unchanged.
-- [ ] Offline. Project check and tests pass, with new tests for aiming and cancelling, the ranges, mending, Prism Light, the squad without stay-home, Gregory's grip on Clover Path, `squad_blight` and the old saves.
-
-## Build prompts
-Paste into a new Claude Code session, one at a time; F5c after F5b is merged.
-
-> Build F5b: read `docs/CURRENT_SLICE.md`, then only the F5b files it lists. Run `tests/expedition_balance.gd` on `main` first and note the numbers. One pull request into `main` with screenshots of aiming and 3 to 6 iPad steps (aim, cancel, mend, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
-
-> Build F5c: read `docs/CURRENT_SLICE.md`, then only the F5c files it lists. Start from the branch `claude/relaxed-tesla-hn4rx3` (PR 74), brought up to date with `main`. Run `tests/balance.gd -- good` and `-- clumsy` first and note the numbers. One pull request into `main` with screenshots of three heroes on Clover Path and 3 to 6 iPad steps (pick and send, aim, close and reopen mid-battle, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+## Build prompt
+> Build I2: read `docs/CURRENT_SLICE.md`, then only the files it lists. Check first that the 17 paintings are in `art/`; if not, stop and say so. One pull request into `main` with screenshots of the Glass Hall, the Classroom and a golden harvest, and 3 to 6 iPad steps (touch, saving, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
