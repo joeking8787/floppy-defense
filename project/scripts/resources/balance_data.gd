@@ -106,9 +106,16 @@ extends Resource
 @export var lantern_puff := 0.5
 @export var crate_reach := 1.6
 
+@export_group("Aiming a spell")
+## How long she can think about where a spell lands, in real seconds, and how fast the game goes meanwhile.
+@export var aim_sec := 6.0
+@export var aim_pace := 0.5
+
 @export_group("Running")
 ## Time for a sparkle to fly to its target.
 @export var sparkle_flight_sec := 0.22
+## The same for one that gives a hero puff back. Slower, so she sees it.
+@export var mend_flight_sec := 0.45
 ## Longest slice of time the game moves in one frame, so a stutter can't skip things.
 @export var max_step_sec := 0.1
 @export var autosave_sec := 10.0

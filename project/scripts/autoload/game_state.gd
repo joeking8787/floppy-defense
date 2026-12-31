@@ -38,7 +38,7 @@ var portal_bricks := 0
 var gentle := true
 ## Friends use their skills by themselves.
 var helps_themselves := true
-## Heroes she leaves at home. Only those who once had to join can be, see HeroData.opens_with.
+## Heroes she left at home when she still could. Everyone comes along now: this only keeps the save's shape.
 var stay_home: Array[StringName] = []
 ## Lumari she hatched before the battle maps. They live in the Book.
 var friends: Array[Lumari] = []
@@ -246,7 +246,7 @@ func resume_or_start_rescue(map: ExpeditionData) -> bool:
 		start_expedition(map)
 	elif expedition != active:
 		leave_foray()
-	# Someone may have joined, or stayed home, since she was there last.
+	# Someone may have joined since she was there last.
 	expedition.bring(squad())
 	return true
 
@@ -256,18 +256,9 @@ func hero_open(hero: HeroData) -> bool:
 	return hero.opens_with.is_empty() or academy.spot(hero.opens_with).stage == Academy.Stage.BUILT
 
 
-## Who comes along, Floppy first.
+## Who comes along: everyone who can, Floppy first.
 func squad() -> Array[HeroData]:
-	return Catalog.heroes().filter(func(hero: HeroData) -> bool: return hero_open(hero) and hero.id not in stay_home)
-
-
-## Takes someone along or leaves them at home. Nothing happens for those who always come, or can't yet.
-func take_along(hero: HeroData, comes: bool) -> void:
-	if hero.opens_with.is_empty() or not hero_open(hero):
-		return
-	stay_home.erase(hero.id)
-	if not comes:
-		stay_home.append(hero.id)
+	return Catalog.heroes().filter(func(hero: HeroData) -> bool: return hero_open(hero))
 
 
 ## Whoever can come along now and hasn't said hello yet, or null.
@@ -522,10 +513,9 @@ func from_save(saved: Dictionary) -> void:
 	if saved.get("home") is Dictionary:
 		cottage.from_save(saved["home"])
 		academy.set_cottage_wings(cottage.wing_reach())
-	# After the buildings, which say who has joined.
 	for hero in Catalog.heroes():
-		if String(hero.id) in saved.get("stay_home", []):
-			take_along(hero, false)
+		if hero.opens_with and String(hero.id) in saved.get("stay_home", []):
+			stay_home.append(hero.id)
 	var journey: Dictionary = saved.get("expedition", {})
 	var where := Catalog.expedition(StringName(str(journey.get("map"))))
 	if where:

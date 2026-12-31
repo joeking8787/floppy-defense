@@ -41,7 +41,6 @@ magic_times = PackedFloat32Array(0.08, 0.08, 0.08, 0.08, 0.08, 0.45, 0.18, 0.14,
 magic_starts_sec = 0.1
 cast_height = 314.0
 magic_height = 420.0
-magic_ahead = 0.0
 magic_lift = 185.0
 skill_words = "BE GONE!"
 skill_color = Color(1, 0.886, 0.478, 1)

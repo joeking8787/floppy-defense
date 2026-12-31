@@ -38,6 +38,9 @@ const SEAL_LIGHT: Array[Color] = [PylonView.LIGHT_COLOR, Color.WHITE]
 const SLIDE_SPEED := 14.0
 const SLIDES := 2.0
 const DUST: Array[Color] = [Color("e6d3b3"), Color("c4a884")]
+const MENDING: Array[Color] = [AimView.MEND, Color.WHITE]
+## The middle of a hero, seen from their feet.
+const MENDS_AT := Vector2(0, -70)
 const ARROW_MARGIN := Rect2(90, 220, 180, 400)
 const NEARLY_SEEN := 110.0
 const FAMILY_IDEAS: Array[String] = ["Bramble", "Clover", "Acorn", "Hazel", "Fern", "Thistle", "Willow", "Barley"]
@@ -63,6 +66,11 @@ var _popup: PaperPopup
 var _is_ending := false
 ## She has moved, so the first hint can go.
 var _has_moved := false
+## The ring she aims in, or null while she doesn't aim.
+var _aim: AimView
+## The finger that aims, or -1, and where it is on the screen.
+var _finger := -1
+var _finger_at := Vector2.ZERO
 
 @onready var _world: Node2D = $World
 @onready var _flat: Node2D = $World/Flat
@@ -122,10 +130,11 @@ func _ready() -> void:
 	_hud.home_pressed.connect(_ask_to_leave)
 	_hud.place_pressed.connect(_place_pylon)
 	_hud.hero_pressed.connect(func(hero: Expedition.Member) -> void: _hud.chosen = null if _hud.chosen == hero or hero.is_dizzy else hero)
-	_hud.skill_pressed.connect(func(hero: Expedition.Member) -> void: _expedition.use(hero))
+	_hud.skill_pressed.connect(_expedition.press_skill)
 	_expedition.dinosaur_woke.connect(_on_woke)
 	_expedition.sparkle_sent.connect(_on_sparkle_sent)
 	_expedition.partner_sent.connect(_on_partner_sent)
+	_expedition.mended.connect(_on_mended)
 	_expedition.warned.connect(func(beast: Expedition.Beast) -> void: _flat.add_child(WarnCircle.make(beast, TILE)))
 	_expedition.bumped.connect(_on_bumped)
 	_expedition.beaten.connect(_on_beaten)
@@ -148,8 +157,14 @@ func _ready() -> void:
 	Music.play(&"foray" if map.is_foray() else &"rescue")
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1
+
+
 func _process(delta: float) -> void:
-	if not _popup:
+	if _popup or _is_ending:
+		_expedition.aiming = null
+	else:
 		_expedition.step(minf(delta, Catalog.balance.max_step_sec))
 	for hero in _heroes:
 		var view := _heroes[hero]
@@ -173,13 +188,54 @@ func _process(delta: float) -> void:
 	for pylon in _portals:
 		_portals[pylon].ring.visible = pylon.stage == WardPylon.Stage.OPEN and not _expedition.building()
 	_camera.target = _middle() + LOOK_UP
+	_show_aim()
 	_teach()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _popup or _is_ending:
+		return
+	var drag := event as InputEventScreenDrag
+	if drag and drag.index == _finger:
+		_finger_at = drag.position
 	var touch := event as InputEventScreenTouch
-	if touch and touch.pressed and not _popup and not _is_ending:
-		_tap(_world.get_global_transform_with_canvas().affine_inverse() * touch.position)
+	if not touch:
+		return
+	if touch.pressed and _expedition.aiming:
+		if _finger < 0:
+			_finger = touch.index
+			_finger_at = touch.position
+	elif touch.pressed:
+		_tap(_to_world(touch.position))
+	elif touch.index == _finger:
+		_finger = -1
+		# It lands where she lets go, so she can slide the circle to the right place first.
+		if not touch.canceled:
+			_expedition.aim_at(_to_world(touch.position) / TILE)
+
+
+func _to_world(on_screen: Vector2) -> Vector2:
+	return _world.get_global_transform_with_canvas().affine_inverse() * on_screen
+
+
+## The ring and the circle, and a slower game, for as long as she aims.
+func _show_aim() -> void:
+	var hero := _expedition.aiming
+	Engine.time_scale = _expedition.pace()
+	if _aim and (not hero or _aim.hero != hero):
+		_aim.queue_free()
+		_aim = null
+	if not hero:
+		_finger = -1
+		return
+	if not _aim:
+		_finger = -1
+		_aim = AimView.make(hero, TILE)
+		_flat.add_child(_aim)
+	# Until she touches the ground, it waits on the nearest dinosaur.
+	var beast := _expedition.nearest(hero.walker.position, hero.data.skill_reach)
+	var landing := beast.walker.position if beast else hero.walker.position
+	_aim.follow(_to_world(_finger_at) / TILE if _finger >= 0 else landing)
 
 
 # Orders
@@ -304,16 +360,22 @@ func _on_sparkle_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
 	var view := _beasts[beast]
 	var to_the_left := view.position.x < _heroes[hero].position.x
 	var from := _heroes[hero].send(to_the_left)
-	_send_bolt(from, beast, hero.data, hero.data.throw_size, 1)
+	_send_bolt(from, beast, hero.data)
 
 
-## Smaller and softer than the hero's own.
-func _on_partner_sent(hero: Expedition.Member, beast: Expedition.Beast) -> void:
+## A small sparkle to the friend who gets the puff.
+func _on_partner_sent(hero: Expedition.Member, friend: Expedition.Member) -> void:
 	_sounds.play(&"sparkle")
-	_send_bolt(_partners[hero].send(), beast, hero.data, hero.data.partner_ray, 0.4)
+	var aim := func() -> Vector2: return _heroes[friend].position + MENDS_AT
+	_effects.add_child(MagicBolt.make(_partners[hero].send(), aim, Catalog.balance.mend_flight_sec, hero.data.throw_picture, hero.data.magic_colors, hero.data.partner_sparkle))
 
 
-func _send_bolt(from: Vector2, beast: Expedition.Beast, data: HeroData, across: float, knocks: float) -> void:
+func _on_mended(hero: Expedition.Member) -> void:
+	_effects.add_child(Burst.make(_heroes[hero].position + MENDS_AT, MENDING, 18))
+	_rise("Puff back!", _heroes[hero].position + Vector2(0, -150), AimView.MEND)
+
+
+func _send_bolt(from: Vector2, beast: Expedition.Beast, data: HeroData) -> void:
 	var view := _beasts[beast]
 	var to_the_left := view.position.x < from.x
 	var last := [Vector2.ZERO]
@@ -324,8 +386,8 @@ func _send_bolt(from: Vector2, beast: Expedition.Beast, data: HeroData, across: 
 	var land := func() -> void:
 		_sounds.play(&"hit")
 		if is_instance_valid(view):
-			view.knock(-1 if to_the_left else 1, knocks)
-	_effects.add_child(MagicBolt.make(from, aim, Catalog.balance.sparkle_flight_sec, data.throw_picture, data.magic_colors, across, land))
+			view.knock(-1 if to_the_left else 1, 1)
+	_effects.add_child(MagicBolt.make(from, aim, Catalog.balance.sparkle_flight_sec, data.throw_picture, data.magic_colors, data.throw_size, land))
 
 
 func _on_bumped(beast: Expedition.Beast) -> void:
@@ -352,12 +414,12 @@ func _on_pebble_found(beast: Expedition.Beast) -> void:
 func _on_skill_used(hero: Expedition.Member) -> void:
 	var at := hero.skill_at
 	var beast := _expedition.nearest(hero.walker.position, hero.data.skill_reach, false)
-	var looks_at := beast.walker.position if hero.data.skill_spread <= 0 and beast else at
+	var looks_at := beast.walker.position if not hero.data.skill_aimed and beast else at
 	var to_the_left := looks_at.x < hero.walker.position.x if looks_at != hero.walker.position else hero.walker.heading.x < 0
 	_heroes[hero].cast(hero.data, _spells[hero][0], to_the_left)
 	var magic := SpellView.make(hero.data, _spells[hero][1], to_the_left)
-	# Just behind the hero, or in front of them on the side of the dinosaurs.
-	magic.position = at * TILE + Vector2(hero.data.magic_ahead * TILE * (-1 if to_the_left else 1), 1 if hero.data.magic_ahead else -1)
+	# Just behind whoever stands in the middle of it.
+	magic.position = at * TILE + Vector2(0, -1)
 	_things.add_child(magic)
 	_sounds.play(&"shimmer")
 
@@ -368,7 +430,7 @@ func _on_skill_landed(hero: Expedition.Member) -> void:
 	var color := hero.data.skill_color
 	_sounds.play(hero.data.skill_sound)
 	var words_at := at + Vector2(0, -hero.data.magic_lift - hero.data.magic_height / 2 - 60)
-	if hero.data.skill_spread > 0:
+	if hero.data.skill_aimed:
 		# Over whoever shouts it, because the magic can land close to the edge of the screen.
 		words_at = _heroes[hero].position + Vector2(0, -hero.data.cast_height * FRIEND_SCALE - 90)
 	_rise(hero.data.skill_words, words_at, color)
@@ -643,7 +705,9 @@ func _teach() -> void:
 	var is_foray := _expedition.map.is_foray()
 	var is_placing := _expedition.building() != null or _expedition.placeable() != null
 	var busy := _expedition.is_busy()
-	if _expedition.beasts.any(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.WARN) and SEEN not in GameState.asked:
+	if _expedition.aiming:
+		text = "Tap inside the ring to cast. Tap outside it to save the spell"
+	elif _expedition.beasts.any(func(beast: Expedition.Beast) -> bool: return beast.mood == Expedition.Mood.WARN) and SEEN not in GameState.asked:
 		text = "Tap outside the circle to step away!"
 	elif _expedition.building():
 		text = "Keep Cakey and Cakey safe while they build!"

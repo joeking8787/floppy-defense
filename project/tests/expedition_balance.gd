@@ -141,6 +141,15 @@ func _play_one(map: ExpeditionData, setting: String, player: String, number: int
 	return expedition
 
 
+## On a friend who is dizzy or tired, or else on the nearest dinosaur. False when there is nothing to cast at.
+func _aim(expedition: Expedition, hero: Expedition.Member) -> bool:
+	for friend in expedition.heroes:
+		if friend.share() < 0.5 and expedition.use_at(hero, friend.walker.position):
+			return true
+	var beast := expedition.nearest(hero.walker.position, hero.data.skill_reach)
+	return beast != null and expedition.use_at(hero, beast.walker.position)
+
+
 func _expect(what: String, result: float, target: Vector2) -> void:
 	if result < target.x or result > target.y:
 		_misses += 1
@@ -177,9 +186,9 @@ func _play(expedition: Expedition, player: String, random: RandomNumberGenerator
 			pause = random.randf_range(2, 4) if is_slow else 0.8
 			var floppy := expedition.heroes[0]
 			if player != "no skills" and expedition.nearest(floppy.walker.position, floppy.data.skill_reach):
-				expedition.use(floppy)
-			elif player != "no skills" and expedition.heroes.size() > 2 and expedition.can_use(expedition.heroes[2]):
-				expedition.use(expedition.heroes[2])
+				expedition.use_at(floppy, floppy.walker.position)
+			elif player != "no skills" and expedition.heroes.size() > 2 and _aim(expedition, expedition.heroes[2]):
+				pass
 			elif not expedition.nearest(floppy.walker.position, floppy.data.reach) and not floppy.is_dizzy:
 				var far := expedition.nearest(floppy.walker.position, 30)
 				if far:

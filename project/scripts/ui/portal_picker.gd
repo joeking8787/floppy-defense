@@ -15,13 +15,10 @@ const CARD := Vector2(304, 430)
 const CLOSE := Vector2(72, 72)
 const READY := Color("ffd77a")
 const SETTLED := Color("cddbb4")
-const ALONG := "Coming along"
-const AT_HOME := "Staying home"
 const FACE := Vector2(76, 76)
 const CHIP := Vector2(206, 100)
-const WIDE_CHIP := Vector2(524, 100)
-## The wooden rim of a button.
-const RIM := 22.0
+## With room for when they join.
+const WIDE_CHIP := Vector2(480, 100)
 const FADED := Color(1, 1, 1, 0.75)
 
 
@@ -62,63 +59,39 @@ func _init() -> void:
 	cards.add_child(_card("battle", battle.map.display_name, "Defend the Ward Pylon and look for Dino Pebbles.", "Back to Battle!" if battle.wave > 0 else "Defend", battle_pressed.emit))
 	var faces := add_row(8)
 	for hero in Catalog.heroes():
-		faces.add_child(_always_along(hero) if hero.opens_with.is_empty() else _can_stay(hero))
+		faces.add_child(_face(hero))
 
 
-## Someone who comes on every trip, so there is nothing to tap.
-func _always_along(hero: HeroData) -> Control:
-	var chip := Control.new()
-	chip.custom_minimum_size = CHIP
-	chip.mouse_filter = MOUSE_FILTER_IGNORE
-	_fill_chip(chip, hero, CHIP)
-	return chip
-
-
-## A tap leaves them at home or takes them along. Pale with a lock until they join.
-func _can_stay(hero: HeroData) -> Button:
-	var chip := button("", func() -> void: pass, WIDE_CHIP)
+## The face, and beside it the name over a few words. Pale with a lock until they join. There is nothing to tap.
+func _face(hero: HeroData) -> Control:
 	var is_open := GameState.hero_open(hero)
-	chip.disabled = not is_open
-	var parts := _fill_chip(chip, hero, WIDE_CHIP)
-	var show_now := func() -> void:
-		var comes := hero.id not in GameState.stay_home
-		parts[0].modulate = Color.WHITE if is_open and comes else PALE
-		parts[1].text = hero.opens_when if not is_open else ALONG if comes else AT_HOME
-	if not is_open:
-		var lock := Lock.new()
-		lock.position = parts[0].position + FACE - Vector2(18, 20)
-		chip.add_child(lock)
-	chip.pressed.connect(
-		func() -> void:
-			GameState.take_along(hero, hero.id in GameState.stay_home)
-			show_now.call()
-			EventBus.progress_made.emit()
-	)
-	show_now.call()
-	return chip
-
-
-## The face, and beside it the name over a few words. Returns the face and those words.
-func _fill_chip(chip: Control, hero: HeroData, room: Vector2) -> Array[Control]:
+	var chip := Control.new()
+	chip.custom_minimum_size = CHIP if is_open else WIDE_CHIP
+	chip.mouse_filter = MOUSE_FILTER_IGNORE
 	var shown := fitted(hero.portrait, hero.portrait_frames, 0, FACE)
 	shown.size = FACE
-	shown.position = Vector2(RIM if chip is Button else 0.0, (room.y - FACE.y) / 2)
+	shown.position.y = (CHIP.y - FACE.y) / 2
+	shown.modulate = Color.WHITE if is_open else PALE
 	chip.add_child(shown)
 	var name_line := line(hero.display_name, 26)
 	name_line.theme_type_variation = &"Title"
-	var words := line(ALONG, 18)
+	var words := line("Coming along" if is_open else hero.opens_when, 18)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 0)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
-	column.position = Vector2(shown.position.x + FACE.x + 12, 0)
-	column.size = Vector2(room.x - column.position.x - (RIM if chip is Button else 0.0), room.y)
+	column.position.x = FACE.x + 12
+	column.size = chip.custom_minimum_size - Vector2(column.position.x, 0)
 	for one: Label in [name_line, words]:
 		one.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		column.add_child(one)
 	chip.add_child(column)
-	return [shown, words]
+	if not is_open:
+		var lock := Lock.new()
+		lock.position = shown.position + FACE - Vector2(18, 20)
+		chip.add_child(lock)
+	return chip
 
 
 func _rescue_card(map: ExpeditionData) -> Button:

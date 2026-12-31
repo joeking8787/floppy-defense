@@ -31,24 +31,32 @@ enum Skill { WORD, STOMP, PRISM }
 @export_group("Skill")
 @export var skill := Skill.WORD
 @export var skill_name := ""
+## She taps where it lands. Otherwise it goes off at once, all round the hero.
+@export var skill_aimed := false
+## How far from the hero an aimed spell can land, or how wide one round the hero is.
 @export var skill_reach := 2.8
-## The spell lands on the nearest dinosaur in reach, and on everyone this close to it. 0 when it goes all round the hero.
+## An aimed spell reaches the dinosaurs this close to where it lands.
 @export var skill_spread := 0.0
 @export var skill_power := 40.0
+## 0 for a spell that doesn't hold dinosaurs at all.
 @export var skill_daze_sec := 1.2
 @export var skill_wait_sec := 14.0
+## Puff given back to every hero this close to where it lands. Someone dizzy gets up with this share of theirs instead.
+@export var skill_mend := 0.0
+@export var skill_mend_spread := 0.0
+@export var skill_mend_up_share := 0.5
 ## From the tap until the magic lands. Dinosaurs in reach are held and the hero stands still until then.
 ## Above about half a second Badger Hollow gets clearly harder for slow players.
 @export var skill_lands_sec := 0.5
 
 @export_group("Partner")
-## A Lumari who flies with them and sends a smaller ray at the same dinosaur. No picture for nobody.
+## A Lumari who flies with them and gives puff back to whoever in the hero's reach is most tired. No picture for nobody.
 @export var partner_picture: Texture2D
-@export var partner_power := 0.0
-@export var partner_every_sec := 1.5
-## How tall she is in the Academy's units, and how wide her ray is in the world.
+@export var partner_mend := 0.0
+@export var partner_every_sec := 2.0
+## How tall she is in the Academy's units, and how wide her sparkle is in the world.
 @export var partner_height := 90.0
-@export var partner_ray := 32.0
+@export var partner_sparkle := 32.0
 
 @export_group("Throwing")
 ## How they send their magic, what flies, how wide it is in the world, and its colours from light to deep.
@@ -77,8 +85,7 @@ enum Skill { WORD, STOMP, PRISM }
 ## How tall a frame of the hero is, in the Academy's units, and one of the magic, where a tile is 128.
 @export var cast_height := 314.0
 @export var magic_height := 420.0
-## Where the middle of the magic is: tiles towards the dinosaurs, and how far above the hero's feet.
-@export var magic_ahead := 0.0
+## How far above the ground the middle of the magic is.
 @export var magic_lift := 150.0
 @export var skill_words := ""
 @export var skill_color := Color.WHITE
