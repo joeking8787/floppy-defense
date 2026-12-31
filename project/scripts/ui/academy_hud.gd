@@ -35,6 +35,8 @@ const HOME_BRICKS_AREA := Rect2(6, 8, 130, 58)
 
 ## Set in the scene.
 @export var is_indoors := false
+## Off inside the other buildings, where everything stays where its keeper put it.
+@export var can_move := true
 
 var hints := HintBar.slim()
 ## Everything sits in here, centred on screens of any shape.
@@ -177,7 +179,7 @@ func _process(delta: float) -> void:
 	_gear.visible = not is_moving
 	_quest_book.visible = not is_moving
 	_secret.visible = not is_moving
-	_move.visible = not is_moving
+	_move.visible = can_move and not is_moving
 	if is_indoors:
 		_bricks.get_parent().visible = is_moving
 	_undo.visible = is_moving

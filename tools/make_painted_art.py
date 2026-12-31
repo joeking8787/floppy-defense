@@ -17,12 +17,16 @@ OUT = ROOT / "project/assets/painted"
 FONT = ROOT / "project/assets/fonts/jost-medium.woff2"
 
 # How many pixels a picture has for each unit of the world. Keep in step with Art.unit().
-# Folders: academy/ has the big things, small/ the rest of the world, home/ Floppy's room, and ui/ what is also shown on panels.
+# Folders: academy/ has the big things, small/ the rest of the world, home/ Floppy's room, interiors/ the inside of the other buildings,
+# and ui/ what is also shown on panels.
 BIG = 1
 SMALL = 1.5
 FINE = 2
 # Floppy's room is drawn at 2/3, so this is two pixels for each one of the 1180 x 820 screen.
 HOME = 4 / 3
+# Inside the other buildings a tile is the Academy's, drawn at 0.6. A square of the cottage is 1.5 of those tiles, so this makes
+# their pieces exactly as sharp, and as large beside Floppy, as the ones in her cottage.
+INDOORS = 4 / 3
 TILE = 64
 INK = (74, 52, 38, 255)
 PAD = 2
@@ -105,6 +109,17 @@ REPEATED = {
 # The piece of each that its card shows, from the middle of its bottom edge, and how wide the card's picture is in pixels.
 SWATCH = (420, 200)
 SWATCH_WIDTH = 200
+# What stands or hangs inside the other buildings: the most it may be wide and high on the cottage's screen, where a square is 64.
+INTERIOR_PIECES = {
+    "cafe/cafe-counter": (254, 150), "cafe/pastry-case": (124, 130), "cafe/menu-board": (124, 120), "cafe/mushroom-lamp": (60, 90),
+    "cafe/flour-sacks": (124, 90), "cafe/mushy-hamper": (124, 100), "shared/door-back-timber": (128, 200),
+}
+# Their back walls, four tiles tall and this many wide before they repeat, so they can be cut into tiles that join.
+INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7}
+INTERIOR_WALL_TALL = 4
+# Their floors: the piece of the painting that repeats, and how many tiles it covers each way. The planks start under a joint, or
+# there would be two joints where one repeat meets the next.
+INTERIOR_FLOORS = {"cafe/floor-cafe-dining": ((0, 3, 2048, 2048), 10), "cafe/floor-terracotta-top": ((0, 0, 2048, 2048), 8)}
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -941,6 +956,13 @@ def swatch(name: str) -> Image.Image:
     return wide(part, SWATCH_WIDTH).convert("RGB")
 
 
+def cakey_indoors(name: str, height: float) -> Image.Image:
+    """Standing, blinking, and standing again where others wave. The hammers stay outside."""
+    shrink = height * INDOORS / load(f"academy/people/{name}-stand").height
+    poses = [load(f"academy/people/{name}-{pose}") for pose in ("stand", "blink", "stand")]
+    return standing([outlined(resized(pose, pose.width * shrink, pose.height * shrink), PERSON_LINE) for pose in poses])
+
+
 def swap() -> Image.Image:
     made = Image.new("RGBA", (560, 480))
     over(made, load("academy/icons/arrow-blue"), 0, 0)
@@ -1108,6 +1130,14 @@ def recipes() -> dict:
     for name, size in (ROOM_FILLS | REPEATED).items():
         all_of_them[f"home/swatch-{name}"] = lambda name=name: swatch(name)
         all_of_them[f"home/{name}"] = lambda name=name, size=size: filled(name, size[0] * HOME, size[1] * HOME).convert("RGB")
+    for name, size in INTERIOR_PIECES.items():
+        all_of_them[f"interiors/{name}"] = lambda name=name, size=size: within(cut_out(load(f"interiors/{name}")), size[0] * 1.5 * INDOORS, size[1] * 1.5 * INDOORS)
+    for name, tiles in INTERIOR_WALLS.items():
+        all_of_them[f"interiors/{name}"] = lambda name=name, tiles=tiles: resized(load(f"interiors/{name}"), tiles * TILE * INDOORS, INTERIOR_WALL_TALL * TILE * INDOORS).convert("RGB")
+    for name, (part, tiles) in INTERIOR_FLOORS.items():
+        all_of_them[f"interiors/{name}"] = lambda name=name, part=part, tiles=tiles: resized(load(f"interiors/{name}").crop(part), tiles * TILE * INDOORS, tiles * TILE * INDOORS).convert("RGB")
+    for name, height in CAKEYS.items():
+        all_of_them[f"interiors/shared/{name}"] = lambda name=name, height=height: cakey_indoors(name, height)
     all_of_them["small/details"] = details
     for name in GROUNDS:
         all_of_them[f"ground/{name}"] = lambda name=name: ground(name)

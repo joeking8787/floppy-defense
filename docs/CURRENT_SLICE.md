@@ -1,50 +1,91 @@
-# Current slice: Sydney helps on Clover Path (F5b)
+# Current slice: The way in, and Mushy's Café
 
-Status: agreed by the owner on 2026-12-30 as the second pull request of F5. The one new build choice, the battle save remembering whether Sydney came (see Saving), was kept by the owner on 2026-12-31.
-Roadmap step: F5b of `docs/plans/2026-12-27-forays-steps.md`. F5a (Forays and rescues) merged in PR 71. Size: one coding session, one pull request.
+Status: agreed by the owner on 2026-12-30. The owner chose to build it before F5b, whose brief waits in docs/plans/2026-12-30-f5b-clover-path-brief.md.
+Roadmap step: I1 of docs/plans/2026-12-30-interiors.md. One slice, one pull request.
+Art: 10 paintings (list in the plan, requests I1-1 to I1-3), cut out in art/interiors/cafe/ and art/interiors/shared/.
 
 ## Goal
-Once Sydney is open and not staying home, she and Mariposa come to Clover Path as a helper beside Floppy. Floppy still holds dinosaurs and goes where she is tapped. Sydney waits on a lookout by the Ward Pylon, goes where she is sent after a tap on her, sends sparkles from far away with Mariposa's smaller ray, and has a Prism Flash button beside the Word of TRUTH.
+Floppy walks through the Café's door into one map of its inside, which works exactly like the
+Academy: tap to walk, the same tiles and camera, things in front of and behind her, black past
+the walls. The map holds a dining room and, through an open doorway, a kitchen, all on one
+screen. Mushy stands behind his counter and a tap on him opens the same Make panel as today.
+Every later building reuses what this slice builds.
 
 ## Fits the game
-- **Pillar and loop:** "These are my friends": the mended Workshop and Library gives Clover Path a third hero. Locked decisions 8 (her light goes through Mariposa, no wand), 9, 11 (Clover Path stays a tower battle; she helps, she isn't a tower), 17 (save version up, migration, old-save test). None change.
+- Pillar and loop: "The Academy is my place": build. Takes the mended Café; gives the place
+  where U1's upgrades will show.
+- Locked decisions: 3 (painted, square on), 5 (reached from the map), 18 (Continue starts at the
+  Academy), 26 (the cottage is untouched). None change.
 
 ## Files
-Paths are under `project/`.
-1. `scripts/grove/battle.gd` (edit): `hero` 83 and 129, `step` 146, `retry` 288, `_snapshot` 302, `load_from` 324, `_hold` 419, `speak_word` 546 to 560, sparkles 575 to 609, `_slow` 650. Add `helper: Hero` (null when she isn't there), her sparkles, Mariposa's ray, `can_prism_flash()` and `prism_flash()`.
-2. `scripts/grove/hero.gd` (edit): a helper takes her own puff and start point and uses the same walking grid. `scripts/grove/grip.gd` (read): she gets a `Grip` with room 0, so she never holds anyone.
-3. `scripts/autoload/game_state.gd` (edit): `start_battle` 126, `squad()` 260, load 536 to 540. `scripts/resources/balance_data.gd` and `data/balance.tres` (edit): a "Helper on Clover Path" group.
-4. `scripts/grove_world.gd` (edit): setup 92 to 134, `_process` 137, `_tap` 171 to 186, the Word 401. `scripts/ui/hud.gd` (edit): the Word button 111 to 121; the Prism Flash button beside it.
-5. `scripts/autoload/save_manager.gd` (5), `scripts/autoload/older_saves.gd` (after 98), `data/buildings/library.tres` (26), edit.
-6. `tests/tests.gd` (Clover Path battles near 44 and 339; `test_a_version_15_save_opens_with_and_without_sydney` 4627) and `tests/balance.gd` (`_ready` 28 to 43), edit.
+Paths are under project/, apart from the first two.
+1. docs/plans/2026-12-30-interiors.md, read: the interior system, the Café's map and its art.
+2. tools/make_painted_art.py, edit: an interiors/ folder packed at the Academy's scale; floors
+   made to repeat like the Academy's grounds; wall faces cut into tile-wide pieces that join.
+3. scripts/resources/map_data.gd and region_data.gd, read: an interior is a MapData of its own.
+   data/interiors/cafe_map.tres, new: the Café in letters (floor, wall, doorway, black).
+   scripts/resources/building_data.gd, edit: interior (a path, never preloaded).
+4. scripts/views/interior_floor_view.gd, new: each floor letter one repeating texture over its area,
+   black where there is none. Leave ground_view.gd and ground.gdshader alone: they know only the
+   Academy's six grounds and flood past the map with water.
+5. scripts/academy/academy_ground.gd (_read_land 120 reads Catalog.map), scripts/views/scenery.gd
+   (make 79), edit: AcademyGround's _land, _bare, reach() and nearest() are static and read
+   Catalog.map, so make it one instance per map and update its callers, so the Academy's and an
+   interior's walking grids never overwrite each other. Scenery takes the map it is given.
+6. scripts/views/walls_view.gd, new: back walls' painted faces, tile-wide and joined like fences,
+   and the thin ledge of side and front walls, like the kerb.
+7. scripts/interior_world.gd and scenes/interior_world.tscn, new: the Academy's map code with
+   the interior's map. Share what academy_world.gd does rather than copy it (_ready 74 to 83,
+   the map 1037 to 1100, _use 373). scripts/follow_camera.gd, reuse with the map's bounds.
+8. scripts/main.gd (_show_home 43, _leave_home 52), edit: _show_interior(id) and leaving to
+   that building's door. scripts/academy_world.gd (_use 373), edit: a built building with an
+   interior emits interior_pressed(id) instead of opening its panel.
+9. data/interiors/pieces/, new: one data file per piece (picture, footprint in tiles).
+   data/buildings/cafe.tres, edit.
+10. tests/tests.gd, edit.
 
 ## What to know
-- **Who comes:** `GameState.squad()` has Sydney when she is open and not in `stay_home`. The battle in `GameState` lives from New Game on, so "built" is not "fresh": she joins (or is dropped after a tap at the Portal Circle) only while no wave has been called (`battle.wave == 0`). Work it out each time Clover Path opens and in `start_battle`. Once a wave is called, the battle keeps whoever it had until it ends.
-- **Lookout:** the nearest walkable cell beside the Ward Pylon (end of `curve`), not on Floppy's start (`curve` end minus 3 tiles). Same walking grid as Floppy (`Hero.ROAM`, `TOP`, stones blocked).
-- **Puff:** 70 from `sydney.tres`. She never stops a dinosaur. While an out, non-flying dinosaur is within `hold_reach` (0.7) of her, her puff goes down by its `kind.tires` each second; at 0 she sits dizzy `dizzy_sec` (5), then is full again, as Floppy does. Out of reach, she gets her breath back as Floppy does. `retry()` rests her too.
-- **First numbers** (in data, tuned with `tests/balance.gd`; Clover Path's tiles are smaller, so Floppy's reach of 3.2 in Expeditions is 2.4 here): reach 3.75, power 7 every 1.2 s, walks 4.6 tiles/s (no Bunny Hop). Mariposa: power 2 every 1.5 s at Sydney's target, no puff, never touched. Prism Flash: nearest out dinosaur within 3.75 of Sydney; everyone within 1.5 of it is stopped 3 s with the slow that exists (`_slow(dinosaur, 1.0, 3)`, no new state) and loses 30 (the Word is 40 in Expeditions and 80 here); waits 15 s. No Twinkle Twins for her: that skill is Floppy's.
-- **Button:** pale until a dinosaur is in her reach, while she's dizzy, and while it waits, so it is never wasted (as `Expedition.can_use`). Icon `skill-prism.webp`, beside the Word, at least 64 x 64, not covering the end card, the wave bubble or the top buttons. Hidden when she isn't there.
-- **Taps:** the bubble and the stones first, as today. A tap that starts on Sydney (at least 64 x 64 round her) picks her: her foot ring lights. The next tap on the ground sends her there, snapped to the path as Floppy's is, and drops the pick; a tap on a stone opens it and drops the pick; a tap on her again drops it. Every other tap moves Floppy.
-- **Looks:** `FloppyView.new(sydney)` at `FLOPPY_SCALE`, `PartnerView` for Mariposa, a `FootRing` in her colour, her prism sparkle, and her cast and magic frames as in `expedition_world.gd` (273 to 290). "FLASH!" rises over Sydney, not over the dinosaur. The sound is her `skill_sound` ("word"). Her sparkles need their own signal or a flag, because a null tower means Floppy today.
-- **Library news:** line 26 becomes "Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
+- Same tile as the Academy, with a closer camera: World scale 0.6 (the Academy is 0.38, the cottage 0.67).
+- The Café map: Dining Room 18 x 9 floor tiles in the west, Kitchen 11 x 9 in the east, an open
+  doorway between them, a back wall face 4 tiles tall along the top, the doormat in the south wall.
+  About 30 x 14 tiles in all, so it fits the screen at 0.6 and the camera stays still.
+- Doors: the doormat takes her out at the Café's door, wherever it stands now. Doorways are just
+  gaps in a wall. Stairs come in I3, but the data has room for them.
+- People: Mushy (stand, blink, wave from art/academy/people/) behind the counter, his Make panel
+  on a tap. Cakey and Cakey in the kitchen, with two short lines each on a tap. Mushy's outdoor
+  picture by the Café goes, because he is inside now.
+- Asks: a friend with an open order sits at a Dining Room table with an order bubble, and a tap
+  opens that order. Orders already name who asks (order.from), so nothing new is saved.
+- Reused cottage pieces, at 1.5 tiles to a cottage square: checkered café table x3, wooden stool
+  x6, wide window x2, bread oven, kitchen counter, pantry cupboard, soup-pot shelf, herb drying rack.
+- New pieces: café counter, pastry case, menu board, mushroom lamp, flour sacks, Mushy's hamper,
+  timber back door (for later rooms). Walls and floors: dining wall, dining floor, terracotta floor.
+- Pictures load as she walks in and go as she leaves. Measure picture memory in the Café as G2 did.
+- A hello the first time: Mushy says "Welcome in! Mind the flour, Little Cakey got excited."
+  (an id in asked). The line is a default the owner can change.
+
+## The owner's answers
+All agreed on 2026-12-30: one map per building, like the Academy, with black outside. The plan's defaults
+for the open choices: each job happens inside, at its keeper; keepers' outdoor pictures move inside;
+Mushy's hello as above; the camera is at 0.6 inside; Floppy's Cottage stays as it is.
 
 ## Out of scope
-Sydney as a tower or holding dinosaurs. New sounds or art. F6, F7 (Clover Path as the finale). Hero levels. Bunny Hop or Twinkle Twins for her.
+The Greenhouse and every other building (I2 to I8). Stairs and floors (I3). U1's upgrades.
+Decorating outside the cottage. Moving the cottage onto a map. People walking about.
 
 ## Saving
-Version 16 to 17. The battle's saved state gets `"helper"`: a hero id, or "" for none. A battle restored from a save keeps exactly that, and so does `retry()`. The migration sets `"helper": ""` on a saved battle, so an older battle carries on without her. Tests load a version 15 and a version 16 save with a Clover Path battle under way and the Workshop and Library mended: no helper, waves, towers and Stardust unchanged. The plan said battle saves need not change, but a reload rebuilds the battle, so without this key she would appear in, or vanish from, a battle under way.
+No new keys and no version change: interiors are data, and the hello uses asked. A test loads a
+version 16 save, opens the Café's map and comes out at the Café's door.
 
 ## Done means
-- [ ] With Sydney open and coming, a Clover Path battle with no wave called yet has her on the lookout, with Mariposa and the Prism Flash button. Locked, or left home: today's battle, no button.
-- [ ] A tap on her then a tap on the ground sends her there, inside Floppy's area; every other tap still moves Floppy; stones still open.
-- [ ] She never holds a dinosaur; dinosaurs walking past her tire her, and at 0 puff she sits dizzy, then gets up.
-- [ ] Her sparkles and Mariposa's ray reach further than Floppy's and come from her; Prism Flash plays her cast, stops the dinosaurs near its target for 3 s, shows "FLASH!" over her, and stays pale with nothing in reach.
-- [ ] A battle with a wave called keeps who it had; closing and reopening the game, or a retry, keeps her or keeps her away.
-- [ ] Save version 17 with a migration; version 15 and 16 saves with a battle under way load unchanged and without her.
-- [ ] `tests/balance.gd` also plays each map with her (good, clumsy, still): clumsy players still win every battle, still players still never win, and good players' share with 3 stars rises by at most a quarter of today's. Today's numbers are written in the PR.
-- [ ] Offline. Project check and tests pass, with new tests for joining at wave 0 only, staying home, the tap to pick, puff and dizzy, Mariposa, Prism Flash, the button, the news line and the old saves.
-
-## Build prompt
-Paste into a new Claude Code session on this repository:
-
-> Build F5b: read `docs/CURRENT_SLICE.md`, then only the files it lists. Run `tests/balance.gd -- good` and `-- clumsy` on `main` first and note the numbers. Build it in one pull request into `main`, with screenshots of Sydney on Clover Path and 3 to 6 iPad steps (tap her, send her, Prism Flash, close and reopen mid-battle, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+- [ ] A tap at the mended Café's door fades into its map, with Floppy on the doormat.
+- [ ] Tap and hold walk her around as at the Academy; she goes behind the counter and in front of
+      the tables by their feet, and never through a wall.
+- [ ] Everything past the walls is black, and the whole Café fits on the screen without scrolling.
+- [ ] Mushy at his counter opens the Make panel, and Moss Muffins work as before.
+- [ ] She walks through the doorway into the Kitchen. Cakey and Cakey talk on a tap.
+- [ ] A friend with an open order sits at a table, and a tap on them opens that order.
+- [ ] The doormat takes her out at the Café's door, also after the Café has been moved.
+- [ ] Floppy's Cottage plays exactly as before. The Academy map looks and plays as before.
+- [ ] Going in and out ten times leaves the Academy's walking grid exactly as it was.
+- [ ] Every button and person is at least 64 x 64. Works offline. An older save loses nothing.

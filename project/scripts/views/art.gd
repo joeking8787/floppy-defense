@@ -3,7 +3,8 @@ class_name Art
 
 ## How big a pixel of a painting is in the world, by folder.
 const PAINTED: Dictionary[String, float] = {
-	"academy/": 1.0, "small/": 1 / 1.5, "ui/": 0.5, "home/": 0.75, "battle/": 1 / 1.2, "battle-big/": 1.0,
+	"academy/": 1.0, "small/": 1 / 1.5, "ui/": 0.5, "home/": 0.75, "interiors/": 0.75,
+	"battle/": 1 / 1.2, "battle-big/": 1.0,
 }
 ## For the soft white shadow picture.
 const SHADE := Color(0.22, 0.2, 0.16, 0.55)

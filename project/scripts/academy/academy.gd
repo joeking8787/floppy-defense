@@ -133,7 +133,7 @@ var spare: Dictionary[StringName, int] = {}
 var home: Array[StringName] = []
 var random := RandomNumberGenerator.new()
 
-var _ground := AcademyGround.new()
+var _ground := AcademyGround.new(Catalog.map)
 ## Where Floppy can walk now, or empty until somebody asks.
 var _reached := PackedByteArray()
 
@@ -228,26 +228,26 @@ func _has_room(one: Spot, by := Vector2i.ZERO) -> bool:
 	for other in spots:
 		if other != one and space.intersects(other.space()):
 			return false
-	return one.moved + by == Vector2i.ZERO and not one.extra_reach.has_area() or AcademyGround.is_free(space)
+	return one.moved + by == Vector2i.ZERO and not one.extra_reach.has_area() or _ground.is_free(space)
 
 
 ## This point if Floppy can walk there, or else the nearest tile where she can.
 func way_near(point: Vector2) -> Vector2:
 	_look_around()
-	return point if AcademyGround.is_in(_reached, point) else AcademyGround.nearest(_reached, point)
+	return point if _ground.is_in(_reached, point) else _ground.nearest(_reached, point)
 
 
 func _look_around() -> void:
-	if _reached.is_empty() or not AcademyGround.is_in(_reached, walker.position):
-		_reached = AcademyGround.reach(walker.position, _footprints())
+	if _reached.is_empty() or not _ground.is_in(_reached, walker.position):
+		_reached = _ground.reach(walker.position, _footprints())
 
 
 func _keeps_ways_open(one: Spot, by: Vector2i) -> bool:
 	_look_around()
 	var stood := one.moved
 	one.stand(stood + by)
-	var after := AcademyGround.reach(walker.position, _footprints())
-	var is_open := Array(one.ways()).all(func(point: Vector2) -> bool: return AcademyGround.is_in(after, point))
+	var after := _ground.reach(walker.position, _footprints())
+	var is_open := Array(one.ways()).all(func(point: Vector2) -> bool: return _ground.is_in(after, point))
 	one.stand(stood)
 	if not is_open:
 		return false
@@ -256,7 +256,7 @@ func _keeps_ways_open(one: Spot, by: Vector2i) -> bool:
 		if other != one:
 			others.append_array(other.ways())
 	for point in others:
-		if AcademyGround.is_in(_reached, point) and not AcademyGround.is_in(after, point):
+		if _ground.is_in(_reached, point) and not _ground.is_in(after, point):
 			return false
 	return true
 
@@ -302,7 +302,7 @@ func can_fit_cottage_wing(local_wing: Rect2i) -> Fit:
 	for other in spots:
 		if other != cottage and wing.intersects(other.space()):
 			return Fit.NO_ROOM
-	if not AcademyGround.is_free(wing):
+	if not _ground.is_free(wing):
 		return Fit.NO_ROOM
 	var before := cottage.extra_reach
 	var base := before if before.has_area() else Rect2i(Vector2i.ZERO, cottage.data.footprint.size)
@@ -720,7 +720,7 @@ func _muddled() -> Spot:
 		return null
 	var at_home: Array[Spot] = spots.filter(func(one: Spot) -> bool: return one.moved == Vector2i.ZERO)
 	for one in away:
-		if not AcademyGround.is_free(one.space()) or at_home.any(func(other: Spot) -> bool: return other.space().intersects(one.space())):
+		if not _ground.is_free(one.space()) or at_home.any(func(other: Spot) -> bool: return other.space().intersects(one.space())):
 			return one
 	for one in away:
 		if not _has_room(one):
@@ -746,16 +746,16 @@ func _shut_ways() -> PackedVector2Array:
 			beginning.append_array(one.walls())
 		else:
 			beginning.append(one.first.footprint)
-	var before := AcademyGround.reach(Catalog.map.start, beginning)
-	var now := AcademyGround.reach(Catalog.map.start, _footprints())
+	var before := _ground.reach(Catalog.map.start, beginning)
+	var now := _ground.reach(Catalog.map.start, _footprints())
 	var shut := PackedVector2Array()
 	for point in _shared_ways():
-		if not AcademyGround.is_in(now, point):
+		if not _ground.is_in(now, point):
 			shut.append(point)
 	for one in spots:
-		var could := AcademyGround.is_in(before, one.first.door)
+		var could := _ground.is_in(before, one.first.door)
 		for point in one.ways():
-			if could and not AcademyGround.is_in(now, point):
+			if could and not _ground.is_in(now, point):
 				shut.append(point)
 	return shut
 

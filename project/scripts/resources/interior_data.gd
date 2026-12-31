@@ -1,0 +1,61 @@
+class_name InteriorData
+extends MapData
+## The inside of one building: a map like the Academy's, with letters of its own for its floors, its walls and what stands there.
+## Rooms are parts of one map with doorways between them. More floors go side by side, with BLANK between.
+##
+## On the ground, "." and ":" are floors, "=" is a doorway, where she walks and nothing stands, "W" is the painted face of a
+## back wall, four tiles tall, "|" is the top of a wall between two rooms, and BLANK is black.
+
+const TOP := "|"
+
+## The picture that repeats over each floor letter, and over each back wall letter.
+@export var floors: Dictionary[String, String] = {}
+@export var walls: Dictionary[String, String] = {}
+## Which piece each letter of `things` is. It stands as in MapData.COVERS, or hangs with its bottom edge on its tile's.
+@export var pieces: Dictionary[String, StringName] = {}
+## How far beside its tiles one is drawn, in tiles.
+@export var nudges: Dictionary[String, Vector2] = {}
+## Just inside the front door. Walking onto it takes her out.
+@export var doormat: Rect2i
+@export_file("*.webp") var doormat_picture := ""
+@export var people: Array[InteriorPersonData] = []
+## Where friends with an open order sit, one for each order, and where she stands to talk to them.
+@export var seats: PackedVector2Array = []
+@export var seats_from: PackedVector2Array = []
+## What she hears the first time she comes in, written like the lines in QuestData.
+@export var hello := ""
+
+
+## Null for a letter that is nothing.
+func piece(letter: String) -> InteriorPieceData:
+	return Catalog.interior_piece(pieces.get(letter, &""))
+
+
+func covers(letter: String) -> Vector2i:
+	var there := piece(letter)
+	return there.size if there and there.stands() else Vector2i.ZERO
+
+
+## The tiles people stand on. She walks around them. Whoever sits has a table there already.
+func taken() -> Array[Rect2i]:
+	var all: Array[Rect2i] = []
+	for person in people:
+		all.append(Rect2i(Vector2i(person.at), Vector2i.ONE))
+	return all
+
+
+func is_floor(tile: Vector2i) -> bool:
+	return _letter(tile) in OPEN
+
+
+func is_wall_face(tile: Vector2i) -> bool:
+	return _letter(tile) in walls
+
+
+func is_wall_top(tile: Vector2i) -> bool:
+	return _letter(tile) == TOP
+
+
+## BLANK for everything past the map.
+func _letter(tile: Vector2i) -> String:
+	return ground[tile.y][tile.x] if Rect2i(Vector2i.ZERO, size()).has_point(tile) else BLANK

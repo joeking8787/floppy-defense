@@ -14,6 +14,9 @@ const LINES: Array[Vector2] = [Vector2(40, 0.42), Vector2(13, 0.6)]
 const BEHIND := 10.0
 const CORNER := 22.0
 
+## Indoors it is brown, because nothing is green in there.
+var tint := ContactShadow.OLIVE
+
 ## Where each one's foot is, and how wide its shadow is.
 var _feet: Dictionary[Sprite2D, Vector3] = {}
 ## The pictures of buildings, and where they stand.
@@ -47,7 +50,7 @@ func drop(sprite: Sprite2D) -> void:
 func _draw() -> void:
 	for foot: Vector3 in _feet.values():
 		var deep := minf(foot.z * ContactShadow.DEPTH, ContactShadow.MOST_DEPTH)
-		ContactShadow.paint(self, Vector2(foot.x, foot.y - deep * BACK), foot.z, Color(ContactShadow.OLIVE, ContactShadow.OPACITY))
+		ContactShadow.paint(self, Vector2(foot.x, foot.y - deep * BACK), foot.z, Color(tint, ContactShadow.OPACITY))
 	var points := PackedVector2Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
@@ -74,7 +77,7 @@ func _add_band(line: PackedVector2Array, at: Vector2, how: Vector2, points: Pack
 		var shows := 0.0 if is_end else how.y
 		points.append_array([at + ends[i] - Vector2(0, BEHIND), at + ends[i], at + ends[i] + Vector2(0, how.x * 0.4), at + ends[i] + Vector2(0, how.x)])
 		for share: float in [1, 1, 0.42, 0]:
-			colors.append(Color(ContactShadow.OLIVE, shows * share))
+			colors.append(Color(tint, shows * share))
 		if i:
 			for row in 3:
 				var here := first + i * 4 + row

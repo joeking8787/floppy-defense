@@ -1,25 +1,18 @@
 class_name AcademyWorld
-extends Node2D
+extends MapWorld
 ## Garland Academy on screen: Floppy walks where she is sent and uses whatever she walks up to.
 ## The rules live in Academy. Points here are in the World node, where a tile is 64 wide.
 
 signal grove_pressed
 signal expedition_pressed
-signal title_pressed
 signal home_pressed
+signal interior_pressed(building: StringName)
 
-const TILE := 64.0
-## The view is zoomed out, so bubbles, the arrow and what flies about are drawn larger than life.
-const LARGER := 1.7
-## Seconds a finger has to stay down before Floppy follows it.
-const HOLD_SEC := 0.22
-const FOLLOW_EVERY_SEC := 0.12
 ## The arrow stays this far from the edges of the screen.
 const ARROW_MARGIN := Rect2(90, 220, 180, 330)
 const NEARLY_SEEN := 110.0
 const FOUNTAIN := Vector2(48, 47.4)
 const FIRST_DORM := &"dorm_1"
-const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const LEAF: Array[Color] = [Color("9be08a"), Color("d8ffd0"), Color.WHITE]
 const DORM_IDEAS: Array[String] = ["Acorn House", "Bunny Burrow", "Star Cottage", "Clover Lodge", "Maple House", "Moonbeam Inn", "Honey Den"]
 ## How much room a building's picture has on a panel, and on a popup.
@@ -32,50 +25,26 @@ const PROLOGUE: PackedStringArray = [
 	"floppy: The walls are cracked, the dorms are empty, and you have been up all night, Aunt Olivia.",
 	"olivia: You always see what is true. Will you help us rebuild, so that everyone has a home to come back to?",
 ]
-const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
-const TWINKLE := preload("res://assets/painted/twinkle.webp")
-## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
-const BEYOND_SCREEN := 8.0
 ## How many tiles of a closed region she sees past its gate, before the mist hides it.
 const PEEK := 6.0
 
-var _academy: Academy
-var _floppy := FloppyView.new()
 ## Only of the regions she is near.
 var _views: Dictionary[Academy.Spot, SpotView] = {}
-var _shown: Dictionary[RegionData, Shown] = {}
 var _loader := RegionLoader.new(Catalog.map)
-## The tiles around the screen that were drawn last.
-var _seen := Rect2i()
-var _panel: SidePanel
-## The panel closes once she walks away from here: its door, or where she opened the Quest Book.
-var _panel_at := Vector2.ZERO
-var _popup: PaperPopup
 ## The place she was sent to, to use it when she gets there.
 var _wanted: Academy.Spot
 ## The place the Quest Book is showing her, until she gets there.
 var _guide: Academy.Spot
-var _is_held := false
-var _held_at := Vector2.ZERO
-var _held_sec := 0.0
 var _next_teleport := 0
 var _move := MoveMode.new()
 
-@onready var _world: Node2D = $World
-@onready var _things: Node2D = $World/Things
-@onready var _flat: Node2D = $World/Flat
-@onready var _effects: Node2D = $World/Effects
 @onready var _arrow: Sprite2D = $World/Arrow
-@onready var _camera: FollowCamera = $World/Camera
-@onready var _hud: AcademyHud = $Hud
-@onready var _sounds: Sounds = $Sounds
 
 
 func _ready() -> void:
-	_academy = GameState.academy
+	_come_to(Catalog.map, GameState.academy.walker)
 	_world.add_child(GroundView.make(Catalog.map))
 	_world.move_child(_world.get_child(-1), 0)
-	_camera.bounds = Rect2(Vector2.ZERO, Catalog.map.size() * TILE)
 	for region in Catalog.map.closed_regions():
 		_world.add_child(MistView.make(region))
 		_world.move_child(_world.get_child(-1), _things.get_index() + 1)
@@ -84,11 +53,7 @@ func _ready() -> void:
 	_loader.came.connect(_show_region)
 	_loader.went.connect(_hide_region)
 	_loader.look(_academy.walker.position, true)
-	_floppy.walker = _academy.walker
-	_floppy.shadow = ContactShadow.make(Person.SHADOW)
-	_floppy.position = _academy.walker.position * TILE
-	_floppy.carry(BackBasket.new())
-	_things.add_child(_floppy)
+	_put_floppy()
 
 	_move.academy = _academy
 	_move.camera = _camera
@@ -96,10 +61,7 @@ func _ready() -> void:
 	_world.move_child(_move, _things.get_index())
 
 	_arrow.scale *= LARGER
-	_camera.target = _floppy.position
-	_camera.make_current()
-	_camera.jump()
-	_hide_what_is_far()
+	_look_at_floppy()
 
 	_hud.settings_pressed.connect(_open_settings)
 	_hud.act_pressed.connect(_act)
@@ -126,22 +88,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var walker := _academy.walker
-	if _popup or _move.is_on:
-		walker.push(Vector2.ZERO, 0)
-	else:
-		_follow_finger(delta)
-		var direction := Input.get_vector(&"walk_left", &"walk_right", &"walk_up", &"walk_down")
-		var distance := Catalog.academy.walk_speed * minf(delta, Catalog.balance.max_step_sec)
-		walker.push(direction, distance)
-		if direction:
-			_wanted = null
-		else:
-			walker.advance(distance)
-	_floppy.position = walker.position * TILE
+	_walk(delta)
 	if not _move.is_on:
-		_camera.target = _floppy.position + Vector2(0, -140)
-	_loader.look(walker.position)
+		_camera.target = _floppy.position + ABOVE_FEET
+	_loader.look(_walker.position)
 	_hide_what_is_far()
 	_arrive()
 	_look_around()
@@ -166,14 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_move.settle()
 			_move.take(touch.position, _view_at(_to_world(touch.position)))
 		return
-	if event.is_action_pressed(&"act"):
-		_act()
-		return
-	if touch and touch.pressed and touch.index == 0:
-		_tap(touch.position)
-	var drag := event as InputEventScreenDrag
-	if drag and drag.index == 0:
-		_held_at = drag.position
+	_touch(event)
 
 
 ## Seen before any button can take it, so a finger lifted over a panel counts too.
@@ -189,13 +132,6 @@ func _input(event: InputEvent) -> void:
 		else:
 			_move.drag(touch.position)
 			_move.let_go()
-
-
-func _open_settings() -> void:
-	var settings := SettingsPopup.new()
-	settings.title_pressed.connect(title_pressed.emit)
-	settings.debug_pressed.connect(_open_debug)
-	_open_popup(settings)
 
 
 # Moving her buildings
@@ -292,29 +228,19 @@ func _tap(at: Vector2) -> void:
 		_wanted = null
 		_academy.walker.go_to(point / TILE)
 		_effects.add_child(Burst.make(point, GOLD, 5))
-	_is_held = true
-	_held_at = at
-	_held_sec = 0
+	_hold(at)
 
 
-func _follow_finger(delta: float) -> void:
-	if not _is_held:
-		return
-	var before := _held_sec
-	_held_sec += delta
-	if _held_sec < HOLD_SEC or int(before / FOLLOW_EVERY_SEC) == int(_held_sec / FOLLOW_EVERY_SEC):
-		return
-	var point := _to_world(_held_at) / TILE
-	# Holding still on a building is only a slow tap.
-	if _wanted and _view_at(point * TILE) == _view(_wanted):
-		return
+func _is_busy() -> bool:
+	return super() or _move.is_on
+
+
+func _forget_wanted() -> void:
 	_wanted = null
-	if point.distance_to(_academy.walker.position) > 0.6:
-		_academy.walker.go_to(point)
 
 
-func _to_world(at: Vector2) -> Vector2:
-	return _world.get_global_transform_with_canvas().affine_inverse() * at
+func _is_still_on_wanted(point: Vector2) -> bool:
+	return _wanted != null and _view_at(point) == _view(_wanted)
 
 
 ## What is drawn at this point, the front one first. A mended bridge is only ground, so a tap there walks onto it.
@@ -377,6 +303,9 @@ func _use(spot: Academy.Spot) -> void:
 	if spot.stage != Academy.Stage.BUILT:
 		_open_cracked(spot)
 		return
+	if spot.data.interior:
+		interior_pressed.emit(spot.data.id)
+		return
 	match spot.data.job:
 		BuildingData.Job.GROW: _tend(spot)
 		BuildingData.Job.ORDERS: _open_orders(spot)
@@ -402,27 +331,6 @@ func _tend(spot: Academy.Spot) -> void:
 # Panels
 
 
-func _open_panel(panel: SidePanel) -> void:
-	if _panel:
-		_panel.close()
-	_panel = panel
-	_panel_at = panel.spot.data.door
-	_sounds.play(&"place")
-	_hud.page.add_child(panel)
-	_camera.covered = SidePanel.AREA.size.x / _world.scale.x
-	_hud.hints.is_quiet = true
-	_hud.hints.middle = SidePanel.AREA.position.x / 2
-	panel.closed.connect(
-		func() -> void:
-			if _panel != panel:
-				return
-			_panel = null
-			_camera.covered = 0
-			_hud.hints.is_quiet = false
-			_hud.hints.middle = PaperPopup.DESIGN_SIZE.x / 2
-	)
-
-
 func _open_orders(spot: Academy.Spot) -> void:
 	var panel := OrdersPanel.new(spot)
 	panel.send_pressed.connect(
@@ -436,19 +344,6 @@ func _open_orders(spot: Academy.Spot) -> void:
 			_sounds.play(&"scoop")
 			panel.fill()
 			EventBus.progress_made.emit()
-	)
-	_open_panel(panel)
-
-
-func _open_make(spot: Academy.Spot) -> void:
-	_academy.collect(spot)
-	var panel := MakePanel.new(spot)
-	panel.make_pressed.connect(
-		func(recipe: RecipeData) -> void:
-			if _academy.make(spot, recipe):
-				_sounds.play(&"scoop")
-				_view(spot).hop()
-				EventBus.progress_made.emit()
 	)
 	_open_panel(panel)
 
@@ -677,35 +572,13 @@ func _on_planted(spot: Academy.Spot) -> void:
 	EventBus.progress_made.emit()
 
 
-func _on_collected(spot: Academy.Spot, item: ItemData, count: int) -> void:
-	_sounds.play(&"egg")
-	_floppy.cheer()
-	_view(spot).hop()
-	var from := _view(spot).position + Vector2(0, -80)
-	if spot.data.job != BuildingData.Job.GROW:
-		from = spot.data.door * TILE + Vector2(0, -260)
-	_effects.add_child(Burst.make(from, GOLD, 16))
-	for i in count:
-		_pop_into_basket(item.icon, from + Vector2(70 * i, 0), i * 0.12)
-	_rise("+%d %s" % [count, item.in_words(count)], from + Vector2(0, -120))
-	EventBus.progress_made.emit()
+func _comes_from(spot: Academy.Spot) -> Vector2:
+	return _view(spot).position + Vector2(0, -80) if spot.data.job == BuildingData.Job.GROW else spot.data.door * TILE + Vector2(0, -260)
 
 
-func _on_made(spot: Academy.Spot, item: ItemData) -> void:
-	_sounds.play(&"welcome")
-	_hud.hints.note("Your %s is ready!" % item.display_name)
-	if _panel and _panel.spot == spot:
-		_academy.collect(spot)
-
-
-func _on_order_sent(order: Academy.Order, _slot: int) -> void:
-	_sounds.play(&"sent")
-	_floppy.cheer()
-	_fly_parcel()
-	for i in mini(12, ceili(order.bricks / 3.0)):
-		_rain_brick(i)
-	_hud.hints.note("Thank you from %s!" % OrdersPanel.name_of(order.from).replace("The ", "the "))
-	EventBus.progress_made.emit()
+## Over the fountain.
+func _parcel_from() -> Vector2:
+	return FOUNTAIN * TILE + Vector2(0, -60)
 
 
 func _on_gave(spot: Academy.Spot, _what: StringName, _count: int) -> void:
@@ -756,80 +629,7 @@ func _welcome_family(map: ExpeditionData, shown: Shown) -> void:
 		shown.nodes.append(member)
 
 
-# Effects
-
-
-func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
-	var item := Art.sprite(icon)
-	item.scale *= LARGER
-	item.position = from
-	_effects.add_child(item)
-	var fly := func(t: float) -> void:
-		item.position = from.lerp(_floppy.position + Vector2(0, -120), t) + Vector2(0, -sin(t * PI) * 150)
-	var tween := item.create_tween()
-	tween.tween_interval(wait)
-	tween.tween_method(fly, 0.0, 1.0, 0.5)
-	tween.tween_callback(item.queue_free)
-
-
-## Twinkle carries the parcel away over the fountain.
-func _fly_parcel() -> void:
-	var flight := Node2D.new()
-	flight.add_child(Art.painting(TWINKLE, 109))
-	var parcel := Art.sprite(PARCEL)
-	parcel.position.y = 76
-	flight.add_child(parcel)
-	var from := FOUNTAIN * TILE + Vector2(0, -60)
-	flight.position = from
-	_effects.add_child(flight)
-	var fly := func(t: float) -> void: flight.position = from + Vector2(sin(t * 7) * 120, -t * t * 1700)
-	var tween := flight.create_tween()
-	tween.tween_interval(0.15)
-	tween.tween_method(fly, 0.0, 1.0, 1.7)
-	tween.tween_callback(flight.queue_free)
-
-
-func _rain_brick(number: int) -> void:
-	var brick := Art.sprite(OrdersPanel.BRICK)
-	brick.scale *= LARGER
-	var to := _floppy.position + Vector2(randf_range(-190, 190), randf_range(-60, 60))
-	brick.position = to + Vector2(0, -620)
-	brick.modulate.a = 0
-	_effects.add_child(brick)
-	var tween := brick.create_tween()
-	tween.tween_interval(0.25 + number * 0.05)
-	tween.tween_property(brick, "modulate:a", 1.0, 0.05)
-	tween.tween_property(brick, "position", to, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.3)
-	tween.tween_property(brick, "position", _to_world(_hud.page.position + AcademyHud.BRICKS_POINT), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(brick.queue_free)
-
-
-func _rise(text: String, from: Vector2) -> void:
-	var words := Art.label(84, 1200)
-	words.text = text
-	words.position += from
-	_effects.add_child(words)
-	var tween := words.create_tween().set_parallel()
-	tween.tween_property(words, "position:y", words.position.y - 70, 1.0)
-	tween.tween_property(words, "modulate:a", 0.0, 0.3).set_delay(0.7)
-	tween.chain().tween_callback(words.queue_free)
-
-
 # Popups
-
-
-func _open_popup(popup: PaperPopup) -> void:
-	if _popup:
-		return
-	if _panel:
-		_panel.close()
-	_is_held = false
-	_wanted = null
-	_academy.walker.stop()
-	_popup = popup
-	popup.closed.connect(func() -> void: _popup = null)
-	_hud.page.add_child(popup)
 
 
 func _greet() -> void:
@@ -841,16 +641,6 @@ func _greet() -> void:
 			_sounds.play(&"welcome")
 			_remember("academy")
 	)
-
-
-## One speech bubble after another. `then` comes after the last one, so closing the game before that tells them again.
-func _speak(lines: PackedStringArray, last_answer: String, then: Callable, at := 0) -> void:
-	var popup := ChoicePopup.speech(QuestData.speaker(lines[at]), QuestData.words(lines[at]))
-	if at == lines.size() - 1:
-		popup.add_answer(last_answer, then)
-	else:
-		popup.add_answer("Next", _speak.bind(lines, last_answer, then, at + 1))
-	_open_popup(popup)
 
 
 ## A level or a building may have come while she was in a battle, so this keeps an eye out.
@@ -921,11 +711,6 @@ func _tell_built(spot: Academy.Spot) -> void:
 	popup.add_answer("Lovely!")
 	popup.closed.connect(_remember.bind(String(spot.data.id)))
 	_open_popup(popup)
-
-
-func _remember(told: String) -> void:
-	GameState.asked.append(told)
-	EventBus.progress_made.emit()
 
 
 func _name_home(spot: Academy.Spot) -> void:
@@ -1037,60 +822,16 @@ func _point_at(at: Vector2) -> void:
 # The map
 
 
-## What stands in one region while she is near it.
-class Shown:
-	var nodes: Array[Node] = []
-	## Null where nothing small grows.
-	var details: DetailsView
-	var shadows: ShadowsView
-	## What never moves, and the room each takes up in the world. It is only drawn near the screen.
-	var still: Array[CanvasItem] = []
-	var rooms: Array[Rect2] = []
-
-	func add_still(node: Node2D, room: Rect2) -> void:
-		nodes.append(node)
-		still.append(node)
-		rooms.append(room)
-
-	## From now on it is always drawn. She has it in her hand, or it is going away.
-	func drop_still(node: Node2D) -> void:
-		var i := still.find(node)
-		if i >= 0:
-			still.remove_at(i)
-			rooms.remove_at(i)
-			node.show()
-
-
 func _show_region(region: RegionData) -> void:
 	var shown := Shown.new()
 	_shown[region] = shown
-	var map := Catalog.map
+	var map := _map
 	if region.details:
 		var details := DetailsView.make(region)
 		_flat.add_child(details)
 		shown.nodes.append(details)
 		shown.details = details
-	var shadows := ShadowsView.new()
-	_flat.add_child(shadows)
-	shown.nodes.append(shadows)
-	shown.shadows = shadows
-	var pools := WarmLight.on_ground()
-	_flat.add_child(pools)
-	shown.nodes.append(pools)
-	for y in range(region.area().position.y, region.area().end.y):
-		for x in range(region.area().position.x, region.area().end.x):
-			var thing := Scenery.make(map, x, y)
-			if thing:
-				(_flat if map.things[y][x] in Scenery.FLAT else _things).add_child(thing)
-				shown.add_still(thing, thing.transform * thing.get_rect())
-				if map.things[y][x] not in Scenery.SHADELESS:
-					shadows.add(thing, thing.position)
-				if map.things[y][x] == Scenery.LAMP:
-					pools.add_pool(thing.position)
-			if map.things[y][x] == MapData.BRIDGE:
-				var wall := Scenery.near_wall(x, y)
-				_things.add_child(wall)
-				shown.add_still(wall, wall.transform * wall.get_rect())
+	_stand_scenery(region.area(), shown)
 	for spot in _academy.spots:
 		if map.region_at(spot.data.foot) != region:
 			continue
@@ -1119,16 +860,3 @@ func _hide_region(region: RegionData) -> void:
 	for spot: Academy.Spot in _views.keys():
 		if Catalog.map.region_at(spot.data.foot) == region:
 			_views.erase(spot)
-
-
-## Hides the scenery that is nowhere near the screen, whenever the camera has moved a tile.
-func _hide_what_is_far() -> void:
-	var size := get_viewport_rect().size / _world.scale
-	var around := Rect2(_camera.position - size / 2, size).grow(BEYOND_SCREEN * TILE)
-	var seen := Rect2i(around.position / TILE, around.size / TILE)
-	if seen == _seen:
-		return
-	_seen = seen
-	for shown: Shown in _shown.values():
-		for i in shown.still.size():
-			shown.still[i].visible = around.intersects(shown.rooms[i])

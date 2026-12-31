@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="InteriorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/interior_data.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/resources/region_data.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/resources/interior_person_data.gd" id="person"]
+
+[sub_resource type="Resource" id="ground_floor"]
+script = ExtResource("region")
+id = &"ground_floor"
+size = Vector2i(30, 14)
+ground = PackedStringArray(
+"WWWWWWWWWWWWWWWWWW|WWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW|WWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW|WWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW|WWWWWWWWWWW",
+"..................|:::::::::::",
+"..................|:::::::::::",
+"..................|:::::::::::",
+"..................|:::::::::::",
+"..................=:::::::::::",
+"..................=:::::::::::",
+"..................=:::::::::::",
+"..................|:::::::::::",
+"..................|:::::::::::",
+"^^^^^^^^===^^^^^^^^^^^^^^^^^^^"
+)
+things = PackedStringArray(
+"......L....L..................",
+".......................s....h.",
+"...o.....m....o...............",
+"..............................",
+"....................P..K..O.S.",
+"..............................",
+"....C....p....................",
+"............u.k.u.............",
+"..............................",
+"..............................",
+"..............................",
+".u.k.u...u.k.u...........H....",
+"..............................",
+".............................."
+)
+
+[sub_resource type="Resource" id="mushy"]
+script = ExtResource("person")
+who = &"mushy"
+picture = "res://assets/painted/small/mushy.webp"
+at = Vector2(5.5, 5.4)
+from = Vector2(5.5, 7.7)
+is_keeper = true
+
+[sub_resource type="Resource" id="cakey_big"]
+script = ExtResource("person")
+who = &"cakey_big"
+picture = "res://assets/painted/interiors/shared/cakey-big.webp"
+at = Vector2(22.6, 7.4)
+from = Vector2(22.6, 8.6)
+lines = PackedStringArray("cakey_big: Careful, the oven is hot. I am watching three trays at once.", "cakey_big: Cooking tip: stir slowly. Fast stirring makes lumpy muffins.")
+
+[sub_resource type="Resource" id="cakey_little"]
+script = ExtResource("person")
+who = &"cakey_little"
+picture = "res://assets/painted/interiors/shared/cakey-little.webp"
+at = Vector2(27.7, 9.5)
+from = Vector2(27.7, 10.7)
+lines = PackedStringArray("cakey_little: I only spilled a little flour. It looked like snow!", "cakey_little: Cooking tip: the Glow Moss goes in last, so the muffins glow!")
+
+[resource]
+script = ExtResource("script")
+regions = Array[ExtResource("region")]([SubResource("ground_floor")])
+start = Vector2(9.5, 13.5)
+floors = Dictionary[String, String]({
+".": "res://assets/painted/interiors/cafe/floor-cafe-dining.webp",
+":": "res://assets/painted/interiors/cafe/floor-terracotta-top.webp",
+"=": "res://assets/painted/interiors/cafe/floor-cafe-dining.webp"
+})
+walls = Dictionary[String, String]({
+"W": "res://assets/painted/interiors/cafe/wall-cafe-dining.webp"
+})
+pieces = Dictionary[String, StringName]({
+"C": &"cafe_counter",
+"H": &"mushy_hamper",
+"K": &"kitchen_counter",
+"L": &"mushroom_lamp",
+"O": &"bread_oven",
+"P": &"pantry_cupboard",
+"S": &"flour_sacks",
+"h": &"herb_drying_rack",
+"k": &"checkered_cafe_table",
+"m": &"menu_board",
+"o": &"window_wide",
+"p": &"pastry_case",
+"s": &"soup_pot_shelf",
+"u": &"wooden_stool"
+})
+nudges = Dictionary[String, Vector2]({
+"K": Vector2(-0.35, 0),
+"L": Vector2(0, 0.56),
+"O": Vector2(-0.35, 0),
+"S": Vector2(-0.1, 0),
+"h": Vector2(0.1, 0.05),
+"m": Vector2(0, 0.45),
+"o": Vector2(0, 0.36),
+"s": Vector2(-0.35, 0.1)
+})
+doormat = Rect2i(8, 13, 3, 1)
+doormat_picture = "res://assets/painted/home/doormat.webp"
+people = Array[ExtResource("person")]([SubResource("mushy"), SubResource("cakey_big"), SubResource("cakey_little")])
+seats = PackedVector2Array(3.5, 11.35, 14.5, 7.35, 11.5, 11.35)
+seats_from = PackedVector2Array(3.5, 12.6, 14.5, 8.6, 11.5, 12.6)
+hello = "mushy: Welcome in! Mind the flour, Little Cakey got excited."

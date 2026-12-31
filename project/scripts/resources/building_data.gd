@@ -9,6 +9,9 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE, CO
 @export var id: StringName
 @export var display_name := ""
 @export var job := Job.LATER
+## Its inside, an InteriorData. Once it is built its door leads there, and whatever happens here happens in there. Only where
+## it is, so none of it is loaded while she is outside.
+@export_file("*.tres") var interior := ""
 ## A few words for her: what it does, or what will happen here one day.
 @export var about := ""
 
