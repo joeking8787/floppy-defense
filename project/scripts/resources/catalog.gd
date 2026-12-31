@@ -21,6 +21,7 @@ static var _room_kinds := _load_folder("res://data/home/room_kinds")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
 static var _buildings := _load_folder("res://data/buildings")
+static var _interior_pieces := _load_folder("res://data/interiors/pieces")
 static var _decorations := _load_folder("res://data/decorations")
 
 
@@ -190,6 +191,17 @@ static func room_kinds() -> Array[RoomKindData]:
 	var all: Array[RoomKindData] = []
 	all.assign(_room_kinds.values())
 	all.sort_custom(func(a: RoomKindData, b: RoomKindData) -> bool: return a.number < b.number)
+	return all
+
+
+## What stands or hangs inside a building. Floppy's furniture is something else.
+static func interior_piece(id: StringName) -> InteriorPieceData:
+	return _interior_pieces.get(id)
+
+
+static func interior_pieces() -> Array[InteriorPieceData]:
+	var all: Array[InteriorPieceData] = []
+	all.assign(_interior_pieces.values())
 	return all
 
 

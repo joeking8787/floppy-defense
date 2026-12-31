@@ -1,10 +1,11 @@
 extends Node2D
-## Switches between the title, the grove, the Academy, Floppy's room and Expeditions. Its camera keeps the 1180 x 820 design area centred.
+## Switches between the title, the grove, the Academy, the inside of its buildings and Expeditions. Its camera keeps the 1180 x 820 design area centred.
 
 const GROVE := preload("res://scenes/grove_world.tscn")
 const ACADEMY := preload("res://scenes/academy_world.tscn")
 const EXPEDITION := preload("res://scenes/expedition_world.tscn")
 const HOME := preload("res://scenes/home_world.tscn")
+const INTERIOR := preload("res://scenes/interior_world.tscn")
 const FADE_SEC := 0.3
 
 var _world: Node2D
@@ -37,6 +38,7 @@ func _show_academy() -> void:
 	world.expedition_pressed.connect(_cross_to.bind(_show_expedition))
 	world.title_pressed.connect(_cross_to.bind(_show_title))
 	world.home_pressed.connect(_cross_to.bind(_show_home))
+	world.interior_pressed.connect(func(building: StringName) -> void: _cross_to(_show_interior.bind(building)))
 	_show_world(world)
 
 
@@ -48,11 +50,23 @@ func _show_home() -> void:
 	_camera.make_current()
 
 
-## She comes out of the door where the cottage stands now.
 func _leave_home() -> void:
+	_leave_building(&"cottage")
+
+
+func _show_interior(building: StringName) -> void:
+	var world := INTERIOR.instantiate()
+	world.building = building
+	world.academy_pressed.connect(_cross_to.bind(_leave_building.bind(building)))
+	world.title_pressed.connect(_cross_to.bind(_show_title))
+	_show_world(world)
+
+
+## She comes out of the door where the building stands now.
+func _leave_building(building: StringName) -> void:
 	var walker := GameState.academy.walker
 	walker.stop()
-	walker.position = GameState.academy.spot(&"cottage").data.door
+	walker.position = GameState.academy.spot(building).data.door
 	_show_academy()
 
 

@@ -41,6 +41,11 @@ func size() -> Vector2i:
 	return Vector2i(ground[0].length(), ground.size())
 
 
+## How many tiles what this letter stands for covers, or none. The inside of a building has letters of its own.
+func covers(letter: String) -> Vector2i:
+	return COVERS.get(letter, Vector2i.ZERO)
+
+
 ## Every tile nobody can walk on, not counting buildings.
 func solid() -> Array[Rect2i]:
 	var all: Array[Rect2i] = []
@@ -48,9 +53,9 @@ func solid() -> Array[Rect2i]:
 		for x in ground[y].length():
 			if ground[y][x] not in OPEN:
 				all.append(Rect2i(x, y, 1, 1))
-			var covers: Vector2i = COVERS.get(things[y][x], Vector2i.ZERO)
-			if covers:
-				all.append(Rect2i(Vector2i(x - (covers.x - 1) / 2, y + 1 - covers.y), covers))
+			var size_here := covers(things[y][x])
+			if size_here:
+				all.append(Rect2i(Vector2i(x - (size_here.x - 1) / 2, y + 1 - size_here.y), size_here))
 			if things[y][x] == BRIDGE:
 				# Its two walls, so she comes onto it from the ends.
 				all.append(Rect2i(x, y - 1, BRIDGE_DECK.x, 1))

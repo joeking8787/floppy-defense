@@ -30,13 +30,17 @@ const REASON_SIZE := 22
 ## A longer name than this gets smaller letters and room for two lines.
 const LONG_NAME := 20
 
+var _only := -1
 var _cards := VBoxContainer.new()
-var _needs: Array[Dictionary] = []
-var _sends: Array[Button] = []
+## By the place of their order.
+var _needs: Dictionary[int, Dictionary] = {}
+var _sends: Dictionary[int, Button] = {}
 
 
-func _init(for_spot: Academy.Spot) -> void:
-	super(for_spot, "Order Board")
+## With `only` it is the order in that place alone, for a friend she is talking to. She can't swap a friend.
+func _init(for_spot: Academy.Spot, only := -1) -> void:
+	_only = only
+	super(for_spot, "Order Board" if only < 0 else name_of(GameState.academy.orders[only].from))
 	_cards.add_theme_constant_override("separation", 8)
 	_page.add_child(_cards)
 	fill()
@@ -49,13 +53,14 @@ func fill() -> void:
 	_needs.clear()
 	_sends.clear()
 	for slot in GameState.academy.orders.size():
-		_add_card(slot)
+		if _only < 0 or slot == _only:
+			_add_card(slot)
 	_process(0)
 
 
 func _process(_delta: float) -> void:
 	var academy := GameState.academy
-	for slot in mini(_needs.size(), academy.orders.size()):
+	for slot in _needs:
 		var order := academy.orders[slot]
 		for item: StringName in _needs[slot]:
 			var words: Label = _needs[slot][item]
@@ -117,7 +122,7 @@ func _add_card(slot: int) -> void:
 	var needs := {}
 	for item in order.needs:
 		needs[item] = SidePanel.add_need(wanted, Catalog.item(item), 24, 2)
-	_needs.append(needs)
+	_needs[slot] = needs
 	var pays := _line_in(middle)
 	for part_paid: Array in [[BRICK, order.bricks], [STAR, order.stars]]:
 		pays.add_child(PaperPopup.picture(part_paid[0], 1, 1.7))
@@ -126,19 +131,24 @@ func _add_card(slot: int) -> void:
 	var send := PaperPopup.button("Send", func() -> void: send_pressed.emit(slot), Vector2(108, 72))
 	send.add_theme_font_size_override("font_size", 28)
 	send.size_flags_vertical = SIZE_SHRINK_CENTER
-	_sends.append(send)
+	_sends[slot] = send
 	below.add_child(send)
-	var swap := PaperPopup.button("", func() -> void: swap_pressed.emit(slot), Vector2(72, 72))
-	swap.size_flags_vertical = SIZE_SHRINK_CENTER
-	var arrows := PaperPopup.picture(SWAP, 1, 2)
-	arrows.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
-	swap.add_child(arrows)
-	below.add_child(swap)
+	if _only < 0:
+		below.add_child(_swap_button(slot))
 
 	var reason := PaperPopup.line(order.reason(), REASON_SIZE)
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD
 	reason.custom_minimum_size.x = COLUMN - 2 * box.content_margin_left
 	column.add_child(reason)
+
+
+func _swap_button(slot: int) -> Button:
+	var swap := PaperPopup.button("", func() -> void: swap_pressed.emit(slot), Vector2(72, 72))
+	swap.size_flags_vertical = SIZE_SHRINK_CENTER
+	var arrows := PaperPopup.picture(SWAP, 1, 2)
+	arrows.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
+	swap.add_child(arrows)
+	return swap
 
 
 ## A family goes by the name she gave them.

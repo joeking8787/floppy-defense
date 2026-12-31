@@ -1468,7 +1468,7 @@ func test_a_place_never_shuts_anything_in() -> void:
 	var there := func(point: Vector2) -> Vector2i: return Vector2i(point) - plot.data.footprint.position
 	# On a door, on a keeper, on the plaza, where a family strolls, and on Floppy herself.
 	academy.walker.position = Vector2(48.5, 64.5)
-	for point: Vector2 in [academy.spot(&"library").data.door, academy.spot(&"cafe").data.keeper_at, Catalog.map.start, Catalog.expeditions()[0].home, academy.walker.position]:
+	for point: Vector2 in [academy.spot(&"library").data.door, academy.spot(&"library").data.keeper_at, Catalog.map.start, Catalog.expeditions()[0].home, academy.walker.position]:
 		same([point, academy.fit(plot, there.call(point))], [point, Academy.Fit.BLOCKS_THE_WAY])
 	# Without her there it is only a road.
 	academy.walker.position = Vector2(60.5, 64.5)
@@ -1917,6 +1917,304 @@ func test_a_game_closed_inside_goes_on_at_the_academy() -> void:
 	same(GameState.academy.spot(&"cottage").stage, Academy.Stage.CRACKED)
 	same(SaveManager.load_game(), true)
 	same([GameState.academy.spot(&"cottage").stage, GameState.academy.walker.position, GameState.academy.bricks], [Academy.Stage.BUILT, cottage.data.door, bricks])
+	GameState.start_new_game()
+
+
+# Inside the Café
+
+
+func open_cafe(is_first := false) -> InteriorWorld:
+	if not is_first:
+		GameState.asked.append("inside:cafe")
+	var world: InteriorWorld = load("res://scenes/interior_world.tscn").instantiate()
+	add_child(world)
+	return world
+
+
+## Lets her walk until she stands still or goes out.
+func walk_on(world: InteriorWorld) -> void:
+	for i in 1200:
+		world._process(1 / 60.0)
+		if world._is_going or not world._walker.is_running() and not world._wanted:
+			return
+
+
+func in_cafe(world: InteriorWorld, tile: Vector2) -> Vector2:
+	return world._world.get_global_transform_with_canvas() * (tile * MapWorld.TILE)
+
+
+func test_every_inside_is_complete() -> void:
+	var count := 0
+	for spot in GameState.academy.spots:
+		if not spot.data.interior:
+			continue
+		count += 1
+		var map: InteriorData = load(spot.data.interior)
+		var tiles := map.size()
+		for y in tiles.y:
+			same([y, map.ground[y].length(), map.things[y].length()], [y, tiles.x, tiles.x])
+			for x in tiles.x:
+				var letter := map.ground[y][x]
+				same([x, y, letter in map.floors or letter in map.walls or letter in [InteriorData.TOP, MapData.BLANK]], [x, y, true])
+				letter = map.things[y][x]
+				if letter == ".":
+					continue
+				same([letter, map.piece(letter) != null], [letter, true])
+				# What stands is on the floor, and leaves the doorways free.
+				if map.covers(letter):
+					var under := Rect2i(Vector2i(x - (map.covers(letter).x - 1) / 2, y), map.covers(letter))
+					for i in under.size.x:
+						same([letter, map.ground[y][under.position.x + i] in [".", ":"]], [letter, true])
+		for piece in map.pieces.values():
+			same([piece, ResourceLoader.exists(Catalog.interior_piece(piece).picture)], [piece, true])
+		# Everybody can be reached from the door, and nobody stands in a table.
+		var ground := AcademyGround.new(map)
+		for tile in map.taken():
+			same([tile, ground.is_free(tile)], [tile, true])
+		var reached := ground.reach(map.start, map.taken())
+		for person in map.people:
+			same([person.who, ground.is_in(reached, person.from), OrdersPanel.FACES.has(person.who)], [person.who, true, true])
+		for i in map.seats.size():
+			# Friends sit behind their table, where she can't walk into them.
+			same([i, ground.is_in(reached, map.seats_from[i]), ground.is_in(reached, map.seats[i])], [i, true, false])
+		for line in Array(map.people.map(func(person: InteriorPersonData) -> PackedStringArray: return person.lines)).reduce(func(all: Array, lines: PackedStringArray) -> Array: return all + Array(lines), [map.hello]):
+			same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), QuestData.words(line).length() <= 120], [line, true, true])
+		same([map.people.filter(func(person: InteriorPersonData) -> bool: return person.is_keeper).size(), map.seats.size()], [1, map.seats_from.size()])
+		# Its keeper is in here, so not out there too.
+		same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, true])
+	same(count, 1)
+
+
+func test_she_never_walks_through_a_wall_of_the_cafe() -> void:
+	var map: InteriorData = load("res://data/interiors/cafe_map.tres")
+	var ground := AcademyGround.new(map)
+	var reached := ground.reach(map.start, map.taken())
+	for y in map.size().y:
+		for x in map.size().x:
+			if not map.is_floor(Vector2i(x, y)):
+				same([x, y, ground.is_in(reached, Vector2(x + 0.5, y + 0.5))], [x, y, false])
+	# Behind the counter, into the Kitchen, and only through the doorway.
+	same([ground.is_in(reached, Vector2(4.5, 4.5)), ground.is_in(reached, Vector2(25.5, 8.5))], [true, true])
+	var doorway: Array[Rect2i] = map.taken()
+	doorway.append(Rect2i(18, 8, 1, 3))
+	same(ground.is_in(ground.reach(map.start, doorway), Vector2(25.5, 8.5)), false)
+
+
+func test_the_whole_cafe_is_on_the_screen_and_stays_still() -> void:
+	GameState.start_new_game()
+	var world := open_cafe()
+	var stood := world._camera.position
+	var sees := Rect2(stood - Vector2(1180, 820) / world._world.scale / 2, Vector2(1180, 820) / world._world.scale)
+	for ledge in WallsView.ledges(world._inside):
+		same([ledge, sees.encloses(ledge)], [ledge, true])
+	for corner: Vector2 in [Vector2(0.5, 4.5), Vector2(29.5, 12.5), Vector2(29.5, 5.5)]:
+		world._walker.position = corner
+		for i in 30:
+			world._process(1 / 60.0)
+			world._camera._process(1 / 60.0)
+		same([corner, world._camera.position.is_equal_approx(stood)], [corner, true])
+	world._hud._process(1 / 60.0)
+	same(world._hud._move.visible, false)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_door_of_the_cafe_leads_in_and_the_doormat_out_again() -> void:
+	GameState.start_new_game()
+	GameState.asked.append_array(["academy", "inside:cafe"])
+	var academy := GameState.academy
+	var cafe := academy.spot(&"cafe")
+	same(academy.move(cafe, somewhere_else(academy, cafe, 6)), true)
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_academy()
+	var asked: Array[StringName] = []
+	(main._world as AcademyWorld).interior_pressed.connect(func(building: StringName) -> void: asked.append(building))
+	(main._world as AcademyWorld)._use(cafe)
+	same(asked, [&"cafe"] as Array[StringName])
+	main._show_interior(&"cafe")
+	var world: InteriorWorld = main._world
+	var left := [0]
+	world.academy_pressed.connect(func() -> void: left[0] += 1)
+	same([world._walker.position, world._is_on_mat(world._walker.position)], [Vector2(9.5, 13.5), true])
+	# She came in on it, so standing there does nothing.
+	for i in 20:
+		world._process(1 / 60.0)
+	same(left[0], 0)
+	world._walker.go_to(Vector2(9.5, 10.5))
+	walk_on(world)
+	same(left[0], 0)
+	world._walker.go_to(Vector2(9.5, 13.5))
+	walk_on(world)
+	for i in 20:
+		world._process(1 / 60.0)
+	same(left[0], 1)
+	main._leave_building(&"cafe")
+	same([main._world is AcademyWorld, academy.walker.position], [true, cafe.data.door])
+	main.free()
+	# A tap on the mat she stands on takes her out too.
+	world = open_cafe()
+	world.academy_pressed.connect(func() -> void: left[0] += 1)
+	world._tap(in_cafe(world, Vector2(9.5, 13.5)))
+	walk_on(world)
+	same(left[0], 2)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_going_in_ten_times_leaves_the_academy_as_it_was() -> void:
+	GameState.start_new_game()
+	GameState.asked.append_array(["academy", "inside:cafe"])
+	var academy := GameState.academy
+	var grid := func() -> Array[bool]:
+		var all: Array[bool] = []
+		for y in Catalog.map.size().y:
+			for x in Catalog.map.size().x:
+				all.append(academy.walker.is_open(Vector2(x + 0.5, y + 0.5)))
+		return all
+	var before: Array[bool] = grid.call()
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	for i in 10:
+		main._show_interior(&"cafe")
+		(main._world as InteriorWorld)._walker.go_to(Vector2(22.5, 10.5))
+		for frame in 10:
+			main._world._process(1 / 60.0)
+		main._leave_building(&"cafe")
+		same([i, academy.walker.position], [i, academy.spot(&"cafe").data.door])
+		await get_tree().process_frame
+	same(grid.call() == before, true)
+	main.free()
+	GameState.start_new_game()
+
+
+func test_mushy_bakes_at_his_counter() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.basket[&"glow_moss"] = 4
+	var world := open_cafe()
+	world._tap(in_cafe(world, world._keeper().position / MapWorld.TILE - Vector2(0, 1.5)))
+	same(world._wanted, world._keeper())
+	walk_on(world)
+	same(world._panel is MakePanel, true)
+	(world._panel as MakePanel).make_pressed.emit(Catalog.recipe(&"moss_muffin"))
+	var cafe := academy.spot(&"cafe")
+	same([cafe.queue.size(), academy.count(&"glow_moss")], [1, 2])
+	# With the panel open it goes straight into the basket, as outside.
+	wait_for(academy, 30)
+	same([cafe.ready.size(), academy.count(&"moss_muffin")], [0, 1])
+	# Walking away closes it. What is ready then waits in his bubble.
+	academy.make(cafe, Catalog.recipe(&"moss_muffin"))
+	world._walker.position = Vector2(25.5, 9.5)
+	world._process(1 / 60.0)
+	wait_for(academy, 30)
+	world._process(1 / 60.0)
+	same([world._panel, cafe.ready.size(), world._keeper().bubble.visible], [null, 1, true])
+	world._send_to(world._keeper())
+	walk_on(world)
+	same([cafe.ready.size(), academy.count(&"moss_muffin")], [0, 2])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_cakey_and_cakey_talk_and_mushy_says_hello_once() -> void:
+	GameState.start_new_game()
+	var world := open_cafe(true)
+	world._say_hello()
+	same(world._popup != null, true)
+	same(hear_out(world), ["Thank you!"] as Array[String])
+	same(GameState.asked.count("inside:cafe"), 1)
+	for view in world._people.filter(func(one: IndoorPersonView) -> bool: return one.person and not one.person.is_keeper):
+		world._send_to(view)
+		walk_on(world)
+		same([view.person.who, hear_out(world)], [view.person.who, ["Next", "Thank you!"] as Array[String]])
+	world.free()
+	world = open_cafe()
+	await get_tree().process_frame
+	same(world._popup, null)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_friend_at_a_table_has_one_order() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.orders[0].from = &"mushy"
+	academy.orders[1].from = &"fox"
+	academy.orders[2].from = &"mouse"
+	var world := open_cafe()
+	# Mushy is behind his counter.
+	same(world._guests.map(func(one: IndoorPersonView) -> bool: return one != null), [false, true, true])
+	var guest := world._guests[1]
+	var order := academy.orders[1]
+	for item in order.needs:
+		academy.basket[item] = order.needs[item]
+	var bricks := academy.bricks
+	world._send_to(guest)
+	walk_on(world)
+	var panel := world._panel as OrdersPanel
+	same([panel != null, panel._sends.keys(), panel._cards.get_child_count()], [true, [1], 1])
+	# Send, and nothing to swap a friend with.
+	same(panel._cards.find_children("*", "Button", true, false).size(), 1)
+	panel.send_pressed.emit(1)
+	same([academy.bricks, academy.orders[1] == order], [bricks + order.bricks, false])
+	world._process(1 / 60.0)
+	same([guest.is_leaving, world._guests[1] == guest], [true, false])
+	same(world._guests[1] == null or world._guests[1].order == academy.orders[1], true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_everybody_in_the_cafe_is_large_enough_to_tap() -> void:
+	GameState.start_new_game()
+	GameState.academy.orders[0].from = &"mouse"
+	var world := open_cafe()
+	for view in world._people:
+		var size := view.area().size * world._world.scale
+		same([view.position, size.x >= 64, size.y >= 64], [view.position, true, true])
+	var mat := world._inside.doormat.size * MapWorld.TILE * world._world.scale.x
+	same(mat.x >= 64, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_no_picture_of_the_cafe_is_held_outside_it() -> void:
+	GameState.start_new_game()
+	var map: InteriorData = load("res://data/interiors/cafe_map.tres")
+	var pictures: Array = map.floors.values() + map.walls.values() + [map.people[1].picture, Catalog.interior_piece(&"cafe_counter").picture]
+	var is_held := func() -> bool: return pictures.any(func(path: String) -> bool: return ResourceLoader.has_cached(path))
+	same(is_held.call(), false)
+	var world := open_cafe()
+	same(pictures.all(func(path: String) -> bool: return ResourceLoader.has_cached(path)), true)
+	world.free()
+	same(is_held.call(), false)
+	GameState.start_new_game()
+
+
+## A version 16 save from before there was an inside. The Café stands somewhere else, with a muffin in the oven.
+func test_a_version_16_save_opens_the_cafe_and_comes_out_at_its_door() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.move(academy.spot(&"cafe"), somewhere_else(academy, academy.spot(&"cafe"), 6))
+	var foot := academy.spot(&"cafe").data.foot
+	_write_save(
+		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":4},"bricks":95,"places":{"cafe":{"decoration":"","foot":[%s,%s],"left":9.0,"planted":false,"queue":["moss_muffin"],"ready":["moss_muffin"],"stage":2}},' % [foot.x, foot.y]
+		+ '"sent":21,"spare":{},"stars":60},"asked":["academy"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":16,"stay_home":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	academy = GameState.academy
+	var cafe := academy.spot(&"cafe")
+	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 16])
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_interior(&"cafe")
+	same(main._world is InteriorWorld, true)
+	# Closed in here, it goes on outside. Nothing of the inside is saved but that he has said hello.
+	SaveManager.save_game()
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["academy"]["at"], [48.5, 64.5])
+	main._leave_building(&"cafe")
+	same([academy.walker.position, cafe.ready.size(), academy.bricks], [cafe.data.door, 1, 95])
+	main.free()
 	GameState.start_new_game()
 
 
@@ -2822,7 +3120,7 @@ func test_every_place_can_be_moved_with_a_finger() -> void:
 		moves += 1
 		same([one.data.id, one.data.foot, world._move._moves.size()], [one.data.id, foot + Vector2(by), moves])
 		same([bubble.is_queued_for_deletion(), world._view(one).position, world._view(one).modulate.a], [true, one.data.foot * AcademyWorld.TILE, 1.0])
-		if one.data.keeper_texture:
+		if one.data.keeper_at:
 			same(world._view(one)._keeper.position, one.data.keeper_at * AcademyWorld.TILE)
 		# Nothing is left behind, and nothing is missing.
 		clean.call()
@@ -3099,7 +3397,7 @@ func quests_done() -> Array:
 
 
 ## Answers whoever is talking, until nobody is. Returns who talked.
-func hear_out(world: AcademyWorld) -> Array[String]:
+func hear_out(world: MapWorld) -> Array[String]:
 	var answers: Array[String] = []
 	while world._popup and answers.size() < 20:
 		var answer: Button = world._popup.find_children("*", "Button", true, false)[0]
@@ -3331,12 +3629,14 @@ func look_again(world: AcademyWorld) -> void:
 
 
 const ONCE: Array[int] = [1, 1, 1, 1, 1, 1, 1]
+## Mushy is inside his Café.
+const MUSHY_INSIDE: Array[int] = [1, 0, 1, 1, 1, 1, 1]
 
 
 func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
 	var bridge := bridge_task(40, 4)
 	var world := open_academy()
-	same([at_the_bridge(world), seen(world)], [0, ONCE])
+	same([at_the_bridge(world), seen(world)], [0, MUSHY_INSIDE])
 	give_it_all(bridge)
 	look_again(world)
 	var view := world._view(bridge)
@@ -3348,7 +3648,8 @@ func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
 		same([i, at.x > 4 and at.x < 21, at.y > 31 and at.y < 34, at.x < 10.5 or at.x > 14.5], [i, true, true, true])
 		for other in i:
 			same([i, other, at.distance_to(view._friends[other].position / AcademyWorld.TILE) > 1.4], [i, other, true])
-	# The café makes Mushy anew when it is moved.
+	# The library makes Olivia anew when it is moved, and the café doesn't bring Mushy.
+	world._redraw(GameState.academy.spot(&"library"))
 	world._redraw(GameState.academy.spot(&"cafe"))
 	same(seen(world), ONCE)
 	# Still there when it is mended, until she has heard the end.
@@ -3359,7 +3660,7 @@ func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
 	world._tell_news()
 	same(hear_out(world), ["Next", "Next", "Next", "Next"] as Array[String])
 	look_again(world)
-	same([at_the_bridge(world), seen(world), GameState.next_story(), GameState.is_quest_done(Catalog.quests()[5])], [0, ONCE, null, true])
+	same([at_the_bridge(world), seen(world), GameState.next_story(), GameState.is_quest_done(Catalog.quests()[5])], [0, MUSHY_INSIDE, null, true])
 	# "Read again" tells all of it.
 	var hall := GameState.academy.spot(&"hall")
 	GameState.academy.walker.position = hall.data.door

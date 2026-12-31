@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="InteriorPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/interior_piece_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"soup_pot_shelf"
+picture = "res://assets/painted/home/soup-pot-shelf.webp"
+place = 2

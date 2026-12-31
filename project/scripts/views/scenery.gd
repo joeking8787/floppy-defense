@@ -1,5 +1,6 @@
 class_name Scenery
-## The trees, fences, lamps and other scenery of the Academy, from the letters of the map.
+## The trees, fences, lamps and other scenery of the Academy, from the letters of the map. The inside of a building is a map
+## too, whose letters are pieces of its own.
 ## Only the names of the pictures are here, so a region far away takes no picture memory.
 
 const TILE := 64.0
@@ -78,6 +79,8 @@ static func pictures(region: RegionData) -> Array[String]:
 ## What stands on this tile of the world, or null.
 static func make(map: MapData, x: int, y: int) -> Sprite2D:
 	var letter := map.things[y][x]
+	if map is InteriorData:
+		return _piece(map, letter, x, y)
 	# The same mix every time, but no rows of twins.
 	var pick := x * 7 + y * 3
 	var thing: Sprite2D
@@ -105,8 +108,36 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 		Tufts.grow(thing, Vector2i(x, y))
 	if letter == LAMP:
 		WarmLight.hang(thing, LAMP_LIGHT)
-	var width: int = MapData.COVERS.get(letter, Vector2i.ONE).x
-	thing.position = Vector2(x + (1.0 if width % 2 == 0 else 0.5), y + 1) * TILE
+	thing.position = _foot(map, letter, x, y)
+	return thing
+
+
+## Whether it lies or hangs, so nobody walks behind it.
+static func is_flat(map: MapData, letter: String) -> bool:
+	return not (map as InteriorData).piece(letter).stands() if map is InteriorData else letter in FLAT
+
+
+static func casts_shadow(map: MapData, letter: String) -> bool:
+	return not is_flat(map, letter) and (map is InteriorData or letter not in SHADELESS)
+
+
+## The middle of its bottom edge, in the world.
+static func _foot(map: MapData, letter: String, x: int, y: int) -> Vector2:
+	return Vector2(x + (1.0 if map.covers(letter).x % 2 == 0 and map.covers(letter).x else 0.5), y + 1) * TILE
+
+
+static func _piece(map: InteriorData, letter: String, x: int, y: int) -> Sprite2D:
+	var piece := map.piece(letter)
+	if not piece:
+		return null
+	var thing := Art.sprite(load(piece.picture))
+	if piece.stands():
+		Feet.stand(thing)
+	else:
+		thing.offset.y = -thing.texture.get_height() / 2.0
+	if piece.lights:
+		WarmLight.hang(thing, piece.lights)
+	thing.position = _foot(map, letter, x, y) + map.nudges.get(letter, Vector2.ZERO) * TILE
 	return thing
 
 

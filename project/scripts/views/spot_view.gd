@@ -112,7 +112,8 @@ static func wing_pictures() -> Array[String]:
 func add_parts(things: Node2D, above: Node2D) -> Array[Node]:
 	var parts: Array[Node] = [bubble]
 	var data := spot.data
-	if data.keeper_texture:
+	# Whoever works inside has no place out here.
+	if data.keeper_texture and data.keeper_at:
 		_keeper = _person(data.keeper_texture, data.keeper_at)
 		_keeper.waves_within = KEEPER_SEES
 		things.add_child(_keeper)

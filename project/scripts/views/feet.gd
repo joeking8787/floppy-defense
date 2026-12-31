@@ -106,7 +106,7 @@ static func measure(texture: Texture2D, frames := 1) -> Vector3:
 	return Vector3(left, right, cell.y - 1 - bottom)
 
 
-## Every picture that stands at the Academy, and how many frames it has.
+## Every picture that stands at the Academy or inside its buildings, and how many frames it has.
 static func standing() -> Dictionary[String, int]:
 	var all: Dictionary[String, int] = {}
 	for letter in Scenery.THINGS:
@@ -119,4 +119,7 @@ static func standing() -> Dictionary[String, int]:
 			all[building.picture] = building.frames
 	for picture in SpotView.wing_pictures():
 		all[picture] = 1
+	for piece in Catalog.interior_pieces():
+		if piece.stands():
+			all[piece.picture] = 1
 	return all

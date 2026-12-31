@@ -13,14 +13,14 @@ The scenery and poses are made with an AI picture tool from the owner's own char
 1. The cut-out goes in `art/` as WebP, at the size it was painted, with a clear background.
 2. Add it to `tools/make_painted_art.py`, or `tools/make_battle_art.py` for the battle, with the size it has in the world, and run that (it needs Pillow and NumPy; a word after it packs only the pictures with that word in their name). Change the painting or the script, not the packed picture.
 3. The script writes import settings for a new picture: **mipmaps on**, so it doesn't shimmer when it is drawn small, and lossy compression.
-4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal), `home/` (4/3, Floppy's room) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
+4. Show it with `Art.sprite(texture, frames)`, or `Art.dress` for a sprite that is there already. `Art.unit` knows how much of the world one pixel covers from the folder: `academy/` (big things, 1 pixel for each unit), `small/` (1.5), `battle/` (1.2), `battle-big/` (1, the Dragon and the portal), `home/` (4/3, Floppy's room), `interiors/` (4/3, inside the other buildings) and `ui/` (2, for what also stands on panels). `Art.painting` is for a picture that belongs to no folder, sized by how tall it stands.
 5. A building or a piece of scenery at the Academy is named by its path (`BuildingData.picture`, `Scenery.THINGS`), never preloaded. `RegionLoader` loads it when Floppy is near and lets it go when she leaves, so a preload anywhere would keep it in memory for good.
 
 6. The pictures of Floppy's room are named by their paths too, in `data/home/`. `HomeWorld` loads them as it opens and they go with it.
 
 Smooth filtering is the project's default.
 
-A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. The Academy is drawn at 0.38, which makes her 11% of the screen's height; the owner asked for 10 to 12%, more than in battle. Bubbles there are drawn larger than life (`AcademyWorld.LARGER`), so a finger can still hit them. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
+A tile is 64 units at the Academy, where Floppy stands about 240 tall with her ears. The Academy is drawn at 0.38, which makes her 11% of the screen's height; the owner asked for 10 to 12%, more than in battle. Bubbles there are drawn larger than life (`MapWorld.LARGER`), so a finger can still hit them. A battle map shows more ground at once: a tile is 128 units, Floppy stands 148, dinosaurs and Lumari 124 to 160, and Ember the Dragon 328. The screen is 1640 units high, so that is 8 to 10% for characters and 20% for the Dragon.
 
 There is no size limit, so pack pictures at the size they need to look good. A full-screen painting takes about 1.3 MB and a character's sheet about 0.5 MB.
 
@@ -63,6 +63,10 @@ Fences, walls and hedges are cut into tile-wide pieces that join, and long pictu
 ## Floppy's room
 
 It is drawn at 2/3, so a square of the floor is 96 units in its world and 64 pixels on the screen, and Floppy stands 160 there. `ROOM`, `FURNITURE` and `ROOM_FILLS` in the script have the sizes. The wall and the floor are pictures of their own behind `shell`, which has a clear opening for them; the script also cuts a small `swatch-` from each for its card. **A new piece** is a painting in `art/home/`, a line in `FURNITURE` and a file in `data/home/furniture/`, which says whether it stands, lies or hangs, how many squares it takes and what it costs. **A new wallpaper or floor** is a painting, its name in `ROOM_FILLS` and a file in `data/home/papers/`. `data/home/room.tres` says what is there from the start. The code draws the line between wall and floor and the shadows. `ShellView` lays the edge of the garden again, mirrored, on screens that show more than the painting.
+
+## Inside the other buildings
+
+They are drawn at 0.6, with the Academy's tile of 64 units, so Floppy stands about 145 pixels tall. A square of her cottage is 1.5 of these tiles, so cottage pieces fit as they are. `INTERIOR_PIECES`, `INTERIOR_WALLS` and `INTERIOR_FLOORS` in the script have the sizes: a back wall is 4 tiles tall, and walls and floors repeat every whole number of tiles, so a painting's left and right edges have to join. **A new piece** is a painting in `art/interiors/`, a line in the script and a file in `data/interiors/pieces/`; a letter in the building's map says where it goes. Run `measure_feet.gd` after it. The code draws the tops of the side and front walls, the shadows and the black outside (`WallsView`, `InteriorFloorView`). All of it is named by its path and goes when she leaves, so preload none of it.
 
 ## A battle
 
