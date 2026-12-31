@@ -4391,7 +4391,7 @@ func test_both_skills_do_what_they_say_and_wait() -> void:
 	var expedition := make_expedition(false)
 	var beast := meet(expedition, &"shellback", Vector2(1.5, 0))
 	var from := beast.walker.position
-	same(expedition.use(expedition.heroes[0]), true)
+	same(expedition.use_at(expedition.heroes[0], Vector2.ZERO), true)
 	# Held from the tap, and nothing more until the magic lands.
 	same([beast.blight, beast.mood, beast.walker.position], [320.0, Expedition.Mood.DAZED, from])
 	# So that only the spell takes Blight off.
@@ -4399,9 +4399,9 @@ func test_both_skills_do_what_they_say_and_wait() -> void:
 		hero.cooldown = 99
 	pass_time(expedition, 0.55)
 	same([beast.blight, beast.mood, beast.walker.position.x > from.x + 1], [280.0, Expedition.Mood.DAZED, true])
-	same(expedition.use(expedition.heroes[0]), false)
+	same(expedition.use_at(expedition.heroes[0], Vector2.ZERO), false)
 	beast.walker.position = expedition.heroes[1].walker.position + Vector2(1, 0)
-	same(expedition.use(expedition.heroes[1]), true)
+	same(expedition.use_at(expedition.heroes[1], beast.walker.position), true)
 	pass_time(expedition, 0.55)
 	same([beast.blight, beast.left > 2.9], [260.0, true])
 	expedition.beasts.clear()
@@ -4416,7 +4416,7 @@ func test_a_spell_lands_once_even_from_a_dizzy_hero_and_not_after_starting_again
 	expedition.skill_landed.connect(func(_hero: Expedition.Member) -> void: _events.append("landed"))
 	for hero in expedition.heroes:
 		hero.cooldown = 99
-	expedition.use(floppy)
+	expedition.press_skill(floppy)
 	expedition.go(floppy.walker.position - Vector2(0.4, 0), floppy)
 	var stood := floppy.walker.position
 	expedition.step(STEP)
@@ -4426,7 +4426,7 @@ func test_a_spell_lands_once_even_from_a_dizzy_hero_and_not_after_starting_again
 	same([_events, beast.blight], [["landed"] as Array[String], 280.0])
 	floppy.is_dizzy = false
 	floppy.skill_left = 0
-	expedition.use(floppy)
+	expedition.press_skill(floppy)
 	expedition._start_again()
 	pass_time(expedition, 1)
 	same([_events.size(), floppy.cast_left], [1, 0.0])
@@ -4833,8 +4833,8 @@ func test_the_portal_circle_shows_three_cards() -> void:
 			return world._popup.find_children("*", "Button", true, false)
 		var buttons: Array[Node] = open.call()
 		await get_tree().process_frame
-		# The X, then the three cards, then Sydney, who can't come yet.
-		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, false, state == GameState.RescueCardState.HOME_SAFE, false, true])
+		# The X, then the three cards.
+		same(buttons.map(func(one: Button) -> bool: return one.disabled), [false, false, state == GameState.RescueCardState.HOME_SAFE, false])
 		same(buttons.all(func(one: Button) -> bool: return one.size.x >= 72 and one.size.y >= 72), true)
 		same(world._popup._page.size.x < PaperPopup.DESIGN_SIZE.x - 40 and world._popup._page.size.y < PaperPopup.DESIGN_SIZE.y - 40, true)
 		for card: Button in buttons.slice(1, 4):
@@ -4886,10 +4886,6 @@ func test_sydney_joins_once_her_workshop_is_mended() -> void:
 	GameState.start_new_game()
 	var sydney := Catalog.heroes()[2]
 	same([GameState.hero_open(sydney), ids(GameState.squad()), GameState.next_hello()], [false, [&"floppy", &"gregory"], null])
-	# Nobody can be sent home who isn't there, or who always comes.
-	for hero in Catalog.heroes():
-		GameState.take_along(hero, false)
-	same(GameState.stay_home.is_empty(), true)
 	GameState.academy.spot(&"library").stage = Academy.Stage.SCAFFOLD
 	same(GameState.hero_open(sydney), false)
 	let_sydney_join()
@@ -4897,14 +4893,13 @@ func test_sydney_joins_once_her_workshop_is_mended() -> void:
 	same("Sydney and Mariposa will come along" in Catalog.building(&"library").news, true)
 	GameState.start_foray(1, 7)
 	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory", &"sydney"])
-	GameState.take_along(sydney, false)
-	GameState.start_foray(1, 7)
-	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory"])
+	# Someone she left at home when she still could comes along again, and the save keeps its shape.
+	GameState.stay_home.assign([&"sydney"])
 	SaveManager.save_game()
 	GameState.start_new_game()
-	same([SaveManager.load_game(), GameState.stay_home, ids(GameState.squad())], [true, [&"sydney"] as Array[StringName], [&"floppy", &"gregory"]])
-	GameState.take_along(sydney, true)
-	same(ids(GameState.squad()), [&"floppy", &"gregory", &"sydney"])
+	same([SaveManager.load_game(), GameState.stay_home, ids(GameState.squad())], [true, [&"sydney"] as Array[StringName], [&"floppy", &"gregory", &"sydney"]])
+	GameState.start_foray(1, 7)
+	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory", &"sydney"])
 	GameState.start_new_game()
 
 
@@ -4918,10 +4913,6 @@ func test_a_rescue_goes_on_with_whoever_comes_along_now() -> void:
 	GameState.debug(&"sydney")
 	same([GameState.resume_or_start_rescue(hollow), GameState.expedition == rescue, ids(rescue.heroes)], [true, true, [&"floppy", &"gregory", &"sydney"]])
 	same([rescue.heroes[1] == gregory, gregory.puff, rescue.heroes[2].walker.position.distance_to(rescue.heroes[0].walker.position) < 2], [true, 12.0, true])
-	meet(rescue, &"shellback").target = rescue.heroes[2]
-	GameState.take_along(Catalog.heroes()[2], false)
-	GameState.resume_or_start_rescue(hollow)
-	same([ids(rescue.heroes), rescue.beasts.back().target], [[&"floppy", &"gregory"], null])
 	GameState.start_new_game()
 
 
@@ -4943,50 +4934,201 @@ func test_a_version_15_save_opens_with_and_without_sydney() -> void:
 	GameState.start_new_game()
 
 
-func test_prism_flash_dazzles_those_near_one_dinosaur() -> void:
-	var expedition := make_trio()
-	var sydney := expedition.heroes[2]
-	var at := sydney.walker.position
-	same([expedition.can_use(sydney), expedition.use(sydney), sydney.skill_left], [false, false, 0.0])
-	var beasts: Array[Expedition.Beast] = []
-	for away: float in [4.0, 5.5, 6.5]:
-		beasts.append(meet(expedition, &"shellback"))
-		beasts[-1].walker.position = at + Vector2(away, 0)
-		beasts[-1].think_left = 99
-	expedition.skill_landed.connect(func(_hero: Expedition.Member) -> void: _events.append("landed"))
-	same([expedition.use(sydney), sydney.skill_at, sydney.skill_left], [true, beasts[0].walker.position, 15.0])
-	same(beasts.map(func(one: Expedition.Beast) -> bool: return one.mood == Expedition.Mood.DAZED), [true, true, false])
-	beasts[2].mood = Expedition.Mood.TIRED
-	beasts[2].left = 99
-	pass_time(expedition, 0.55)
-	same([_events, beasts.map(func(one: Expedition.Beast) -> float: return one.blight)], [["landed"] as Array[String], [305.0, 305.0, 320.0]])
-	same([beasts[0].left > 2.9, beasts[0].walker.position], [true, at + Vector2(4, 0)])
-	# Someone awake is aimed at rather than someone asleep who is closer.
-	beasts[0].mood = Expedition.Mood.REST
-	beasts[1].walker.position = at + Vector2(0, 4.5)
-	same(expedition.skill_target(sydney), beasts[1])
-
-
-func test_mariposa_sends_a_smaller_ray_at_the_same_dinosaur() -> void:
-	var expedition := make_trio()
-	var sydney := expedition.heroes[2]
+## Awake, and going nowhere.
+func meet_at(expedition: Expedition, at: Vector2) -> Expedition.Beast:
 	var beast := meet(expedition, &"shellback")
-	beast.walker.position = sydney.walker.position + Vector2(4.5, 0)
+	beast.walker.position = at
 	beast.mood = Expedition.Mood.TIRED
 	beast.left = 99
-	expedition.partner_sent.connect(func(hero: Expedition.Member, at: Expedition.Beast) -> void: _events.append("%s %s" % [hero.data.id, at == beast]))
-	sydney.partner_left = 0
+	return beast
+
+
+func test_prism_light_wears_blight_and_gives_puff_back_where_she_taps() -> void:
+	var expedition := make_trio()
+	var floppy := expedition.heroes[0]
+	var gregory := expedition.heroes[1]
+	var sydney := expedition.heroes[2]
+	var at := sydney.walker.position
+	var point := at + Vector2(4.9, 0)
+	var beasts: Array[Expedition.Beast] = []
+	for away: float in [0.0, 1.4, 1.6]:
+		beasts.append(meet_at(expedition, point + Vector2(away, 0)))
+	floppy.walker.position = point + Vector2(0, 1.9)
+	floppy.puff = 30
+	gregory.walker.position = point + Vector2(0, -1.9)
+	gregory.is_dizzy = true
+	gregory.puff = 0
+	sydney.puff = 20
+	expedition.mended.connect(func(hero: Expedition.Member) -> void: _events.append(String(hero.data.id)))
+	expedition.hero_up.connect(func(hero: Expedition.Member) -> void: _events.append("up " + hero.data.id))
+	same([expedition.use_at(sydney, at + Vector2(5.1, 0)), sydney.skill_left], [false, 0.0])
+	same([expedition.use_at(sydney, point), sydney.skill_at, sydney.skill_left], [true, point, 16.0])
+	pass_time(expedition, 0.4)
+	same([floppy.puff, beasts[0].blight], [30.0, 320.0])
+	pass_time(expedition, 0.15)
+	same(beasts.map(func(one: Expedition.Beast) -> float: return one.blight), [295.0, 295.0, 320.0])
+	# She stops nobody.
+	same(beasts.all(func(one: Expedition.Beast) -> bool: return one.mood == Expedition.Mood.TIRED), true)
+	same([floppy.puff, gregory.is_dizzy, gregory.puff, sydney.puff], [70.0, false, gregory.data.puff / 2, 20.0])
+	same(_events, ["floppy", "up gregory", "gregory"] as Array[String])
+
+
+func test_frost_stomp_lands_where_she_taps() -> void:
+	var expedition := make_trio()
+	var gregory := expedition.heroes[1]
+	var point := gregory.walker.position + Vector2(2.4, 0)
+	var near := meet_at(expedition, point + Vector2(1.9, 0))
+	var far := meet_at(expedition, point - Vector2(2.1, 0))
+	same(expedition.use_at(gregory, gregory.walker.position + Vector2(2.6, 0)), false)
+	same([expedition.use_at(gregory, point), gregory.skill_left], [true, 16.0])
+	near.left = 0
+	pass_time(expedition, 0.55)
+	same([near.blight, near.mood, near.left > 2.9], [300.0, Expedition.Mood.DAZED, true])
+	same([far.blight, far.mood], [320.0, Expedition.Mood.TIRED])
+
+
+func test_gregory_casts_by_himself_where_most_are_but_not_while_she_aims() -> void:
+	var expedition := make_trio()
+	var gregory := expedition.heroes[1]
+	var at := gregory.walker.position
+	expedition.helps_themselves = true
+	expedition.heroes[0].walker.position = at + Vector2(0, 0.5)
+	for away: Vector2 in [Vector2(2.4, 0), Vector2(3.6, 0)]:
+		var beast := meet(expedition, &"shellback")
+		beast.walker.position = at + away
+		beast.think_left = 99
+		beast.target = gregory
+	expedition.press_skill(gregory)
 	expedition.step(STEP)
-	same([_events, beast.blight, sydney.partner_left], [["sydney true"] as Array[String], 320.0 - sydney.data.partner_power, sydney.data.partner_every_sec])
-	same(sydney.data.partner_power < sydney.data.power, true)
-	# She reaches further than Floppy, and than any dinosaur bumps.
-	same(sydney.data.reach > expedition.heroes[0].data.reach, true)
+	same([expedition.aiming == gregory, gregory.skill_left], [true, 0.0])
+	expedition.press_skill(gregory)
+	expedition.step(STEP)
+	same([expedition.aiming, gregory.skill_left, gregory.skill_at.x > at.x + 1.5], [null, 16.0, true])
+
+
+func test_aiming_slows_the_game_and_stopping_spends_nothing() -> void:
+	var expedition := make_trio()
+	var gregory := expedition.heroes[1]
+	var sydney := expedition.heroes[2]
+	var at := sydney.walker.position
+	# With no dinosaur in sight too.
+	expedition.press_skill(sydney)
+	same([expedition.aiming == sydney, expedition.pace(), sydney.skill_left], [true, 0.5, 0.0])
+	# The button again.
+	expedition.press_skill(sydney)
+	same([expedition.aiming, expedition.pace(), sydney.skill_left], [null, 1.0, 0.0])
+	# Outside the ring.
+	expedition.press_skill(sydney)
+	same([expedition.aim_at(at + Vector2(5.1, 0)), expedition.aiming, sydney.skill_left], [false, null, 0.0])
+	# Six seconds, which are three of the slowed game.
+	expedition.press_skill(sydney)
+	pass_time(expedition, 2.9)
+	same(expedition.aiming == sydney, true)
+	pass_time(expedition, 0.2)
+	same([expedition.aiming, sydney.skill_left], [null, 0.0])
+	# Another button aims that spell instead.
+	expedition.press_skill(sydney)
+	expedition.press_skill(gregory)
+	same(expedition.aiming == gregory, true)
+	gregory.is_dizzy = true
+	meet_at(expedition, at + Vector2(0, 9))
+	expedition.step(STEP)
+	same([expedition.aiming, gregory.skill_left], [null, 0.0])
+	expedition.press_skill(gregory)
+	same(expedition.aiming, null)
+	# Floppy only shouts, and at once.
+	expedition.press_skill(expedition.heroes[0])
+	same([expedition.aiming, expedition.heroes[0].skill_left], [null, 14.0])
+	expedition.press_skill(sydney)
+	same([expedition.aim_at(at + Vector2(4.9, 0)), expedition.aiming, sydney.skill_left], [true, null, 16.0])
+	expedition.press_skill(sydney)
+	same(expedition.aiming, null)
+
+
+func test_she_aims_with_her_finger_and_nobody_walks() -> void:
+	let_sydney_join()
+	var foray := set_out_on_a_foray()
+	var world: ExpeditionWorld = load("res://scenes/expedition_world.tscn").instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	var sydney := foray.heroes[2]
+	var on_screen := func(away: Vector2) -> Vector2:
+		return world._world.get_global_transform_with_canvas() * ((sydney.walker.position + away) * ExpeditionWorld.TILE)
+	var press := func(away: Vector2, pressed: bool, canceled := false) -> void:
+		var event := InputEventScreenTouch.new()
+		event.position = on_screen.call(away)
+		event.pressed = pressed
+		event.canceled = canceled
+		world._unhandled_input(event)
+	var button := world._hud._skills[sydney]
+	same(button.disabled, false)
+	button.pressed.emit()
+	await get_tree().process_frame
+	same([world._aim != null, Engine.time_scale], [true, 0.5])
+	# Outside the ring, then a finger the iPad took away, which casts nothing and goes on aiming.
+	press.call(Vector2(5.5, 0), true)
+	press.call(Vector2(5.5, 0), false)
+	same([foray.aiming, sydney.skill_left], [null, 0.0])
+	await get_tree().process_frame
+	same([world._aim, Engine.time_scale], [null, 1.0])
+	button.pressed.emit()
+	await get_tree().process_frame
+	press.call(Vector2(1, 0), true)
+	press.call(Vector2(1, 0), false, true)
+	same([foray.aiming == sydney, sydney.skill_left], [true, 0.0])
+	press.call(Vector2(3, 0), true)
+	same(sydney.skill_left, 0.0)
+	press.call(Vector2(3, 0), false)
+	same([foray.aiming, sydney.skill_left, sydney.skill_at.distance_to(sydney.walker.position + Vector2(3, 0)) < 0.1], [null, 16.0, true])
+	same(foray.heroes.any(func(hero: Expedition.Member) -> bool: return hero.walker.is_running()), false)
+	# A popup stops the aiming, and leaving never leaves the game slow.
+	sydney.skill_left = 0
+	button.pressed.emit()
+	await get_tree().process_frame
+	world._ask_to_leave()
+	await get_tree().process_frame
+	same([foray.aiming, Engine.time_scale], [null, 1.0])
+	world._popup.close()
+	await get_tree().process_frame
+	button.pressed.emit()
+	await get_tree().process_frame
+	world.free()
+	same(Engine.time_scale, 1.0)
+	GameState.start_new_game()
+
+
+func test_mariposa_gives_puff_to_the_most_tired_in_reach() -> void:
+	var expedition := make_trio()
+	var floppy := expedition.heroes[0]
+	var gregory := expedition.heroes[1]
+	var sydney := expedition.heroes[2]
+	# Someone awake far away, so nobody rests.
+	var beast := meet_at(expedition, sydney.walker.position + Vector2(4.5, 0))
+	expedition.partner_sent.connect(func(hero: Expedition.Member, friend: Expedition.Member) -> void: _events.append("%s %s" % [hero.data.id, friend.data.id]))
+	var mend := func() -> String:
+		_events.clear()
+		sydney.partner_left = 0
+		expedition.step(STEP)
+		return _events[0] if _events else ""
+	same([mend.call(), sydney.partner_left], ["", 0.0])
+	# The smallest share, not the least puff.
+	floppy.puff = 90
+	gregory.puff = 95
+	same([mend.call(), gregory.puff, floppy.puff, sydney.partner_left], ["sydney gregory", 101.0, 90.0, 2.0])
+	same(beast.blight, 320.0)
+	gregory.is_dizzy = true
+	same([mend.call(), floppy.puff], ["sydney floppy", 96.0])
+	same([mend.call(), floppy.puff], ["sydney floppy", 100.0])
+	floppy.puff = 10
+	floppy.walker.position = sydney.walker.position + Vector2(0, 5.1)
+	sydney.puff = 60
+	same([mend.call(), sydney.puff], ["sydney sydney", 66.0])
+	sydney.is_dizzy = true
+	same(mend.call(), "")
+	# Sydney reaches further than Floppy, and than any dinosaur bumps.
+	same(sydney.data.reach > floppy.data.reach, true)
 	for kind in Catalog.enemies():
 		same(sydney.data.reach > kind.circle + Expedition.TOUCH, true)
-	sydney.partner_left = 0
-	sydney.is_dizzy = true
-	expedition.step(STEP)
-	same(_events.size(), 1)
 
 
 func test_three_heroes_fit_on_the_screen() -> void:
@@ -5011,7 +5153,7 @@ func test_three_heroes_fit_on_the_screen() -> void:
 	GameState.start_new_game()
 
 
-func test_sydney_says_hello_once_and_a_tap_leaves_her_at_home() -> void:
+func test_sydney_says_hello_once_and_then_comes_every_time() -> void:
 	let_sydney_join()
 	hear_stories()
 	var world := open_academy()
@@ -5019,14 +5161,15 @@ func test_sydney_says_hello_once_and_a_tap_leaves_her_at_home() -> void:
 	same([world._popup is ChoicePopup, world._popup.find_children("*", "Label", true, false).any(func(one: Label) -> bool: return one.text == Catalog.heroes()[2].hello)], [true, true])
 	world._popup.find_children("*", "Button", true, false)[0].pressed.emit()
 	same([world._popup is PortalPicker, GameState.next_hello()], [true, null])
-	await get_tree().process_frame
-	var chip: Button = world._popup.find_children("*", "Button", true, false).back()
-	var words := func() -> String: return chip.find_children("*", "Label", true, false)[1].text
-	same([chip.disabled, chip.size.x >= 64 and chip.size.y >= 64, words.call()], [false, true, "Coming along"])
-	chip.pressed.emit()
-	same([GameState.stay_home, words.call()], [[&"sydney"] as Array[StringName], "Staying home"])
-	chip.pressed.emit()
-	same([GameState.stay_home.is_empty(), words.call()], [true, "Coming along"])
+	# Three cards and the X, and nothing to tap on the faces.
+	same(world._popup.find_children("*", "Button", true, false).size(), 4)
+	var says := func(text: String) -> int:
+		return world._popup.find_children("*", "Label", true, false).filter(func(one: Label) -> bool: return one.text == text).size()
+	same([says.call("Coming along"), says.call("Joins when her Workshop and Library is mended")], [3, 0])
+	world._popup.close()
+	GameState.academy.spot(&"library").stage = Academy.Stage.SCAFFOLD
+	world._open_portal()
+	same([says.call("Coming along"), says.call("Joins when her Workshop and Library is mended")], [2, 1])
 	world._popup.close()
 	world._open_portal()
 	same(world._popup is PortalPicker, true)

@@ -88,6 +88,7 @@ func _process(_delta: float) -> void:
 		_portraits[hero].modulate = Color(0.72, 0.7, 0.8) if hero.is_dizzy else Color.WHITE
 		_bars[hero].share = hero.share()
 		_bars[hero].color = Color("8fe07a") if hero.share() > 0.35 else Color("ffb84a")
+		_skills[hero].self_modulate = hero.data.color.lightened(0.35) if hero == _expedition.aiming else Color.WHITE
 		_skills[hero].disabled = not _expedition.can_use(hero)
 		_waits[hero].text = str(ceili(hero.skill_left)) if hero.skill_left > 0 else ""
 

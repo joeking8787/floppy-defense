@@ -11,8 +11,10 @@ extends RefCounted
 
 signal dinosaur_woke(beast: Beast)
 signal sparkle_sent(hero: Member, beast: Beast)
-## The Lumari who flies with a hero sends her own ray.
-signal partner_sent(hero: Member, beast: Beast)
+## The Lumari who flies with a hero gives a friend puff back.
+signal partner_sent(hero: Member, friend: Member)
+## A spell gave this hero puff back.
+signal mended(hero: Member)
 signal warned(beast: Beast)
 signal bumped(beast: Beast)
 signal beaten(beast: Beast)
@@ -60,7 +62,7 @@ class Member:
 	var cast_left := 0.0
 	## The middle of the spell they cast last.
 	var skill_at := Vector2.ZERO
-	## Seconds until their partner's next ray.
+	## Seconds until their partner can mend again.
 	var partner_left := 0.0
 	var is_dizzy := false
 
@@ -108,6 +110,8 @@ var crates: Array[Stop] = []
 var pylons: Array[WardPylon] = []
 ## The dinosaur she asked everyone to help with, or null.
 var focus: Beast
+## The hero whose spell she is aiming, or null.
+var aiming: Member
 ## Set by the scene from her settings.
 var is_gentle := true
 var helps_themselves := true
@@ -121,6 +125,8 @@ var _grid: AStarGrid2D
 ## How many dinosaurs there were at first.
 var _beast_count := 0
 var _last_lantern := -1
+## Seconds of the slowed game until she has thought about it for too long.
+var _aim_left := 0.0
 
 
 func _init(balance_data: BalanceData, map_data: ExpeditionData, team: Array[HeroData]) -> void:
@@ -147,6 +153,9 @@ func step(delta: float) -> void:
 	if is_over:
 		return
 	seconds += delta
+	_aim_left -= delta
+	if aiming and (_aim_left <= 0 or not can_use(aiming)):
+		aiming = null
 	var busy := is_busy()
 	for hero in heroes:
 		_step_hero(hero, delta, busy)
@@ -233,16 +242,29 @@ func aim_of(hero: Member) -> Beast:
 	return nearest(at, hero.data.reach)
 
 
-## Who a spell would land on: someone awake rather than someone asleep. Null when nobody is in reach.
-func skill_target(hero: Member) -> Beast:
-	var at := hero.walker.position
-	var awake := nearest(at, hero.data.skill_reach)
-	return awake if awake else nearest(at, hero.data.skill_reach, false)
-
-
 ## How far from its middle a spell reaches.
 func skill_width(hero: Member) -> float:
-	return hero.data.skill_spread if hero.data.skill_spread > 0 else hero.data.skill_reach
+	return hero.data.skill_spread if hero.data.skill_aimed else hero.data.skill_reach
+
+
+func is_in_cast_range(hero: Member, point: Vector2) -> bool:
+	return hero.walker.position.distance_to(point) <= hero.data.skill_reach
+
+
+## Whoever in this hero's reach has the smallest share of their puff left, or null when nobody needs any.
+func most_tired(hero: Member) -> Member:
+	var best: Member
+	for friend in standing():
+		if friend.puff >= friend.data.puff or friend.walker.position.distance_to(hero.walker.position) > hero.data.reach:
+			continue
+		if not best or friend.share() < best.share():
+			best = friend
+	return best
+
+
+## How fast the game should go: slower while she aims.
+func pace() -> float:
+	return balance.aim_pace if aiming else 1.0
 
 
 ## Where she should go next: the first dark lantern, then the first portal that isn't shut, then the hideout.
@@ -301,20 +323,39 @@ func help_with(beast: Beast) -> void:
 
 
 func can_use(hero: Member) -> bool:
-	if is_over or hero.is_dizzy or hero.skill_left > 0:
-		return false
-	# A spell that needs a dinosaur waits for one, so it is never wasted.
-	return hero.data.skill_spread <= 0 or skill_target(hero) != null
+	return not is_over and not hero.is_dizzy and hero.skill_left <= 0
 
 
-func use(hero: Member) -> bool:
-	if not can_use(hero):
+## A tap on a spell's button. One that isn't aimed goes off at once. For the others she aims next, or no longer.
+func press_skill(hero: Member) -> void:
+	if not hero.data.skill_aimed:
+		use_at(hero, hero.walker.position)
+	elif aiming == hero:
+		aiming = null
+	elif can_use(hero):
+		aiming = hero
+		_aim_left = balance.aim_sec * balance.aim_pace
+
+
+## She taps where the spell she aims should land. Out of its range she only stops aiming, and nothing is spent.
+func aim_at(point: Vector2) -> bool:
+	var hero := aiming
+	aiming = null
+	return hero != null and use_at(hero, point)
+
+
+## Casts at this point, or all round the hero if the spell isn't aimed. False when it can't go there now.
+func use_at(hero: Member, point: Vector2) -> bool:
+	if not can_use(hero) or (hero.data.skill_aimed and not is_in_cast_range(hero, point)):
 		return false
+	if aiming == hero:
+		aiming = null
 	hero.skill_left = hero.data.skill_wait_sec
 	hero.cast_left = hero.data.skill_lands_sec
-	hero.skill_at = skill_target(hero).walker.position if hero.data.skill_spread > 0 else hero.walker.position
-	for beast in in_skill_reach(hero):
-		_daze(beast, hero.data.skill_lands_sec + hero.data.skill_daze_sec)
+	hero.skill_at = point if hero.data.skill_aimed else hero.walker.position
+	if hero.data.skill_daze_sec > 0:
+		for beast in in_skill_reach(hero):
+			_daze(beast, hero.data.skill_lands_sec + hero.data.skill_daze_sec)
 	skill_used.emit(hero)
 	return true
 
@@ -341,12 +382,27 @@ func place(pylon: WardPylon) -> bool:
 func _land(hero: Member) -> void:
 	skill_landed.emit(hero)
 	for beast in in_skill_reach(hero):
-		_daze(beast, hero.data.skill_daze_sec)
+		if hero.data.skill_daze_sec > 0:
+			_daze(beast, hero.data.skill_daze_sec)
 		if hero.data.skill == HeroData.Skill.WORD:
 			var far := beast.walker.position - hero.walker.position
 			beast.walker.push((far if far else Vector2.RIGHT).normalized(), 1.5)
 			beast.walker.push(Vector2.ZERO, 0)
 		_wear(beast, hero.data.skill_power)
+	if hero.data.skill_mend > 0:
+		for friend in heroes:
+			if friend.walker.position.distance_to(hero.skill_at) <= hero.data.skill_mend_spread:
+				_mend(friend, hero.data)
+
+
+func _mend(friend: Member, spell: HeroData) -> void:
+	if friend.is_dizzy:
+		_get_up(friend, spell.skill_mend_up_share)
+	elif friend.puff < friend.data.puff:
+		_give_puff(friend, spell.skill_mend)
+	else:
+		return
+	mended.emit(friend)
 
 
 ## Everyone the spell reaches from where it landed.
@@ -374,9 +430,7 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 			_land(hero)
 	if hero.is_dizzy:
 		if not busy:
-			hero.is_dizzy = false
-			hero.puff = hero.data.puff * balance.get_up_share
-			hero_up.emit(hero)
+			_get_up(hero, balance.get_up_share)
 		return
 	# Their sparkles go on while they cast, but they stand still.
 	if not is_casting:
@@ -385,7 +439,7 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 	hero.cooldown = maxf(0, hero.cooldown - delta)
 	hero.partner_left = maxf(0, hero.partner_left - delta)
 	if not busy:
-		_refresh(hero, balance.calm_breath * delta)
+		_give_puff(hero, hero.data.puff * balance.calm_breath * delta)
 	var at := hero.walker.position
 	var beast := aim_of(hero)
 	if beast and hero.cooldown <= 0:
@@ -397,14 +451,14 @@ func _step_hero(hero: Member, delta: float, busy: bool) -> void:
 		if next:
 			_step_up_to(hero, next)
 	if hero.data.partner_picture and hero.partner_left <= 0:
-		# The hero's own magic may just have beaten the one it was for.
-		beast = aim_of(hero)
-		if beast:
+		var friend := most_tired(hero)
+		if friend:
 			hero.partner_left = hero.data.partner_every_sec
-			partner_sent.emit(hero, beast)
-			_wear(beast, hero.data.partner_power)
-	if helps_themselves and hero.data.steps_up and hero.skill_left <= 0 and _is_worth_it(hero):
-		use(hero)
+			partner_sent.emit(hero, friend)
+			_give_puff(friend, hero.data.partner_mend)
+	# Not while she looks for a better place for it.
+	if helps_themselves and hero.data.steps_up and hero.skill_left <= 0 and aiming != hero:
+		_cast_if_worth_it(hero)
 
 
 func _step_up_to(hero: Member, beast: Beast) -> void:
@@ -413,17 +467,34 @@ func _step_up_to(hero: Member, beast: Beast) -> void:
 	hero.walker.go_to(from + aside.limit_length(hero.data.reach * 0.75))
 
 
-## Two around them, or one that is about to bump.
-func _is_worth_it(hero: Member) -> bool:
-	var near := beasts.filter(
-		func(beast: Beast) -> bool:
-			return beast.mood in [Mood.CHASE, Mood.WARN] and beast.walker.position.distance_to(hero.walker.position) <= hero.data.skill_reach
-	)
-	return near.size() >= 2 or near.any(func(beast: Beast) -> bool: return beast.mood == Mood.WARN)
+## Casts on the dinosaur with the most others around it, if that catches two or one that is about to bump.
+func _cast_if_worth_it(hero: Member) -> void:
+	var awake := beasts.filter(func(beast: Beast) -> bool: return beast.mood in [Mood.CHASE, Mood.WARN])
+	var best := 1
+	var best_at := Vector2.INF
+	for middle: Beast in awake:
+		var at := middle.walker.position
+		if not is_in_cast_range(hero, at):
+			continue
+		var worth := 0
+		for beast: Beast in awake:
+			if beast.walker.position.distance_to(at) <= skill_width(hero):
+				worth += 2 if beast.mood == Mood.WARN else 1
+		if worth > best:
+			best = worth
+			best_at = at
+	if best_at != Vector2.INF:
+		use_at(hero, best_at)
 
 
-func _refresh(hero: Member, share: float) -> void:
-	hero.puff = minf(hero.data.puff, hero.puff + hero.data.puff * share)
+func _give_puff(hero: Member, puff: float) -> void:
+	hero.puff = minf(hero.data.puff, hero.puff + puff)
+
+
+func _get_up(hero: Member, share: float) -> void:
+	hero.is_dizzy = false
+	hero.puff = hero.data.puff * share
+	hero_up.emit(hero)
 
 
 # Dinosaurs
@@ -616,7 +687,7 @@ func _step_stops(delta: float) -> void:
 			lantern.done = true
 			_last_lantern = lantern.index
 			for hero in standing():
-				_refresh(hero, balance.lantern_puff)
+				_give_puff(hero, hero.data.puff * balance.lantern_puff)
 			lantern_lit.emit(lantern)
 	if not is_hideout_open() or is_busy():
 		return
@@ -643,6 +714,7 @@ func _is_someone_near(at: Vector2, reach: float) -> bool:
 func _start_again() -> void:
 	times_started_again += 1
 	focus = null
+	aiming = null
 	for hero in heroes:
 		hero.is_dizzy = false
 		hero.puff = hero.data.puff

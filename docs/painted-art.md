@@ -125,7 +125,7 @@ Floppy, Gregory and Sydney are puppets: separate painted pieces in `art/puppets/
 
 ## Spells
 
-`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Flash and Mushy's peppermint spore bomb. All but Mushy's are in the game. His is painted and waiting for its code.
+`art/spells/` holds a spell for each hero: Floppy's Word of TRUTH, Gregory's Frost Stomp, Sydney's Prism Light and Mushy's peppermint spore bomb. All but Mushy's are in the game. His is painted and waiting for its code.
 
 - `cast-1` to `cast-9` is the hero, facing right, and `magic-1` to `magic-9` is the spell, drawn apart so that it can land on a dinosaur. Both play in order. Frame 6 is the strongest moment of the magic, so hold it longest.
 - Every frame is 420 x 380. Heroes stand on the line at 366 and are centred on the body, so the frames line up as they are: don't trim them. A hero stands about 300 tall in them.
