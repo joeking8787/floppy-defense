@@ -105,7 +105,10 @@ func _ready() -> void:
 		star.z_index = 1
 		_body.add_child(star)
 		_dizzy.append(star)
-	_puff.position.y = -262
+	# Under their feet, in a battle only.
+	_puff.position.y = 26
+	_puff.size = Vector2(140, 17)
+	_puff.always_shows = true
 	_puff.z_index = 1
 	add_child(_puff)
 

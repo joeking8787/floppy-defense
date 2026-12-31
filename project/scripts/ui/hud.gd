@@ -2,7 +2,7 @@ class_name Hud
 extends Node2D
 ## What is always on screen in a battle: the Ward Pylon's lights, Stardust, the wave, the way to the Academy and the Book.
 
-signal word_pressed
+signal skill_pressed(hero: StringName)
 signal book_pressed
 signal academy_pressed
 signal debug_pressed
@@ -11,7 +11,10 @@ const STARDUST := preload("res://assets/painted/ui/item-star.webp")
 const PYLON := preload("res://assets/painted/battle/ward-pylon.webp")
 const BOOK := preload("res://assets/painted/ui/icon-book.webp")
 const GATE := preload("res://assets/painted/ui/icon-gate.webp")
-const WORD := preload("res://assets/painted/ui/skill-word.webp")
+const SKILL := Vector2(132, 124)
+## Where the Word is, clear of the longest card on the right. The others are to its left.
+const WORD_AT := Vector2(424, 690)
+const SKILL_GAP := 10.0
 const TAPS_FOR_DEBUG := 3
 const TAPS_WITHIN_MSEC := 900
 
@@ -24,8 +27,9 @@ var _lights := Label.new()
 var _wave := Label.new()
 var _wave_note := Label.new()
 var _gate: Button
-var _word: Button
-var _word_label := Label.new()
+## A spell for each hero, by their id, and the seconds until it can come again.
+var _skills: Dictionary[StringName, Button] = {}
+var _waits: Dictionary[StringName, Label] = {}
 var _hints := HintBar.new()
 var _banner := Art.label(106, 1180)
 var _banner_tween: Tween
@@ -108,19 +112,8 @@ func _ready() -> void:
 	add_child(book)
 	_place_picture(PaperPopup.picture(BOOK, 1, 3), Vector2(1079, 18))
 
-	_word = PaperPopup.button("", func() -> void: word_pressed.emit(), Vector2(132, 124))
-	_word.position = Vector2(524, 690)
-	add_child(_word)
-	var icon := PaperPopup.picture(WORD, 1, 3)
-	icon.position = Vector2(30, 24)
-	_word.add_child(icon)
-	_word_label.size = Vector2(132, 124)
-	_word_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_word_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_word_label.theme_type_variation = &"ForestLabel"
-	_word_label.add_theme_font_size_override("font_size", 53)
-	_word_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_word.add_child(_word_label)
+	for who in Catalog.heroes():
+		_add_skill(who, WORD_AT - Vector2(_skills.size() * (SKILL.x + SKILL_GAP), 0))
 
 	add_child(_hints)
 
@@ -143,9 +136,13 @@ func _process(delta: float) -> void:
 	_wave_note.text = battle.map.display_name
 	_gate.disabled = not battle.is_calm()
 	_gate.modulate.a = 0.5 if _gate.disabled else 1.0
-	_word.visible = battle.knows(&"word_of_truth")
-	_word.disabled = not battle.can_speak_word()
-	_word_label.text = str(ceili(battle.hero.word_left)) if battle.hero.word_left > 0 else ""
+	for id in _skills:
+		var hero := battle.who_is(id)
+		_skills[id].visible = hero != null and (hero != battle.hero or battle.knows(&"word_of_truth"))
+		if _skills[id].visible:
+			_skills[id].disabled = not battle.can_use(hero)
+			_skills[id].self_modulate = hero.data.color.lightened(0.35) if hero == battle.aiming else Color.WHITE
+			_waits[id].text = str(ceili(hero.skill_left)) if hero.skill_left > 0 else ""
 
 
 ## Stays until it changes. Empty takes it away.
@@ -201,6 +198,26 @@ func _count_taps() -> void:
 	if _taps.size() >= TAPS_FOR_DEBUG:
 		_taps.clear()
 		debug_pressed.emit()
+
+
+## A picture to tap, with the seconds until it can be used again on top.
+func _add_skill(who: HeroData, at: Vector2) -> void:
+	var button := PaperPopup.button("", func() -> void: skill_pressed.emit(who.id), SKILL)
+	button.position = at
+	add_child(button)
+	var icon := PaperPopup.picture(who.skill_icon, 1, 3)
+	icon.position = Vector2(30, 24)
+	button.add_child(icon)
+	var wait := Label.new()
+	wait.size = SKILL
+	wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wait.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wait.theme_type_variation = &"ForestLabel"
+	wait.add_theme_font_size_override("font_size", 53)
+	wait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(wait)
+	_skills[who.id] = button
+	_waits[who.id] = wait
 
 
 func _panel(area: Rect2) -> void:

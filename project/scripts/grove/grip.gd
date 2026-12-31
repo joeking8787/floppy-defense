@@ -48,6 +48,20 @@ func let_go() -> void:
 	held.clear()
 
 
+func share() -> float:
+	return puff / most_puff
+
+
+func give(more: float) -> void:
+	puff = minf(most_puff, puff + more)
+
+
+## Up at once, with this share of their puff.
+func get_up(with_share: float) -> void:
+	dizzy_left = 0
+	puff = most_puff * with_share
+
+
 func rest() -> void:
 	let_go()
 	dizzy_left = 0

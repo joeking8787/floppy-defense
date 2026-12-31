@@ -8,7 +8,9 @@ signal academy_pressed
 const TILE := 128.0
 ## What a tap on a stone, or on the Lumari standing on it, can land on.
 const STONE_AREA := Rect2(-84, -136, 168, 200)
-## A tap this close to the path sends Floppy onto it, in tiles, so she stands in the way.
+## What a tap on a hero can land on, seen from their feet.
+const HERO_AREA := Rect2(-72, -164, 144, 190)
+## A tap this close to the path sends a hero onto it, in tiles.
 const PATH_SNAP := 0.6
 ## The portal stands a little behind the start of the path, and the Ward Pylon on its end.
 const PORTAL_OFFSET := Vector2(56, -70)
@@ -27,6 +29,9 @@ const DUST_COLORS: Array[Color] = [Color("ffe27a"), Color.WHITE]
 const DIM_COLORS: Array[Color] = [Color("8a86a6"), Color("4c4870")]
 const DEBUG_SPEED := 4
 const LEFTOVER_STARS := 8
+const MENDING: Array[Color] = [AimView.MEND, Color.WHITE]
+## The middle of a hero, seen from their feet.
+const MENDS_AT := Vector2(0, -70)
 
 enum Lesson { BUILD, CALL, MOVE, GROW, DONE }
 
@@ -36,6 +41,23 @@ const DINO_IDEAS: Array[String] = ["Chomper", "Stompy", "Zoomy", "Grumbles", "Bu
 
 var _battle: Battle
 var _floppy := FloppyView.new()
+## Everyone who is here, Floppy too, with the rings under their feet and the Lumari who fly with them.
+var _heroes: Dictionary[Hero, FloppyView] = {}
+var _rings: Dictionary[Hero, FootRing] = {}
+var _partners: Dictionary[Hero, PartnerView] = {}
+## The casting and the magic pictures of everyone whose spell is aimed.
+var _spells: Dictionary[Hero, Array] = {}
+## The next tap on the ground sends this hero. With null it sends Floppy.
+var _picked: Hero:
+	set(value):
+		_picked = value
+		for hero in _rings:
+			_rings[hero].is_chosen = hero == value
+## The ring she aims in, or null while she doesn't aim.
+var _aim: AimView
+## The finger that aims, or -1, and where it is on the screen.
+var _finger := -1
+var _finger_at := Vector2.ZERO
 var _pylon := PylonView.new()
 var _stones: Array[StoneView] = []
 var _dinosaurs: Dictionary[Battle.Dinosaur, DinosaurView] = {}
@@ -73,7 +95,11 @@ func _ready() -> void:
 	add_child(_sky)
 	_bubble.pressed.connect(_call_wave)
 	_hud.add_child(_bubble)
-	_hud.word_pressed.connect(func() -> void: _battle.speak_word())
+	_hud.skill_pressed.connect(
+		func(id: StringName) -> void:
+			if not _popup and not _waiting_for_card:
+				_battle.press_skill(_battle.who_is(id))
+	)
 	_hud.book_pressed.connect(_open_book)
 	_hud.debug_pressed.connect(_open_debug)
 	_hud.academy_pressed.connect(
@@ -81,10 +107,16 @@ func _ready() -> void:
 			if not _popup and _battle.is_calm() and not _waiting_for_card:
 				_leave()
 	)
+	# Someone may have joined since she was here last.
+	GameState.update_squad()
 	_follow_battle()
 	_announce_offline()
 	_open_first_popups.call_deferred()
 	Music.play(&"defense")
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1
 
 
 ## Shows the battle in GameState. Called again when a new one starts.
@@ -97,8 +129,7 @@ func _follow_battle() -> void:
 	_ground.scale = Vector2.ONE * GROUND_HEIGHT / map.ground.get_height()
 	_portal.position = _point(_battle.curve.sample_baked(0)) + PORTAL_OFFSET
 	_pylon.position = _point(_battle.curve.sample_baked(_battle.curve.get_baked_length())) + PYLON_OFFSET
-	_floppy.walker = _battle.hero
-	_floppy.position = _point(_battle.hero.position)
+	_show_heroes()
 	for stone in _stones:
 		stone.queue_free()
 	_stones.clear()
@@ -125,6 +156,12 @@ func _follow_battle() -> void:
 	_battle.stardust_landed.connect(_on_stardust_landed)
 	_battle.fire_breathed.connect(_on_fire_breathed)
 	_battle.word_spoken.connect(_on_word_spoken)
+	_battle.hero_sent.connect(_on_hero_sent)
+	_battle.partner_sent.connect(_on_partner_sent)
+	_battle.hero_dizzy.connect(_on_hero_dizzy)
+	_battle.skill_used.connect(_on_skill_used)
+	_battle.skill_landed.connect(_on_skill_landed)
+	_battle.mended.connect(_on_mended)
 	_battle.out_of_puff.connect(_on_out_of_puff)
 	_battle.star_caught.connect(_on_star_caught)
 	_battle.ended.connect(_on_ended)
@@ -134,15 +171,72 @@ func _follow_battle() -> void:
 	_battle.weather.star_faded.connect(_on_star_faded)
 
 
+func _show_heroes() -> void:
+	for hero in _heroes:
+		if _heroes[hero] != _floppy:
+			_heroes[hero].queue_free()
+		if hero in _partners:
+			_partners[hero].queue_free()
+		if hero in _rings:
+			_rings[hero].queue_free()
+	_heroes.clear()
+	_rings.clear()
+	_partners.clear()
+	_spells.clear()
+	_picked = null
+	for hero in _battle.heroes:
+		var is_floppy := hero == _battle.hero
+		var view := _floppy if is_floppy else FloppyView.new(hero.data)
+		view.walker = hero
+		view.scale = Vector2.ONE * FLOPPY_SCALE
+		view.position = _point(hero.position)
+		_heroes[hero] = view
+		if not is_floppy:
+			_things.add_child(view)
+			_spells[hero] = [load(hero.data.cast_path), load(hero.data.magic_path)]
+		# Alone she needs none: every tap is for her.
+		if _battle.heroes.size() > 1:
+			_rings[hero] = FootRing.new()
+			_rings[hero].color = hero.data.color
+			_rings[hero].position = view.position
+			_add_to_ground(_rings[hero])
+		if hero.data.partner_picture:
+			_partners[hero] = PartnerView.make(hero.data)
+			_partners[hero].scale = view.scale
+			_partners[hero].follow(view.position, false, 0)
+			_things.add_child(_partners[hero])
+
+
+## Under everyone.
+func _add_to_ground(flat: Node2D) -> void:
+	_world.add_child(flat)
+	_world.move_child(flat, _things.get_index())
+
+
+func _follow(hero: Hero, delta: float) -> void:
+	var view := _heroes[hero]
+	view.position = _point(hero.position)
+	if hero in _rings:
+		_rings[hero].position = view.position
+	if hero in _partners:
+		_partners[hero].follow(view.position, view.looks_left(), delta)
+	var target := _battle.target_of(hero)
+	if target:
+		view.wind_up(hero.cooldown / _speed, target.position.x < hero.position.x)
+
+
 func _process(delta: float) -> void:
+	if _popup or _waiting_for_card:
+		_battle.aiming = null
 	if not _popup:
 		var slice := minf(delta, Catalog.balance.max_step_sec)
 		for i in _speed:
 			_battle.step(slice)
-	_floppy.position = _point(_battle.hero.position)
-	var near := _battle.hero_target()
-	if near:
-		_floppy.wind_up(_battle.hero.cooldown / _speed, near.position.x < _battle.hero.position.x)
+	for hero in _heroes:
+		_follow(hero, delta)
+	if _picked and _picked.is_dizzy():
+		_picked = null
+	_show_aim()
 	for dinosaur in _dinosaurs:
 		_dinosaurs[dinosaur].position = _point(dinosaur.position)
 	var can_build := _battle.stardust >= _cheapest()
@@ -152,9 +246,49 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _popup or _waiting_for_card:
+		return
+	var drag := event as InputEventScreenDrag
+	if drag and drag.index == _finger:
+		_finger_at = _in_world(drag)
 	var touch := event as InputEventScreenTouch
-	if touch and touch.pressed and not _popup and not _waiting_for_card:
-		_tap(_world.make_input_local(touch).position)
+	if not touch:
+		return
+	if touch.pressed and _battle.aiming:
+		if _finger < 0:
+			_finger = touch.index
+			_finger_at = _in_world(touch)
+	elif touch.pressed:
+		_tap(_in_world(touch))
+	elif touch.index == _finger:
+		_finger = -1
+		# It lands where she lets go, so she can slide the circle to the right place first.
+		if not touch.canceled:
+			_battle.aim_at(_in_world(touch) / TILE)
+
+
+func _in_world(event: InputEvent) -> Vector2:
+	return _world.make_input_local(event).position
+
+
+## The ring and the circle, and a slower game, for as long as she aims.
+func _show_aim() -> void:
+	var hero := _battle.aiming
+	Engine.time_scale = _battle.pace()
+	if _aim and (not hero or _aim.walker != hero):
+		_aim.queue_free()
+		_aim = null
+	if not hero:
+		_finger = -1
+		return
+	if not _aim:
+		_finger = -1
+		_aim = AimView.make(hero, hero.data, TILE)
+		_add_to_ground(_aim)
+	# Until she touches the ground, it waits on the nearest dinosaur.
+	var nearest := _battle.target_of(hero, true)
+	var landing := nearest.position if nearest else hero.position
+	_aim.follow(_finger_at / TILE if _finger >= 0 else landing)
 
 
 func _point(tiles: Vector2) -> Vector2:
@@ -174,16 +308,33 @@ func _tap(point: Vector2) -> void:
 		return
 	for stone in _stones:
 		if STONE_AREA.has_point(point - stone.position):
+			_picked = null
 			_open_stone(stone)
 			return
+	var under := _under(point)
+	if under:
+		# The next one behind, if two stand together. After the last nobody is picked.
+		var next := under.find(_picked) + 1
+		_picked = under[next] if next < under.size() else null
+		_sounds.play(&"place")
+		return
 	var goal := point / TILE
 	var on_path := _battle.curve.get_closest_point(goal)
 	if on_path.distance_to(goal) < PATH_SNAP:
 		goal = on_path
-		if _dinosaurs:
+		if _dinosaurs and _picked in [null, _battle.hero]:
 			_learned(Lesson.MOVE)
-	_battle.hero.go_to(goal)
+	(_picked if _picked else _battle.hero).go_to(goal)
+	_picked = null
 	_effects.add_child(Burst.make(point, TAP_COLORS, 5))
+
+
+## The heroes a tap here is on, the one in front first. Nobody when Floppy is alone, because every tap is for her.
+func _under(point: Vector2) -> Array[Hero]:
+	var under: Array[Hero] = []
+	under.assign(_rings.keys().filter(func(hero: Hero) -> bool: return HERO_AREA.has_point(point - _heroes[hero].position) and not hero.is_dizzy()))
+	under.sort_custom(func(a: Hero, b: Hero) -> bool: return a.position.y > b.position.y)
+	return under
 
 
 func _open_stone(stone: StoneView) -> void:
@@ -294,25 +445,25 @@ func _on_dinosaur_arrived(dinosaur: Battle.Dinosaur) -> void:
 
 
 func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
+	var stone := _stones[tower.stone]
+	var start := stone.position
+	if stone.tower_view():
+		start += stone.tower_view().middle()
+		stone.tower_view().bounce()
+	_sounds.play(&"sparkle")
+	var texture := tower.kind.sparkle_texture
+	_send_bolt(start, _dinosaurs[dinosaur], texture, _magic_colors(tower.kind.sparkle_colors), Art.size(texture).x, 0.3 if dinosaur.kind.is_boss else 0.6)
+
+
+func _on_hero_sent(hero: Hero, dinosaur: Battle.Dinosaur) -> void:
+	_sounds.play(&"throw")
 	var view := _dinosaurs[dinosaur]
-	var hero := FloppyView.FLOPPY
-	var start: Vector2
-	var texture := hero.throw_picture
-	var colors := hero.magic_colors
-	var across := hero.throw_size
-	if tower:
-		var stone := _stones[tower.stone]
-		start = stone.position
-		texture = tower.kind.sparkle_texture
-		colors = _magic_colors(tower.kind.sparkle_colors)
-		across = Art.size(texture).x
-		if stone.tower_view():
-			start += stone.tower_view().middle()
-			stone.tower_view().bounce()
-		_sounds.play(&"sparkle")
-	else:
-		start = _floppy.send(view.position.x < _floppy.position.x)
-		_sounds.play(&"throw")
+	var start := _heroes[hero].send(dinosaur.position.x < hero.position.x)
+	_send_bolt(start, view, hero.data.throw_picture, hero.data.magic_colors, hero.data.throw_size, 0.3 if dinosaur.kind.is_boss else 1.0)
+
+
+## `knocks` is how hard it rocks whoever it lands on.
+func _send_bolt(start: Vector2, view: DinosaurView, texture: Texture2D, colors: Array[Color], across: float, knocks: float) -> void:
 	var last := [Vector2.ZERO]
 	var aim := func() -> Vector2:
 		if is_instance_valid(view):
@@ -321,7 +472,7 @@ func _on_sparkle_sent(tower: Tower, dinosaur: Battle.Dinosaur) -> void:
 	var land := func() -> void:
 		_sounds.play(&"hit")
 		if is_instance_valid(view):
-			view.knock(signf(view.position.x - start.x), 0.3 if view.dinosaur.kind.is_boss else 0.6 if tower else 1.0)
+			view.knock(signf(view.position.x - start.x), knocks)
 	_effects.add_child(MagicBolt.make(start, aim, _battle.balance.sparkle_flight_sec, texture, colors, across, land))
 
 
@@ -410,9 +561,54 @@ func _on_word_spoken() -> void:
 	_effects.add_child(Burst.make(_floppy.position + Vector2(0, -60), DUST_COLORS, 30))
 
 
+## A small sparkle to the friend who gets the puff.
+func _on_partner_sent(hero: Hero, friend: Hero) -> void:
+	_sounds.play(&"sparkle")
+	var view := _heroes[friend]
+	var last := [Vector2.ZERO]
+	var aim := func() -> Vector2:
+		if is_instance_valid(view):
+			last[0] = view.position + MENDS_AT
+		return last[0]
+	_effects.add_child(MagicBolt.make(_partners[hero].send(), aim, _battle.balance.mend_flight_sec, hero.data.throw_picture, hero.data.magic_colors, hero.data.partner_sparkle))
+
+
+func _on_mended(hero: Hero) -> void:
+	_effects.add_child(Burst.make(_heroes[hero].position + MENDS_AT, MENDING, 18))
+	_rise("Puff back!", _heroes[hero].position + Vector2(0, -80), AimView.MEND)
+
+
+func _on_hero_dizzy(hero: Hero) -> void:
+	_sounds.play(&"dim")
+	_hud.note("%s is out of puff!" % hero.data.display_name)
+
+
+func _on_skill_used(hero: Hero) -> void:
+	var to_the_left := hero.skill_at.x < hero.position.x
+	_heroes[hero].cast(hero.data, _spells[hero][0], to_the_left)
+	var magic := SpellView.make(hero.data, _spells[hero][1], to_the_left)
+	# Just behind whoever stands in the middle of it.
+	magic.position = _point(hero.skill_at) + Vector2(0, -1)
+	_things.add_child(magic)
+	_sounds.play(&"shimmer")
+
+
+func _on_skill_landed(hero: Hero) -> void:
+	var data := hero.data
+	var at := _point(hero.skill_at)
+	_sounds.play(data.skill_sound)
+	_sounds.play(&"boom")
+	_rise(data.skill_words, _heroes[hero].position + Vector2(0, -data.cast_height * FLOPPY_SCALE + 20), data.skill_color)
+	_grow_ring(at, data.skill_spread, data.skill_color)
+	_effects.add_child(MagicBloom.make(at + Vector2(0, -40), data.magic_colors, data.skill_spread * TILE * 1.4, 0.5))
+	_effects.add_child(Burst.spray(at + Vector2(0, -60), data.magic_colors, 40, Vector2.UP))
+	for dinosaur in _battle.in_skill_reach(hero):
+		_dinosaurs[dinosaur].knock(-1 if dinosaur.position.x < hero.skill_at.x else 1, 0.3 if dinosaur.kind.is_boss else 1.8)
+
+
 func _on_out_of_puff(tower: Tower) -> void:
 	_sounds.play(&"dim")
-	_hud.note("%s is out of puff!" % (tower.kind.display_name if tower else "Floppy"))
+	_hud.note("%s is out of puff!" % tower.kind.display_name)
 
 
 func _on_weather_came(weather: WeatherData) -> void:
@@ -749,7 +945,9 @@ func _learned(lesson: Lesson) -> void:
 func _teach() -> void:
 	var at := Vector2.INF
 	var text := ""
-	if _wishes and _should_ask("stars"):
+	if _battle.aiming:
+		text = "Tap inside the ring to cast. Tap outside it to save the spell"
+	elif _wishes and _should_ask("stars"):
 		at = _wishes.values()[0].position + Vector2(0, -110)
 		text = "Sydney: Wishing stars! Run Floppy to catch them."
 	else:

@@ -13,8 +13,9 @@ signal wave_cleared
 signal tower_hatched(tower: Tower)
 signal tower_grew(tower: Tower)
 signal tower_left(tower: Tower, refund: int)
-## `tower` is null when it was Floppy's Twinkle.
 signal sparkle_sent(tower: Tower, dinosaur: Dinosaur)
+## The same from Floppy or a friend.
+signal hero_sent(hero: Hero, dinosaur: Dinosaur)
 signal sparkle_landed(dinosaur: Dinosaur)
 signal burst(at: Vector2, tower: Tower)
 signal defeated(dinosaur: Dinosaur)
@@ -25,7 +26,14 @@ signal stardust_landed(drop: Drop, worth: int, caught: bool)
 signal pebble_found
 signal fire_breathed(dragon: Dinosaur, tower: Tower)
 signal word_spoken
-## `tower` is null when it was Floppy.
+## The Lumari who flies with a hero gives this friend puff back.
+signal partner_sent(hero: Hero, friend: Hero)
+## A hero starts to cast at their `skill_at`, and a moment later the magic lands there.
+signal skill_used(hero: Hero)
+signal skill_landed(hero: Hero)
+## A spell gave puff back.
+signal mended(hero: Hero)
+signal hero_dizzy(hero: Hero)
 signal out_of_puff(tower: Tower)
 ## `tower` is null when no tower could use its shimmer, and it burst into Stardust.
 signal star_caught(star: Weather.Star, tower: Tower)
@@ -43,6 +51,8 @@ class Dinosaur:
 	var position := Vector2.ZERO
 	var speed := 1.0
 	var blight := 0.0
+	## What they came with.
+	var most_blight := 1.0
 	var slow_percent := 0.0
 	var slow_left := 0.0
 	var fire_left := 0.0
@@ -80,7 +90,11 @@ var curve: Curve2D
 var stones: PackedVector2Array
 ## What Floppy has learned.
 var skills: Array[StringName]
+## Floppy, always the first of the heroes.
 var hero: Hero
+var heroes: Array[Hero] = []
+## The hero whose spell she is aiming, or null.
+var aiming: Hero
 var weather: Weather
 var random := RandomNumberGenerator.new()
 ## Pebbles have their own luck, so they never change what else a wave brings.
@@ -115,6 +129,9 @@ var _glows: Array[int] = []
 var _arrivals: Array[Arrival] = []
 var _sparkles: Array[Sparkle] = []
 var _elapsed := 0.0
+var _aim_left := 0.0
+## Where heroes can walk.
+var _ground: AStarGrid2D
 ## How everything stood when the last wave was called.
 var _wave_start := {}
 var _was_calm := true
@@ -126,7 +143,9 @@ func _init(with_balance: BalanceData, on_map: BattleMapData, with_skills: Array[
 	skills = with_skills
 	curve = map.curve()
 	stones = map.stones_in_tiles()
-	hero = Hero.new(balance, curve, stones)
+	_ground = Hero.ground(curve, stones)
+	hero = Hero.new(balance, curve, _ground, _floppy())
+	heroes = [hero]
 	stardust = map.purse
 	most_lights = balance.pylon_lights
 	lights = most_lights
@@ -143,8 +162,44 @@ func add_head_start(more_stardust: int, more_lights: int) -> void:
 	lights += more_lights
 
 
+## These friends come with Floppy, and nobody else. Whoever is there already stays where they are.
+func bring(friends: Array[HeroData]) -> void:
+	var came: Array[Hero] = [hero]
+	for numbers in balance.friends:
+		for who in friends:
+			if who.id == numbers.id:
+				var there := who_is(who.id)
+				came.append(there if there else Hero.new(balance, curve, _ground, numbers.fit(who), numbers.holds, numbers.starts_ahead))
+	heroes = came
+
+
+## Null when they didn't come.
+func who_is(id: StringName) -> Hero:
+	for one in heroes:
+		if one.data.id == id:
+			return one
+	return null
+
+
+func _floppy() -> HeroData:
+	var floppy: HeroData = Catalog.heroes()[0].duplicate()
+	floppy.puff = balance.hero_puff
+	floppy.tiles_per_sec = balance.hero_speed
+	floppy.reach = balance.hero_reach
+	floppy.power = balance.hero_power
+	floppy.every_sec = balance.hero_interval
+	floppy.skill_reach = balance.word_reach
+	floppy.skill_power = balance.word_power
+	floppy.skill_wait_sec = balance.word_recharge_sec
+	return floppy
+
+
 func step(delta: float) -> void:
-	hero.step(delta, balance.hero_speed * (balance.hop_speed if knows(&"bunny_hop") else 1.0))
+	for one in heroes:
+		one.step(delta, one.data.tiles_per_sec * (balance.hop_speed if one == hero and knows(&"bunny_hop") else 1.0))
+	_aim_left -= delta
+	if aiming and (_aim_left <= 0 or not can_use(aiming)):
+		aiming = null
 	if is_over:
 		return
 	_elapsed += delta
@@ -153,6 +208,8 @@ func step(delta: float) -> void:
 	_hold(delta)
 	_walk(delta)
 	_send_sparkles(delta)
+	_cast(delta)
+	_mend()
 	_land_sparkles(delta)
 	_collect(delta)
 	weather.step(delta, hero.position)
@@ -241,7 +298,8 @@ func arrive(kind: EnemyData) -> Dinosaur:
 	var dinosaur := Dinosaur.new()
 	dinosaur.kind = kind
 	dinosaur.speed = kind.tiles_per_sec
-	dinosaur.blight = kind.base_blight
+	dinosaur.blight = kind.base_blight * (1 + balance.squad_blight * (heroes.size() - 1))
+	dinosaur.most_blight = dinosaur.blight
 	dinosaur.fire_left = kind.fire_every_sec
 	dinosaur.position = curve.sample_baked(0)
 	dinosaurs.append(dinosaur)
@@ -271,7 +329,10 @@ func _end(won: bool) -> void:
 		# What is left pours into the Ward Pylon. The next battle has a purse of its own.
 		stardust = 0
 	weather.stop()
-	hero.grip.let_go()
+	aiming = null
+	for one in heroes:
+		one.grip.let_go()
+		one.cast_left = 0
 	_sparkles.clear()
 	_arrivals.clear()
 	# The rest run back through the portal.
@@ -287,7 +348,10 @@ func _end(won: bool) -> void:
 ## Goes back to when the last wave was called, with enough light to go on.
 func retry() -> void:
 	load_from(_to_retry())
-	hero.grip.rest()
+	for one in heroes:
+		one.grip.rest()
+		if one != hero:
+			one.skill_left = 0
 
 
 func _to_retry() -> Dictionary:
@@ -310,6 +374,7 @@ func _snapshot() -> Dictionary:
 		"retried": retried,
 		"beaten": beaten,
 		"scooped": scooped,
+		"squad": heroes.map(func(one: Hero) -> String: return String(one.data.id)),
 	}
 
 
@@ -337,6 +402,8 @@ func load_from(saved: Dictionary) -> void:
 	retried = saved.get("retried") == true
 	beaten = int(saved.get("beaten", 0))
 	scooped = int(saved.get("scooped", 0))
+	var squad: Array = saved["squad"] if saved.get("squad") is Array else []
+	bring(Catalog.heroes().filter(func(who: HeroData) -> bool: return String(who.id) in squad))
 	var glows: Array = saved.get("glows", [])
 	for i in mini(glows.size(), stones.size()):
 		_glows[i] = clampi(int(glows[i]), -1, Lumari.Rarity.LEGENDARY)
@@ -417,12 +484,30 @@ func _roll_glow() -> int:
 
 
 func _hold(delta: float) -> void:
-	if hero.grip.step(delta, dinosaurs, not hero.is_running(), balance):
-		hero.stop()
-		out_of_puff.emit(null)
+	for one in heroes:
+		if one.grip.room == 0:
+			_tire(one, delta)
+		elif one.grip.step(delta, dinosaurs, not one.is_running(), balance):
+			one.stop()
+			hero_dizzy.emit(one)
 	for tower in towers:
 		if tower.grip and tower.grip.step(delta, dinosaurs, tower.hatching_left <= 0 and tower.asleep_left <= 0, balance):
 			out_of_puff.emit(tower)
+
+
+## Someone who holds nobody never stops a dinosaur, but every one that walks past close by tires them.
+func _tire(one: Hero, delta: float) -> void:
+	var close := in_reach(one.position, balance.hold_reach, false)
+	if one.is_dizzy() or close.is_empty():
+		one.grip.step(delta, dinosaurs, false, balance)
+		return
+	for dinosaur in close:
+		one.grip.puff -= dinosaur.kind.tires * delta
+	if one.grip.puff <= 0:
+		one.grip.puff = 0
+		one.grip.dizzy_left = balance.dizzy_sec
+		one.stop()
+		hero_dizzy.emit(one)
 
 
 func _walk(delta: float) -> void:
@@ -544,14 +629,14 @@ func _closest_without_shimmer(to: Vector2) -> Tower:
 
 
 func can_speak_word() -> bool:
-	return not is_over and dinosaurs and knows(&"word_of_truth") and hero.word_left <= 0 and not hero.is_dizzy()
+	return not is_over and dinosaurs and knows(&"word_of_truth") and hero.skill_left <= 0 and not hero.is_dizzy()
 
 
 ## A ring of light: everyone close loses Blight and is pushed back, and every sleeping Lumari wakes.
 func speak_word() -> bool:
 	if not can_speak_word():
 		return false
-	hero.word_left = balance.word_recharge_sec
+	hero.skill_left = hero.data.skill_wait_sec
 	word_spoken.emit()
 	for tower in towers:
 		tower.asleep_left = 0
@@ -585,30 +670,136 @@ func _send_sparkles(delta: float) -> void:
 		tower.cooldown = tower.kind.attack_interval
 		for i in tower.kind.target_count:
 			_send(tower, close[i % close.size()], tower.power())
-	if hero.cooldown > EPSILON or hero.is_dizzy():
-		return
-	var near := in_reach(hero.position, balance.hero_reach)
-	if near.is_empty():
-		return
-	near.sort_custom(_is_closer)
-	hero.cooldown = balance.hero_interval
-	for i in 2 if knows(&"twinkle_twins") else 1:
-		_send(null, near[i % near.size()], balance.hero_power)
+	for one in heroes:
+		if one.cooldown > EPSILON or one.is_dizzy():
+			continue
+		var near := in_reach(one.position, one.data.reach)
+		if near.is_empty():
+			continue
+		near.sort_custom(_is_closer.bind(one))
+		one.cooldown = one.data.every_sec
+		for i in 2 if one == hero and knows(&"twinkle_twins") else 1:
+			_add_sparkle(null, near[i % near.size()], one.data.power)
+			hero_sent.emit(one, near[i % near.size()])
 
 
-## Who Floppy sends her next sparkle at, or null.
-func hero_target() -> Dinosaur:
-	if hero.is_dizzy():
+## The closest dinosaur a hero's sparkles or their spell can reach, or null.
+func target_of(one: Hero, for_skill := false) -> Dinosaur:
+	if one.is_dizzy():
 		return null
-	var near := in_reach(hero.position, balance.hero_reach)
-	return null if near.is_empty() else near.reduce(func(best: Dinosaur, next: Dinosaur) -> Dinosaur: return next if _is_closer(next, best) else best)
+	var near := in_reach(one.position, one.data.skill_reach if for_skill else one.data.reach)
+	return null if near.is_empty() else near.reduce(func(best: Dinosaur, next: Dinosaur) -> Dinosaur: return next if _is_closer(next, best, one) else best)
 
 
-func _is_closer(a: Dinosaur, b: Dinosaur) -> bool:
-	return a.position.distance_squared_to(hero.position) < b.position.distance_squared_to(hero.position)
+func _is_closer(a: Dinosaur, b: Dinosaur, one: Hero) -> bool:
+	return a.position.distance_squared_to(one.position) < b.position.distance_squared_to(one.position)
+
+
+# Spells. Floppy's is the Word, and her friends' are aimed as on an Expedition
+
+
+## How fast the game should go: slower while she aims.
+func pace() -> float:
+	return balance.aim_pace if aiming else 1.0
+
+
+func can_use(one: Hero) -> bool:
+	return can_speak_word() if one == hero else not is_over and not one.is_dizzy() and one.skill_left <= 0
+
+
+## A tap on a spell's button. The Word goes off at once. For the others she aims next, or no longer.
+func press_skill(one: Hero) -> void:
+	if one == hero:
+		speak_word()
+	elif aiming == one:
+		aiming = null
+	elif can_use(one):
+		aiming = one
+		_aim_left = balance.aim_sec * balance.aim_pace
+
+
+## She taps where the spell she aims should land. Out of its range she only stops aiming, and nothing is spent.
+func aim_at(point: Vector2) -> bool:
+	var one := aiming
+	aiming = null
+	if not one or not can_use(one) or one.position.distance_to(point) > one.data.skill_reach:
+		return false
+	one.skill_left = one.data.skill_wait_sec
+	one.cast_left = one.data.skill_lands_sec
+	one.skill_at = point
+	_stop_those_near(one, one.data.skill_lands_sec + one.data.skill_daze_sec)
+	skill_used.emit(one)
+	return true
+
+
+func in_skill_reach(one: Hero) -> Array[Dinosaur]:
+	return in_reach(one.skill_at, one.data.skill_spread)
+
+
+## The magic arrives, even if the hero became dizzy on the way.
+func _cast(delta: float) -> void:
+	for one in heroes:
+		if one.cast_left <= 0:
+			continue
+		one.cast_left -= delta
+		if one.cast_left > EPSILON:
+			continue
+		one.cast_left = 0
+		skill_landed.emit(one)
+		_stop_those_near(one, one.data.skill_daze_sec)
+		for dinosaur in in_skill_reach(one):
+			_take_off(dinosaur, one.data.skill_power)
+		if one.data.skill_mend > 0:
+			for friend in heroes:
+				if friend.position.distance_to(one.skill_at) <= one.data.skill_mend_spread:
+					_give_back(friend, one.data)
+
+
+func _stop_those_near(one: Hero, seconds: float) -> void:
+	if one.data.skill_daze_sec > 0:
+		for dinosaur in in_skill_reach(one):
+			_slow(dinosaur, 1.0, seconds)
+
+
+func _give_back(friend: Hero, spell: HeroData) -> void:
+	if friend.is_dizzy():
+		friend.grip.get_up(spell.skill_mend_up_share)
+	elif friend.grip.puff < friend.grip.most_puff:
+		friend.grip.give(spell.skill_mend)
+	else:
+		return
+	mended.emit(friend)
+
+
+## A Lumari who flies with a hero gives puff to whoever in that hero's reach has the smallest share left.
+func _mend() -> void:
+	for one in heroes:
+		if one.data.partner_mend <= 0 or one.partner_left > EPSILON or one.is_dizzy():
+			continue
+		var friend := most_tired(one)
+		if friend:
+			one.partner_left = one.data.partner_every_sec
+			friend.grip.give(one.data.partner_mend)
+			partner_sent.emit(one, friend)
+
+
+## Null when nobody in reach needs any.
+func most_tired(near: Hero) -> Hero:
+	var best: Hero
+	for friend in heroes:
+		if friend.is_dizzy() or friend.grip.puff >= friend.grip.most_puff or friend.position.distance_to(near.position) > near.data.reach:
+			continue
+		if not best or friend.grip.share() < best.grip.share():
+			best = friend
+	return best
 
 
 func _send(tower: Tower, dinosaur: Dinosaur, power: float) -> void:
+	_add_sparkle(tower, dinosaur, power)
+	sparkle_sent.emit(tower, dinosaur)
+
+
+func _add_sparkle(tower: Tower, dinosaur: Dinosaur, power: float) -> void:
 	var sparkle := Sparkle.new()
 	sparkle.dinosaur = dinosaur
 	sparkle.aim = dinosaur.position
@@ -616,7 +807,6 @@ func _send(tower: Tower, dinosaur: Dinosaur, power: float) -> void:
 	sparkle.power = power
 	sparkle.left = balance.sparkle_flight_sec
 	_sparkles.append(sparkle)
-	sparkle_sent.emit(tower, dinosaur)
 
 
 func _land_sparkles(delta: float) -> void:

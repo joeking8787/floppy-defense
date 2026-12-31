@@ -82,22 +82,6 @@ var _finger_at := Vector2.ZERO
 @onready var _sounds: Sounds = $Sounds
 
 
-## A coloured ring under someone's feet, brighter for the one who goes alone.
-class FootRing:
-	extends Node2D
-	var color := Color.WHITE
-	var is_chosen := false:
-		set(value):
-			if value != is_chosen:
-				is_chosen = value
-				queue_redraw()
-
-	func _draw() -> void:
-		draw_set_transform(Vector2(0, -4), 0, Vector2(1, 0.42))
-		draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color("3a2a34", 0.45), 11, true)
-		draw_arc(Vector2.ZERO, 46, 0, TAU, 40, Color(color, 1.0 if is_chosen else 0.8), 10 if is_chosen else 6, true)
-
-
 func _ready() -> void:
 	_expedition = GameState.expedition
 	_soft.shader = SOFT
@@ -222,7 +206,7 @@ func _to_world(on_screen: Vector2) -> Vector2:
 func _show_aim() -> void:
 	var hero := _expedition.aiming
 	Engine.time_scale = _expedition.pace()
-	if _aim and (not hero or _aim.hero != hero):
+	if _aim and (not hero or _aim.walker != hero.walker):
 		_aim.queue_free()
 		_aim = null
 	if not hero:
@@ -230,7 +214,7 @@ func _show_aim() -> void:
 		return
 	if not _aim:
 		_finger = -1
-		_aim = AimView.make(hero, TILE)
+		_aim = AimView.make(hero.walker, hero.data, TILE)
 		_flat.add_child(_aim)
 	# Until she touches the ground, it waits on the nearest dinosaur.
 	var beast := _expedition.nearest(hero.walker.position, hero.data.skill_reach)

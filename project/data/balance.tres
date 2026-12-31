@@ -1,6 +1,29 @@
 [gd_resource type="Resource" script_class="BalanceData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/balance_data.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/resources/battle_hero_data.gd" id="friend"]
+
+[sub_resource type="Resource" id="gregory"]
+script = ExtResource("friend")
+id = &"gregory"
+holds = 2
+starts_ahead = 1.2
+reach = 1.2
+power = 10.0
+skill_reach = 1.9
+skill_spread = 1.5
+skill_power = 35.0
+
+[sub_resource type="Resource" id="sydney"]
+script = ExtResource("friend")
+id = &"sydney"
+reach = 3.75
+power = 10.0
+partner_mend = 5.0
+skill_reach = 3.75
+skill_spread = 1.5
+skill_power = 50.0
+skill_mend_spread = 1.5
 
 [resource]
 script = ExtResource("script")
@@ -49,6 +72,9 @@ word_reach = 2.4
 word_power = 80
 word_push = 1.5
 word_recharge_sec = 20.0
+friends = Array[ExtResource("friend")]([SubResource("gregory"), SubResource("sydney")])
+squad_blight = 0.5
+lookout_off = 1.4
 fire_sleep_sec = 4.0
 sparkle_flight_sec = 0.22
 max_step_sec = 0.1

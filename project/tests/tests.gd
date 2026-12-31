@@ -47,6 +47,11 @@ func make_battle(skills: Array[StringName] = []) -> Battle:
 	battle.defeated.connect(func(_d: Battle.Dinosaur) -> void: _events.append("defeated"))
 	battle.reached_pylon.connect(func(_d: Battle.Dinosaur) -> void: _events.append("reached"))
 	battle.out_of_puff.connect(func(_t: Tower) -> void: _events.append("puffed"))
+	battle.hero_dizzy.connect(
+		func(hero: Hero) -> void:
+			if hero == battle.hero:
+				_events.append("puffed")
+	)
 	battle.wave_cleared.connect(func() -> void: _events.append("cleared"))
 	battle.ended.connect(func(won: bool) -> void: _events.append("won" if won else "lost"))
 	return battle
@@ -2204,7 +2209,7 @@ func test_a_version_16_save_opens_the_cafe_and_comes_out_at_its_door() -> void:
 	same(SaveManager.load_game(), true)
 	academy = GameState.academy
 	var cafe := academy.spot(&"cafe")
-	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 16])
+	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 17])
 	var main: Node2D = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	main._show_interior(&"cafe")
@@ -2278,7 +2283,7 @@ func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void
 		numbers[1].append(paper.number)
 	# The rooms' own sets come last, in the order of the rooms.
 	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 
 
 func test_the_new_rooms_are_as_she_left_them() -> void:
@@ -2607,7 +2612,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -2685,8 +2690,8 @@ func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
 	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
 	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
 	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
-	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 16)
-	same(older, {"save_version": 16.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 17)
+	same(older, {"save_version": 17.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -2695,7 +2700,7 @@ func test_a_version_14_save_opens_with_music_on() -> void:
 	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"joystick":true,"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
 	GameState.music = false
 	same([SaveManager.load_game(), GameState.music, GameState.joystick, GameState.academy.bricks], [true, true, true, 41])
-	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 16), {"save_version": 16.0, "joystick": true, "music": true, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 17), {"save_version": 17.0, "joystick": true, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -4721,7 +4726,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 16)
+	same(SaveManager.SAVE_VERSION, 17)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 
@@ -4890,7 +4895,7 @@ func test_sydney_joins_once_her_workshop_is_mended() -> void:
 	same(GameState.hero_open(sydney), false)
 	let_sydney_join()
 	same([GameState.hero_open(sydney), ids(GameState.squad()), GameState.next_hello()], [true, [&"floppy", &"gregory", &"sydney"], sydney])
-	same("Sydney and Mariposa will come along" in Catalog.building(&"library").news, true)
+	same("Sydney and Mariposa will come along on Forays, rescues and Clover Path!" in Catalog.building(&"library").news, true)
 	GameState.start_foray(1, 7)
 	same(ids(GameState.expedition.heroes), [&"floppy", &"gregory", &"sydney"])
 	# Someone she left at home when she still could comes along again, and the save keeps its shape.
@@ -4927,9 +4932,9 @@ func test_a_version_15_save_opens_with_and_without_sydney() -> void:
 		same([SaveManager.load_game(), GameState.academy.bricks, GameState.music, GameState.gentle], [true, 41, false, false])
 		same([GameState.battle.wave, GameState.battle.stardust, GameState.expedition.lit()], [2, 77, 1])
 		same([GameState.stay_home.is_empty(), GameState.next_hello() != null, GameState.expedition.heroes.size()], [true, stage == 2, 3 if stage == 2 else 2])
-	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 16), {"save_version": 16.0, "music": false, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 17), {"save_version": 17.0, "music": false, "stay_home": []})
 	# Strangers and those who always come can't stay at home.
-	_write_save('{"academy":{"places":{"library":{"left":0.0,"stage":2}}},"friends":[],"save_version":16,"stay_home":["floppy","who","sydney","sydney",7]}')
+	_write_save('{"academy":{"places":{"library":{"left":0.0,"stage":2}}},"friends":[],"save_version":17,"stay_home":["floppy","who","sydney","sydney",7]}')
 	same([SaveManager.load_game(), GameState.stay_home], [true, [&"sydney"] as Array[StringName]])
 	GameState.start_new_game()
 
@@ -5129,6 +5134,498 @@ func test_mariposa_gives_puff_to_the_most_tired_in_reach() -> void:
 	same(sydney.data.reach > floppy.data.reach, true)
 	for kind in Catalog.enemies():
 		same(sydney.data.reach > kind.circle + Expedition.TOUCH, true)
+
+
+# Three heroes on Clover Path
+
+
+## Floppy, Gregory and Sydney, far from the path and from each other.
+func make_squad_battle() -> Battle:
+	var battle := make_battle()
+	battle.balance.squad_blight = 0
+	battle.bring(Catalog.heroes())
+	battle.heroes[1].position = Vector2(6.5, 11)
+	battle.heroes[2].position = Vector2(4, 11)
+	battle.partner_sent.connect(func(_hero: Hero, friend: Hero) -> void: _events.append("mends " + friend.data.id))
+	battle.skill_landed.connect(func(hero: Hero) -> void: _events.append("casts " + hero.data.id))
+	battle.mended.connect(func(hero: Hero) -> void: _events.append("mended " + hero.data.id))
+	return battle
+
+
+## They are there, but send no sparkles and give no puff by themselves.
+func hush(battle: Battle) -> void:
+	for hero in battle.heroes:
+		hero.cooldown = 999
+		hero.partner_left = 999
+
+
+func who_came(battle: Battle) -> Array:
+	return battle.heroes.map(func(hero: Hero) -> StringName: return hero.data.id)
+
+
+func open_grove() -> GroveWorld:
+	GameState.asked.append("stardust")
+	var world: GroveWorld = load("res://scenes/grove_world.tscn").instantiate()
+	add_child(world)
+	world.set_process(false)
+	return world
+
+
+func test_everyone_who_can_comes_to_clover_path_until_a_wave_is_called() -> void:
+	GameState.start_new_game()
+	same(who_came(GameState.battle), [&"floppy", &"gregory"])
+	var gregory := GameState.battle.heroes[1]
+	GameState.academy.spot(&"library").stage = Academy.Stage.BUILT
+	# Nobody stays at home any more.
+	GameState.stay_home.assign([&"sydney"])
+	GameState.update_squad()
+	same([who_came(GameState.battle), GameState.battle.heroes[1] == gregory], [[&"floppy", &"gregory", &"sydney"], true])
+	GameState.start_new_game()
+	GameState.battle.call_wave()
+	GameState.academy.spot(&"library").stage = Academy.Stage.BUILT
+	GameState.update_squad()
+	same(who_came(GameState.battle), [&"floppy", &"gregory"])
+	# The first wave tried again is still the same battle.
+	GameState.battle._end(false)
+	GameState.battle.retry()
+	GameState.update_squad()
+	same([GameState.battle.wave, who_came(GameState.battle)], [0, [&"floppy", &"gregory"]])
+	GameState.start_battle(GameState.battle.map)
+	same(who_came(GameState.battle), [&"floppy", &"gregory", &"sydney"])
+	GameState.start_new_game()
+
+
+func test_closing_the_game_or_a_retry_keeps_the_squad() -> void:
+	for squad: Array in [[&"floppy"], [&"floppy", &"gregory"], [&"floppy", &"gregory", &"sydney"]]:
+		let_sydney_join()
+		GameState.start_battle(GameState.battle.map)
+		GameState.battle.bring(Catalog.heroes().slice(0, squad.size()))
+		GameState.battle.wave = 1
+		GameState.battle.call_wave()
+		SaveManager.save_game()
+		same([SaveManager.load_game(), GameState.battle.wave, who_came(GameState.battle)], [true, 1, squad])
+		GameState.update_squad()
+		same(who_came(GameState.battle), squad)
+		GameState.battle.call_wave()
+		for hero in GameState.battle.heroes:
+			hero.grip.puff = 1
+			hero.grip.dizzy_left = 3
+		GameState.battle._end(false)
+		# Closed while the card is up.
+		SaveManager.save_game()
+		GameState.battle.retry()
+		same([who_came(GameState.battle), GameState.battle.heroes.all(func(hero: Hero) -> bool: return not hero.is_dizzy() and hero.grip.share() == 1)], [squad, true])
+		same([SaveManager.load_game(), who_came(GameState.battle)], [true, squad])
+	for odd: Variant in [["who", 7.0, null], "sydney", 7.0, null]:
+		GameState.battle.load_from({"wave": 1.0, "lights": 9.0, "squad": odd})
+		same(who_came(GameState.battle), [&"floppy"])
+	GameState.start_new_game()
+
+
+func test_older_battles_carry_on_with_floppy_alone() -> void:
+	# From the builds before friends came to Clover Path. Never change this text: it stands for saves already on iPads.
+	for version: int in [15, 16]:
+		_write_save(
+			'{"academy":{"bricks":41,"places":{"library":{"left":0.0,"stage":2}},"stars":9},"asked":["academy","library","hello:sydney"],"friends":[],'
+			+ '"battle":{"beaten":31,"glows":[0,2,-1,-1,-1,-1,-1,-1],"lights":18,"map":"clover_path","retried":false,"scooped":12,"stardust":77,'
+			+ '"towers":[{"kind":"twinkle","shimmer":"","spent":150,"stone":0,"tier":2},{"kind":"twinkle","shimmer":"","spent":60,"stone":1,"tier":1}],"wave":2},'
+			+ '"kinds":["twinkle"],"music":false,"rescued":[],"save_version":%d%s}' % [version, ',"stay_home":["sydney"]' if version == 16 else ""]
+		)
+		same([SaveManager.load_game(), ids(GameState.squad()), GameState.stay_home.is_empty()], [true, [&"floppy", &"gregory", &"sydney"], true])
+		GameState.update_squad()
+		var battle := GameState.battle
+		same([who_came(battle), battle.wave, battle.stardust, battle.lights], [[&"floppy"], 2, 77, 18])
+		same(battle.towers.map(func(tower: Tower) -> Array: return [tower.stone, tower.tier, tower.glow]), [[0, 2, 0], [1, 1, 2]])
+		# And their dinosaurs are no harder.
+		same(battle.arrive(Catalog.enemy(&"stomposaur")).blight, float(Catalog.enemy(&"stomposaur").base_blight))
+	same(SaveManager.SAVE_VERSION, 17)
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {"wave": 2.0}, "stay_home": ["sydney"]}, 17), {"save_version": 17.0, "battle": {"wave": 2.0, "squad": ["floppy"]}, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {}}, 17), {"save_version": 17.0, "battle": {}, "stay_home": []})
+	GameState.start_new_game()
+
+
+func test_each_friend_makes_the_dinosaurs_harder() -> void:
+	var share := Catalog.balance.squad_blight
+	same(share > 0, true)
+	for friends in 3:
+		var battle := make_battle()
+		battle.bring(Catalog.heroes().slice(0, friends + 1))
+		var one := battle.arrive(Catalog.enemy(&"thornback"))
+		same([one.blight, one.most_blight], [900 * (1 + share * friends), 900 * (1 + share * friends)])
+
+
+func test_friends_start_in_places_of_their_own() -> void:
+	for map in Catalog.battle_maps():
+		var battle := Battle.new(Catalog.balance, map, [])
+		var floppy := battle.hero.position
+		battle.bring(Catalog.heroes())
+		var gregory := battle.heroes[1].position
+		var sydney := battle.heroes[2].position
+		var pylon := battle.curve.sample_baked(battle.curve.get_baked_length())
+		same([battle.hero.position, gregory.distance_to(floppy) > 1, gregory.distance_to(floppy) < 2], [floppy, true, true])
+		# He stands on the path, and nobody walks into her.
+		same([battle.curve.get_closest_point(gregory).distance_to(gregory) < 0.01, battle.curve.get_closest_point(sydney).distance_to(sydney) > Catalog.balance.hold_reach], [true, true])
+		same([battle.heroes[2].is_open(sydney), sydney.distance_to(pylon) < 2, sydney.distance_to(floppy) > 1, battle.hero.can_reach(sydney)], [true, true, true, true])
+		# Mariposa flies beside her, and is on the screen too.
+		same(sydney.x > 1 and sydney.x < PaperPopup.DESIGN_SIZE.x / BattleMapData.TILE - 1, true)
+		var goal := battle.curve.sample_baked(battle.curve.get_baked_length() / 2)
+		battle.heroes[2].go_to(goal)
+		run(battle, 12)
+		same(battle.heroes.map(func(hero: Hero) -> Vector2: return hero.position), [floppy, gregory, goal])
+
+
+func test_gregory_holds_two_floppy_one_and_sydney_nobody() -> void:
+	for case: Array in [[0, 1], [1, 2], [2, 0]]:
+		var battle := make_squad_battle()
+		hush(battle)
+		for i in 3:
+			stand(battle, &"stomposaur").blight = 9999
+		battle.heroes[case[0]].position = battle.dinosaurs[0].position
+		battle.step(STEP)
+		same(battle.dinosaurs.filter(func(one: Battle.Dinosaur) -> bool: return one.is_held).size(), case[1])
+		same(battle.heroes[case[0]].grip.share() < 1, true)
+
+
+func test_dinosaurs_tire_sydney_until_she_sits_down() -> void:
+	var battle := make_squad_battle()
+	battle.hero_dizzy.connect(func(hero: Hero) -> void: _events.append("dizzy " + hero.data.id))
+	hush(battle)
+	var sydney := battle.heroes[2]
+	var one := stand(battle, &"stomposaur")
+	sydney.position = one.position + Vector2(0.5, 0)
+	run(battle, 1)
+	same(sydney.grip.puff, 70.0 - one.kind.tires)
+	sydney.position = AWAY + Vector2(0, 1)
+	run(battle, 8)
+	same(sydney.grip.puff, 70.0)
+	for kind in Catalog.enemies():
+		if kind.flies():
+			sydney.position = stand(battle, kind.id, 1).position
+			run(battle, 0.5)
+			same(sydney.grip.puff, 70.0)
+	sydney.position = one.position
+	sydney.grip.puff = 0.1
+	sydney.go_to(battle.stones[1])
+	battle.step(STEP)
+	same([sydney.is_dizzy(), sydney.is_running(), battle.target_of(sydney), battle.can_use(sydney), _events], [true, false, null, false, ["dizzy sydney"] as Array[String]])
+	sydney.position = AWAY + Vector2(0, 1)
+	run(battle, 5.05)
+	same([sydney.is_dizzy(), sydney.grip.puff], [false, 70.0])
+
+
+func test_friends_send_sparkles_as_far_as_they_reach() -> void:
+	for i: int in [1, 2]:
+		var battle := make_squad_battle()
+		var friend := battle.heroes[i]
+		var one := stand(battle, &"thornback")
+		friend.position = one.position + Vector2(friend.data.reach + 0.05, 0)
+		same(battle.target_of(friend), null)
+		friend.position = one.position + Vector2(friend.data.reach - 0.05, 0)
+		same(battle.target_of(friend), one)
+		run(battle, friend.data.every_sec + 0.35)
+		same(one.blight, 900 - 2 * friend.data.power)
+	var heroes := make_squad_battle().heroes
+	same([heroes[2].data.reach > heroes[0].data.reach, heroes[0].data.reach > heroes[1].data.reach], [true, true])
+	# Expeditions keep numbers of their own.
+	same([Catalog.heroes()[2].reach, Catalog.heroes()[2].skill_reach], [5.0, 5.0])
+
+
+func test_mariposa_gives_puff_back_on_clover_path() -> void:
+	var battle := make_squad_battle()
+	battle.balance.catch_breath_sec = 1e9
+	var sydney := battle.heroes[2]
+	run(battle, 2)
+	same(_events, [] as Array[String])
+	battle.hero.position = sydney.position + Vector2(3, 0)
+	battle.heroes[1].position = sydney.position + Vector2(2, 0)
+	battle.hero.grip.puff = 60
+	battle.heroes[1].grip.puff = 95
+	battle.step(STEP)
+	# 95 of his 190 is a smaller share than 60 of her 100.
+	same([_events, roundi(battle.heroes[1].grip.puff), roundi(battle.hero.grip.puff)], [["mends gregory"] as Array[String], 100, 60])
+	battle.heroes[1].position = sydney.position + Vector2(3.8, 0)
+	run(battle, 2)
+	same([_events, roundi(battle.hero.grip.puff)], [["mends gregory", "mends floppy"] as Array[String], 65])
+	battle.hero.grip.puff = 0
+	battle.hero.grip.dizzy_left = 4
+	sydney.grip.puff = 68
+	run(battle, 2)
+	same([_events[-1], roundi(sydney.grip.puff), battle.hero.is_dizzy()], ["mends sydney", 70, true])
+
+
+func test_prism_light_on_clover_path() -> void:
+	var battle := make_squad_battle()
+	hush(battle)
+	battle.balance.catch_breath_sec = 1e9
+	var sydney := battle.heroes[2]
+	var near := stand(battle, &"thornback")
+	var far := stand(battle, &"thornback", 1)
+	near.speed = 0.5
+	var along := near.along
+	sydney.position = near.position + Vector2(3, 0)
+	battle.hero.position = near.position + Vector2(0, 1.2)
+	battle.hero.grip.puff = 30
+	battle.heroes[1].position = near.position + Vector2(0, -1.4)
+	battle.heroes[1].grip.puff = 0
+	battle.heroes[1].grip.dizzy_left = 4
+	battle.press_skill(sydney)
+	same([battle.aim_at(near.position), sydney.skill_left, battle.can_use(sydney)], [true, 16.0, false])
+	run(battle, 0.4)
+	same([_events, near.blight], [[] as Array[String], 900.0])
+	run(battle, 0.15)
+	same(_events, ["casts sydney", "mended floppy", "mended gregory"] as Array[String])
+	same([near.blight, far.blight, roundi(battle.hero.grip.puff), battle.heroes[1].is_dizzy(), roundi(battle.heroes[1].grip.puff)], [900 - sydney.data.skill_power, 900.0, 70, false, 95])
+	# Her light never stops anyone.
+	same([near.along > along, near.slow_percent], [true, 0.0])
+
+
+func test_frost_stomp_on_clover_path() -> void:
+	var battle := make_squad_battle()
+	hush(battle)
+	var gregory := battle.heroes[1]
+	var one := stand(battle, &"thornback")
+	one.speed = 0.5
+	var along := one.along
+	gregory.position = one.position + Vector2(1.5, 0)
+	gregory.go_to(battle.stones[1])
+	battle.press_skill(gregory)
+	same([battle.aim_at(one.position), gregory.skill_left], [true, 16.0])
+	run(battle, 0.55)
+	same([_events, one.blight, one.along], [["casts gregory"] as Array[String], 900 - gregory.data.skill_power, along])
+	run(battle, 2.8)
+	same(one.along, along)
+	run(battle, 0.4)
+	same([one.along > along, one.slow_percent], [true, 0.0])
+
+
+func test_aiming_on_clover_path_and_stopping_spends_nothing() -> void:
+	var battle := make_squad_battle()
+	var gregory := battle.heroes[1]
+	var sydney := battle.heroes[2]
+	same([battle.pace(), battle.aim_at(sydney.position)], [1.0, false])
+	battle.press_skill(sydney)
+	same([battle.aiming == sydney, battle.pace()], [true, 0.5])
+	# The button again.
+	battle.press_skill(sydney)
+	same([battle.aiming, sydney.skill_left], [null, 0.0])
+	# Outside the ring.
+	for hero: Hero in [gregory, sydney]:
+		battle.press_skill(hero)
+		same([battle.aim_at(hero.position + Vector2(hero.data.skill_reach + 0.05, 0)), battle.aiming, hero.skill_left, hero.cast_left], [false, null, 0.0, 0.0])
+	# Six seconds, at half speed.
+	battle.press_skill(sydney)
+	run(battle, 2.9)
+	same(battle.aiming == sydney, true)
+	run(battle, 0.2)
+	same([battle.aiming, sydney.skill_left], [null, 0.0])
+	# Another button, and then he sits down dizzy.
+	battle.press_skill(sydney)
+	battle.press_skill(gregory)
+	same(battle.aiming == gregory, true)
+	gregory.grip.dizzy_left = 2
+	battle.step(STEP)
+	same([battle.aiming, gregory.skill_left], [null, 0.0])
+	battle.press_skill(gregory)
+	same(battle.aiming, null)
+	# At the very edge of the ring.
+	battle.press_skill(sydney)
+	same([battle.aim_at(sydney.position + Vector2(3.74, 0)), battle.aiming, sydney.skill_left], [true, null, 16.0])
+	battle.press_skill(sydney)
+	same(battle.aiming, null)
+
+
+func test_the_word_is_never_aimed_on_clover_path() -> void:
+	var battle := make_squad_battle()
+	battle.press_skill(battle.hero)
+	same([battle.aiming, battle.hero.skill_left], [null, 0.0])
+	battle.skills.append(&"word_of_truth")
+	var one := stand(battle, &"thornback")
+	battle.hero.position = one.position
+	battle.press_skill(battle.hero)
+	same([battle.aiming, battle.hero.skill_left, one.blight], [null, 20.0, 820.0])
+
+
+func test_a_spell_on_its_way_is_gone_when_the_battle_ends() -> void:
+	var battle := make_squad_battle()
+	battle.call_wave()
+	var sydney := battle.heroes[2]
+	battle.press_skill(sydney)
+	battle.aim_at(sydney.position)
+	battle.press_skill(battle.heroes[1])
+	battle._end(false)
+	same([battle.aiming, battle.pace(), battle.can_use(battle.heroes[1])], [null, 1.0, false])
+	battle.retry()
+	run(battle, 0.4)
+	same([_events.has("casts sydney"), sydney.skill_left], [false, 0.0])
+
+
+func test_three_spell_buttons_fit_beside_the_word() -> void:
+	let_sydney_join()
+	GameState.skills.append(&"word_of_truth")
+	var world := open_grove()
+	var hud := world._hud
+	await get_tree().process_frame
+	var row: Array[Rect2] = []
+	for id: StringName in [&"floppy", &"gregory", &"sydney"]:
+		var button := hud._skills[id]
+		# With nobody on the path only the Word is pale.
+		same([id, button.visible, button.disabled], [id, true, id == &"floppy"])
+		row.append(Rect2(button.position, button.size))
+	# The longest thing the card ever says.
+	var said := ""
+	for kind in Catalog.familiars():
+		for weather in Catalog.weathers():
+			var words := "A %s is %s!" % [kind.display_name, weather.shimmer_name]
+			said = words if words.length() > said.length() else said
+	var shown := PaperPopup.picture(Catalog.familiar(&"grizzla").tier_textures[2], FamiliarData.POSES, 2.2)
+	hud.show_card(PaperPopup.framed(shown, Color.WHITE, 6), said)
+	await get_tree().process_frame
+	var bubble := Rect2(world._bubble.position - WaveBubble.SIZE / 2, WaveBubble.SIZE)
+	for i in 3:
+		same([row[i].size.x >= 64 and row[i].size.y >= 64, Rect2(Vector2.ZERO, PaperPopup.DESIGN_SIZE).encloses(row[i])], [true, true])
+		same([row[i].intersects(bubble), row[i].intersects(Rect2(hud._card.position, hud._card.size))], [false, false])
+		for j in i:
+			same(row[i].intersects(row[j]), false)
+	var battle := GameState.battle
+	hud._skills[&"sydney"].pressed.emit()
+	same(battle.aiming == battle.heroes[2], true)
+	battle.aim_at(battle.heroes[2].position)
+	hud._process(0)
+	same([hud._skills[&"sydney"].disabled, hud._waits[&"sydney"].text, hud._skills[&"gregory"].disabled], [true, "16", false])
+	battle.bring([])
+	hud._process(0)
+	same(hud._skills.values().map(func(button: Button) -> bool: return button.visible), [true, false, false])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_a_tap_on_a_hero_and_one_on_the_ground_sends_them() -> void:
+	let_sydney_join()
+	var world := open_grove()
+	var battle := GameState.battle
+	var tile := GroveWorld.TILE
+	var ground := battle.curve.sample_baked(battle.curve.get_baked_length() / 2)
+	var runs := func() -> Array:
+		var who := battle.heroes.map(func(hero: Hero) -> bool: return hero.is_running())
+		for hero in battle.heroes:
+			hero.stop()
+		return who
+	same(GroveWorld.HERO_AREA.size * world._world.scale >= Vector2(64, 64), true)
+	# Without a tap on someone first, Floppy goes.
+	world._tap(ground * tile)
+	same([battle.hero.goal(), runs.call()], [ground, [true, false, false]])
+	for i in 3:
+		var hero := battle.heroes[i]
+		var on_them := hero.position * tile + Vector2(0, -60)
+		world._tap(on_them)
+		same([world._picked == hero, world._rings[hero].is_chosen, runs.call()], [true, true, [false, false, false]])
+		# A little beside the path is on it.
+		world._tap((ground + Vector2(0.1, 0.1)) * tile)
+		same([world._picked, battle.curve.get_closest_point(hero.goal()).distance_to(hero.goal()) < 0.01, runs.call()], [null, true, [i == 0, i == 1, i == 2]])
+		# The one after that is for Floppy again.
+		world._tap(ground * tile)
+		same(runs.call(), [true, false, false])
+		world._tap(on_them)
+		world._tap(on_them)
+		same([world._picked, runs.call()], [null, [false, false, false]])
+	# Two who stand together: the next tap is for the one behind.
+	battle.heroes[1].position = battle.hero.position + Vector2(0, 0.1)
+	world._process(0)
+	var both := battle.hero.position * tile + Vector2(0, -60)
+	var picks: Array = []
+	for i in 3:
+		world._tap(both)
+		picks.append(world._picked)
+	same(picks, [battle.heroes[1], battle.hero, null])
+	# A stone opens and forgets who was picked.
+	world._tap(battle.heroes[2].position * tile + Vector2(0, -60))
+	world._tap(battle.stones[1] * tile)
+	same([world._picked, world._popup != null, runs.call()], [null, true, [false, false, false]])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_alone_every_tap_is_for_floppy() -> void:
+	GameState.start_new_game()
+	var world := open_grove()
+	GameState.battle.bring([])
+	world._show_heroes()
+	var hero := GameState.battle.hero
+	world._tap((hero.position + Vector2(0.4, -0.3)) * GroveWorld.TILE)
+	same([world._rings.size(), world._picked, hero.is_running()], [0, null, true])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_she_aims_with_her_finger_on_clover_path() -> void:
+	let_sydney_join()
+	var world := open_grove()
+	var battle := GameState.battle
+	var sydney := battle.heroes[2]
+	var press := func(away: Vector2, pressed: bool, canceled := false) -> void:
+		var event := InputEventScreenTouch.new()
+		event.position = world._world.get_global_transform_with_canvas() * ((sydney.position + away) * GroveWorld.TILE)
+		event.pressed = pressed
+		event.canceled = canceled
+		world._unhandled_input(event)
+	var button := world._hud._skills[&"sydney"]
+	button.pressed.emit()
+	world._process(0)
+	same([world._aim != null, Engine.time_scale], [true, 0.5])
+	press.call(Vector2(4, 0), true)
+	press.call(Vector2(4, 0), false)
+	world._process(0)
+	same([battle.aiming, sydney.skill_left, world._aim, Engine.time_scale], [null, 0.0, null, 1.0])
+	button.pressed.emit()
+	world._process(0)
+	# A finger the iPad took away casts nothing.
+	press.call(Vector2(1, 0), true)
+	press.call(Vector2(1, 0), false, true)
+	same([battle.aiming == sydney, sydney.skill_left], [true, 0.0])
+	press.call(Vector2(2, -1), true)
+	press.call(Vector2(2, -1), false)
+	same([battle.aiming, sydney.skill_left, sydney.skill_at.distance_to(sydney.position + Vector2(2, -1)) < 0.05], [null, 16.0, true])
+	same(battle.heroes.any(func(hero: Hero) -> bool: return hero.is_running()), false)
+	# A popup stops the aiming, and leaving never leaves the game slow.
+	world._hud._skills[&"gregory"].pressed.emit()
+	world._process(0)
+	world._open_book()
+	world._process(0)
+	same([battle.aiming, Engine.time_scale], [null, 1.0])
+	world._popup = null
+	world._hud._skills[&"gregory"].pressed.emit()
+	world._process(0)
+	same(Engine.time_scale, 0.5)
+	world.free()
+	same(Engine.time_scale, 1.0)
+	GameState.start_new_game()
+
+
+func test_friends_show_what_they_do_on_clover_path() -> void:
+	let_sydney_join()
+	var world := open_grove()
+	var battle := GameState.battle
+	var one := stand(battle, &"thornback")
+	battle.hero.position = one.position + Vector2(0, 1)
+	battle.hero.grip.puff = 20
+	battle.heroes[1].position = one.position + Vector2(1, 0)
+	battle.heroes[2].position = one.position + Vector2(3, 0)
+	world._process(STEP)
+	same(world._heroes.values().map(func(view: FloppyView) -> bool: return view._is_throwing), [true, true, true])
+	same([world._partners.size(), world._heroes[battle.heroes[2]].position], [1, battle.heroes[2].position * GroveWorld.TILE])
+	await get_tree().process_frame
+	same(world._heroes.values().map(func(view: FloppyView) -> bool: return view._puff.visible and view._puff.position.y > 0), [true, true, true])
+	for i: int in [1, 2]:
+		battle.press_skill(battle.heroes[i])
+		same([battle.aim_at(one.position), world._heroes[battle.heroes[i]]._casting != null], [true, true])
+	for i in 12:
+		world._process(STEP)
+	for words: Array in [["STOMP!", 1], ["PRISM!", 2], ["Puff back!", 0]]:
+		var found := world._effects.get_children().filter(func(shown: Node) -> bool: return shown is Label and shown.text == words[0])
+		same([words[0], found.size()], [words[0], 1])
+		same(absf(found[0].position.x + found[0].size.x / 2 - world._heroes[battle.heroes[words[1]]].position.x) < 10, true)
+	world.free()
+	GameState.start_new_game()
 
 
 func test_three_heroes_fit_on_the_screen() -> void:

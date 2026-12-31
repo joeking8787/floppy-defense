@@ -23,5 +23,5 @@ keeper_name = "Sydney"
 build_cost = 60
 level = 2
 news = "Bring Sydney a Dino Pebble and some Star Sap for a Glow Gear.\nAnd every battle now starts with 50 more Stardust!
-Sydney and Mariposa will come along on Forays and rescues!"
+Sydney and Mariposa will come along on Forays, rescues and Clover Path!"
 battle_stardust = 50
