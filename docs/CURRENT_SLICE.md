@@ -1,6 +1,6 @@
 # Current slice: walk into the Greenhouse, and golden harvests (I2)
 
-Status: agreed by the owner on 2026-12-31. Its 17 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
+Status: agreed by the owner on 2026-12-31. Its 20 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
 Roadmap step: I2. Size: one coding session, one pull request.
 
 ## Goal
@@ -52,4 +52,4 @@ Shape unchanged, `save_version` stays 17. The hello is `inside:greenhouse` in `a
 - [ ] The project check and all tests pass, with new tests for the tables, golden and plain harvests, who is there, and the version 17 save.
 
 ## Build prompt
-> Build I2: read `docs/CURRENT_SLICE.md`, then only the files it lists. Check first that the 17 paintings are in `art/`; if not, stop and say so. One pull request into `main` with screenshots of the Glass Hall, the Classroom and a golden harvest, and 3 to 6 iPad steps (touch, saving, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+> Build I2: read `docs/CURRENT_SLICE.md`, then only the files it lists. Check first that the 20 paintings are in `art/`; if not, stop and say so. One pull request into `main` with screenshots of the Glass Hall, the Classroom and a golden harvest, and 3 to 6 iPad steps (touch, saving, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
