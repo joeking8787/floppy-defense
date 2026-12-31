@@ -83,6 +83,7 @@ Gregory, Mushy and every other boy or man wear trousers, never a skirt. Floppy, 
 | Gregory | Polar bear cub with round glasses and a large fur coat, Bear Clan, the tallest of the four | Calm, quiet, gently funny, very strong | Grizzla | A later unlock, or the boss-wave helper |
 | Cakey and Cakey | Two living rainbow cakes in chef hats, from another dimension | Big Cakey bossy and grand, Little Cakey squeaky and speedy | None | Pop out of the hamper to cheer, maybe a small treat bonus |
 | Headmistress Olivia | Regal grown-up bunny sorceress in a purple cloak, no glasses, Floppy’s aunt and the Queen’s sister, Regent, head of Garland Academy | Warm, wise teacher; quiet and very cold with liars | Not named | Tutorial voice |
+| Selmeena | Red fox student, Wolf Clan, same uniform | In the books a proud rival who was used by the Silver Fox; in the game she is already redeemed: quiet, a little shy, and working hard to make things right | Not named | Lives in the Student Dorm and has her own wish chain; when it is done the Wolf Clan's banner hangs in the Entrance Hall (owner, 2026-12-31) |
 | Valkyrie Margot | Axolotl healer, one of the five Dawn-Valkyries | Cures Dragon-Blight with moss and sap | Not named | Could tend the Cozy Nook as the healer |
 
 Floppy’s Word of TRUTH (“You have no power over what is true—BE GONE!”) clears shadow-smoke in the books, which would make a lovely once-a-wave power later on.
