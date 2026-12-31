@@ -1,6 +1,6 @@
 # Current slice: walk into the Greenhouse, and golden harvests (I2)
 
-Status: draft, waiting for the owner. Its 17 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
+Status: agreed by the owner on 2026-12-31. Its 17 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
 Roadmap step: I2. Size: one coding session, one pull request.
 
 ## Goal
