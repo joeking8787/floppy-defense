@@ -6,4 +6,4 @@
 script = ExtResource("script")
 id = &"high_table"
 picture = "res://assets/painted/interiors/hall/high-table.webp"
-size = Vector2i(5, 1)
+size = Vector2i(7, 1)

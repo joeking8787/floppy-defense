@@ -22,6 +22,81 @@ const FIRST_POT := Vector2(-90, 0)
 const NEARER := 0.5
 ## Black above the walls, in tiles, so the top of the screen doesn't lie over them.
 const HEADROOM := 1.0
+## Daylight falls through these.
+const WINDOW := &"window_arched"
+## The light of a fire on the floor in front of it: how wide for the tiles it stands on, and how deep for that.
+const FIRELIGHT := 2.4
+const FIRELIGHT_DEEP := 0.5
+const FIRELIGHT_STRONG := 1.7
+
+
+## Faint daylight that slants from each window down over the floor. It stays still.
+class Daylight:
+	extends Node2D
+
+	const COLOR := Color("fff0c2", 0.3)
+	## From the sill to where it has faded, and how far it leans to the right.
+	const REACH := Vector2(190, 400)
+	## It gets a little wider on its way, and both its sides are this soft, for its width.
+	const WIDER := 1.35
+	const SOFT := 0.25
+	## It is as bright as at the window for this much of the way.
+	const HOLDS := 0.35
+
+	## The middle of each window's sill, and how wide the window is.
+	var sills: Array[Vector3] = []
+
+	func _draw() -> void:
+		var clear := Color(COLOR, 0)
+		for sill in sills:
+			var from := Vector2(sill.x, sill.y)
+			for strip: Array in [[-0.5, -0.5 + SOFT, clear, COLOR], [-0.5 + SOFT, 0.5 - SOFT, COLOR, COLOR], [0.5 - SOFT, 0.5, COLOR, clear]]:
+				var left: float = strip[0] * sill.z
+				var right: float = strip[1] * sill.z
+				var on_way := from + REACH * HOLDS
+				var wider := lerpf(1, WIDER, HOLDS)
+				var end := from + REACH
+				draw_polygon([from + Vector2(left, 0), from + Vector2(right, 0), on_way + Vector2(right * wider, 0), on_way + Vector2(left * wider, 0)], [strip[2], strip[3], strip[3], strip[2]])
+				draw_polygon([on_way + Vector2(left * wider, 0), on_way + Vector2(right * wider, 0), end + Vector2(right * WIDER, 0), end + Vector2(left * WIDER, 0)], [strip[2], strip[3], clear, clear])
+
+
+## The corners and edges of the screen are a little darker, in the walnut of the frames there. Nothing in the middle is,
+## and black stays black.
+class Vignette:
+	extends Node2D
+
+	const COLOR := Color("2c1a0e")
+	const STRONGEST := 0.24
+	## Where it begins and where it is strongest: 1 is the middle of an edge of the screen, and 1.41 a corner.
+	const FROM := 0.72
+	const TO := 1.3
+	const END := 1.5
+	const RINGS := 8
+	const STEPS := 48
+
+	func _init() -> void:
+		var darkens := CanvasItemMaterial.new()
+		darkens.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		material = darkens
+
+	func _ready() -> void:
+		get_viewport().size_changed.connect(queue_redraw)
+
+	func _draw() -> void:
+		var half := get_viewport_rect().size / get_global_transform().get_scale() / 2
+		var points := PackedVector2Array()
+		var colors := PackedColorArray()
+		var indices := PackedInt32Array()
+		for ring in RINGS + 1:
+			var far := lerpf(FROM, END, ring / float(RINGS))
+			for step in STEPS:
+				points.append(Vector2.from_angle(TAU * step / STEPS) * far * half)
+				colors.append(Color.WHITE.lerp(COLOR, STRONGEST * smoothstep(FROM, TO, far)))
+				if ring:
+					var here := ring * STEPS + step
+					var next := ring * STEPS + (step + 1) % STEPS
+					indices.append_array([here - STEPS, here, next, here - STEPS, next, next - STEPS])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colors)
 
 ## The building she is in. Set it before it joins the scene.
 var building := &"cafe"
@@ -71,8 +146,10 @@ func _ready() -> void:
 		_shown[region] = Shown.new()
 		_stand_scenery(region.area(), _shown[region])
 		_find_tables_and_doors(_shown[region])
+		_light_up(_shown[region])
 	for person: InteriorPersonData in here:
 		_add(IndoorPersonView.make(person))
+	_camera.add_child(Vignette.new())
 	_table_bubble.hide()
 	_effects.add_child(_table_bubble)
 	_guests.resize(_inside.seats.size())
@@ -181,6 +258,29 @@ func _keeper() -> IndoorPersonView:
 		if view.person and view.person.is_keeper:
 			return view
 	return null
+
+
+# Its light
+
+
+## Daylight under the windows and firelight in front of a hearth, over the floor and under everyone.
+func _light_up(shown: Shown) -> void:
+	var daylight := Daylight.new()
+	var fires := WarmLight.on_ground(FIRELIGHT_STRONG, WarmLight.AMBER)
+	for id: StringName in _inside.pieces.values():
+		var piece := Catalog.interior_piece(id)
+		for thing in shown.nodes:
+			var sprite := thing as Sprite2D
+			if not sprite or sprite.texture.resource_path != piece.picture:
+				continue
+			if id == WINDOW:
+				daylight.sills.append(Vector3(sprite.position.x, sprite.position.y, Art.size(sprite.texture).x))
+			elif piece.stands() and piece.lights:
+				var wide := piece.size.x * TILE * FIRELIGHT
+				fires.add_pool(sprite.position, Vector2(wide, wide * FIRELIGHT_DEEP))
+	for light: Node2D in [fires, daylight]:
+		_world.add_child(light)
+		_world.move_child(light, _flat.get_index() + 1)
 
 
 # The growing tables

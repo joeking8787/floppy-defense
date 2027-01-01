@@ -2543,9 +2543,9 @@ func test_she_walks_through_all_three_rooms_of_the_hall() -> void:
 	# Only through their own doorways.
 	same(ground.is_in(ground.reach(map.start, [Rect2i(13, 16, 3, 1)]), Vector2(14.5, 10.5)), false)
 	same(ground.is_in(ground.reach(map.start, [Rect2i(30, 24, 1, 3)]), Vector2(40.5, 24.5)), false)
-	# Two free rows around every table.
+	# Two free rows around every table, but only one behind the high table, which stands close to the back wall.
 	for table in tiles_of(map, &"long_table") + tiles_of(map, &"high_table"):
-		for y in range(table.position.y - 2, table.end.y + 2):
+		for y in range(maxi(table.position.y - 2, 4), table.end.y + 2):
 			for x in range(table.position.x - 2, table.end.x + 2):
 				if not table.has_point(Vector2i(x, y)):
 					same([x, y, ground.is_in(reached, Vector2(x + 0.5, y + 0.5))], [x, y, true])

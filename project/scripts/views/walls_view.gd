@@ -7,12 +7,25 @@ const TILE := 64.0
 ## How wide the ledge is, in the world, and the dark line around it.
 const LEDGE := 18.0
 const LINE := 3.0
-const WOOD := Color("d8b488")
-const LIGHT := Color("ecd2a8")
-const INK := Color("7d5a3c")
+const DOORWAY := "="
+const WOOD := Color("a87b50")
+const LIGHT := Color("cfa676")
+const INK := Color("5b3a24")
+## A wide ledge is seen a little from the front: this much of it is its front side, in this colour.
+const FRONT := 14.0
+const FRONT_WOOD := Color("8a603c")
 ## The soft shade on the floor under a back wall, and how far it reaches.
-const SHADE := Color("3b2415", 0.34)
-const SHADE_DEEP := 34.0
+const SHADE := Color("3b2415", 0.5)
+const SHADE_DEEP := 56.0
+## The narrow dark line in it, right where the wall meets the floor.
+const CONTACT := Color("3b2415", 0.38)
+const CONTACT_DEEP := 14.0
+## What a wall between two rooms throws on the back wall under it.
+const UNDER_LEDGE := Color("3b2415", 0.42)
+const UNDER_LEDGE_DEEP := 16.0
+## Without the dark line, on the floor of a doorway and just inside it.
+const THRESHOLD := Color("3b2415", 0.4)
+const THRESHOLD_DEEP := 56.0
 
 var _map: InteriorData
 var _pictures: Dictionary[String, Texture2D] = {}
@@ -74,15 +87,47 @@ func _draw() -> void:
 					top -= 1
 				InteriorFloorView.paint(self, _pictures[letter], Rect2i(run.x, y, run.y, 1), Vector2i(0, top))
 				if _map.is_floor(Vector2i(run.x, y + 1)):
-					_shade(Rect2(run.x * TILE, (y + 1) * TILE, run.y * TILE, SHADE_DEEP))
+					var foot := Vector2(run.x, y + 1) * TILE
+					_shade(Rect2(foot, Vector2(run.y * TILE, SHADE_DEEP)), SHADE)
+					_shade(Rect2(foot, Vector2(run.y * TILE, CONTACT_DEEP)), CONTACT)
+	for y in _map.size().y:
+		for run in InteriorFloorView.runs(_map.ground[y], DOORWAY):
+			_shade_doorway(run, y)
 	for ledge in _ledges:
 		draw_rect(ledge.grow(LINE), INK)
 	for ledge in _ledges:
 		draw_rect(ledge, WOOD)
 	for ledge in _ledges:
 		draw_rect(ledge.grow_individual(-LEDGE * 0.3, 0, -LEDGE * 0.3, 0) if ledge.size.y > ledge.size.x else ledge.grow_individual(0, -LEDGE * 0.3, 0, -LEDGE * 0.3), LIGHT)
+	for y in _map.size().y:
+		for run in InteriorFloorView.runs(_map.ground[y], InteriorData.TOP):
+			_draw_front(run, y)
 
 
-func _shade(area: Rect2) -> void:
-	var clear := Color(SHADE, 0)
-	draw_polygon([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)], [SHADE, SHADE, clear, clear])
+## The front of a wall between two rooms, over the back wall of the room below, and its shade on that.
+func _draw_front(run: Vector2i, y: int) -> void:
+	for x in range(run.x, run.x + run.y):
+		if not _map.is_wall_face(Vector2i(x, y + 1)):
+			continue
+		# As wide as its ledge, around the corners of the room above.
+		var left := x * TILE - (LEDGE if _is_outside(_map, Vector2i(x - 1, y)) else 0.0)
+		var right := (x + 1) * TILE + (LEDGE if _is_outside(_map, Vector2i(x + 1, y)) else 0.0)
+		var under := (y + 1) * TILE
+		draw_rect(Rect2(left, under - FRONT, right - left, FRONT), FRONT_WOOD)
+		_shade(Rect2(left, under + LINE, right - left, UNDER_LEDGE_DEEP), UNDER_LEDGE)
+
+
+## A doorway lies a little in the shade of the wall it goes through, and so does the floor on the near side of it.
+func _shade_doorway(run: Vector2i, y: int) -> void:
+	var above := Vector2i(run.x, y - 1)
+	var below := Vector2i(run.x, y + 1)
+	if _map.is_wall_top(above):
+		_shade(Rect2(run.x * TILE, y * TILE, run.y * TILE, THRESHOLD_DEEP), THRESHOLD)
+	if _map.is_wall_face(Vector2i(run.x - 1, y)) and _map.is_floor(below) and not _map.is_wall_face(Vector2i(run.x - 1, y + 1)):
+		_shade(Rect2(run.x * TILE, (y + 1) * TILE, run.y * TILE, THRESHOLD_DEEP), THRESHOLD)
+
+
+## Darkest at the top.
+func _shade(area: Rect2, color: Color) -> void:
+	var clear := Color(color, 0)
+	draw_polygon([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)], [color, color, clear, clear])
