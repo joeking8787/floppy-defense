@@ -14,6 +14,13 @@ const LINES: Array[Vector2] = [Vector2(40, 0.42), Vector2(13, 0.6)]
 const BEHIND := 10.0
 const CORNER := 22.0
 
+## Indoors a floor is flat and bright, so what stands there needs more to hold it down: an oval as wide as all of its
+## picture, and a dark line under its feet. How much of the picture's width, how strong, and how deep the line is.
+const INDOORS_WIDE := 1.08
+const INDOORS_OPACITY := 0.66
+const LINE_OPACITY := 0.62
+const LINE_DEEP := 16.0
+
 ## Indoors it is brown, because nothing is green in there.
 var tint := ContactShadow.OLIVE
 
@@ -21,6 +28,24 @@ var tint := ContactShadow.OLIVE
 var _feet: Dictionary[Sprite2D, Vector3] = {}
 ## The pictures of buildings, and where they stand.
 var _buildings: Dictionary[Sprite2D, Vector2] = {}
+
+
+## What hangs on a wall throws its own shape on it, a little lower and soft at the edge. It hides behind the picture, and
+## fades with it.
+class OnWall:
+	extends Node2D
+
+	const TINT := Color("2c1a0e")
+	## Where each copy of the picture lies, in the world, and how strong it is. Together they are about 0.34.
+	const COPIES: Array[Vector3] = [Vector3(0, 6, 0.1), Vector3(-3, 9, 0.1), Vector3(3, 9, 0.1), Vector3(0, 12, 0.1)]
+
+	func _init() -> void:
+		show_behind_parent = true
+
+	func _draw() -> void:
+		var sprite := get_parent() as Sprite2D
+		for copy in COPIES:
+			draw_texture(sprite.texture, sprite.get_rect().position + Vector2(copy.x, copy.y) / sprite.scale, Color(TINT, copy.z))
 
 
 ## `sprite` stands with its foot on its own position, which is `at` in the world.
@@ -35,6 +60,9 @@ func add(sprite: Sprite2D, at: Vector2) -> void:
 	var full := sprite.texture.get_width() / float(sprite.hframes)
 	var wide := lerpf(foot.y - foot.x, full, SPREAD) * LARGER
 	var middle := (foot.x + foot.y - full) / 2 * (-1 if sprite.flip_h else 1)
+	if _is_indoors():
+		wide = full * INDOORS_WIDE
+		middle = 0.0
 	_feet[sprite] = Vector3(at.x + middle * sprite.scale.x, at.y, wide * sprite.scale.x)
 	queue_redraw()
 
@@ -47,10 +75,17 @@ func drop(sprite: Sprite2D) -> void:
 	queue_redraw()
 
 
+func _is_indoors() -> bool:
+	return tint != ContactShadow.OLIVE
+
+
 func _draw() -> void:
 	for foot: Vector3 in _feet.values():
 		var deep := minf(foot.z * ContactShadow.DEPTH, ContactShadow.MOST_DEPTH)
-		ContactShadow.paint(self, Vector2(foot.x, foot.y - deep * BACK), foot.z, Color(tint, ContactShadow.OPACITY))
+		ContactShadow.paint(self, Vector2(foot.x, foot.y - deep * BACK), foot.z, Color(tint, INDOORS_OPACITY if _is_indoors() else ContactShadow.OPACITY))
+	if _is_indoors():
+		for foot: Vector3 in _feet.values():
+			ContactShadow.paint(self, Vector2(foot.x, foot.y), foot.z / INDOORS_WIDE, Color(tint, LINE_OPACITY), LINE_DEEP)
 	var points := PackedVector2Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()

@@ -57,6 +57,27 @@ const BRIDGE_STEP := Vector2(-12 - BRIDGE_LANDING, -94)
 ## How far below the deck the near wall stands, in the world.
 const NEAR_WALL_BELOW := 126.0
 const NEAR_WALL_TOP := 340.0
+## The walls indoors are pale, so the light of what hangs on them is softer.
+const ON_WALL := 0.6
+## This one hangs from the ceiling.
+const CHANDELIER := &"chandelier"
+
+
+## The little walnut block that a chain is fixed to, with its top edge at its own position. In the world.
+class Bracket:
+	extends Node2D
+
+	const SIZE := Vector2(46, 11)
+	const CUP := Vector2(20, 9)
+	const LINE := 2.0
+	const WALNUT := Color("6e4629")
+	const LIT := Color("94653f")
+
+	func _draw() -> void:
+		for part: Rect2 in [Rect2(-CUP.x / 2, SIZE.y, CUP.x, CUP.y), Rect2(-SIZE.x / 2, 0, SIZE.x, SIZE.y)]:
+			draw_rect(part.grow(LINE), WallsView.INK)
+			draw_rect(part, WALNUT)
+			draw_rect(Rect2(part.position, Vector2(part.size.x, 3)), LIT)
 
 
 ## Every picture this region's letters need.
@@ -147,8 +168,15 @@ static func _piece(map: InteriorData, letter: String, x: int, y: int) -> Sprite2
 		Feet.stand(thing)
 	else:
 		thing.offset.y = -thing.texture.get_height() / 2.0
+	if piece.place == FurnitureData.Place.HANGS and not piece.lights:
+		thing.add_child(ShadowsView.OnWall.new())
 	if piece.lights:
-		WarmLight.hang(thing, piece.lights)
+		WarmLight.hang(thing, piece.lights, 1.0 if piece.stands() else ON_WALL, WarmLight.AMBER)
+	if piece.id == CHANDELIER:
+		var bracket := Bracket.new()
+		bracket.position.y = -thing.texture.get_height()
+		bracket.scale = Vector2.ONE / thing.scale
+		thing.add_child(bracket)
 	thing.position = _foot(map, letter, x, y) + map.nudges.get(letter, Vector2.ZERO) * TILE
 	return thing
 

@@ -123,7 +123,7 @@ INTERIOR_PIECES = {
     "shared/chalkboard": (186, 120), "shared/door-back-glass": (128, 170),
     "hall/quest-lectern": (84, 120), "hall/banner-lioness": (84, 122), "hall/banner-bear": (84, 122), "hall/banner-raven": (84, 122),
     "hall/banner-stag": (84, 122), "hall/chandelier": (124, 124), "hall/rope-barrier": (150, 76), "hall/long-table": (254, 70),
-    "hall/high-table": (212, 90), "hall/window-arched": (100, 150), "hall/floating-candles": (110, 76), "hall/great-hearth": (170, 176),
+    "hall/high-table": (276, 118), "hall/window-arched": (100, 150), "hall/floating-candles": (110, 76), "hall/great-hearth": (170, 176),
     "hall/practice-mat": (254, 90), "hall/balance-beam": (170, 50), "hall/breathing-chimes": (84, 132),
     "shared/door-back-stone": (128, 170), "shared/stairs-up-stone": (170, 170), "shared/stairs-down-stone": (170, 120),
 }
@@ -137,7 +137,17 @@ INTERIOR_WALL_TALL = 4
 # there would be two joints where one repeat meets the next.
 INTERIOR_FLOORS = {"cafe/floor-cafe-dining": ((0, 3, 2048, 2048), 10), "cafe/floor-terracotta-top": ((0, 0, 2048, 2048), 8),
                    "greenhouse/floor-flagstone": ((0, 0, 2048, 2048), 6),
-                   "hall/floor-hall-flagstone": ((0, 0, 2048, 2048), 8), "hall/floor-training-boards": ((0, 0, 2048, 2048), 8)}
+                   "hall/floor-hall-flagstone": ((0, 0, 2048, 2048), 4), "hall/floor-training-boards": ((0, 0, 2048, 2048), 8)}
+# Floors painted as bright as the walls around them: the colour they have on average instead, and how far every pixel moves towards
+# it, so the lines between the stones are quiet.
+CALM_FLOORS = {"hall/floor-hall-flagstone": ((198, 166, 126), 0.4)}
+# These were painted brighter than the light in their room: how much of the warm parchment colour lies over them.
+CANDLELIT = {"hall/banner-lioness": 0.12, "hall/banner-bear": 0.12, "hall/banner-raven": 0.08, "hall/banner-stag": 0.08}
+PARCHMENT = (222, 184, 124)
+# Doors that stand back in their frame: the opening in the stone, as shares of the picture (left, top, right), how high the arch is,
+# and how dark the frame's shade on the wood is.
+SET_BACK = {"shared/door-back-stone": ((0.194, 0.118, 0.807), 0.23, 0.62)}
+SET_BACK_SHADE = (44, 26, 14)
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -935,6 +945,51 @@ def wall_indoors(name: str) -> Image.Image:
     return Image.fromarray((pixels + apart[:, None] * ramp).clip(0, 255).round().astype(np.uint8), "RGB").convert("RGBA")
 
 
+def piece_indoors(name: str, width: float, height: float) -> Image.Image:
+    picture = within(cut_out(load(f"interiors/{name}")), width, height)
+    if name in CANDLELIT:
+        picture = tinted(picture, PARCHMENT, CANDLELIT[name])
+    if name in SET_BACK:
+        picture = set_back(picture, *SET_BACK[name])
+    return picture
+
+
+def floor_indoors(name: str, part: tuple[int, int, int, int], size: float) -> Image.Image:
+    picture = resized(load(f"interiors/{name}").crop(part), size, size).convert("RGB")
+    if name not in CALM_FLOORS:
+        return picture
+    color, calm = CALM_FLOORS[name]
+    pixels = np.asarray(picture).astype(float)
+    mean = pixels.mean(axis=(0, 1))
+    pixels = (pixels + (mean - pixels) * calm) * np.array(color) / mean
+    return Image.fromarray(pixels.clip(0, 255).round().astype(np.uint8), "RGB")
+
+
+def tinted(picture: Image.Image, color: tuple[int, int, int], share: float) -> Image.Image:
+    pixels = np.array(picture).astype(float)
+    pixels[..., :3] += (np.array(color) - pixels[..., :3]) * share
+    return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
+
+
+def set_back(picture: Image.Image, opening: tuple[float, float, float], arch: float, dark: float) -> Image.Image:
+    """The shade that a stone frame throws on the door in it, from above and from the left."""
+    wide, tall = picture.size
+    left, top, right = opening[0] * wide, opening[1] * tall, opening[2] * wide
+    hole = Image.new("L", picture.size, 0)
+    draw = ImageDraw.Draw(hole)
+    draw.ellipse((left, top, right, top + arch * 2 * tall), fill=255)
+    draw.rectangle((left, top + arch * tall, right, tall), fill=255)
+    lit = Image.new("L", picture.size, 0)
+    lit.paste(hole, (round(wide * 0.02), round(tall * 0.03)))
+    # Nothing shades it from below.
+    ImageDraw.Draw(lit).rectangle((left + wide * 0.03, tall * 0.9, right - wide * 0.02, tall), fill=255)
+    lit = lit.filter(ImageFilter.GaussianBlur(wide * 0.03))
+    shade = np.asarray(hole) / 255 * (1 - np.asarray(lit) / 255) * dark
+    pixels = np.array(picture).astype(float)
+    pixels[..., :3] += (np.array(SET_BACK_SHADE) - pixels[..., :3]) * shade[..., None]
+    return Image.fromarray(pixels.round().astype(np.uint8), "RGBA")
+
+
 def spreading(start: np.ndarray, into: np.ndarray, steps: int) -> np.ndarray:
     """What can be reached from `start` over `into`, one pixel a step."""
     for _ in range(steps):
@@ -1178,11 +1233,11 @@ def recipes() -> dict:
         all_of_them[f"home/swatch-{name}"] = lambda name=name: swatch(name)
         all_of_them[f"home/{name}"] = lambda name=name, size=size: filled(name, size[0] * HOME, size[1] * HOME).convert("RGB")
     for name, size in INTERIOR_PIECES.items():
-        all_of_them[f"interiors/{name}"] = lambda name=name, size=size: within(cut_out(load(f"interiors/{name}")), size[0] * 1.5 * INDOORS, size[1] * 1.5 * INDOORS)
+        all_of_them[f"interiors/{name}"] = lambda name=name, size=size: piece_indoors(name, size[0] * 1.5 * INDOORS, size[1] * 1.5 * INDOORS)
     for name, tiles in INTERIOR_WALLS.items():
         all_of_them[f"interiors/{name}"] = lambda name=name, tiles=tiles: resized(wall_indoors(name), tiles * TILE * INDOORS, INTERIOR_WALL_TALL * TILE * INDOORS).convert("RGB")
     for name, (part, tiles) in INTERIOR_FLOORS.items():
-        all_of_them[f"interiors/{name}"] = lambda name=name, part=part, tiles=tiles: resized(load(f"interiors/{name}").crop(part), tiles * TILE * INDOORS, tiles * TILE * INDOORS).convert("RGB")
+        all_of_them[f"interiors/{name}"] = lambda name=name, part=part, tiles=tiles: floor_indoors(name, part, tiles * TILE * INDOORS)
     for name, height in CAKEYS.items():
         all_of_them[f"interiors/shared/{name}"] = lambda name=name, height=height: cakey_indoors(name, height)
     all_of_them["small/details"] = details

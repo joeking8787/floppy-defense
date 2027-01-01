@@ -40,7 +40,7 @@ feet = Dictionary[String, Vector3]({
 "res://assets/painted/interiors/hall/balance-beam.webp": Vector3(14, 327, 0),
 "res://assets/painted/interiors/hall/breathing-chimes.webp": Vector3(0, 162, 0),
 "res://assets/painted/interiors/hall/great-hearth.webp": Vector3(0, 340, 0),
-"res://assets/painted/interiors/hall/high-table.webp": Vector3(11, 413, 0),
+"res://assets/painted/interiors/hall/high-table.webp": Vector3(14, 538, 0),
 "res://assets/painted/interiors/hall/long-table.webp": Vector3(14, 494, 0),
 "res://assets/painted/interiors/hall/quest-lectern.webp": Vector3(39, 128, 0),
 "res://assets/painted/interiors/hall/rope-barrier.webp": Vector3(0, 286, 0),

@@ -5,6 +5,8 @@ extends Node2D
 
 const GLOW := preload("res://assets/painted/battle/glow.webp")
 const GOLD := Color("ffb850")
+## Redder, for a fire or candles against a pale wall, where gold would only turn white.
+const AMBER := Color("ffa940")
 ## How strong it is around a lantern or a window, and on the ground.
 const SHINES := 0.42
 const ON_GROUND := 0.26
@@ -18,6 +20,7 @@ const POOL := Vector2(400, 150)
 var lit := 1.0
 
 var _strength := SHINES
+var _color := GOLD
 var _lights: Array[Rect2] = []
 
 static var _adding: CanvasItemMaterial
@@ -31,8 +34,9 @@ func _init() -> void:
 
 
 ## Each of `lights` is the room one takes up, in pixels of the picture, or of one frame of it.
-static func hang(sprite: Sprite2D, lights: Array[Rect2], strength := 1.0) -> WarmLight:
+static func hang(sprite: Sprite2D, lights: Array[Rect2], strength := 1.0, color := GOLD) -> WarmLight:
 	var made := WarmLight.new()
+	made._color = color
 	made._lights = lights
 	made._strength = SHINES * strength
 	made.position = sprite.offset - sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes) / 2
@@ -42,15 +46,16 @@ static func hang(sprite: Sprite2D, lights: Array[Rect2], strength := 1.0) -> War
 
 
 ## For the ground under everyone. add_pool() puts light on it.
-static func on_ground() -> WarmLight:
+static func on_ground(strength := 1.0, color := GOLD) -> WarmLight:
 	var made := WarmLight.new()
-	made._strength = ON_GROUND
+	made._color = color
+	made._strength = ON_GROUND * strength
 	made._shine()
 	return made
 
 
-func add_pool(at: Vector2) -> void:
-	_lights.append(Rect2(at - POOL / 2, POOL))
+func add_pool(at: Vector2, size := POOL) -> void:
+	_lights.append(Rect2(at - size / 2, size))
 	queue_redraw()
 
 
@@ -60,7 +65,7 @@ func _process(_delta: float) -> void:
 
 func _shine() -> void:
 	var drift := 0.0 if GameState.calm else DRIFT * sin(Time.get_ticks_msec() / 1000.0 / DRIFT_SEC * TAU)
-	modulate = Color(GOLD, _strength * lit * (1 + drift))
+	modulate = Color(_color, _strength * lit * (1 + drift))
 	visible = lit > 0
 
 
