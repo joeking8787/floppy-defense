@@ -81,6 +81,8 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE, CO
 @export var grows: StringName
 @export var grow_sec := 30.0
 @export var harvest := 1
+## Now and then a harvest here comes up golden. AcademyData says how often.
+@export var can_be_golden := false
 
 ## The picture itself. RegionLoader has it ready when Floppy is near, and otherwise it is loaded now.
 var sprite_texture: Texture2D:

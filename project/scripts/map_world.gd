@@ -15,6 +15,14 @@ const FOLLOW_EVERY_SEC := 0.12
 ## The camera looks at her middle.
 const ABOVE_FEET := Vector2(0, -140)
 const GOLD: Array[Color] = [Color("ffe27a"), Color.WHITE]
+## What flies to her basket lies this far apart, and never wider than this all together.
+const APART := 70.0
+const ALL_APART := 280.0
+## Moss is dark, so gold on it needs more light.
+const GOLDEN_SHINE := Color(1.6, 1.45, 1.1)
+## Seconds that words take to rise. She needs longer to read about a golden harvest.
+const RISE_SEC := 1.0
+const GOLDEN_RISE_SEC := 2.2
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
@@ -250,15 +258,19 @@ func _remember(told: String) -> void:
 # What the rules say happened
 
 
-func _on_collected(spot: Academy.Spot, item: ItemData, count: int) -> void:
-	_sounds.play(&"egg")
+func _on_collected(spot: Academy.Spot, item: ItemData, count: int, is_golden: bool) -> void:
+	_sounds.play(&"welcome" if is_golden else &"egg")
 	_floppy.cheer()
 	_hop(spot)
 	var from := _comes_from(spot)
-	_effects.add_child(Burst.make(from, GOLD, 16))
+	_effects.add_child(Burst.make(from, GOLD, 48 if is_golden else 16))
 	for i in count:
-		_pop_into_basket(item.icon, from + Vector2(70 * i, 0), i * 0.12)
-	_rise("+%d %s" % [count, item.in_words(count)], from + Vector2(0, -120))
+		_pop_into_basket(item.icon, from + Vector2(minf(APART, ALL_APART / count) * i, 0), i * 0.12, is_golden)
+	var words := "+%d %s" % [count, item.in_words(count)]
+	if is_golden:
+		_rise("Golden harvest! " + words, from + Vector2(0, -120), GOLDEN_RISE_SEC)
+	else:
+		_rise(words, from + Vector2(0, -120))
 	EventBus.progress_made.emit()
 
 
@@ -282,8 +294,11 @@ func _on_order_sent(order: Academy.Order, _slot: int) -> void:
 # Effects
 
 
-func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float) -> void:
+func _pop_into_basket(icon: Texture2D, from: Vector2, wait: float, is_golden := false) -> void:
 	var item := Art.sprite(icon)
+	if is_golden:
+		item.material = Shimmer.golden()
+		item.modulate = GOLDEN_SHINE
 	item.scale *= _larger
 	item.position = from
 	_effects.add_child(item)
@@ -328,14 +343,14 @@ func _rain_brick(number: int) -> void:
 	tween.tween_callback(brick.queue_free)
 
 
-func _rise(text: String, from: Vector2) -> void:
-	var words := Art.label(roundi(84 * _larger / LARGER), 1200)
+func _rise(text: String, from: Vector2, seconds := RISE_SEC) -> void:
+	var words := Art.label(roundi(84 * _larger / LARGER), 1800)
 	words.text = text
 	words.position += from
 	_effects.add_child(words)
 	var tween := words.create_tween().set_parallel()
-	tween.tween_property(words, "position:y", words.position.y - 70, 1.0)
-	tween.tween_property(words, "modulate:a", 0.0, 0.3).set_delay(0.7)
+	tween.tween_property(words, "position:y", words.position.y - 70, seconds)
+	tween.tween_property(words, "modulate:a", 0.0, 0.3).set_delay(seconds - 0.3)
 	tween.chain().tween_callback(words.queue_free)
 
 

@@ -36,12 +36,29 @@ func covers(letter: String) -> Vector2i:
 	return there.size if there and there.stands() else Vector2i.ZERO
 
 
-## The tiles people stand on. She walks around them. Whoever sits has a table there already.
-func taken() -> Array[Rect2i]:
+## The tiles these people stand on, or all of them. She walks around them. Whoever sits has a table there already.
+func taken(who := people) -> Array[Rect2i]:
 	var all: Array[Rect2i] = []
-	for person in people:
+	for person in who:
 		all.append(Rect2i(Vector2i(person.at), Vector2i.ONE))
 	return all
+
+
+## The tiles under every table she can tend.
+func tables() -> Array[Rect2i]:
+	var all: Array[Rect2i] = []
+	for y in things.size():
+		for x in things[y].length():
+			var there := piece(things[y][x])
+			if there and there.pots:
+				all.append(under(x, y))
+	return all
+
+
+## The tiles that what stands at this letter covers.
+func under(x: int, y: int) -> Rect2i:
+	var tiles := covers(things[y][x])
+	return Rect2i(Vector2i(x - (tiles.x - 1) / 2, y + 1 - tiles.y), tiles)
 
 
 func is_floor(tile: Vector2i) -> bool:

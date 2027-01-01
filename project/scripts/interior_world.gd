@@ -1,7 +1,7 @@
 class_name InteriorWorld
 extends MapWorld
 ## The inside of one building on screen. It is a map like the Academy's: she walks about in it, talks to whoever is there,
-## and goes out over the doormat. What the building is for happens here, at its keeper.
+## and goes out over the doormat. What the building is for happens here, at its keeper or at its growing tables.
 ##
 ## Its pictures are loaded as it opens and let go with it. Preload none of them, here or anywhere.
 
@@ -16,6 +16,10 @@ const LARGER_INSIDE := 1.1
 const HELLO := "inside:%s"
 ## Twinkle takes a parcel from this far above the friend who asked for it.
 const HANDS := Vector2(0, -120)
+## What comes out of a table starts at its first pot, this far left of its middle.
+const FIRST_POT := Vector2(-90, 0)
+## The bubble moves to another table once that is this much nearer, in tiles, so it never flickers halfway.
+const NEARER := 0.5
 ## Black above the walls, in tiles, so the top of the screen doesn't lie over them.
 const HEADROOM := 1.0
 
@@ -28,8 +32,17 @@ var _ground: AcademyGround
 var _people: Array[IndoorPersonView] = []
 ## Who sits at each table now, or null.
 var _guests: Array[IndoorPersonView] = []
-## Whom she was sent to, to talk to them when she gets there.
-var _wanted: IndoorPersonView
+var _tables: Array[GrowingTableView] = []
+var _doors: Array[GlassDoorView] = []
+## The table nearest to her, with the one bubble of them all over it.
+var _nearest: GrowingTableView
+var _table_bubble := Sprite2D.new()
+## Seconds it stays away, while words about a harvest rise there.
+var _bubble_rests := 0.0
+## The one she used last. All of them are the same planting, but only this one hops.
+var _used: GrowingTableView
+## The person or the table she was sent to, to talk to them or tend it when she gets there.
+var _wanted: Node2D
 ## She tapped the doormat while she stood on it.
 var _wants_out := false
 ## She comes in on the doormat, so it only takes her out once she has been off it.
@@ -44,7 +57,8 @@ func _ready() -> void:
 	_spot = GameState.academy.spot(building)
 	_inside = load(_spot.data.interior)
 	_ground = AcademyGround.new(_inside)
-	_ground.lay(_inside.taken())
+	var here := _inside.people.filter(func(person: InteriorPersonData) -> bool: return person.has_come(GameState.academy, GameState.rescued))
+	_ground.lay(_inside.taken(here))
 	var walker := AcademyWalker.new(_ground.grid)
 	walker.position = _inside.start
 	_come_to(_inside, walker)
@@ -56,8 +70,11 @@ func _ready() -> void:
 	for region in _inside.regions:
 		_shown[region] = Shown.new()
 		_stand_scenery(region.area(), _shown[region])
-	for person in _inside.people:
+		_find_tables_and_doors(_shown[region])
+	for person: InteriorPersonData in here:
 		_add(IndoorPersonView.make(person))
+	_table_bubble.hide()
+	_effects.add_child(_table_bubble)
 	_guests.resize(_inside.seats.size())
 	_seat_friends(false)
 	_put_floppy()
@@ -67,6 +84,8 @@ func _ready() -> void:
 	_hud.debug_pressed.connect(_open_debug)
 	_hud.quest_book_pressed.connect(_open_quest_book)
 	_hud.act_pressed.connect(_act)
+	_academy.planted.connect(_on_planted)
+	_academy.ripened.connect(_on_ripened)
 	_academy.collected.connect(_on_collected)
 	_academy.made.connect(_on_made)
 	_academy.order_sent.connect(_on_order_sent)
@@ -81,6 +100,7 @@ func _process(delta: float) -> void:
 	_hide_what_is_far()
 	_seat_friends()
 	_arrive()
+	_bubble_rests -= delta
 	_look_around()
 	_step_out()
 
@@ -154,11 +174,75 @@ func _bubble_of(view: IndoorPersonView, is_near: bool) -> Texture2D:
 	return _spot.data.bubble if is_near else null
 
 
+## Null where nobody keeps the building.
 func _keeper() -> IndoorPersonView:
 	for view in _people:
 		if view.person and view.person.is_keeper:
 			return view
 	return null
+
+
+# The growing tables
+
+
+func _find_tables_and_doors(shown: Shown) -> void:
+	for node in shown.nodes:
+		if node is GrowingTableView:
+			node.spot = _spot
+			_tables.append(node)
+		elif node is GlassDoorView:
+			_doors.append(node)
+
+
+func _find_nearest_table() -> void:
+	for table in _tables:
+		if not _nearest or table.far_from(_walker.position) < _nearest.far_from(_walker.position) - NEARER:
+			_nearest = table
+
+
+func _is_by(table: GrowingTableView) -> bool:
+	return table.far_from(_walker.position) <= Catalog.academy.door_reach
+
+
+## The one she stands beside, or null.
+func _table_near() -> GrowingTableView:
+	var closest: GrowingTableView
+	for table in _tables:
+		if _is_by(table) and (not closest or table.far_from(_walker.position) < closest.far_from(_walker.position)):
+			closest = table
+	return closest
+
+
+func _bubble_of_tables() -> Texture2D:
+	if _spot.is_ripe():
+		return SpotView.READY[_spot.data.grows]
+	return SpotView.SLEEP if _spot.is_planted else SpotView.SEED
+
+
+func _show_table_bubble() -> void:
+	if not _tables:
+		return
+	_find_nearest_table()
+	_table_bubble.visible = not _panel and _bubble_rests <= 0
+	Art.dress(_table_bubble, _bubble_of_tables())
+	_table_bubble.scale *= _larger
+	var bounce := 0.0 if GameState.calm else absf(sin(Time.get_ticks_msec() / 1000.0 * 3)) * -8
+	_table_bubble.position = Vector2(_nearest.position.x, _nearest.area().position.y - IndoorPersonView.BUBBLE * _table_bubble.scale.y / 2 + bounce)
+
+
+func _is_table_bubble_tapped(point: Vector2) -> bool:
+	return _nearest != null and _table_bubble.visible and _table_bubble.position.distance_to(point) < IndoorPersonView.BUBBLE * _table_bubble.scale.x
+
+
+## Any table plants or picks everything.
+func _tend(table: GrowingTableView) -> void:
+	_used = table
+	# A slow tap is no reason to walk on.
+	_is_held = false
+	if not _academy.collect(_spot) and not _academy.plant(_spot):
+		_sounds.play(&"place")
+		table.hop()
+		_hud.hints.note("Growing! Ready in %d" % ceili(_spot.left))
 
 
 # Walking and talking
@@ -170,10 +254,13 @@ func _tap(at: Vector2) -> void:
 		if view.is_bubble_tapped(point):
 			_send_to(view)
 			return
+	if _is_table_bubble_tapped(point):
+		_send_to(_nearest)
+		return
 	if GameState.joystick:
 		return
 	_wants_out = _is_on_mat(point / TILE)
-	var tapped := null if _wants_out else _person_at(point)
+	var tapped := null if _wants_out else _thing_at(point)
 	if tapped:
 		_send_to(tapped)
 	else:
@@ -189,31 +276,40 @@ func _forget_wanted() -> void:
 
 
 func _is_still_on_wanted(point: Vector2) -> bool:
-	return _wanted != null and _person_at(point) == _wanted or _wants_out and _is_on_mat(point / TILE)
+	return _wanted != null and _thing_at(point) == _wanted or _wants_out and _is_on_mat(point / TILE)
 
 
-## Who is drawn at this point, the front one first.
-func _person_at(point: Vector2) -> IndoorPersonView:
-	var front: IndoorPersonView
-	for view in _people:
+## The person or the table that is drawn at this point, the front one first.
+func _thing_at(point: Vector2) -> Node2D:
+	var front: Node2D
+	for view: Node2D in _people + _tables:
 		if view.area().has_point(point) and (not front or view.position.y > front.position.y):
 			front = view
 	return front
 
 
-func _send_to(view: IndoorPersonView) -> void:
+func _send_to(view: Node2D) -> void:
 	_wants_out = false
 	_wanted = view
-	_walker.go_to(view.from)
+	var table := view as GrowingTableView
+	if not table:
+		_walker.go_to(view.from)
+	elif _is_by(table):
+		_walker.stop()
+	else:
+		_walker.go_to(table.stand_near(_walker.position))
 
 
-## She has stopped: talk to whom she was sent to.
+## She has stopped: talk to whom she was sent to, or tend the table.
 func _arrive() -> void:
 	if not _wanted or _walker.is_running():
 		return
 	var view := _wanted
 	_wanted = null
-	if _walker.position.distance_to(view.from) <= Catalog.academy.door_reach:
+	if view is GrowingTableView:
+		if _is_by(view):
+			_tend(view)
+	elif _walker.position.distance_to(view.from) <= Catalog.academy.door_reach:
 		_talk_to(view)
 
 
@@ -224,8 +320,11 @@ func _act() -> void:
 		_go_out()
 		return
 	var near := _person_near()
+	var table := _table_near()
 	if near:
 		_talk_to(near)
+	elif table:
+		_tend(table)
 
 
 func _look_around() -> void:
@@ -233,7 +332,10 @@ func _look_around() -> void:
 	for view in _people:
 		view.look_for(_floppy.position)
 		view.show_bubble(null if _panel else _bubble_of(view, view == near), _larger)
-	_hud.offer(null if _panel else OUT if _is_on_mat(_walker.position) else _bubble_of(near, true) if near else null)
+	_show_table_bubble()
+	for door in _doors:
+		door.look_for(_floppy.position)
+	_hud.offer(null if _panel else OUT if _is_on_mat(_walker.position) else _bubble_of(near, true) if near else _bubble_of_tables() if _table_near() else null)
 	if _panel and _walker.position.distance_to(_panel_at) > Catalog.academy.leave_reach:
 		_panel.close()
 
@@ -325,12 +427,34 @@ func _open_debug() -> void:
 # What the rules say happened
 
 
+func _on_planted(_at: Academy.Spot) -> void:
+	_sounds.play(&"place")
+	_hop(_spot)
+	_effects.add_child(Burst.make(_used.middle(), AcademyWorld.LEAF, 12))
+	EventBus.progress_made.emit()
+
+
+func _on_collected(at: Academy.Spot, item: ItemData, count: int, is_golden: bool) -> void:
+	super(at, item, count, is_golden)
+	_bubble_rests = GOLDEN_RISE_SEC if is_golden else RISE_SEC
+
+
+## The beds outside go on growing too, and nobody sees them from in here.
+func _on_ripened(at: Academy.Spot) -> void:
+	if at == _spot:
+		for table in _tables:
+			table.hop()
+
+
 func _hop(_from: Academy.Spot) -> void:
-	_keeper().hop()
+	if _used:
+		_used.hop()
+	else:
+		_keeper().hop()
 
 
 func _comes_from(_from: Academy.Spot) -> Vector2:
-	return _keeper().position + HANDS
+	return _used.middle() + FIRST_POT if _used else _keeper().position + HANDS
 
 
 func _parcel_from() -> Vector2:

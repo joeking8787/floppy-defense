@@ -114,11 +114,16 @@ static func make(map: MapData, x: int, y: int) -> Sprite2D:
 
 ## Whether it lies or hangs, so nobody walks behind it.
 static func is_flat(map: MapData, letter: String) -> bool:
-	return not (map as InteriorData).piece(letter).stands() if map is InteriorData else letter in FLAT
+	return _hangs((map as InteriorData).piece(letter)) if map is InteriorData else letter in FLAT
 
 
 static func casts_shadow(map: MapData, letter: String) -> bool:
-	return not is_flat(map, letter) and (map is InteriorData or letter not in SHADELESS)
+	return (map as InteriorData).piece(letter).stands() if map is InteriorData else letter not in SHADELESS
+
+
+## A door hangs in the way, so whoever is past it is behind it.
+static func _hangs(piece: InteriorPieceData) -> bool:
+	return not piece.stands() and not piece.opens
 
 
 ## The middle of its bottom edge, in the world.
@@ -130,7 +135,14 @@ static func _piece(map: InteriorData, letter: String, x: int, y: int) -> Sprite2
 	var piece := map.piece(letter)
 	if not piece:
 		return null
-	var thing := Art.sprite(load(piece.picture))
+	var thing: Sprite2D
+	if piece.pots:
+		thing = GrowingTableView.make(piece, map.under(x, y))
+	elif piece.opens:
+		thing = GlassDoorView.make(map, x, y)
+	else:
+		thing = Sprite2D.new()
+	Art.dress(thing, load(piece.picture))
 	if piece.stands():
 		Feet.stand(thing)
 	else:

@@ -82,8 +82,11 @@ func land_star(battle: Battle, weather: StringName, tile: Vector2) -> Weather.St
 	return star
 
 
+## An Academy where no harvest is golden. Those have tests of their own.
 func make_academy() -> Academy:
-	return Academy.new(Catalog.academy)
+	var data: AcademyData = Catalog.academy.duplicate()
+	data.golden_chance = 0
+	return Academy.new(data)
 
 
 func wait_for(academy: Academy, seconds: float) -> void:
@@ -1925,6 +1928,277 @@ func test_a_game_closed_inside_goes_on_at_the_academy() -> void:
 	GameState.start_new_game()
 
 
+# Inside the Greenhouse
+
+
+func open_greenhouse(is_first := false) -> InteriorWorld:
+	GameState.academy.spot(&"greenhouse").stage = Academy.Stage.BUILT
+	if not is_first:
+		GameState.asked.append("inside:greenhouse")
+	var world: InteriorWorld = load("res://scenes/interior_world.tscn").instantiate()
+	world.building = &"greenhouse"
+	add_child(world)
+	return world
+
+
+## No harvest is golden until this is called with a 1. Call it with 0.1 in the end.
+func set_golden_chance(chance: float) -> void:
+	Catalog.academy.golden_chance = chance
+
+
+func test_the_greenhouse_leads_in_once_it_is_mended() -> void:
+	GameState.start_new_game()
+	GameState.asked.append_array(["academy", "inside:greenhouse"])
+	var academy := GameState.academy
+	academy.stars = 5
+	var house := academy.spot(&"greenhouse")
+	same(academy.move(house, somewhere_else(academy, house, 14)), true)
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_academy()
+	var asked: Array[StringName] = []
+	var outside: AcademyWorld = main._world
+	outside.interior_pressed.connect(func(building: StringName) -> void: asked.append(building))
+	outside._use(house)
+	same([asked.size(), outside._panel is TalkPanel], [0, true])
+	house.stage = Academy.Stage.BUILT
+	academy.plant(house)
+	house.left = 0
+	# Nothing is picked out here any more.
+	outside._use(house)
+	same([asked, house.is_ripe(), academy.count(&"glow_moss")], [[&"greenhouse"] as Array[StringName], true, 0])
+	main._show_interior(&"greenhouse")
+	var world: InteriorWorld = main._world
+	same([world._inside.tables().size(), world._is_on_mat(world._walker.position)], [8, true])
+	world._walker.go_to(Vector2(28.5, 25.5))
+	walk_on(world)
+	var left := [0]
+	world.academy_pressed.connect(func() -> void: left[0] += 1)
+	world._walker.go_to(Vector2(28.5, 29.5))
+	walk_on(world)
+	same(left[0], 1)
+	main._leave_building(&"greenhouse")
+	same([main._world is AcademyWorld, academy.walker.position], [true, house.data.door])
+	main.free()
+	GameState.start_new_game()
+
+
+func test_she_never_walks_through_a_wall_of_the_greenhouse() -> void:
+	var map: InteriorData = load("res://data/interiors/greenhouse_map.tres")
+	var ground := AcademyGround.new(map)
+	var reached := ground.reach(map.start, map.taken())
+	same([map.size(), map.tables().size()], [Vector2i(56, 30), 8])
+	for y in map.size().y:
+		for x in map.size().x:
+			var is_table := map.tables().any(func(table: Rect2i) -> bool: return table.has_point(Vector2i(x, y)))
+			if is_table or not map.is_floor(Vector2i(x, y)):
+				same([x, y, ground.is_in(reached, Vector2(x + 0.5, y + 0.5))], [x, y, false])
+	for table in map.tables():
+		# Two free rows all around it.
+		for y in range(table.position.y - 2, table.end.y + 2):
+			for x in range(table.position.x - 2, table.end.x + 2):
+				if not table.has_point(Vector2i(x, y)):
+					same([x, y, ground.is_in(ground.reach(map.start, []), Vector2(x + 0.5, y + 0.5))], [x, y, true])
+	# From end to end, and into the Classroom only through the glass door.
+	for far: Vector2 in [Vector2(0.5, 24.5), Vector2(55.5, 24.5), Vector2(20.5, 7.5), Vector2(35.5, 12.5)]:
+		same([far, ground.is_in(reached, far)], [far, true])
+	var doorway: Array[Rect2i] = [Rect2i(27, 16, 3, 1)]
+	same(ground.is_in(ground.reach(map.start, doorway), Vector2(28.5, 10.5)), false)
+
+
+func test_the_glass_door_is_never_shut_in_her_face() -> void:
+	GameState.start_new_game()
+	var world := open_greenhouse()
+	var door := world._doors[0]
+	var look := func(tile: Vector2) -> float:
+		world._walker.position = tile
+		world._process(1 / 60.0)
+		for i in 30:
+			door._process(1 / 60.0)
+		return door.modulate.a
+	same([look.call(Vector2(28.5, 26.5)), look.call(Vector2(10.5, 20.5))], [1.0, 1.0])
+	for y: float in [20.5, 18.5, 15.5, 12.5]:
+		same([y, look.call(Vector2(28.5, y)) < 0.5], [y, true])
+	same(look.call(Vector2(28.5, 9.5)), 1.0)
+	# The view comes along to the Classroom.
+	world._camera._process(1)
+	var below := world._camera.position.y
+	world._walker.position = Vector2(28.5, 26.5)
+	world._process(1 / 60.0)
+	for i in 120:
+		world._camera._process(1 / 60.0)
+	same(world._camera.position.y > below, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_any_table_plants_and_picks_everything() -> void:
+	GameState.start_new_game()
+	set_golden_chance(0)
+	var academy := GameState.academy
+	var house := academy.spot(&"greenhouse")
+	var world := open_greenhouse()
+	var shows := func(texture: Texture2D) -> bool:
+		world._process(1 / 60.0)
+		return world._table_bubble.visible and world._table_bubble.texture == texture
+	same(shows.call(SpotView.SEED), true)
+	# A tap on the picture of a table on the screen.
+	var table := world._tables[1]
+	world._tap(world._world.get_global_transform_with_canvas() * table.area().get_center())
+	same(world._wanted, table)
+	walk_on(world)
+	same([house.is_planted, house.left, world._used, world._nearest], [true, 30.0, table, table])
+	same(shows.call(SpotView.SLEEP), true)
+	# It grows in every pot of every table. Another tap while it does only says how long.
+	wait_for(academy, 15)
+	for one in world._tables:
+		one._process(0)
+		same([one._mosses.size(), one._mosses[2].visible, one._glows[0].visible], [3, true, false])
+	var half := table._mosses[0].scale.x
+	world._act()
+	same([house.is_planted, academy.count(&"glow_moss")], [true, 0])
+	wait_for(academy, 15.1)
+	table._process(0)
+	same([shows.call(SpotView.READY[&"glow_moss"]), table._glows[0].visible, table._mosses[0].scale.x > half], [true, true, true])
+	# Another table picks it.
+	var other := world._tables[6]
+	world._send_to(other)
+	walk_on(world)
+	same([house.is_planted, academy.count(&"glow_moss"), world._used], [false, 4, other])
+	# The bubble makes way for the words, and a tap on it then plants again.
+	same(world._table_bubble.visible, false)
+	for i in 70:
+		world._process(1 / 60.0)
+	same(shows.call(SpotView.SEED), true)
+	world._tap(world._world.get_global_transform_with_canvas() * world._table_bubble.position)
+	walk_on(world)
+	same(house.is_planted, true)
+	# The moss beds outside ripen without a stir in here.
+	academy.plant(academy.spot(&"moss_bed_1"))
+	wait_for(academy, 31)
+	same(house.is_ripe(), true)
+	world.free()
+	set_golden_chance(0.1)
+	GameState.start_new_game()
+
+
+func test_a_golden_harvest_at_a_table_says_so() -> void:
+	GameState.start_new_game()
+	set_golden_chance(1)
+	var academy := GameState.academy
+	var world := open_greenhouse()
+	var said := func() -> Array:
+		return world._effects.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	var house := academy.spot(&"greenhouse")
+	world._tend(world._tables[0])
+	house.left = 0
+	world._tend(world._tables[0])
+	same([academy.count(&"glow_moss"), said.call()], [8, ["Golden harvest! +8 Glow Moss"]])
+	set_golden_chance(0)
+	world._tend(world._tables[0])
+	house.left = 0
+	world._tend(world._tables[0])
+	same([academy.count(&"glow_moss"), said.call()[1]], [12, "+4 Glow Moss"])
+	world.free()
+	set_golden_chance(0.1)
+	GameState.start_new_game()
+
+
+func test_friends_come_to_the_greenhouse_once_they_are_home() -> void:
+	GameState.start_new_game()
+	var who := func(world: InteriorWorld) -> Array:
+		return world._people.map(func(view: IndoorPersonView) -> StringName: return view.person.who)
+	var world := open_greenhouse(true)
+	same(who.call(world), [&"hartwood"])
+	# Nobody stands there yet, so nothing is in her way.
+	same(world._walker.is_open(Vector2(31.5, 5.5)), true)
+	world._say_hello()
+	same([hear_out(world), GameState.asked.count("inside:greenhouse")], [["Thank you!"] as Array[String], 1])
+	world.free()
+	GameState.academy.spot(&"dorm_1").stage = Academy.Stage.BUILT
+	world = open_greenhouse()
+	await get_tree().process_frame
+	same([who.call(world), world._popup], [[&"hartwood", &"pip"], null])
+	world.free()
+	GameState.rescued.append(&"badgers")
+	world = open_greenhouse()
+	same(who.call(world), [&"hartwood", &"pip", &"hollyhock", &"tansy"])
+	same(world._walker.is_open(Vector2(31.5, 5.5)), false)
+	for view in world._people:
+		world._send_to(view)
+		walk_on(world)
+		same([view.person.who, hear_out(world)], [view.person.who, ["Next", "Thank you!"] as Array[String]])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_everything_in_the_greenhouse_is_large_enough_to_tap() -> void:
+	GameState.start_new_game()
+	GameState.academy.spot(&"dorm_1").stage = Academy.Stage.BUILT
+	GameState.rescued.append(&"badgers")
+	var world := open_greenhouse()
+	for view: Node2D in world._people + world._tables:
+		var size: Vector2 = view.area().size * world._world.scale
+		same([view.position, size.x >= 64, size.y >= 64], [view.position, true, true])
+	world._process(1 / 60.0)
+	same(2 * IndoorPersonView.BUBBLE * world._table_bubble.scale.x * world._world.scale.x >= 64, true)
+	same(world._inside.doormat.size.x * MapWorld.TILE * world._world.scale.x >= 64, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_no_picture_of_the_greenhouse_is_held_outside_it() -> void:
+	GameState.start_new_game()
+	var map: InteriorData = load("res://data/interiors/greenhouse_map.tres")
+	var pictures: Array = map.floors.values() + map.walls.values()
+	for id in map.pieces.values():
+		var picture := Catalog.interior_piece(id).picture
+		if "/interiors/" in picture:
+			pictures.append(picture)
+	var is_held := func() -> bool: return pictures.any(func(path: String) -> bool: return ResourceLoader.has_cached(path))
+	same([pictures.size(), is_held.call()], [16, false])
+	var world := open_greenhouse()
+	same(pictures.all(func(path: String) -> bool: return ResourceLoader.has_cached(path)), true)
+	world.free()
+	same(is_held.call(), false)
+	GameState.start_new_game()
+
+
+## A version 17 save from before the Greenhouse had an inside, with moss half grown in it. Never change this text.
+func test_a_version_17_save_goes_on_growing_in_the_greenhouse() -> void:
+	GameState.start_new_game()
+	set_golden_chance(0)
+	var foot := Catalog.building(&"greenhouse").foot
+	_write_save(
+		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":1},"bricks":95,"places":{"greenhouse":{"decoration":"","foot":[%s,%s],"left":14.0,"planted":true,"queue":[],"ready":[],"stage":2}},' % [foot.x, foot.y]
+		+ '"sent":21,"spare":{},"stars":60},"asked":["academy","greenhouse"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":17,"stay_home":[]}'
+	)
+	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 17])
+	var academy := GameState.academy
+	var house := academy.spot(&"greenhouse")
+	same([house.stage, house.is_planted, house.left], [Academy.Stage.BUILT, true, 14.0])
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_interior(&"greenhouse")
+	var world: InteriorWorld = main._world
+	wait_for(academy, 4)
+	# Closed in here, it goes on from there, outside.
+	SaveManager.save_game()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["academy"]
+	same([saved["at"], is_equal_approx(saved["places"]["greenhouse"]["left"], 10.0)], [[48.5, 64.5], true])
+	wait_for(academy, 10.1)
+	# Without the hello, which has a test of its own.
+	world._popup = null
+	world._send_to(world._tables[2])
+	walk_on(world)
+	same([house.is_planted, academy.count(&"glow_moss")], [false, 5])
+	main._leave_building(&"greenhouse")
+	same([main._world is AcademyWorld, academy.walker.position], [true, house.data.door])
+	main.free()
+	set_golden_chance(0.1)
+	GameState.start_new_game()
+
+
 # Inside the Café
 
 
@@ -1967,7 +2241,7 @@ func test_every_inside_is_complete() -> void:
 				same([letter, map.piece(letter) != null], [letter, true])
 				# What stands is on the floor, and leaves the doorways free.
 				if map.covers(letter):
-					var under := Rect2i(Vector2i(x - (map.covers(letter).x - 1) / 2, y), map.covers(letter))
+					var under := map.under(x, y)
 					for i in under.size.x:
 						same([letter, map.ground[y][under.position.x + i] in [".", ":"]], [letter, true])
 		for piece in map.pieces.values():
@@ -1984,10 +2258,15 @@ func test_every_inside_is_complete() -> void:
 			same([i, ground.is_in(reached, map.seats_from[i]), ground.is_in(reached, map.seats[i])], [i, true, false])
 		for line in Array(map.people.map(func(person: InteriorPersonData) -> PackedStringArray: return person.lines)).reduce(func(all: Array, lines: PackedStringArray) -> Array: return all + Array(lines), [map.hello]):
 			same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), QuestData.words(line).length() <= 120], [line, true, true])
-		same([map.people.filter(func(person: InteriorPersonData) -> bool: return person.is_keeper).size(), map.seats.size()], [1, map.seats_from.size()])
+		# A keeper, or tables to tend in place of one. She can stand in front of every table.
+		var keepers := map.people.filter(func(person: InteriorPersonData) -> bool: return person.is_keeper).size()
+		same([spot.data.id, keepers, map.seats.size()], [spot.data.id, 0 if map.tables() else 1, map.seats_from.size()])
+		for table in map.tables():
+			for x in range(table.position.x, table.end.x):
+				same([x, ground.is_in(reached, Vector2(x + 0.5, table.end.y + 0.5))], [x, true])
 		# Its keeper is in here, so not out there too.
-		same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, true])
-	same(count, 1)
+		same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, keepers > 0])
+	same(count, 2)
 
 
 func test_she_never_walks_through_a_wall_of_the_cafe() -> void:
@@ -3816,6 +4095,27 @@ func test_the_greenhouse_grows_once_it_stands() -> void:
 	same(academy.plant(house), true)
 	wait_for(academy, 30.1)
 	same([academy.collect(house), academy.count(&"glow_moss")], [true, 4])
+
+
+func test_some_harvests_are_golden_and_give_double() -> void:
+	var academy := Academy.new(Catalog.academy)
+	same([academy.data.golden_chance, academy.data.golden_times], [0.1, 2])
+	academy.random.seed = 4
+	var told: Array[bool] = []
+	academy.collected.connect(func(_spot: Academy.Spot, _item: ItemData, _count: int, is_golden: bool) -> void: told.append(is_golden))
+	for id: StringName in [&"moss_bed_1", &"moss_bed_2", &"greenhouse", &"sap_tree"]:
+		var spot := academy.spot(id)
+		spot.stage = Academy.Stage.BUILT
+		told.clear()
+		for i in 1000:
+			var had := academy.count(spot.data.grows)
+			academy.plant(spot)
+			spot.left = 0
+			academy.collect(spot)
+			same(academy.count(spot.data.grows) - had, spot.data.harvest * (2 if told[i] else 1))
+		var golden := told.count(true)
+		# About one in ten, but never Star Sap.
+		same([id, golden > 60 and golden < 140, golden == 0], [id, id != &"sap_tree", id == &"sap_tree"])
 
 
 func test_sydney_makes_a_glow_gear() -> void:

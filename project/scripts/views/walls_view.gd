@@ -43,7 +43,9 @@ static func ledges(map: InteriorData) -> Array[Rect2]:
 					while map.is_wall_top(Vector2i(x, end)):
 						end += 1
 					var front := LEDGE if _is_outside(map, Vector2i(x, end)) else 0.0
-					all.append(Rect2(at, Vector2(TILE, (end - y) * TILE + front)))
+					# Where nothing is beside it, it is as wide as the walls above and below.
+					var beside := Vector2(LEDGE if _is_outside(map, tile + Vector2i.LEFT) else 0.0, LEDGE if _is_outside(map, tile + Vector2i.RIGHT) else 0.0)
+					all.append(Rect2(at - Vector2(beside.x, 0), Vector2(TILE + beside.x + beside.y, (end - y) * TILE + front)))
 				continue
 			if not map.is_floor(tile) and not map.is_wall_face(tile):
 				continue
