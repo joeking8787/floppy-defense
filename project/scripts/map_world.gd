@@ -28,6 +28,9 @@ const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
 const BEYOND_SCREEN := 8.0
 
+## The place the Quest Book is showing her, until she gets there.
+var guide: Academy.Spot
+
 var _academy: Academy
 var _map: MapData
 var _walker: Walker
@@ -225,6 +228,46 @@ func _open_make(spot: Academy.Spot) -> void:
 				EventBus.progress_made.emit()
 	)
 	_open_panel(panel)
+
+
+## Olivia's Quest Book, with what she says about what to do next.
+func _open_hall(spot: Academy.Spot, chosen: QuestData = null) -> void:
+	var panel := QuestPanel.new(spot, _advice(), chosen)
+	panel.show_pressed.connect(
+		func(quest: QuestData) -> void:
+			guide = GameState.quest_place(quest)
+			panel.close()
+	)
+	panel.read_pressed.connect(
+		func(quest: QuestData) -> void:
+			var lines: PackedStringArray = quest.before + quest.after
+			_speak(_quest_lines(quest, lines), "Next", _open_hall.bind(spot, quest))
+	)
+	_open_panel(panel)
+
+
+func _quest_lines(quest: QuestData, lines: PackedStringArray) -> PackedStringArray:
+	var named := PackedStringArray()
+	for line in lines:
+		named.append(GameState.quest_words(quest, line))
+	return named
+
+
+## What Olivia says about what to do next, once the Quest Book is done.
+func _advice() -> String:
+	var next := _academy.next_to_rebuild()
+	if next and _academy.can_rebuild(next):
+		return "You have enough Bricks to rebuild the %s!" % _short_name(next.data)
+	if next:
+		return "Next we could rebuild the %s. That takes %d Bricks." % [_short_name(next.data), next.data.build_cost]
+	if _academy.next_level_at():
+		return "Every order you send brings Academy stars. More of them open more buildings!"
+	return "The Academy looks lovelier every day. You have sent %d orders!" % _academy.sent
+
+
+## Without whose it is, so it reads well after "the".
+func _short_name(data: BuildingData) -> String:
+	return data.display_name.trim_prefix("Sydney's ").trim_prefix("Floppy's ")
 
 
 func _open_popup(popup: PaperPopup) -> void:

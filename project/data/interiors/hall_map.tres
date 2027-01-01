@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="InteriorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/interior_data.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/resources/region_data.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/resources/interior_person_data.gd" id="person"]
+
+[sub_resource type="Resource" id="ground_floor"]
+script = ExtResource("region")
+id = &"ground_floor"
+size = Vector2i(47, 31)
+ground = PackedStringArray(
+"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG^^^^^^^^^^^^^^^^^",
+"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG^^^^^^^^^^^^^^^^^",
+"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG^^^^^^^^^^^^^^^^^",
+"GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"..............................^^^^^^^^^^^^^^^^^",
+"|||||||||||||===|||||||||||||||^^^^^^^^^^^^^^^^",
+"WWWWWWWWWWWWW===WWWWWWWWWWWWWW|TTTTTTTTTTTTTTTT",
+"WWWWWWWWWWWWW===WWWWWWWWWWWWWW|TTTTTTTTTTTTTTTT",
+"WWWWWWWWWWWWW===WWWWWWWWWWWWWW|TTTTTTTTTTTTTTTT",
+"WWWWWWWWWWWWW===WWWWWWWWWWWWWW|TTTTTTTTTTTTTTTT",
+"..............................|::::::::::::::::",
+"..............................|::::::::::::::::",
+"..............................|::::::::::::::::",
+"..............................|::::::::::::::::",
+"..............................=::::::::::::::::",
+"..............................=::::::::::::::::",
+"..............................=::::::::::::::::",
+"..............................|::::::::::::::::",
+"..............................|::::::::::::::::",
+"..............................|::::::::::::::::",
+"^^^^^^^^^^^^^===^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+)
+things = PackedStringArray(
+"...............................................",
+".......f......f................................",
+"...............................................",
+"...w......w.......w............................",
+"........................H......................",
+"...............................................",
+"..............h................................",
+"...............................................",
+"...............................................",
+".......t............t..........................",
+"...............................................",
+"...............................................",
+".......t............t..........................",
+"...............................................",
+"...............................................",
+"...............................................",
+"...............................................",
+"...............................................",
+"........c........1..2..3.4.....................",
+"..............d................................",
+".U................................C............",
+".R........................................B....",
+"...............................................",
+"...............................................",
+".....................q.........................",
+"......................................m........",
+"...............................................",
+"...............................................",
+"...............................................",
+"...............................................",
+"..............................................."
+)
+
+[sub_resource type="Resource" id="olivia"]
+script = ExtResource("person")
+who = &"olivia"
+picture = "res://assets/painted/small/olivia.webp"
+at = Vector2(19.3, 24.6)
+from = Vector2(19.3, 25.8)
+is_keeper = true
+
+[sub_resource type="Resource" id="prof_kinetic"]
+script = ExtResource("person")
+who = &"prof_kinetic"
+picture = "res://assets/painted/small/prof-kinetic.webp"
+at = Vector2(39, 23.6)
+from = Vector2(39, 24.9)
+lines = PackedStringArray("prof_kinetic: I am Commander India. A steady breath and quiet feet are half of every defense.", "prof_kinetic: We do not need wands here. Balance, honest courage, and your Lumari will carry you through.")
+
+[resource]
+script = ExtResource("script")
+regions = Array[ExtResource("region")]([SubResource("ground_floor")])
+start = Vector2(14.5, 30.5)
+floors = Dictionary[String, String]({
+".": "res://assets/painted/interiors/hall/floor-hall-flagstone.webp",
+":": "res://assets/painted/interiors/hall/floor-training-boards.webp",
+"=": "res://assets/painted/interiors/hall/floor-hall-flagstone.webp"
+})
+walls = Dictionary[String, String]({
+"G": "res://assets/painted/interiors/hall/wall-great-hall.webp",
+"T": "res://assets/painted/interiors/hall/wall-training.webp",
+"W": "res://assets/painted/interiors/hall/wall-hall-stone.webp"
+})
+pieces = Dictionary[String, StringName]({
+"1": &"banner_lioness",
+"2": &"banner_bear",
+"3": &"banner_raven",
+"4": &"banner_stag",
+"B": &"balance_beam",
+"C": &"breathing_chimes",
+"H": &"great_hearth",
+"R": &"rope_barrier",
+"U": &"stairs_up_stone",
+"c": &"chandelier",
+"d": &"door_back_stone",
+"f": &"floating_candles",
+"h": &"high_table",
+"m": &"practice_mat",
+"q": &"quest_lectern",
+"t": &"long_table",
+"w": &"window_arched"
+})
+nudges = Dictionary[String, Vector2]({
+"1": Vector2(0.5, 0.25),
+"2": Vector2(0.1, 0.25),
+"3": Vector2(-0.3, 0.25),
+"4": Vector2(0.3, 0.25),
+"c": Vector2(0, -0.1),
+"f": Vector2(0, 1.35),
+"m": Vector2(0.5, 0),
+"w": Vector2(0, -0.15)
+})
+doormat = Rect2i(13, 30, 3, 1)
+doormat_picture = "res://assets/painted/home/doormat.webp"
+people = Array[ExtResource("person")]([SubResource("olivia"), SubResource("prof_kinetic")])
+hello = "olivia: Welcome inside Garland Hall! The Great Hall and Training Hall are open. The stairs up are roped off for now."

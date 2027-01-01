@@ -2266,7 +2266,7 @@ func test_every_inside_is_complete() -> void:
 				same([x, ground.is_in(reached, Vector2(x + 0.5, table.end.y + 0.5))], [x, true])
 		# Its keeper is in here, so not out there too.
 		same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, keepers > 0])
-	same(count, 2)
+	same(count, 3)
 
 
 func test_she_never_walks_through_a_wall_of_the_cafe() -> void:
@@ -2499,6 +2499,272 @@ func test_a_version_16_save_opens_the_cafe_and_comes_out_at_its_door() -> void:
 	main._leave_building(&"cafe")
 	same([academy.walker.position, cafe.ready.size(), academy.bricks], [cafe.data.door, 1, 95])
 	main.free()
+	GameState.start_new_game()
+
+
+# Inside Academy Hall
+
+
+func open_the_hall() -> InteriorWorld:
+	GameState.asked.append("inside:hall")
+	var world: InteriorWorld = load("res://scenes/interior_world.tscn").instantiate()
+	world.building = &"hall"
+	add_child(world)
+	return world
+
+
+## Each letter of the Hall's map that is this piece, as the tiles under it.
+func tiles_of(map: InteriorData, id: StringName) -> Array[Rect2i]:
+	var all: Array[Rect2i] = []
+	for y in map.size().y:
+		for x in map.size().x:
+			if map.pieces.get(map.things[y][x], &"") == id:
+				all.append(map.under(x, y))
+	return all
+
+
+func test_she_walks_through_all_three_rooms_of_the_hall() -> void:
+	var map: InteriorData = load("res://data/interiors/hall_map.tres")
+	same([Catalog.building(&"hall").interior, map.size()], [map.resource_path, Vector2i(47, 31)])
+	var ground := AcademyGround.new(map)
+	var reached := ground.reach(map.start, map.taken())
+	var stood: Array[Rect2i] = []
+	for id in map.pieces.values():
+		if Catalog.interior_piece(id).stands():
+			stood.append_array(tiles_of(map, id))
+	same(stood.size(), 11)
+	for y in map.size().y:
+		for x in map.size().x:
+			if not map.is_floor(Vector2i(x, y)) or stood.any(func(under: Rect2i) -> bool: return under.has_point(Vector2i(x, y))):
+				same([x, y, ground.is_in(reached, Vector2(x + 0.5, y + 0.5))], [x, y, false])
+	# Every corner of the Great Hall, the Training Hall and the Entrance Hall.
+	for far: Vector2 in [Vector2(0.5, 4.5), Vector2(29.5, 14.5), Vector2(31.5, 20.5), Vector2(46.5, 29.5), Vector2(0.5, 29.5), Vector2(29.5, 20.5)]:
+		same([far, ground.is_in(reached, far)], [far, true])
+	# Only through their own doorways.
+	same(ground.is_in(ground.reach(map.start, [Rect2i(13, 16, 3, 1)]), Vector2(14.5, 10.5)), false)
+	same(ground.is_in(ground.reach(map.start, [Rect2i(30, 24, 1, 3)]), Vector2(40.5, 24.5)), false)
+	# Two free rows around every table.
+	for table in tiles_of(map, &"long_table") + tiles_of(map, &"high_table"):
+		for y in range(table.position.y - 2, table.end.y + 2):
+			for x in range(table.position.x - 2, table.end.x + 2):
+				if not table.has_point(Vector2i(x, y)):
+					same([x, y, ground.is_in(reached, Vector2(x + 0.5, y + 0.5))], [x, y, true])
+	# The mat lies flat, so she can stand on it.
+	same(ground.is_in(reached, Vector2(39.5, 25.5)), true)
+
+
+func test_the_rope_keeps_her_off_the_stairs_of_the_hall() -> void:
+	var map: InteriorData = load("res://data/interiors/hall_map.tres")
+	var stairs := tiles_of(map, &"stairs_up_stone")[0]
+	# Right across the foot of the stairs, all the way.
+	same(tiles_of(map, &"rope_barrier"), [Rect2i(stairs.position + Vector2i(0, stairs.size.y), stairs.size)] as Array[Rect2i])
+	GameState.start_new_game()
+	var world := open_the_hall()
+	for frame in 300:
+		world._walker.push(Vector2(-1, -1), 0.1)
+	world._walker.go_to(Rect2(stairs).get_center())
+	walk_on(world)
+	same(Rect2(stairs.merge(tiles_of(map, &"rope_barrier")[0])).has_point(world._walker.position), false)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_four_banners_hang_in_the_hall_and_one_place_is_free() -> void:
+	var map: InteriorData = load("res://data/interiors/hall_map.tres")
+	var banners := map.pieces.values().filter(func(id: StringName) -> bool: return id.begins_with("banner"))
+	same([banners.size(), banners.has(&"banner_lioness"), banners.has(&"banner_bear"), banners.has(&"banner_raven"), banners.has(&"banner_stag")], [4, true, true, true, true])
+	GameState.start_new_game()
+	var world := open_the_hall()
+	var hanging: Array[Rect2] = []
+	for node in world._flat.get_children():
+		if node is Sprite2D and node.texture and "/hall/banner-" in node.texture.resource_path:
+			hanging.append(node.transform * node.get_rect())
+	same(hanging.size(), 4)
+	# High on the wall, and a banner's width and more free between the last one and the corner.
+	var last := 0.0
+	for room in hanging:
+		same([room, room.position.y >= 16 * MapWorld.TILE, room.end.y <= 20 * MapWorld.TILE], [room, true, true])
+		last = maxf(last, room.end.x)
+	same(30 * MapWorld.TILE - last > hanging[0].size.x * 1.25, true)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_olivia_opens_her_quest_book_inside_the_hall() -> void:
+	GameState.start_new_game()
+	hear_stories()
+	var world := open_the_hall()
+	same([world._keeper().person.who, world._keeper().order], [&"olivia", null])
+	world._tap(in_cafe(world, world._keeper().position / MapWorld.TILE - Vector2(0, 1.5)))
+	walk_on(world)
+	var book := world._panel as QuestPanel
+	same([book != null, book.chosen.number], [true, 1])
+	# It stays open where she stands, and closes once she walks away.
+	world._process(1 / 60.0)
+	same(world._panel, book)
+	world._walker.position = Vector2(5.5, 27.5)
+	world._process(1 / 60.0)
+	same(world._panel, null)
+	# A task that is done is read again, and then the book is back.
+	finish_quest(1)
+	world._send_to(world._keeper())
+	walk_on(world)
+	book = world._panel
+	book.chosen = Catalog.quests()[0]
+	book._press()
+	same(hear_out(world).size(), 6)
+	same([(world._panel as QuestPanel).chosen.number, world._panel_at], [1, world._walker.position])
+	# The button opens the other book, which leaves no panel behind it.
+	world._open_quest_book()
+	same([world._popup is QuestBookPopup, world._panel], [true, null])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_olivia_says_what_to_rebuild_when_the_quest_book_is_done() -> void:
+	bridge_task(0, 0)
+	GameState._mark_quest(Catalog.quests()[5], true)
+	GameState.academy.spot(&"west_bridge").stage = Academy.Stage.BUILT
+	same(GameState.current_quest(), null)
+	var world := open_the_hall()
+	world._open_job()
+	var book: QuestPanel = world._panel
+	same([book.chosen, book._help.text, book._help.text.is_empty()], [null, world._advice(), false])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_show_me_inside_the_hall_leads_on_outside() -> void:
+	GameState.start_new_game()
+	hear_stories()
+	GameState.asked.append_array(["academy", "inside:hall"])
+	var academy := GameState.academy
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_interior(&"hall")
+	var world: InteriorWorld = main._world
+	world._process(1 / 60.0)
+	same(world._hud.hints._hint, "")
+	world._send_to(world._keeper())
+	walk_on(world)
+	var book: QuestPanel = world._panel
+	book.chosen = Catalog.quests()[2]
+	book._press()
+	world._process(1 / 60.0)
+	same([world._panel, world.guide, world._hud.hints._hint], [null, academy.spot(&"portal"), "Step outside, then follow the arrow to the Portal Circle"])
+	# Over the doormat, as she would go.
+	world._walker.go_to(Vector2(14.5, 30.5))
+	walk_on(world)
+	same([world._is_going, main._curtain.visible], [true, true])
+	# The curtain closes first.
+	for i in 2000:
+		if main._world is AcademyWorld:
+			break
+		await get_tree().process_frame
+	var outside := main._world as AcademyWorld
+	same(outside != null, true)
+	if not outside:
+		main.free()
+		return
+	outside._teach()
+	same([outside.guide, outside._arrow.visible, outside._hud.hints._hint], [academy.spot(&"portal"), true, "Follow the arrow to the Portal Circle"])
+	main.free()
+	GameState.start_new_game()
+
+
+func test_commander_india_talks_and_olivia_says_hello_once() -> void:
+	GameState.start_new_game()
+	var world := open_the_hall()
+	GameState.asked.erase("inside:hall")
+	world._say_hello()
+	same([hear_out(world), GameState.asked.count("inside:hall")], [["Thank you!"] as Array[String], 1])
+	var india: IndoorPersonView = world._people.filter(func(view: IndoorPersonView) -> bool: return view.person.who == &"prof_kinetic")[0]
+	world._send_to(india)
+	walk_on(world)
+	same([OrdersPanel.name_of(&"prof_kinetic"), hear_out(world)], ["Commander India", ["Next", "Thank you!"] as Array[String]])
+	# Everybody is large enough to tap, and so is the doormat.
+	for view in world._people:
+		var size := view.area().size * world._world.scale
+		same([view.person.who, size.x >= 64, size.y >= 64], [view.person.who, true, true])
+	same(world._inside.doormat.size.x * MapWorld.TILE * world._world.scale.x >= 64, true)
+	world.free()
+	world = open_the_hall()
+	await get_tree().process_frame
+	same(world._popup, null)
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_hall_door_fades_and_its_hearth_glows() -> void:
+	GameState.start_new_game()
+	var world := open_the_hall()
+	same(world._doors.size(), 1)
+	for look: Array in [[Vector2(14.5, 27.5), false], [Vector2(14.5, 17.5), true], [Vector2(14.5, 8.5), false]]:
+		world._walker.position = look[0]
+		world._process(1 / 60.0)
+		for i in 30:
+			world._doors[0]._process(1 / 60.0)
+		same([look[0], world._doors[0].modulate.a < 0.5], look)
+	var hearths := world._things.get_children().filter(func(node: Node) -> bool: return node is Sprite2D and node.texture and "great-hearth" in node.texture.resource_path)
+	same([hearths.size(), hearths[0].get_children().any(func(node: Node) -> bool: return node is WarmLight)], [1, true])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_no_picture_of_the_hall_is_held_outside_it() -> void:
+	GameState.start_new_game()
+	var map: InteriorData = load("res://data/interiors/hall_map.tres")
+	var pictures: Array = map.floors.values() + map.walls.values()
+	for id in map.pieces.values():
+		pictures.append(Catalog.interior_piece(id).picture)
+	same(pictures.all(func(path: String) -> bool: return "/interiors/hall/" in path or "/interiors/shared/" in path), true)
+	var is_held := func() -> bool: return pictures.any(func(path: String) -> bool: return ResourceLoader.has_cached(path))
+	same([pictures.size(), is_held.call()], [23, false])
+	var world := open_the_hall()
+	same(pictures.all(func(path: String) -> bool: return ResourceLoader.has_cached(path)), true)
+	world.free()
+	same(is_held.call(), false)
+	GameState.start_new_game()
+
+
+## A version 17 save from before the Hall had an inside, where it stands somewhere else. Never change this text.
+func test_a_version_17_save_walks_into_the_hall_and_out_of_its_door() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var by := somewhere_else(academy, academy.spot(&"hall"), 1)
+	same([by != Vector2i.ZERO, academy.move(academy.spot(&"hall"), by)], [true, true])
+	var foot := academy.spot(&"hall").data.foot
+	_write_save(
+		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":4},"bricks":95,"places":{"hall":{"decoration":"","foot":[%s,%s],"left":0.0,"planted":false,"queue":[],"ready":[],"stage":2}},' % [foot.x, foot.y]
+		+ '"sent":21,"spare":{},"stars":60},"asked":["academy"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":17,"stay_home":[]}'
+	)
+	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 17])
+	academy = GameState.academy
+	var hall := academy.spot(&"hall")
+	same([hall.data.foot, academy.bricks], [foot, 95])
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	main._show_academy()
+	var asked: Array[StringName] = []
+	(main._world as AcademyWorld).interior_pressed.connect(func(building: StringName) -> void: asked.append(building))
+	(main._world as AcademyWorld)._use(hall)
+	same(asked, [&"hall"] as Array[StringName])
+	# The button outside still opens the book where she is.
+	(main._world as AcademyWorld)._press_quest_book()
+	same(main._world._panel is QuestPanel, true)
+	main._show_interior(&"hall")
+	(main._world as InteriorWorld)._say_hello()
+	hear_out(main._world)
+	(main._world as InteriorWorld)._open_job()
+	same(main._world._panel is QuestPanel, true)
+	# Closed in here, it goes on outside. Only that she heard the hello is new.
+	SaveManager.save_game()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
+	same([saved["save_version"], saved["academy"]["at"], "inside:hall" in saved["asked"]], [17.0, [48.5, 64.5], true])
+	main._leave_building(&"hall")
+	same([main._world is AcademyWorld, academy.walker.position, hall.data.door], [true, hall.data.door, Catalog.building(&"hall").door + Vector2(by)])
+	main.free()
+	same([SaveManager.load_game(), GameState.academy.spot(&"hall").data.foot, "inside:hall" in GameState.asked], [true, foot, true])
 	GameState.start_new_game()
 
 
@@ -3811,10 +4077,10 @@ func test_the_quest_book_leads_the_way_and_reads_again() -> void:
 	book.chosen = Catalog.quests()[2]
 	book._press()
 	world._teach()
-	same([world._panel, world._guide.data.id, world._arrow.visible], [null, &"portal", true])
-	GameState.academy.walker.position = world._guide.data.door
+	same([world._panel, world.guide.data.id, world._arrow.visible], [null, &"portal", true])
+	GameState.academy.walker.position = world.guide.data.door
 	world._teach()
-	same(world._guide, null)
+	same(world.guide, null)
 	GameState.academy.walker.position = hall.data.door
 	world._open_hall(hall)
 	book = world._panel
@@ -3913,14 +4179,14 @@ func look_again(world: AcademyWorld) -> void:
 
 
 const ONCE: Array[int] = [1, 1, 1, 1, 1, 1, 1]
-## Mushy is inside his Café.
-const MUSHY_INSIDE: Array[int] = [1, 0, 1, 1, 1, 1, 1]
+## Olivia is inside the Hall, and Mushy inside his Café.
+const TWO_INSIDE: Array[int] = [0, 0, 1, 1, 1, 1, 1]
 
 
 func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
 	var bridge := bridge_task(40, 4)
 	var world := open_academy()
-	same([at_the_bridge(world), seen(world)], [0, MUSHY_INSIDE])
+	same([at_the_bridge(world), seen(world)], [0, TWO_INSIDE])
 	give_it_all(bridge)
 	look_again(world)
 	var view := world._view(bridge)
@@ -3944,7 +4210,7 @@ func test_friends_gather_at_the_bridge_and_are_never_seen_twice() -> void:
 	world._tell_news()
 	same(hear_out(world), ["Next", "Next", "Next", "Next"] as Array[String])
 	look_again(world)
-	same([at_the_bridge(world), seen(world), GameState.next_story(), GameState.is_quest_done(Catalog.quests()[5])], [0, MUSHY_INSIDE, null, true])
+	same([at_the_bridge(world), seen(world), GameState.next_story(), GameState.is_quest_done(Catalog.quests()[5])], [0, TWO_INSIDE, null, true])
 	# "Read again" tells all of it.
 	var hall := GameState.academy.spot(&"hall")
 	GameState.academy.walker.position = hall.data.door
@@ -4028,12 +4294,12 @@ func test_the_arrow_lets_go_of_a_bridge_mended_on_the_way() -> void:
 	var bridge := bridge_task(40, 4)
 	give_it_all(bridge)
 	var world := open_academy()
-	world._guide = GameState.quest_place(Catalog.quests()[5])
+	world.guide = GameState.quest_place(Catalog.quests()[5])
 	world._teach()
-	same(world._guide, bridge)
+	same(world.guide, bridge)
 	wait_for(GameState.academy, 10.2)
 	world._teach()
-	same(world._guide, null)
+	same(world.guide, null)
 	world.free()
 	GameState.start_new_game()
 
