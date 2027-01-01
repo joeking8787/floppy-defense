@@ -11,6 +11,11 @@ extends Resource
 ## The warm light around a lamp: the room it takes up, in pixels of the picture.
 @export var lights: Array[Rect2] = []
 
+## A table to tend: where the soil of each of its pots is, in pixels of the picture. The game draws what grows there.
+@export var pots: PackedVector2Array = []
+## A door that hangs in a doorway. It fades while she is near, so she never walks through a shut one.
+@export var opens := false
+
 
 func stands() -> bool:
 	return place == FurnitureData.Place.STANDS

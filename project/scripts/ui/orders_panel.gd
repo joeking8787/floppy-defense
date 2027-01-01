@@ -21,6 +21,10 @@ const FACES: Dictionary[StringName, Array] = {
 	&"cakey_little": ["Little Cakey", preload("res://assets/painted/small/cakey-little.webp"), 2],
 	&"badger_mum": ["Badger mum", preload("res://assets/painted/small/badger-mum.webp")],
 	&"badger_dad": ["Badger dad", preload("res://assets/painted/small/badger-dad.webp")],
+	&"hartwood": ["Professor Hartwood", preload("res://assets/painted/small/prof-bio-arcana.webp")],
+	&"pip": ["Pip", preload("res://assets/painted/small/mouse.webp")],
+	&"hollyhock": ["Hollyhock", preload("res://assets/painted/small/badger-mum.webp")],
+	&"tansy": ["Tansy", preload("res://assets/painted/small/badger-child.webp")],
 	&"badgers": ["The {family} family", preload("res://assets/painted/small/badger-mum.webp")],
 }
 const ENOUGH := Color("3f7d3a")

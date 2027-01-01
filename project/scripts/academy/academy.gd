@@ -7,7 +7,7 @@ extends RefCounted
 
 signal planted(spot: Spot)
 signal ripened(spot: Spot)
-signal collected(spot: Spot, item: ItemData, count: int)
+signal collected(spot: Spot, item: ItemData, count: int, is_golden: bool)
 signal made(spot: Spot, item: ItemData)
 signal order_sent(order: Order, slot: int)
 signal scaffolded(spot: Spot)
@@ -375,8 +375,11 @@ func plant(one: Spot) -> bool:
 func collect(one: Spot) -> bool:
 	if one.is_ripe():
 		one.is_planted = false
-		add(one.data.grows, one.data.harvest)
-		collected.emit(one, Catalog.item(one.data.grows), one.data.harvest)
+		# Decided here, once for all of it, so nothing has to be saved.
+		var is_golden := one.data.can_be_golden and random.randf() < data.golden_chance
+		var how_many := one.data.harvest * (data.golden_times if is_golden else 1)
+		add(one.data.grows, how_many)
+		collected.emit(one, Catalog.item(one.data.grows), how_many, is_golden)
 		return true
 	if one.ready.is_empty():
 		return false
@@ -384,7 +387,7 @@ func collect(one: Spot) -> bool:
 	one.ready.clear()
 	for item: StringName in waiting:
 		add(item)
-		collected.emit(one, Catalog.item(item), 1)
+		collected.emit(one, Catalog.item(item), 1, false)
 	return true
 
 

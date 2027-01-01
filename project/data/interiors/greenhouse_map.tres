@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="InteriorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/interior_data.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/resources/region_data.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/resources/interior_person_data.gd" id="person"]
+
+[sub_resource type="Resource" id="ground_floor"]
+script = ExtResource("region")
+id = &"ground_floor"
+size = Vector2i(56, 30)
+ground = PackedStringArray(
+"^^^^^^^^^^^^^^^^^^^CCCCCCCCCCCCCCCCCC^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^CCCCCCCCCCCCCCCCCC^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^CCCCCCCCCCCCCCCCCC^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^CCCCCCCCCCCCCCCCCC^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^::::::::::::::::::^^^^^^^^^^^^^^^^^^^",
+"^^^^^^^^^^^^^^^^^^^||||||||===|||||||^^^^^^^^^^^^^^^^^^^",
+"WWWWWWWWWWWWWWWWWWWWWWWWWWW===WWWWWWWWWWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWWWWWWWWWWW===WWWWWWWWWWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWWWWWWWWWWW===WWWWWWWWWWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWWWWWWWWWWW===WWWWWWWWWWWWWWWWWWWWWWWWWW",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"........................................................",
+"^^^^^^^^^^^^^^^^^^^^^^^^^^^===^^^^^^^^^^^^^^^^^^^^^^^^^^"
+)
+things = PackedStringArray(
+"........................................................",
+"........................................................",
+"............................k....r......................",
+"........................................................",
+"...................m................f...................",
+"........................................................",
+"........................................................",
+"......................d.................................",
+"........................................................",
+"........................................................",
+"........................s.......s.......................",
+"........................................................",
+"........................................................",
+"........................s.......s.......................",
+"........................................................",
+"........................................................",
+"..b......b..........b..............b..........b......b..",
+"........................................................",
+"............................g...........................",
+".f...c...w....p........f.w......f....p.....w...c...f..f.",
+"........................................................",
+"........................................................",
+"............T.......T...............T.......T...........",
+"........................................................",
+"........................................................",
+"........................................................",
+"............T.......T...............T.......T...........",
+"........................................................",
+"........................................................",
+"........................................................"
+)
+
+[sub_resource type="Resource" id="hartwood"]
+script = ExtResource("person")
+who = &"hartwood"
+picture = "res://assets/painted/small/prof-bio-arcana.webp"
+at = Vector2(23, 6.4)
+from = Vector2(23, 8.7)
+lines = PackedStringArray("hartwood: I'm Professor Hartwood. Glow Moss draws the Dragon's Blight out of whatever it touches.", "hartwood: It needs warmth and a little water. Without them, even magic can't make it grow.")
+
+[sub_resource type="Resource" id="pip"]
+script = ExtResource("person")
+who = &"pip"
+picture = "res://assets/painted/small/mouse.webp"
+at = Vector2(31.5, 5.5)
+from = Vector2(31.5, 6.7)
+after_mended = &"dorm_1"
+lines = PackedStringArray("pip: I'm Pip! I helped paint the roots on that chart. My paws were green for a week.", "pip: The Professor says plants talk to each other through their roots. I'm listening!")
+
+[sub_resource type="Resource" id="hollyhock"]
+script = ExtResource("person")
+who = &"hollyhock"
+picture = "res://assets/painted/small/badger-mum.webp"
+at = Vector2(40.5, 20.5)
+from = Vector2(40.5, 21.7)
+after_rescued = &"badgers"
+lines = PackedStringArray("hollyhock: The Blight took our garden at the Hollow. It's good to have soil on my paws again.", "hollyhock: Now and then a harvest comes up golden. Keep planting, dear!")
+
+[sub_resource type="Resource" id="tansy"]
+script = ExtResource("person")
+who = &"tansy"
+picture = "res://assets/painted/small/badger-child.webp"
+at = Vector2(35.4, 8.5)
+from = Vector2(35.4, 9.7)
+after_rescued = &"badgers"
+lines = PackedStringArray("tansy: Mama says don't poke the moss. I only poked it once!", "tansy: When I'm big, I'll grow a carrot as tall as Gregory.")
+
+[resource]
+script = ExtResource("script")
+regions = Array[ExtResource("region")]([SubResource("ground_floor")])
+start = Vector2(28.5, 29.5)
+floors = Dictionary[String, String]({
+".": "res://assets/painted/interiors/greenhouse/floor-flagstone.webp",
+":": "res://assets/painted/interiors/greenhouse/floor-flagstone.webp",
+"=": "res://assets/painted/interiors/greenhouse/floor-flagstone.webp"
+})
+walls = Dictionary[String, String]({
+"C": "res://assets/painted/interiors/greenhouse/wall-bio-arcana.webp",
+"W": "res://assets/painted/interiors/greenhouse/wall-glass-hall.webp"
+})
+pieces = Dictionary[String, StringName]({
+"T": &"growing_table",
+"b": &"hanging_basket",
+"c": &"seed_drawers",
+"d": &"teacher_desk",
+"f": &"fern_pot",
+"g": &"door_back_glass",
+"k": &"chalkboard",
+"m": &"mushroom_terrarium",
+"p": &"potting_bench",
+"r": &"root_chart",
+"s": &"student_desk",
+"w": &"watering_can"
+})
+nudges = Dictionary[String, Vector2]({
+"b": Vector2(0, 0.25),
+"k": Vector2(0, 0.15),
+"m": Vector2(0.15, 0),
+"r": Vector2(0.5, 0.3)
+})
+doormat = Rect2i(27, 29, 3, 1)
+doormat_picture = "res://assets/painted/home/doormat.webp"
+people = Array[ExtResource("person")]([SubResource("hartwood"), SubResource("pip"), SubResource("hollyhock"), SubResource("tansy")])
+hello = "hartwood: Welcome to the Glass Hall! Tap a table to plant Glow Moss. When it glows, tap again to pick it."

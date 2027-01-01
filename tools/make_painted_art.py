@@ -50,7 +50,9 @@ BLUR = 0.4
 
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
 PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194,
-          "badger-mum": 226, "badger-dad": 234, "badger-child": 160}
+          "badger-mum": 226, "badger-dad": 234, "badger-child": 160, "prof-bio-arcana": 300}
+# Who was cut from a magenta background and still has a pink rim. It is this many pixels of the painting deep.
+PINK_RIMS = {"prof-bio-arcana": 9}
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
 REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570, "cottage": 590}
@@ -113,13 +115,20 @@ SWATCH_WIDTH = 200
 INTERIOR_PIECES = {
     "cafe/cafe-counter": (254, 150), "cafe/pastry-case": (124, 130), "cafe/menu-board": (124, 120), "cafe/mushroom-lamp": (60, 90),
     "cafe/flour-sacks": (124, 90), "cafe/mushy-hamper": (124, 100), "shared/door-back-timber": (128, 200),
+    "greenhouse/growing-table": (190, 110), "greenhouse/potting-bench": (124, 120), "greenhouse/seed-drawers": (124, 130),
+    "greenhouse/hanging-basket": (60, 90), "greenhouse/watering-can": (60, 60), "greenhouse/mushroom-terrarium": (124, 110),
+    "greenhouse/root-chart": (124, 120), "shared/teacher-desk": (190, 120), "shared/student-desk": (124, 100),
+    "shared/chalkboard": (186, 120), "shared/door-back-glass": (128, 170),
 }
 # Their back walls, four tiles tall and this many wide before they repeat, so they can be cut into tiles that join.
-INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7}
+INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7, "greenhouse/wall-glass-hall": 8, "greenhouse/wall-bio-arcana": 8}
+# The colours at the left and right edge of these are a little apart, so they are brought together over the whole width.
+UNEVEN_WALLS = ["greenhouse/wall-glass-hall", "greenhouse/wall-bio-arcana"]
 INTERIOR_WALL_TALL = 4
 # Their floors: the piece of the painting that repeats, and how many tiles it covers each way. The planks start under a joint, or
 # there would be two joints where one repeat meets the next.
-INTERIOR_FLOORS = {"cafe/floor-cafe-dining": ((0, 3, 2048, 2048), 10), "cafe/floor-terracotta-top": ((0, 0, 2048, 2048), 8)}
+INTERIOR_FLOORS = {"cafe/floor-cafe-dining": ((0, 3, 2048, 2048), 10), "cafe/floor-terracotta-top": ((0, 0, 2048, 2048), 8),
+                   "greenhouse/floor-flagstone": ((0, 0, 2048, 2048), 6)}
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -892,6 +901,31 @@ def cut_out(picture: Image.Image) -> Image.Image:
     return picture.crop(picture.getbbox())
 
 
+def without_pink(picture: Image.Image, deep: int) -> Image.Image:
+    """Turns what a magenta background left along the edge into the brown of the fur beside it."""
+    pixels = np.array(picture)
+    solid = pixels[..., 3] > HAZE
+    rim = solid & spreading(~np.pad(solid, 1), np.ones((solid.shape[0] + 2, solid.shape[1] + 2), bool), deep)[1:-1, 1:-1]
+    red, green, blue = (pixels[..., i].astype(float) for i in range(3))
+    pink = rim & (blue > green * 0.85) & (red > green * 1.1)
+    pixels[..., 0] = np.where(pink, np.minimum(red, green * 1.25), red)
+    pixels[..., 2] = np.where(pink, green * 0.75, blue)
+    return Image.fromarray(pixels, "RGBA")
+
+
+def wall_indoors(name: str) -> Image.Image:
+    picture = load(f"interiors/{name}")
+    if name not in UNEVEN_WALLS:
+        return picture
+    pixels = np.asarray(picture.convert("RGB")).astype(float)
+    # How far apart the two edges are at each height, without the small things painted there.
+    apart = pixels[:, -24:].mean(axis=1) - pixels[:, :24].mean(axis=1)
+    near = np.pad(apart, ((60, 60), (0, 0)), mode="edge")
+    apart = np.stack([near[i:i + 121].mean(axis=0) for i in range(len(apart))])
+    ramp = np.linspace(0.5, -0.5, pixels.shape[1])[None, :, None]
+    return Image.fromarray((pixels + apart[:, None] * ramp).clip(0, 255).round().astype(np.uint8), "RGB").convert("RGBA")
+
+
 def spreading(start: np.ndarray, into: np.ndarray, steps: int) -> np.ndarray:
     """What can be reached from `start` over `into`, one pixel a step."""
     for _ in range(steps):
@@ -1103,6 +1137,8 @@ def recipes() -> dict:
         def person(name=name, height=height):
             shrink = height * SMALL / load(f"academy/people/{name}-stand").height
             poses = [load(f"academy/people/{name}-{pose}") for pose in ("stand", "blink", "wave")]
+            if name in PINK_RIMS:
+                poses = [without_pink(pose, PINK_RIMS[name]) for pose in poses]
             return standing([outlined(resized(pose, pose.width * shrink, pose.height * shrink), PERSON_LINE) for pose in poses])
         all_of_them[f"small/{name}"] = person
     for name, height in CAKEYS.items():
@@ -1133,7 +1169,7 @@ def recipes() -> dict:
     for name, size in INTERIOR_PIECES.items():
         all_of_them[f"interiors/{name}"] = lambda name=name, size=size: within(cut_out(load(f"interiors/{name}")), size[0] * 1.5 * INDOORS, size[1] * 1.5 * INDOORS)
     for name, tiles in INTERIOR_WALLS.items():
-        all_of_them[f"interiors/{name}"] = lambda name=name, tiles=tiles: resized(load(f"interiors/{name}"), tiles * TILE * INDOORS, INTERIOR_WALL_TALL * TILE * INDOORS).convert("RGB")
+        all_of_them[f"interiors/{name}"] = lambda name=name, tiles=tiles: resized(wall_indoors(name), tiles * TILE * INDOORS, INTERIOR_WALL_TALL * TILE * INDOORS).convert("RGB")
     for name, (part, tiles) in INTERIOR_FLOORS.items():
         all_of_them[f"interiors/{name}"] = lambda name=name, part=part, tiles=tiles: resized(load(f"interiors/{name}").crop(part), tiles * TILE * INDOORS, tiles * TILE * INDOORS).convert("RGB")
     for name, height in CAKEYS.items():

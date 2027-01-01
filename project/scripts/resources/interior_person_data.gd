@@ -11,5 +11,14 @@ extends Resource
 @export var from: Vector2
 ## What the building is for happens here.
 @export var is_keeper := false
+## They only come once this building is mended, or once this family is home. Empty for somebody who is always here.
+@export var after_mended: StringName
+@export var after_rescued: StringName
 ## What anybody else says, one bubble after another, written like the lines in QuestData.
 @export var lines: PackedStringArray = []
+
+
+func has_come(academy: Academy, rescued: Array[StringName]) -> bool:
+	if after_mended and academy.spot(after_mended).stage != Academy.Stage.BUILT:
+		return false
+	return not after_rescued or after_rescued in rescued

@@ -19,3 +19,4 @@ starts_built = true
 grows = &"glow_moss"
 grow_sec = 30.0
 harvest = 2
+can_be_golden = true

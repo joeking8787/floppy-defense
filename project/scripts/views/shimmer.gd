@@ -4,6 +4,10 @@ class_name Shimmer
 const SHADER := preload("res://scenes/shimmer.gdshader")
 const BANDS := 6
 
+## The gold that runs around a golden harvest.
+const GOLDEN: Array[Color] = [Color("ffd24a"), Color("fff6c8"), Color("ffb52e")]
+const GOLDEN_TINT := Color("ffdc64", 0.55)
+
 static var _materials: Dictionary[StringName, ShaderMaterial] = {}
 
 
@@ -22,6 +26,15 @@ static func material(weather: WeatherData, frames := FamiliarData.POSES) -> Shad
 			made.set_shader_parameter("pace", 0.0)
 		_materials[key] = made
 	return _materials[key]
+
+
+## For one picture of what she picks.
+static func golden() -> ShaderMaterial:
+	var gold := WeatherData.new()
+	gold.id = &"golden"
+	gold.rim_colors = GOLDEN
+	gold.body_tint = GOLDEN_TINT
+	return material(gold, 1)
 
 
 ## Shaders take a fixed number of colours, so a shorter list starts over.

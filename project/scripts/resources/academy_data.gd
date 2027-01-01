@@ -15,6 +15,11 @@ extends Resource
 @export var edge_width := 120.0
 @export var edge_speed := 30.0
 
+@export_group("Growing")
+## How often a harvest is golden, where one can be, and how many times as much it gives then.
+@export_range(0.0, 1.0) var golden_chance := 0.1
+@export var golden_times := 2
+
 @export_group("Orders")
 @export var order_slots := 3
 ## What an order pays on top of its items.
