@@ -1,55 +1,44 @@
-# Current slice: walk into the Greenhouse, and golden harvests (I2)
+# Current slice: walk into Academy Hall, ground floor (I3)
 
-Status: agreed by the owner on 2026-12-31. Its 20 paintings come first (requests I2-2 to I2-5 in [the plan](plans/2026-12-31-interiors-and-reward-loop.md)); don't start the code before they are in `art/`.
-Roadmap step: I2. Size: one coding session, one pull request.
+Status: agreed by the owner on 2027-01-01. Built before U1 and W2, so wishes, tiers and finds stay out.
+Roadmap step: I3. Size: one coding session.
 
 ## Goal
-She walks into the mended Greenhouse and finds a long Glass Hall, where she plants and picks Glow Moss at its growing tables, and a classroom behind it with Professor Hartwood. Now and then a harvest comes up golden and gives double.
+She taps Academy Hall and walks inside its ground floor: the Entrance Hall (with Headmistress Olivia, the Quest Lectern, four Clan Banners, and roped-off stairs up), the Great Hall dining room with its hearth and floating candles, and the Training Hall where Commander India teaches kinetic balance. Talking to Olivia opens the Quest Book panel here inside the Hall.
 
 ## Fits the game
-- **Pillar and loop:** the town is the heart; this is the "grow" step. It takes nothing new and gives Glow Moss for orders, muffins and (next, in U1) wishes. The Greenhouse's extra light in battles stays.
-- **Locked decisions:** 29 (jobs and keepers move inside), 7 (growing only while the game is open), 9 (a harvest that isn't golden loses nothing). None change.
+- **Pillar and loop:** Academy Hall is the heart of rebuilding (`"I can always see the next step"`). Outside's HUD Quest Book button remains a shortcut, while walking inside puts Olivia and the Quest Lectern in the town's main building.
+- **Locked decisions:** 29 (jobs and keepers move inside buildings once mended/walkable), 30 (Wolf Clan banner stays off the wall until Selmeena's `I4` wish chain finishes), and 14/25 (no wands; gentle tone: beat/blight/power/crumble).
+- **Depends on:** `I1` (InteriorWorld), `ART_INT_02` (29 PNGs in `art/`). Note: designed for after `I2`/`U1`/`W2`; if merged before `U1`/`W2`, keep wishes, tiers, and finds out of scope cleanly.
 
 ## Files
-Paths are under `project/`. The Café (I1) is the pattern to follow.
-1. `data/interiors/greenhouse_map.tres` and its pieces in `data/interiors/pieces/` (new; read `cafe_map.tres`); `data/buildings/greenhouse.tres` (edit: `interior`, `about`).
-2. `scripts/resources/interior_data.gd`, `interior_person_data.gd`, `interior_piece_data.gd` (edit): tables to tend, who has to have moved in first, a door that opens.
-3. `scripts/interior_world.gd` (edit: `_ready` 41, `_keeper` 165, `_tap` 175, `_arrive` 228, `_open_job` 273, `_hop` 325) and a new `scripts/views/growing_table_view.gd`.
-4. `scripts/academy/academy.gd` (edit: `collect` 376), `scripts/resources/academy_data.gd`, `building_data.gd`, `data/academy/academy.tres`, `data/buildings/moss_bed_1.tres`, `moss_bed_2.tres` (edit), `scripts/map_world.gd` (`_on_collected` 253): golden harvests.
-5. `scripts/ui/orders_panel.gd` (edit: `FACES` 12) and `../tools/make_painted_art.py` (edit: `PEOPLE`, `INTERIOR_PIECES` 113, `INTERIOR_WALLS` 118, `INTERIOR_FLOORS` 122; then `measure_feet.gd`).
-6. `tests/tests.gd` (edit: insides 1951 to 2215, growing 3811).
+Paths are under `project/`.
+1. `data/interiors/hall_map.tres` and pieces in `data/interiors/pieces/*.tres` (new; mirror `cafe_map.tres`); `data/buildings/hall.tres` (edit: `interior`).
+2. `scripts/interior_world.gd` (edit: `_open_job` 273 to handle `BuildingData.Job.HALL`, `_open_hall`, clean `"Show me"` exit/hint); `scripts/academy_world.gd` / `scripts/map_world.gd` (share `_advice`, `_short_name`, `_quest_lines`).
+3. `scripts/ui/orders_panel.gd` (edit: add `&"prof_kinetic"` to `FACES` 12).
+4. `../tools/make_painted_art.py` (edit: `PEOPLE` for `prof-kinetic`, `INTERIOR_PIECES`, `INTERIOR_WALLS`, `INTERIOR_FLOORS`; pack `door-back-stone` at `128x170`, pack `stairs-down-stone` in `interiors/shared/`; run `tools/measure_feet.gd`).
+5. `tests/tests.gd` (edit: `test_every_inside_is_complete` coverage for Hall, room connectivity, Olivia `Job.HALL`, save/reload).
 
 ## What to know
-- **The map:** 56 x 30 tiles, scrolls both ways at 0.6. Rows from the top: Classroom wall face 0 to 3 and floor 4 to 13 (columns 19 to 36, black beside it); a wall top `|` in row 14; Glass Hall wall face 15 to 18 and floor 19 to 28 (all 56 columns); front wall 29 with the doormat at 27 to 29. The way to the Classroom is `=` in columns 27 to 29, rows 14 to 18. The plan said 27 rows, which didn't count the walls. Both rooms have the flagstone floor.
-- **The glass door** hangs in that opening and fades to see-through while Floppy is within 3 tiles, so she never walks through a shut door. Pack it 128 x 170, not 128 x 200, so it fits a wall 4 tiles tall.
-- **Glass Hall:** 8 growing tables (3 squares, so 5 x 1 tiles) in two rows, two on each side of the middle in each row, with at least 2 free rows around them. Leave room for the two more tables U1 adds. Along the back wall: potting bench, seed drawers, watering can, hanging baskets, the cottage's `fern-pot`. **Classroom:** teacher's desk, 4 student desks, chalkboard, mushroom terrarium, root chart.
-- **Tending:** the Greenhouse stays one planting with one timer (30 s, 4 Glow Moss), so all tables show the same and a tap on any of them plants or picks everything, by `_academy.collect` and `plant` as `AcademyWorld._tend` (326) does. The table is painted with three empty pots; the game draws `glow-moss` in each: nothing, then growing with `spot.growth()`, then full size with a soft glow. The one bubble (seed, sleep or ready) floats over the table nearest to Floppy. Moss flies out of the table she used.
-- **No keeper here:** `_hop` and `_comes_from` use the table instead, and `test_every_inside_is_complete` accepts tables in place of a keeper.
-- **Outside**, the ready bubble still shows over the Greenhouse. A tap on it leads in; nothing is picked outside any more.
-- **Golden harvest:** at the moment of picking, `golden_chance` (0.1) decides once for the whole harvest, with `Academy.random`. Golden gives double: 8 from the Greenhouse, 4 from a bed. The icons shimmer gold, more sparkles, and "Golden harvest! +8 Glow Moss" rises. It holds for the Greenhouse and both moss beds, not the Star Sap tree. The number goes in `academy.tres`; the plan said `balance.tres`, but that file is for battles.
-- **Who is there:** Professor Hartwood, always, at his desk. Pip (the mouse) in the Classroom once `dorm_1` is mended. Hollyhock (Badger mum) in the Glass Hall and Tansy (Badger child) in the Classroom once `badgers` is in `GameState.rescued`. New `FACES`: `hartwood` "Professor Hartwood" (`small/prof-bio-arcana`), `pip` "Pip" (`small/mouse`), `hollyhock` "Hollyhock" (`small/badger-mum`), `tansy` "Tansy" (`small/badger-child`). The old `mouse` and `badger_mum` stay for orders.
-- **Lines** (defaults; 120 letters at most):
-  - Hello, once: "hartwood: Welcome to the Glass Hall! Tap a table to plant Glow Moss. When it glows, tap again to pick it."
-  - Hartwood: "I'm Professor Hartwood. Glow Moss draws the Dragon's Blight out of whatever it touches." / "It needs warmth and a little water. Without them, even magic can't make it grow."
-  - Pip: "I'm Pip! I helped paint the roots on that chart. My paws were green for a week." / "The Professor says plants talk to each other through their roots. I'm listening!"
-  - Hollyhock: "The Blight took our garden at the Hollow. It's good to have soil on my paws again." / "Now and then a harvest comes up golden. Keep planting, dear!"
-  - Tansy: "Mama says don't poke the moss. I only poked it once!" / "When I'm big, I'll grow a carrot as tall as Gregory."
+- **Rooms (one continuous `InteriorData` map, `|` wall tops, `=` doorways, 4-tile `W` back walls, `HEADROOM := 1.0`):**
+  - *Entrance Hall* (`floor-hall-flagstone`, `wall-hall-stone`): doormat (`doormat` + `start`), `quest-lectern` (`2x1`) beside Headmistress Olivia (`who = &"olivia"`, `is_keeper = true`), 4 wall banners (`banner-lioness`, `banner-bear`, `banner-raven`, `banner-stag` with empty gap reserved for Wolf Clan in `I4`), `chandelier`, `stairs-up-stone` (`4x1`) roped off by `rope-barrier` (`3x1`).
+  - *Great Hall* (`floor-hall-flagstone`, `wall-great-hall`): `high-table` (`5x1`), `long-table` (`6x1`), `great-hearth` (`4x1`, warm `WarmLight` rects), `window-arched`, `floating-candles`. Leave >= 2 tiles clear around tables.
+  - *Training Hall* (`floor-training-boards`, `wall-training`): `practice-mat` (`place = LIES` so she walks onto it), `balance-beam` (`4x1`), `breathing-chimes` (`2x1`), Commander India (`who = &"prof_kinetic"`, `is_keeper = false`).
+- **Textures:** zero `preload()` on interior sprites/maps (`Art.PAINTED["interiors/"] = 0.75`). Pack `prof-kinetic` from `-stand`, `-blink`, `-wave` (leave `-talk`, `-act-1`, `-act-2` in `art/`).
+- **Lines (<= 120 chars):**
+  - Hello (`inside:hall`): `"olivia: Welcome inside Garland Hall! The Great Hall and Training Hall are open. The stairs up are roped off for now."`
+  - Commander India: `"prof_kinetic: I am Commander India. A steady breath and quiet feet are half of every defense."` / `"prof_kinetic: We do not need wands here. Balance, honest courage, and your Lumari will carry you through."`
 
 ## Out of scope
-The sunroof, moon-berries, the Badgers' wish and Hartwood's lesson (U1). Finds under the tables (W2). Tansy's swing (I4). Golden Star Sap. Each table growing by itself.
+Hall First Floor (`I5`: Valkyrie Margot, infirmary/archive/staircase open), Hall Second Floor & Tower (`I6`), Wolf Clan banner (`I4` Selmeena wish chain), Professor pose expansion (`talk`/`act-1`/`act-2`), Hall keeper wishes/building list (`U1`/`G5` unless already on `main`), hidden finds (`W2` unless already on `main`).
 
 ## Saving
-Shape unchanged, `save_version` stays 17. The hello is `inside:greenhouse` in `asked`; golden is never saved. A test loads a version 17 save with moss growing in the Greenhouse, walks in, picks it, and comes out at its door.
+Shape unchanged (keep current `SaveManager.SAVE_VERSION` on `main`). Only uses `asked` (`inside:hall`). Test loads an existing save, walks into Academy Hall (including after moving the Hall), opens Olivia's Quest Book, and exits at Hall's front door.
 
 ## Done means
-- [ ] A tap on the mended Greenhouse leads into the Glass Hall, and the doormat leads back to its door, wherever she has moved it. Cracked, it still shows its mend panel.
-- [ ] She walks the whole hall and through the glass door into the Classroom, never through a wall or a table; the view follows her and shows only black past the walls.
-- [ ] A tap on any table plants, shows it growing, and picks 4 Glow Moss when it glows, in the same 30 seconds as today. It keeps growing while she is in or out.
-- [ ] About 1 harvest in 10 is golden and gives double, here and in the two moss beds, with a gold shimmer and its own words. The others give what they give today.
-- [ ] Professor Hartwood says hello once. Pip is there only once the Student Dorm is mended, Hollyhock and Tansy only once the Badgers are home; each says two lines.
-- [ ] Everything she taps is at least 64 x 64, and no picture of the Greenhouse's inside stays in memory outside it, apart from the Professor's small one.
-- [ ] Close and reopen while moss grows: it goes on from there, outside at the Academy. An older save works. It plays offline.
-- [ ] The project check and all tests pass, with new tests for the tables, golden and plain harvests, who is there, and the version 17 save.
-
-## Build prompt
-> Build I2: read `docs/CURRENT_SLICE.md`, then only the files it lists. Check first that the 20 paintings are in `art/`; if not, stop and say so. One pull request into `main` with screenshots of the Glass Hall, the Classroom and a golden harvest, and 3 to 6 iPad steps (touch, saving, offline). Keep `ROADMAP.md` closed. Finish with `slice-wrap`.
+- [ ] Tapping Academy Hall walks Floppy into the Entrance Hall; the doormat returns to Hall's front door (even after moving Hall).
+- [ ] She walks freely across the Entrance Hall, Great Hall, and Training Hall without passing through walls, tables, the hearth, beams, chimes, or the roped-off stairs.
+- [ ] Talking to Headmistress Olivia inside opens Olivia's Quest Book panel with advice, `"Read again"`, and `"Show me"` without crashing; HUD Quest Book still works outside and inside.
+- [ ] Commander India is in the Training Hall with her two lines and portrait; Entrance Hall displays the 4 Clan Banners (without Wolf Clan yet) and the `great-hearth` glows softly.
+- [ ] Every tappable target is >= 64 x 64 on screen, and no Hall interior texture stays loaded in memory after leaving.
+- [ ] An existing save opens cleanly, Hall state persists across reload, and Web/offline build checks + `check_project.gd` + all `tests.tscn` pass.

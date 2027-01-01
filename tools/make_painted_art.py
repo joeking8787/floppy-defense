@@ -50,9 +50,11 @@ BLUR = 0.4
 
 # Everyone at the Academy: how tall they stand in the world. Floppy, Sydney and Mushy are the same height.
 PEOPLE = {"olivia": 320, "mushy": 238, "gregory": 270, "sydney": 238, "fox": 200, "mouse": 194,
-          "badger-mum": 226, "badger-dad": 234, "badger-child": 160, "prof-bio-arcana": 300}
+          "badger-mum": 226, "badger-dad": 234, "badger-child": 160, "prof-bio-arcana": 300, "prof-kinetic": 300}
 # Who was cut from a magenta background and still has a pink rim. It is this many pixels of the painting deep.
-PINK_RIMS = {"prof-bio-arcana": 9}
+PINK_RIMS = {"prof-bio-arcana": 9, "prof-kinetic": 4}
+# Whose paintings have empty canvas around them, also under their feet. It is cut away first, or they would float.
+IN_CANVAS = ["prof-kinetic"]
 CAKEYS = {"cakey-big": 208, "cakey-little": 131}
 # Buildings she can rebuild: how wide they stand in the world. Cracked and built are frames of one picture.
 REBUILT = {"library": 1290, "observatory": 560, "greenhouse": 860, "dorm": 570, "cottage": 590}
@@ -119,16 +121,23 @@ INTERIOR_PIECES = {
     "greenhouse/hanging-basket": (60, 90), "greenhouse/watering-can": (60, 60), "greenhouse/mushroom-terrarium": (124, 110),
     "greenhouse/root-chart": (124, 120), "shared/teacher-desk": (190, 120), "shared/student-desk": (124, 100),
     "shared/chalkboard": (186, 120), "shared/door-back-glass": (128, 170),
+    "hall/quest-lectern": (84, 120), "hall/banner-lioness": (84, 122), "hall/banner-bear": (84, 122), "hall/banner-raven": (84, 122),
+    "hall/banner-stag": (84, 122), "hall/chandelier": (124, 124), "hall/rope-barrier": (150, 76), "hall/long-table": (254, 70),
+    "hall/high-table": (212, 90), "hall/window-arched": (100, 150), "hall/floating-candles": (110, 76), "hall/great-hearth": (170, 176),
+    "hall/practice-mat": (254, 90), "hall/balance-beam": (170, 50), "hall/breathing-chimes": (84, 132),
+    "shared/door-back-stone": (128, 170), "shared/stairs-up-stone": (170, 170), "shared/stairs-down-stone": (170, 120),
 }
 # Their back walls, four tiles tall and this many wide before they repeat, so they can be cut into tiles that join.
-INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7, "greenhouse/wall-glass-hall": 8, "greenhouse/wall-bio-arcana": 8}
+INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7, "greenhouse/wall-glass-hall": 8, "greenhouse/wall-bio-arcana": 8,
+                  "hall/wall-hall-stone": 8, "hall/wall-great-hall": 8, "hall/wall-training": 8}
 # The colours at the left and right edge of these are a little apart, so they are brought together over the whole width.
-UNEVEN_WALLS = ["greenhouse/wall-glass-hall", "greenhouse/wall-bio-arcana"]
+UNEVEN_WALLS = ["greenhouse/wall-glass-hall", "greenhouse/wall-bio-arcana", "hall/wall-great-hall"]
 INTERIOR_WALL_TALL = 4
 # Their floors: the piece of the painting that repeats, and how many tiles it covers each way. The planks start under a joint, or
 # there would be two joints where one repeat meets the next.
 INTERIOR_FLOORS = {"cafe/floor-cafe-dining": ((0, 3, 2048, 2048), 10), "cafe/floor-terracotta-top": ((0, 0, 2048, 2048), 8),
-                   "greenhouse/floor-flagstone": ((0, 0, 2048, 2048), 6)}
+                   "greenhouse/floor-flagstone": ((0, 0, 2048, 2048), 6),
+                   "hall/floor-hall-flagstone": ((0, 0, 2048, 2048), 8), "hall/floor-training-boards": ((0, 0, 2048, 2048), 8)}
 WIDE_THINGS = {"benches": 1150, "circle": 700, "fountain": 430}
 # Things that stand about: the painting, and how wide it is in the world.
 THINGS = {
@@ -1135,8 +1144,10 @@ def recipes() -> dict:
         all_of_them[f"small/{name}"] = lambda name=name, width=width: wide(load(f"expedition/things/{name}"), width * SMALL)
     for name, height in PEOPLE.items():
         def person(name=name, height=height):
-            shrink = height * SMALL / load(f"academy/people/{name}-stand").height
             poses = [load(f"academy/people/{name}-{pose}") for pose in ("stand", "blink", "wave")]
+            if name in IN_CANVAS:
+                poses = [cut_out(pose) for pose in poses]
+            shrink = height * SMALL / poses[0].height
             if name in PINK_RIMS:
                 poses = [without_pink(pose, PINK_RIMS[name]) for pose in poses]
             return standing([outlined(resized(pose, pose.width * shrink, pose.height * shrink), PERSON_LINE) for pose in poses])

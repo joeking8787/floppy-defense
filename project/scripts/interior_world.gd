@@ -103,6 +103,7 @@ func _process(delta: float) -> void:
 	_bubble_rests -= delta
 	_look_around()
 	_step_out()
+	_show_the_way_out()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -355,7 +356,7 @@ func _talk_to(view: IndoorPersonView) -> void:
 func _open_job() -> void:
 	match _spot.data.job:
 		BuildingData.Job.MAKE: _open_make(_spot)
-	_panel_at = _walker.position
+		BuildingData.Job.HALL: _open_hall(_spot)
 
 
 func _open_order(view: IndoorPersonView) -> void:
@@ -367,7 +368,6 @@ func _open_order(view: IndoorPersonView) -> void:
 				panel.close()
 	)
 	_open_panel(panel)
-	_panel_at = _walker.position
 
 
 # The doormat
@@ -405,6 +405,17 @@ func _doormat() -> Sprite2D:
 
 
 # Panels and popups
+
+
+## Its door is on another map, so it closes once she walks away from where she opened it.
+func _open_panel(panel: SidePanel) -> void:
+	super(panel)
+	_panel_at = _walker.position
+
+
+## What the Quest Book shows her is outside, where the arrow takes over.
+func _show_the_way_out() -> void:
+	_hud.hints.hint("Step outside, then follow the arrow to the %s" % _short_name(guide.data) if guide else "")
 
 
 func _say_hello() -> void:

@@ -57,17 +57,18 @@ func _leave_home() -> void:
 func _show_interior(building: StringName) -> void:
 	var world := INTERIOR.instantiate()
 	world.building = building
-	world.academy_pressed.connect(_cross_to.bind(_leave_building.bind(building)))
+	world.academy_pressed.connect(func() -> void: _cross_to(_leave_building.bind(building, world.guide)))
 	world.title_pressed.connect(_cross_to.bind(_show_title))
 	_show_world(world)
 
 
-## She comes out of the door where the building stands now.
-func _leave_building(building: StringName) -> void:
+## She comes out of the door where the building stands now. The Quest Book may have shown her a place to go on to.
+func _leave_building(building: StringName, guide: Academy.Spot = null) -> void:
 	var walker := GameState.academy.walker
 	walker.stop()
 	walker.position = GameState.academy.spot(building).data.door
 	_show_academy()
+	(_world as AcademyWorld).guide = guide
 
 
 ## Everything starts over, so nothing of this game is left when she picks another.

@@ -22,6 +22,7 @@ const FACES: Dictionary[StringName, Array] = {
 	&"badger_mum": ["Badger mum", preload("res://assets/painted/small/badger-mum.webp")],
 	&"badger_dad": ["Badger dad", preload("res://assets/painted/small/badger-dad.webp")],
 	&"hartwood": ["Professor Hartwood", preload("res://assets/painted/small/prof-bio-arcana.webp")],
+	&"prof_kinetic": ["Commander India", preload("res://assets/painted/small/prof-kinetic.webp")],
 	&"pip": ["Pip", preload("res://assets/painted/small/mouse.webp")],
 	&"hollyhock": ["Hollyhock", preload("res://assets/painted/small/badger-mum.webp")],
 	&"tansy": ["Tansy", preload("res://assets/painted/small/badger-child.webp")],

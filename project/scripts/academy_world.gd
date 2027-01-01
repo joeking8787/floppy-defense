@@ -33,8 +33,6 @@ var _views: Dictionary[Academy.Spot, SpotView] = {}
 var _loader := RegionLoader.new(Catalog.map)
 ## The place she was sent to, to use it when she gets there.
 var _wanted: Academy.Spot
-## The place the Quest Book is showing her, until she gets there.
-var _guide: Academy.Spot
 var _next_teleport := 0
 var _move := MoveMode.new()
 
@@ -460,18 +458,7 @@ func _rebuild(spot: Academy.Spot) -> void:
 
 
 func _open_hall(spot: Academy.Spot, chosen: QuestData = null) -> void:
-	var panel := QuestPanel.new(spot, _advice(), chosen)
-	panel.show_pressed.connect(
-		func(quest: QuestData) -> void:
-			_guide = GameState.quest_place(quest)
-			panel.close()
-	)
-	panel.read_pressed.connect(
-		func(quest: QuestData) -> void:
-			var lines: PackedStringArray = quest.before + quest.after
-			_speak(_quest_lines(quest, lines), "Next", _open_hall.bind(spot, quest))
-	)
-	_open_panel(panel)
+	super(spot, chosen)
 	# From the button she can read it anywhere.
 	if _academy.walker.position.distance_to(spot.data.door) > Catalog.academy.leave_reach:
 		_panel_at = _academy.walker.position
@@ -487,30 +474,6 @@ func _press_quest_book() -> void:
 	_wanted = null
 	_academy.walker.stop()
 	_open_hall(_academy.spot(&"hall"))
-
-
-func _quest_lines(quest: QuestData, lines: PackedStringArray) -> PackedStringArray:
-	var named := PackedStringArray()
-	for line in lines:
-		named.append(GameState.quest_words(quest, line))
-	return named
-
-
-## What Olivia says about what to do next, once the Quest Book is done.
-func _advice() -> String:
-	var next := _academy.next_to_rebuild()
-	if next and _academy.can_rebuild(next):
-		return "You have enough Bricks to rebuild the %s!" % _short_name(next.data)
-	if next:
-		return "Next we could rebuild the %s. That takes %d Bricks." % [_short_name(next.data), next.data.build_cost]
-	if _academy.next_level_at():
-		return "Every order you send brings Academy stars. More of them open more buildings!"
-	return "The Academy looks lovelier every day. You have sent %d orders!" % _academy.sent
-
-
-## Without whose it is, so it reads well after "the".
-func _short_name(data: BuildingData) -> String:
-	return data.display_name.trim_prefix("Sydney's ").trim_prefix("Floppy's ")
 
 
 ## Someone who has just joined says hello first.
@@ -772,11 +735,11 @@ func _teach() -> void:
 	var dorm := _academy.spot(FIRST_DORM)
 	var here := _academy.spot_at(_academy.walker.position)
 	# There is nothing to do at a bridge that was mended while she was on her way.
-	if _guide and (_guide == here or _guide.is_mended_bridge()):
-		_guide = null
-	if _guide:
-		to = _guide
-		text = "Follow the arrow to the %s" % _short_name(_guide.data)
+	if guide and (guide == here or guide.is_mended_bridge()):
+		guide = null
+	if guide:
+		to = guide
+		text = "Follow the arrow to the %s" % _short_name(guide.data)
 	elif _academy.can_rebuild(dorm):
 		to = dorm
 		text = "You have enough Bricks! Tap the cracked dorm to rebuild it"
