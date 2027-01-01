@@ -2,7 +2,7 @@
   "name": "Floppy Tales: Garland Academy",
   "short_name": "Floppy Tales",
   "description": "Run, hatch and guard: keep the Glow Lantern lit with Floppy and her Lumari.",
-  "id": "./",
+  "id": "/floppy-defense/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
