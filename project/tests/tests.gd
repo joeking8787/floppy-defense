@@ -2356,8 +2356,11 @@ func test_a_version_17_save_finds_every_building_as_it_was() -> void:
 	GameState.start_new_game()
 
 
-## Making something is always worth it, and what takes a better building pays at least twice as much as what goes in.
+## Half as much again for what grows back by itself, and twice as much as soon as something rare goes in.
 func test_what_she_makes_pays_more_than_what_goes_in() -> void:
+	# From an Expedition, or from a better building.
+	var rare: Array[StringName] = [&"dino_pebble", &"stomp_stone", &"thorn_timber", &"moon_berry"]
+	var pays := {}
 	for made in Catalog.items():
 		var recipe := Catalog.recipe_for(made.id)
 		if not recipe:
@@ -2365,7 +2368,10 @@ func test_what_she_makes_pays_more_than_what_goes_in() -> void:
 		var goes_in := 0
 		for item in recipe.needs:
 			goes_in += Catalog.item(item).bricks * recipe.needs[item]
-		same([made.id, made.bricks > goes_in, made.min_tier == 1 or made.bricks >= goes_in * 2], [made.id, true, true])
+		var times := 2.0 if recipe.needs.keys().any(func(item: StringName) -> bool: return item in rare) else 1.5
+		same([made.id, made.bricks], [made.id, ceili(goes_in * times)])
+		pays[made.id] = made.bricks
+	same(pays, {&"moss_muffin": 15, &"star_sap_tea": 23, &"glow_gear": 44, &"moon_berry_tart": 54})
 
 
 func test_a_better_greenhouse_brings_moon_berries_too() -> void:
