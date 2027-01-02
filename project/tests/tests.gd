@@ -2356,6 +2356,18 @@ func test_a_version_17_save_finds_every_building_as_it_was() -> void:
 	GameState.start_new_game()
 
 
+## Making something is always worth it, and what takes a better building pays at least twice as much as what goes in.
+func test_what_she_makes_pays_more_than_what_goes_in() -> void:
+	for made in Catalog.items():
+		var recipe := Catalog.recipe_for(made.id)
+		if not recipe:
+			continue
+		var goes_in := 0
+		for item in recipe.needs:
+			goes_in += Catalog.item(item).bricks * recipe.needs[item]
+		same([made.id, made.bricks > goes_in, made.min_tier == 1 or made.bricks >= goes_in * 2], [made.id, true, true])
+
+
 func test_a_better_greenhouse_brings_moon_berries_too() -> void:
 	for golden: bool in [false, true]:
 		var academy := make_academy()
