@@ -12,7 +12,7 @@ least_wanted = 1
 most_wanted = 1
 wanted_after = 3
 made_at = &"library"
-bricks = 35
+bricks = 44
 likelihood = 0.6
 reasons = Dictionary[StringName, String]({
 &"olivia": "The Hall's great door has stuck since the Dragon came. A Glow Gear will open it for everyone.",

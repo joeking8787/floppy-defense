@@ -14,6 +14,8 @@ extends Resource
 @export var wanted_after := 0
 ## Friends only ask for it once this building stands.
 @export var made_at: StringName
+## And only once that building is this good.
+@export var min_tier := 1
 ## Friends only ask for it once a family has come home from an Expedition.
 @export var from_expeditions := false
 ## Bricks an order pays for each one.

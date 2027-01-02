@@ -29,6 +29,7 @@ feet = Dictionary[String, Vector3]({
 "res://assets/painted/home/pantry-cupboard.webp": Vector3(6, 216, 0),
 "res://assets/painted/home/wooden-stool.webp": Vector3(0, 107, 0),
 "res://assets/painted/interiors/cafe/cafe-counter.webp": Vector3(10, 498, 0),
+"res://assets/painted/interiors/cafe/cafe-oven-big.webp": Vector3(5, 250, 0),
 "res://assets/painted/interiors/cafe/flour-sacks.webp": Vector3(24, 188, 0),
 "res://assets/painted/interiors/cafe/mushy-hamper.webp": Vector3(17, 231, 0),
 "res://assets/painted/interiors/cafe/pastry-case.webp": Vector3(13, 235, 0),

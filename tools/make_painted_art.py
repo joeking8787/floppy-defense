@@ -116,7 +116,7 @@ SWATCH_WIDTH = 200
 # What stands or hangs inside the other buildings: the most it may be wide and high on the cottage's screen, where a square is 64.
 INTERIOR_PIECES = {
     "cafe/cafe-counter": (254, 150), "cafe/pastry-case": (124, 130), "cafe/menu-board": (124, 120), "cafe/mushroom-lamp": (60, 90),
-    "cafe/flour-sacks": (124, 90), "cafe/mushy-hamper": (124, 100), "shared/door-back-timber": (128, 200),
+    "cafe/flour-sacks": (124, 90), "cafe/mushy-hamper": (124, 100), "cafe/cafe-oven-big": (128, 196), "shared/door-back-timber": (128, 200),
     "greenhouse/growing-table": (190, 110), "greenhouse/potting-bench": (124, 120), "greenhouse/seed-drawers": (124, 130),
     "greenhouse/hanging-basket": (60, 90), "greenhouse/watering-can": (60, 60), "greenhouse/mushroom-terrarium": (124, 110),
     "greenhouse/root-chart": (124, 120), "shared/teacher-desk": (190, 120), "shared/student-desk": (124, 100),
@@ -129,7 +129,7 @@ INTERIOR_PIECES = {
 }
 # Their back walls, four tiles tall and this many wide before they repeat, so they can be cut into tiles that join.
 INTERIOR_WALLS = {"cafe/wall-cafe-dining": 7, "greenhouse/wall-glass-hall": 8, "greenhouse/wall-bio-arcana": 8,
-                  "hall/wall-hall-stone": 8, "hall/wall-great-hall": 8, "hall/wall-training": 8}
+                  "shared/wall-glass-hall-sunroof": 8, "hall/wall-hall-stone": 8, "hall/wall-great-hall": 8, "hall/wall-training": 8}
 # The colours at the left and right edge of these are a little apart, so they are brought together over the whole width.
 UNEVEN_WALLS = ["greenhouse/wall-glass-hall", "greenhouse/wall-bio-arcana", "hall/wall-great-hall"]
 INTERIOR_WALL_TALL = 4
@@ -162,6 +162,7 @@ ITEMS = {
     "academy-star": "star-badge", "brick": "brick", "dino-pebble": "pebble", "glow-moss": "moss",
     "moss-muffin": "muffin", "parcel": "parcel", "star-sap": "sap", "star": "star",
     "stomp-stone": "stomp-stone", "thorn-timber": "thorn-timber",
+    "moon-berry": "moon-berry", "star-sap-tea": "star-sap-tea", "moon-berry-tart": "moon-berry-tart",
 }
 # What stands about on an Expedition: how wide it is, in the same units as at the Academy.
 WOODLAND = {"log": 230, "stump": 170, "rock": 150, "ferns": 130, "tall-grass": 120}
@@ -223,7 +224,8 @@ ICONS = ["book", "gate", "gear", "tick"]
 # What floats over a door: the picture inside the bubble.
 BUBBLES = {
     "academy-star": "items/star-badge", "glow-moss": "items/moss", "moss-muffin": "items/muffin",
-    "parcel": "items/parcel", "star-sap": "items/sap", "hammer": "icons/hammer", "heart": "icons/heart", "gate": "icons/gate",
+    "parcel": "items/parcel", "star-sap": "items/sap", "star-sap-tea": "items/star-sap-tea",
+    "moon-berry-tart": "items/moon-berry-tart", "hammer": "icons/hammer", "heart": "icons/heart", "gate": "icons/gate",
     "pot": "icons/pot", "gear": "icons/gear", "book": "icons/book", "flower": "things/flower-bush", "seed": "icons/seedling", "portal": "things/circle",
 }
 GROUNDS = ["grass", "path", "cobbles", "water", "cliff"]

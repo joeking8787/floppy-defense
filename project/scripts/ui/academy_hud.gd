@@ -20,6 +20,9 @@ const HAND := preload("res://assets/painted/ui/bubble-talk.webp")
 const TICK := preload("res://assets/painted/ui/icon-tick.webp")
 const DESIGN_SIZE := PaperPopup.DESIGN_SIZE
 const BAR_HEIGHT := 69.0
+## With more kinds of things in the basket than this they get smaller, and then the x goes too, so they all fit.
+const MANY_KINDS := 4
+const ALMOST_ALL_KINDS := 7
 const BASKET_AREA := Rect2(476, 8, 578, BAR_HEIGHT)
 ## The gear can be tapped a little below its picture, so it is no harder to hit than the bar was tall.
 const GEAR_AREA := Rect2(1064, 8, 108, 92)
@@ -161,19 +164,19 @@ func _process(delta: float) -> void:
 	_shown_bricks = move_toward(_shown_bricks, academy.bricks, maxf(24, absf(academy.bricks - _shown_bricks) * 4) * delta)
 	_bricks.text = Hud.amount(roundi(_shown_bricks))
 	_stars.text = "%d/%d" % [academy.stars, academy.next_level_at()] if academy.next_level_at() else str(academy.stars)
-	# Smaller when she carries many kinds, so they all fit.
-	var is_crowded := academy.basket.size() > 4
-	_basket_row.add_theme_constant_override("separation", 4 if is_crowded else 8)
+	var is_crowded := academy.basket.size() > MANY_KINDS
+	var is_full := academy.basket.size() > ALMOST_ALL_KINDS
+	_basket_row.add_theme_constant_override("separation", 2 if is_full else 4 if is_crowded else 8)
 	for item in _items:
 		var has := academy.count(item)
-		_items[item].text = "x%d" % has
+		_items[item].text = ("%d" if is_full else "x%d") % has
 		_items[item].visible = has > 0
 		var parent := _items[item].get_parent()
 		var icon: Control = parent.get_child(_items[item].get_index() - 1)
 		icon.visible = has > 0
-		icon.custom_minimum_size = Vector2.ONE * (26 if is_crowded else 40)
-		_items[item].custom_minimum_size.x = 28 if is_crowded else 64
-		_items[item].add_theme_font_size_override("font_size", 21 if is_crowded else 26)
+		icon.custom_minimum_size = Vector2.ONE * (25 if is_full else 26 if is_crowded else 40)
+		_items[item].custom_minimum_size.x = 24 if is_full else 28 if is_crowded else 64
+		_items[item].add_theme_font_size_override("font_size", 20 if is_full else 21 if is_crowded else 26)
 	_nothing.visible = academy.basket.is_empty()
 	_joystick.visible = GameState.joystick and not is_moving
 	_gear.visible = not is_moving

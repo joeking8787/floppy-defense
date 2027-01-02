@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/resources/interior_data.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/resources/region_data.gd" id="region"]
 [ext_resource type="Script" path="res://scripts/resources/interior_person_data.gd" id="person"]
+[ext_resource type="Script" path="res://scripts/resources/interior_tier_data.gd" id="tier"]
 
 [sub_resource type="Resource" id="ground_floor"]
 script = ExtResource("region")
@@ -65,6 +66,13 @@ at = Vector2(27.7, 9.5)
 from = Vector2(27.7, 10.7)
 lines = PackedStringArray("cakey_little: I only spilled a little flour. It looked like snow!", "cakey_little: Cooking tip: the Glow Moss goes in last, so the muffins glow!")
 
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("tier")
+tier = 2
+pieces = Dictionary[String, StringName]({
+"O": &"cafe_oven_big"
+})
+
 [resource]
 script = ExtResource("script")
 regions = Array[ExtResource("region")]([SubResource("ground_floor")])
@@ -109,3 +117,4 @@ people = Array[ExtResource("person")]([SubResource("mushy"), SubResource("cakey_
 seats = PackedVector2Array(3.5, 11.35, 14.5, 7.35, 11.5, 11.35)
 seats_from = PackedVector2Array(3.5, 12.6, 14.5, 8.6, 11.5, 12.6)
 hello = "mushy: Welcome in! Mind the flour, Little Cakey got excited."
+tiers = Array[ExtResource("tier")]([SubResource("tier_2")])

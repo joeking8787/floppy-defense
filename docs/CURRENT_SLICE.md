@@ -1,44 +1,43 @@
-# Current slice: walk into Academy Hall, ground floor (I3)
+# Current slice: keepers' wishes and tier 2 upgrades (U1)
 
-Status: agreed by the owner on 2027-01-01. Built before U1 and W2, so wishes, tiers and finds stay out.
-Roadmap step: I3. Size: one coding session.
+Status: agreed by the owner, and built on 2027-01-02. I3 merged before it.
+Roadmap step: U1. Size: one coding session.
 
 ## Goal
-She taps Academy Hall and walks inside its ground floor: the Entrance Hall (with Headmistress Olivia, the Quest Lectern, four Clan Banners, and roped-off stairs up), the Great Hall dining room with its hearth and floating candles, and the Training Hall where Commander India teaches kinetic balance. Talking to Olivia opens the Quest Book panel here inside the Hall.
+Keepers inside Mushy's Café and the Bio-Arcana Greenhouse share cozy multi-step wishes. Giving items a little at a time—with no deadlines—visibly upgrades each building to Tier 2, adding a double-deck oven with Star Sap Tea and Moon-berry Tarts at the Café and a sunlit sky-glass wall with two extra tables and Moon-berries at the Greenhouse.
 
 ## Fits the game
-- **Pillar and loop:** Academy Hall is the heart of rebuilding (`"I can always see the next step"`). Outside's HUD Quest Book button remains a shortcut, while walking inside puts Olivia and the Quest Lectern in the town's main building.
-- **Locked decisions:** 29 (jobs and keepers move inside buildings once mended/walkable), 30 (Wolf Clan banner stays off the wall until Selmeena's `I4` wish chain finishes), and 14/25 (no wands; gentle tone: beat/blight/power/crumble).
-- **Depends on:** `I1` (InteriorWorld), `ART_INT_02` (29 PNGs in `art/`). Note: designed for after `I2`/`U1`/`W2`; if merged before `U1`/`W2`, keep wishes, tiers, and finds out of scope cleanly.
+- **Pillar and loop:** turns walkable interiors (`I1`, `I2`) into the Academy's core upgrade loop without any hurry or punishment.
+- **Locked decisions:** 7 (timers only run while open), 9 (nothing given is ever lost), 29 (keepers and jobs live inside), and gentle wording (`beat`, `blight`, `power`, `crumble`).
+- **Depends on:** `I2` merged on `main`; `ART_INT_07` Part A paintings (`cafe-oven-big.png`, `wall-glass-hall-sunroof.png`) and the 3 small icons (`item-moon-berry`, `item-star-sap-tea`, `item-moon-berry-tart`) in `art/`.
 
 ## Files
 Paths are under `project/`.
-1. `data/interiors/hall_map.tres` and pieces in `data/interiors/pieces/*.tres` (new; mirror `cafe_map.tres`); `data/buildings/hall.tres` (edit: `interior`).
-2. `scripts/interior_world.gd` (edit: `_open_job` 273 to handle `BuildingData.Job.HALL`, `_open_hall`, clean `"Show me"` exit/hint); `scripts/academy_world.gd` / `scripts/map_world.gd` (share `_advice`, `_short_name`, `_quest_lines`).
-3. `scripts/ui/orders_panel.gd` (edit: add `&"prof_kinetic"` to `FACES` 12).
-4. `../tools/make_painted_art.py` (edit: `PEOPLE` for `prof-kinetic`, `INTERIOR_PIECES`, `INTERIOR_WALLS`, `INTERIOR_FLOORS`; pack `door-back-stone` at `128x170`, pack `stairs-down-stone` in `interiors/shared/`; run `tools/measure_feet.gd`).
-5. `tests/tests.gd` (edit: `test_every_inside_is_complete` coverage for Hall, room connectivity, Olivia `Job.HALL`, save/reload).
+1. `scripts/resources/wish_data.gd` (new) and `data/wishes/{cafe_big_oven,greenhouse_sunroof}.tres` (new); `scripts/resources/catalog.gd` (edit: `wishes()`).
+2. `scripts/academy/academy.gd` (edit: `Spot.tier`, `wishes` dict, wish gifting helpers, save/load).
+3. `scripts/autoload/save_manager.gd` (edit: `SAVE_VERSION` +1) and `scripts/autoload/older_saves.gd` (edit: migration).
+4. `scripts/ui/give_panel.gd` (edit: reuse for `WishData`), `scripts/ui/make_panel.gd` (edit: switch unlocked recipes by `min_tier`).
+5. `scripts/resources/{recipe_data,item_data,interior_data,interior_piece_data}.gd`, `scripts/interior_world.gd`, `data/interiors/{cafe_map,greenhouse_map}.tres`, `data/items/`, `data/recipes/` (edit/new).
+6. `../tools/make_painted_art.py` (pack oven, sunroof wall, 3 item icons; run `measure_feet.gd`) and `tests/tests.gd` (edit: migration, wish engine, recipe/order gating, Tier 2 swaps).
 
 ## What to know
-- **Rooms (one continuous `InteriorData` map, `|` wall tops, `=` doorways, 4-tile `W` back walls, `HEADROOM := 1.0`):**
-  - *Entrance Hall* (`floor-hall-flagstone`, `wall-hall-stone`): doormat (`doormat` + `start`), `quest-lectern` (`2x1`) beside Headmistress Olivia (`who = &"olivia"`, `is_keeper = true`), 4 wall banners (`banner-lioness`, `banner-bear`, `banner-raven`, `banner-stag` with empty gap reserved for Wolf Clan in `I4`), `chandelier`, `stairs-up-stone` (`4x1`) roped off by `rope-barrier` (`3x1`).
-  - *Great Hall* (`floor-hall-flagstone`, `wall-great-hall`): `high-table` (`5x1`), `long-table` (`6x1`), `great-hearth` (`4x1`, warm `WarmLight` rects), `window-arched`, `floating-candles`. Leave >= 2 tiles clear around tables.
-  - *Training Hall* (`floor-training-boards`, `wall-training`): `practice-mat` (`place = LIES` so she walks onto it), `balance-beam` (`4x1`), `breathing-chimes` (`2x1`), Commander India (`who = &"prof_kinetic"`, `is_keeper = false`).
-- **Textures:** zero `preload()` on interior sprites/maps (`Art.PAINTED["interiors/"] = 0.75`). Pack `prof-kinetic` from `-stand`, `-blink`, `-wave` (leave `-talk`, `-act-1`, `-act-2` in `art/`).
-- **Lines (<= 120 chars):**
-  - Hello (`inside:hall`): `"olivia: Welcome inside Garland Hall! The Great Hall and Training Hall are open. The stairs up are roped off for now."`
-  - Commander India: `"prof_kinetic: I am Commander India. A steady breath and quiet feet are half of every defense."` / `"prof_kinetic: We do not need wands here. Balance, honest courage, and your Lumari will carry you through."`
+- **Reusable WishData:** `id`, `title`, `building`, `keeper`, `requires_tier`, `requires_rescued`, `grants_tier`, `needs`, `gifts`, `ask`, `thanks`, `complete_lines`.
+- **Wishes:**
+  - `cafe_big_oven`: Café Tier 1 -> 2 (`25 Bricks`, `3 Moss Muffins`, `2 Star Sap`). Unlocks `Star Sap Tea` and `Moon-berry Tart` at Café (`MakePanel` recipe switcher).
+  - `greenhouse_sunroof`: Greenhouse Tier 1 -> 2 once Badgers are rescued (`30 Bricks`, `6 Glow Moss`, `2 Stomp Stones`). Swaps Glass Hall wall to sunroof, adds 2 growing tables, yields `+2 Moon-berries` per harvest (`+4` golden).
+- **Order safety:** Tier 1 saves never receive orders asking for `moon_berry`, `star_sap_tea`, or `moon_berry_tart`. A tart takes both buildings at Tier 2.
+- **Lines (<= 120 chars):** see exact speaker-prefixed lines in the U1 build prompt; Mushy's wish must never block normal muffin baking.
 
 ## Out of scope
-Hall First Floor (`I5`: Valkyrie Margot, infirmary/archive/staircase open), Hall Second Floor & Tower (`I6`), Wolf Clan banner (`I4` Selmeena wish chain), Professor pose expansion (`talk`/`act-1`/`act-2`), Hall keeper wishes/building list (`U1`/`G5` unless already on `main`), hidden finds (`W2` unless already on `main`).
+Hall wishes (`I3`), Student Dorms & Selmeena's wish chain (`I4`), hidden daily finds & Pantry shelf (`W2`), Tier 3 upgrades (`L3`), standalone Hartwood lessons beyond his wish lines.
 
 ## Saving
-Shape unchanged (keep current `SaveManager.SAVE_VERSION` on `main`). Only uses `asked` (`inside:hall`). Test loads an existing save, walks into Academy Hall (including after moving the Hall), opens Olivia's Quest Book, and exits at Hall's front door.
+`SaveManager.SAVE_VERSION` bumps by **+1** relative to current `main`. Adds `"tier"` (default `1`) inside `academy.places[id]` and `"wishes"` (`{ wish_id: { "given": {...}, "done": bool } }`) inside `academy`. `OlderSaves.migrate()` initializes both safely; test loads a `SAVE_VERSION - 1` save.
 
 ## Done means
-- [ ] Tapping Academy Hall walks Floppy into the Entrance Hall; the doormat returns to Hall's front door (even after moving Hall).
-- [ ] She walks freely across the Entrance Hall, Great Hall, and Training Hall without passing through walls, tables, the hearth, beams, chimes, or the roped-off stairs.
-- [ ] Talking to Headmistress Olivia inside opens Olivia's Quest Book panel with advice, `"Read again"`, and `"Show me"` without crashing; HUD Quest Book still works outside and inside.
-- [ ] Commander India is in the Training Hall with her two lines and portrait; Entrance Hall displays the 4 Clan Banners (without Wolf Clan yet) and the `great-hearth` glows softly.
-- [ ] Every tappable target is >= 64 x 64 on screen, and no Hall interior texture stays loaded in memory after leaving.
-- [ ] An existing save opens cleanly, Hall state persists across reload, and Web/offline build checks + `check_project.gd` + all `tests.tscn` pass.
+- [ ] Pre-bump save migrates cleanly with every building at Tier 1 and nothing lost.
+- [ ] Partial wish gifts deduct accurately, show rotating thank-you lines, save immediately, and survive reload.
+- [ ] Completing Mushy's wish swaps in `cafe-oven-big` and unlocks Star Sap Tea and Moon-berry Tart in `MakePanel` while keeping Moss Muffins working.
+- [ ] Completing Hartwood's wish (available only after rescuing Badgers) swaps in the sunlit sunroof wall, opens 2 extra tables, and grants Moon-berries on harvest.
+- [ ] Tier 1 orders never ask for Tier 2-only items; all touch targets are >= 64 x 64; zero interior textures stay loaded outside.
+- [ ] `check_project.gd` and all `tests.tscn` pass (including migration, wish gating, and Tier 2 room walkability); offline play works.

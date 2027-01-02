@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/resources/interior_data.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/resources/region_data.gd" id="region"]
 [ext_resource type="Script" path="res://scripts/resources/interior_person_data.gd" id="person"]
+[ext_resource type="Script" path="res://scripts/resources/interior_tier_data.gd" id="tier"]
 
 [sub_resource type="Resource" id="ground_floor"]
 script = ExtResource("region")
@@ -63,7 +64,7 @@ things = PackedStringArray(
 ".f...c...w....p........f.w......f....p.....w...c...f..f.",
 "........................................................",
 "........................................................",
-"............T.......T...............T.......T...........",
+".....t......T.......T...............T.......T......t....",
 "........................................................",
 "........................................................",
 "........................................................",
@@ -108,6 +109,16 @@ from = Vector2(35.4, 9.7)
 after_rescued = &"badgers"
 lines = PackedStringArray("tansy: Mama says don't poke the moss. I only poked it once!", "tansy: When I'm big, I'll grow a carrot as tall as Gregory.")
 
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("tier")
+tier = 2
+walls = Dictionary[String, String]({
+"W": "res://assets/painted/interiors/shared/wall-glass-hall-sunroof.webp"
+})
+pieces = Dictionary[String, StringName]({
+"t": &"growing_table"
+})
+
 [resource]
 script = ExtResource("script")
 regions = Array[ExtResource("region")]([SubResource("ground_floor")])
@@ -145,3 +156,4 @@ doormat = Rect2i(27, 29, 3, 1)
 doormat_picture = "res://assets/painted/home/doormat.webp"
 people = Array[ExtResource("person")]([SubResource("hartwood"), SubResource("pip"), SubResource("hollyhock"), SubResource("tansy")])
 hello = "hartwood: Welcome to the Glass Hall! Tap a table to plant Glow Moss. When it glows, tap again to pick it."
+tiers = Array[ExtResource("tier")]([SubResource("tier_2")])

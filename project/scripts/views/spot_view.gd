@@ -12,6 +12,8 @@ const READY: Dictionary[StringName, Texture2D] = {
 	&"star_sap": preload("res://assets/painted/ui/bubble-star-sap.webp"),
 	&"moss_muffin": preload("res://assets/painted/ui/bubble-moss-muffin.webp"),
 	&"glow_gear": preload("res://assets/painted/ui/bubble-glow-gear.webp"),
+	&"star_sap_tea": preload("res://assets/painted/ui/bubble-star-sap-tea.webp"),
+	&"moon_berry_tart": preload("res://assets/painted/ui/bubble-moon-berry-tart.webp"),
 }
 const CAKEYS: Array[Texture2D] = [
 	preload("res://assets/painted/small/cakey-big.webp"), preload("res://assets/painted/small/cakey-little.webp")
