@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/wish_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"cafe_big_oven"
+title = "Mushy's Wish"
+building = &"cafe"
+keeper = &"mushy"
+requires_tier = 1
+grants_tier = 2
+needs = Dictionary[StringName, int]({
+&"bricks": 25,
+&"moss_muffin": 3,
+&"star_sap": 2
+})
+gifts = Dictionary[StringName, int]({
+&"bricks": 5,
+&"moss_muffin": 1,
+&"star_sap": 1
+})
+ask = "A double-deck oven will bake Star Sap Tea and Moon-berry Tarts! Bring what you can, no hurry."
+thanks = PackedStringArray("mushy: Cakey and Cakey are stacking the warm stone right now!", "mushy: Ooh, that smells cozy already. Almost ready to bake!")
+complete_lines = PackedStringArray("mushy: WHOA! The double oven is lit! Star Sap Tea and Moon-berry Tarts are on the menu now!")

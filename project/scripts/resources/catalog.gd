@@ -20,6 +20,7 @@ static var _papers := _load_folder("res://data/home/papers")
 static var _room_kinds := _load_folder("res://data/home/room_kinds")
 static var _items := _load_folder("res://data/items")
 static var _recipes := _load_folder("res://data/recipes")
+static var _wishes := _load_folder("res://data/wishes")
 static var _buildings := _load_folder("res://data/buildings")
 static var _interior_pieces := _load_folder("res://data/interiors/pieces")
 static var _decorations := _load_folder("res://data/decorations")
@@ -142,13 +143,38 @@ static func items() -> Array[ItemData]:
 	return all
 
 
-## What this building makes.
+## What this building makes, the first thing first.
 static func recipes(building_id: StringName) -> Array[RecipeData]:
 	var all: Array[RecipeData] = []
 	for one: RecipeData in _recipes.values():
 		if one.building == building_id:
 			all.append(one)
+	all.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return [a.min_tier, a.seconds, String(a.id)] < [b.min_tier, b.seconds, String(b.id)])
 	return all
+
+
+## How this is made, or null for what grows or is found.
+static func recipe_for(item_id: StringName) -> RecipeData:
+	for one: RecipeData in _recipes.values():
+		if one.makes == item_id:
+			return one
+	return null
+
+
+static func wish(id: StringName) -> WishData:
+	return _wishes.get(id)
+
+
+static func wishes() -> Array[WishData]:
+	var all: Array[WishData] = []
+	all.assign(_wishes.values())
+	all.sort_custom(func(a: WishData, b: WishData) -> bool: return [a.requires_tier, String(a.id)] < [b.requires_tier, String(b.id)])
+	return all
+
+
+## In the order they come.
+static func wishes_for(building_id: StringName) -> Array[WishData]:
+	return wishes().filter(func(one: WishData) -> bool: return one.building == building_id)
 
 
 static func buildings() -> Array[BuildingData]:

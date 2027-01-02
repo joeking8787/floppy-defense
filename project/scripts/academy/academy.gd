@@ -14,6 +14,8 @@ signal scaffolded(spot: Spot)
 signal built(spot: Spot)
 signal gave(spot: Spot, what: StringName, count: int)
 signal decorated(spot: Spot)
+signal wish_gave(wish: WishData, what: StringName, count: int)
+signal wish_completed(wish: WishData)
 
 enum Stage { CRACKED, SCAFFOLD, BUILT }
 ## Whether a place could stand somewhere, and if not, why.
@@ -34,6 +36,8 @@ class Spot:
 	## How many tiles from where the game first put it.
 	var moved := Vector2i.ZERO
 	var stage := Stage.CRACKED
+	## How good it is. A wish that came true raises it, and nothing ever lowers it.
+	var tier := 1
 	## Seconds until the building stands, the plant is ripe, or the first thing in the queue is made.
 	var left := 0.0
 	var is_planted := false
@@ -131,6 +135,8 @@ var basket: Dictionary[StringName, int] = {}
 var spare: Dictionary[StringName, int] = {}
 ## Families who have come home. With one of them here, friends ask for what Expeditions bring.
 var home: Array[StringName] = []
+## By the id of a wish, once she gave something for it: {"given": how many of each, "done": whether it came true}.
+var wishes: Dictionary[StringName, Dictionary] = {}
 var random := RandomNumberGenerator.new()
 
 var _ground := AcademyGround.new(Catalog.map)
@@ -380,6 +386,10 @@ func collect(one: Spot) -> bool:
 		var how_many := one.data.harvest * (data.golden_times if is_golden else 1)
 		add(one.data.grows, how_many)
 		collected.emit(one, Catalog.item(one.data.grows), how_many, is_golden)
+		if one.data.second_grows and one.tier >= one.data.second_tier:
+			var more := one.data.second_harvest * (data.golden_times if is_golden else 1)
+			add(one.data.second_grows, more)
+			collected.emit(one, Catalog.item(one.data.second_grows), more, is_golden)
 		return true
 	if one.ready.is_empty():
 		return false
@@ -392,7 +402,12 @@ func collect(one: Spot) -> bool:
 
 
 func can_make(one: Spot, recipe: RecipeData) -> bool:
-	return one.stage == Stage.BUILT and one.queue.size() < data.queue_slots and has_all(recipe.needs)
+	return one.stage == Stage.BUILT and recipe.min_tier <= one.tier and one.queue.size() < data.queue_slots and has_all(recipe.needs)
+
+
+## What it can make as good as it is now.
+func recipes(one: Spot) -> Array[RecipeData]:
+	return Catalog.recipes(one.data.id).filter(func(recipe: RecipeData) -> bool: return recipe.min_tier <= one.tier)
 
 
 func make(one: Spot, recipe: RecipeData) -> bool:
@@ -479,7 +494,17 @@ func _some_needs() -> Dictionary[StringName, int]:
 
 
 func _is_wanted(item: ItemData) -> bool:
-	return item.wanted_after <= sent and (home or not item.from_expeditions) and (not item.made_at or spot(item.made_at).stage == Stage.BUILT)
+	return item.wanted_after <= sent and (home or not item.from_expeditions) and _can_be_had(item)
+
+
+## Where it is made stands and is good enough, and so for everything that goes into it.
+func _can_be_had(item: ItemData) -> bool:
+	if item.made_at:
+		var place := spot(item.made_at)
+		if place.stage != Stage.BUILT or place.tier < item.min_tier:
+			return false
+	var recipe := Catalog.recipe_for(item.id)
+	return not recipe or recipe.needs.keys().all(func(part: StringName) -> bool: return _can_be_had(Catalog.item(part)))
 
 
 func _order(from: StringName, needs: Dictionary[StringName, int]) -> Order:
@@ -558,7 +583,18 @@ func is_mendable(one: Spot) -> bool:
 func next_gift(one: Spot, what: StringName) -> int:
 	if not is_mendable(one):
 		return 0
-	return mini(one.data.gifts[what], mini(bricks if what == BRICKS else count(what), one.still_needs(what)))
+	return _gift(one.data.gifts[what], what, one.still_needs(what))
+
+
+func _gift(at_once: int, what: StringName, still_needed: int) -> int:
+	return maxi(0, mini(at_once, mini(bricks if what == BRICKS else count(what), still_needed)))
+
+
+func _hand_over(what: StringName, how_many: int) -> void:
+	if what == BRICKS:
+		bricks -= how_many
+	else:
+		_take({what: how_many})
 
 
 func can_give(one: Spot) -> bool:
@@ -570,10 +606,7 @@ func give(one: Spot, what: StringName) -> bool:
 	var gift := next_gift(one, what)
 	if gift <= 0:
 		return false
-	if what == BRICKS:
-		bricks -= gift
-	else:
-		_take({what: gift})
+	_hand_over(what, gift)
 	one.given[what] = one.given.get(what, 0) + gift
 	var is_last := one.has_all_it_needs()
 	if is_last:
@@ -582,6 +615,75 @@ func give(one: Spot, what: StringName) -> bool:
 	if is_last:
 		scaffolded.emit(one)
 	return true
+
+
+# Wishes of the keepers
+
+
+## What the keeper of this place wishes for now, or null.
+func active_wish(one: Spot) -> WishData:
+	if one.stage != Stage.BUILT:
+		return null
+	for wish in Catalog.wishes_for(one.data.id):
+		if not is_wish_done(wish) and one.tier >= wish.requires_tier and (not wish.requires_rescued or wish.requires_rescued in home):
+			return wish
+	return null
+
+
+func is_wish_done(wish: WishData) -> bool:
+	return wishes.has(wish.id) and wishes[wish.id]["done"]
+
+
+func wish_given(wish: WishData, what: StringName) -> int:
+	return wishes[wish.id]["given"].get(what, 0) if wishes.has(wish.id) else 0
+
+
+func wish_still_needs(wish: WishData, what: StringName) -> int:
+	return wish.needs[what] - wish_given(wish, what)
+
+
+## How many of these the next tap gives: never more than she has or it still needs.
+func next_wish_gift(wish: WishData, what: StringName) -> int:
+	if active_wish(spot(wish.building)) != wish:
+		return 0
+	return _gift(wish.gifts[what], what, wish_still_needs(wish, what))
+
+
+func can_give_wish(wish: WishData) -> bool:
+	return wish.needs.keys().any(func(what: StringName) -> bool: return next_wish_gift(wish, what) > 0)
+
+
+## What she gives stays given. The last gift makes it come true.
+func give_wish(wish: WishData, what: StringName) -> bool:
+	var gift := next_wish_gift(wish, what)
+	if gift <= 0:
+		return false
+	_hand_over(what, gift)
+	if not wishes.has(wish.id):
+		wishes[wish.id] = _new_wish()
+	wishes[wish.id]["given"][what] = wish_given(wish, what) + gift
+	var is_last := _has_all_it_needs(wish)
+	if is_last:
+		_come_true(wish)
+	wish_gave.emit(wish, what, gift)
+	if is_last:
+		wish_completed.emit(wish)
+	return true
+
+
+func _new_wish() -> Dictionary:
+	var given: Dictionary[StringName, int] = {}
+	return {"given": given, "done": false}
+
+
+func _has_all_it_needs(wish: WishData) -> bool:
+	return wish.needs.keys().all(func(what: StringName) -> bool: return wish_still_needs(wish, what) <= 0)
+
+
+func _come_true(wish: WishData) -> void:
+	wishes[wish.id]["done"] = true
+	var place := spot(wish.building)
+	place.tier = maxi(place.tier, wish.grants_tier)
 
 
 ## What the buildings give every battle: extra Stardust to start with, and extra lights.
@@ -648,6 +750,7 @@ func to_save() -> Dictionary:
 	for one in spots:
 		places[one.data.id] = {
 			"stage": one.stage,
+			"tier": one.tier,
 			"left": one.left,
 			"planted": one.is_planted,
 			"queue": one.queue.map(func(recipe: RecipeData) -> StringName: return recipe.id),
@@ -666,6 +769,7 @@ func to_save() -> Dictionary:
 		"basket": basket,
 		"spare": spare,
 		"places": places,
+		"wishes": wishes,
 		"at": [walker.position.x, walker.position.y],
 		"orders": orders.map(func(order: Order) -> Dictionary: return {"from": order.from, "needs": order.needs}),
 	}
@@ -684,6 +788,7 @@ func from_save(saved: Dictionary) -> void:
 		if place is Dictionary:
 			_read_place(one, place)
 		one.stand(_read_moved(one, place.get("foot") if place is Dictionary else null))
+	_read_wishes(saved.get("wishes"))
 	_send_muddled_home()
 	_lay_ground()
 	_read_where(saved.get("at"))
@@ -772,7 +877,32 @@ func _read_where(at: Variant) -> void:
 			walker.position = where
 
 
+## Never more than a wish needs. One that has everything came true, and then its place is as good as that.
+func _read_wishes(saved: Variant) -> void:
+	wishes.clear()
+	for wish in Catalog.wishes():
+		var read: Variant = saved.get(String(wish.id)) if saved is Dictionary else null
+		if read is not Dictionary:
+			continue
+		var given := _read_counts(read.get("given"), func(what: StringName) -> bool: return wish.needs.has(what))
+		var is_done: bool = read.get("done") is bool and read["done"]
+		for what in wish.needs:
+			if is_done:
+				given[what] = wish.needs[what]
+			elif given.get(what, 0) > 0:
+				given[what] = mini(given[what], wish.needs[what])
+			else:
+				given.erase(what)
+		if given.is_empty():
+			continue
+		wishes[wish.id] = {"given": given, "done": false}
+		if _has_all_it_needs(wish):
+			_come_true(wish)
+
+
 func _read_place(one: Spot, place: Dictionary) -> void:
+	var tier: Variant = place.get("tier")
+	one.tier = maxi(1, int(tier)) if tier is float else 1
 	if not one.data.starts_built and one.data.job != BuildingData.Job.LATER:
 		one.stage = clampi(int(place.get("stage", 0)), Stage.CRACKED, Stage.BUILT) as Stage
 	if one.data.job == BuildingData.Job.PLOT and Catalog.decoration(StringName(str(place.get("decoration", "")))):

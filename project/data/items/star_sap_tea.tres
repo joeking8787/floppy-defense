@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/item-star-sap-tea.webp" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"star_sap_tea"
+display_name = "Star Sap Tea"
+icon = ExtResource("icon")
+least_wanted = 1
+most_wanted = 2
+wanted_after = 3
+made_at = &"cafe"
+min_tier = 2
+bricks = 10
+likelihood = 0.6
+reasons = Dictionary[StringName, String]({
+&"olivia": "After a long day of rebuilding, a warm cup of tea is the best thing I can offer anyone.",
+&"sydney": "My cocoa went cold three times today, because I was reading. Maybe tea will wait for me!",
+&"mushy": "I poured the last cup, and there are still friends in line! More tea, quick!",
+&"gregory": "I don't need tea. But if there is a cup left over, I will guard it carefully.",
+&"fox": "We have a big test tomorrow, and warm tea helps us stay calm.",
+&"mouse": "I found the tiniest teacup in the cupboard. Now I only need the tea!",
+&"badgers": "Our evenings are cozy now. A pot of tea would make them perfect."
+})

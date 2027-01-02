@@ -5,6 +5,7 @@ extends Node
 const STEP := 0.05
 ## Grass that is far from everything.
 const AWAY := Vector2(9.9, 11)
+const TIER_2_ITEMS: Array[StringName] = [&"moon_berry", &"moon_berry_tart", &"star_sap_tea"]
 
 var _failures := 0
 var _events: Array[String] = []
@@ -2173,7 +2174,7 @@ func test_a_version_17_save_goes_on_growing_in_the_greenhouse() -> void:
 		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":1},"bricks":95,"places":{"greenhouse":{"decoration":"","foot":[%s,%s],"left":14.0,"planted":true,"queue":[],"ready":[],"stage":2}},' % [foot.x, foot.y]
 		+ '"sent":21,"spare":{},"stars":60},"asked":["academy","greenhouse"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":17,"stay_home":[]}'
 	)
-	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 17])
+	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 18])
 	var academy := GameState.academy
 	var house := academy.spot(&"greenhouse")
 	same([house.stage, house.is_planted, house.left], [Academy.Stage.BUILT, true, 14.0])
@@ -2196,6 +2197,352 @@ func test_a_version_17_save_goes_on_growing_in_the_greenhouse() -> void:
 	same([main._world is AcademyWorld, academy.walker.position], [true, house.data.door])
 	main.free()
 	set_golden_chance(0.1)
+	GameState.start_new_game()
+
+
+# Wishes
+
+
+const OVEN := "res://assets/painted/interiors/cafe/cafe-oven-big.webp"
+const SMALL_OVEN := "res://assets/painted/home/bread-oven.webp"
+const SUNROOF := "res://assets/painted/interiors/shared/wall-glass-hall-sunroof.webp"
+const GLASS_WALL := "res://assets/painted/interiors/greenhouse/wall-glass-hall.webp"
+
+
+func give_whole_wish(academy: Academy, wish: WishData) -> void:
+	for what in wish.needs:
+		if what == Academy.BRICKS:
+			academy.bricks += wish.needs[what]
+		else:
+			academy.add(what, wish.needs[what])
+		while academy.give_wish(wish, what):
+			pass
+
+
+func stands_in(world: InteriorWorld, picture: String) -> int:
+	return world._things.get_children().filter(func(node: Node) -> bool: return node is Sprite2D and node.texture and node.texture.resource_path == picture).size()
+
+
+func button_with(panel: Node, text: String) -> Button:
+	for button: Button in panel.find_children("*", "Button", true, false):
+		if button.text == text:
+			return button
+	return null
+
+
+func test_every_wish_is_complete() -> void:
+	same(Catalog.wishes().map(func(wish: WishData) -> StringName: return wish.id), [&"cafe_big_oven", &"greenhouse_sunroof"])
+	for wish in Catalog.wishes():
+		same([Catalog.wish(wish.id), wish in Catalog.wishes_for(wish.building), wish.title.is_empty(), wish.ask.is_empty()], [wish, true, false, false])
+		var map: InteriorData = load(Catalog.building(wish.building).interior)
+		same([wish.id, map.people.any(func(person: InteriorPersonData) -> bool: return person.who == wish.keeper)], [wish.id, true])
+		same([wish.id, map.tiers.any(func(tier: InteriorTierData) -> bool: return tier.tier == wish.grants_tier)], [wish.id, true])
+		same(wish.gifts.keys(), wish.needs.keys())
+		for what in wish.needs:
+			same([what, what == Academy.BRICKS or Catalog.item(what) != null, wish.gifts[what] > 0], [what, true, true])
+		same([wish.thanks.is_empty(), wish.complete_lines.is_empty()], [false, false])
+		for line in wish.thanks + wish.complete_lines:
+			same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), QuestData.words(line).length() <= 120], [line, true, true])
+	same([Catalog.recipes(&"cafe").map(func(one: RecipeData) -> StringName: return one.id), Catalog.wish(&"who")], [[&"moss_muffin", &"star_sap_tea", &"moon_berry_tart"], null])
+
+
+func test_a_wish_only_takes_what_she_gives() -> void:
+	var academy := make_academy()
+	var cafe := academy.spot(&"cafe")
+	var wish := academy.active_wish(cafe)
+	same([wish, academy.can_give_wish(wish), academy.give_wish(wish, &"bricks")], [Catalog.wish(&"cafe_big_oven"), false, false])
+	var told: Array = []
+	academy.wish_gave.connect(func(_wish: WishData, what: StringName, count: int) -> void: told.append([what, count]))
+	academy.wish_completed.connect(func(one: WishData) -> void: told.append(one.id))
+	academy.bricks = 7
+	academy.add(&"moss_muffin", 5)
+	same([academy.next_wish_gift(wish, &"bricks"), academy.give_wish(wish, &"bricks"), academy.bricks], [5, true, 2])
+	# Only what is left, and never what she doesn't have.
+	same([academy.next_wish_gift(wish, &"bricks"), academy.give_wish(wish, &"bricks"), academy.give_wish(wish, &"bricks"), academy.bricks], [2, true, false, 0])
+	while academy.give_wish(wish, &"moss_muffin"):
+		pass
+	same([academy.count(&"moss_muffin"), academy.wish_still_needs(wish, &"moss_muffin"), academy.wish_still_needs(wish, &"bricks")], [2, 0, 18])
+	# Nothing is ever lost, however long it takes.
+	wait_for(academy, 600)
+	same([academy.wish_given(wish, &"bricks"), cafe.tier, academy.is_wish_done(wish)], [7, 1, false])
+	academy.bricks = 100
+	academy.add(&"star_sap", 2)
+	for what: StringName in [&"star_sap", &"bricks"]:
+		while academy.give_wish(wish, what):
+			pass
+	same([academy.bricks, cafe.tier, academy.is_wish_done(wish), academy.active_wish(cafe)], [82, 2, true, null])
+	same([told[0], told[-2], told[-1], told.count(wish.id)], [[&"bricks", 5], [&"bricks", 3], wish.id, 1])
+	same([academy.give_wish(wish, &"bricks"), academy.next_gift(academy.spot(&"west_bridge"), &"bricks")], [false, 0])
+
+
+func test_the_sunroof_waits_for_the_greenhouse_and_the_badgers() -> void:
+	var academy := make_academy()
+	var house := academy.spot(&"greenhouse")
+	var wish := Catalog.wish(&"greenhouse_sunroof")
+	academy.bricks = 100
+	same([academy.active_wish(house), academy.give_wish(wish, &"bricks")], [null, false])
+	house.stage = Academy.Stage.BUILT
+	same([academy.active_wish(house), academy.give_wish(wish, &"bricks")], [null, false])
+	house.stage = Academy.Stage.CRACKED
+	academy.home = [&"badgers"]
+	same(academy.active_wish(house), null)
+	house.stage = Academy.Stage.BUILT
+	same([academy.active_wish(house), academy.give_wish(wish, &"bricks"), academy.bricks], [wish, true, 95])
+
+
+func test_what_she_gave_for_a_wish_survives_closing_the_game() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var wish := Catalog.wish(&"cafe_big_oven")
+	academy.bricks = 12
+	academy.add(&"moss_muffin")
+	academy.give_wish(wish, &"bricks")
+	academy.give_wish(wish, &"moss_muffin")
+	SaveManager.save_game()
+	GameState.start_new_game()
+	same(GameState.academy.wishes, {})
+	same(SaveManager.load_game(), true)
+	academy = GameState.academy
+	same([academy.wish_given(wish, &"bricks"), academy.wish_given(wish, &"moss_muffin"), academy.bricks, academy.spot(&"cafe").tier, academy.active_wish(academy.spot(&"cafe"))], [5, 1, 7, 1, wish])
+	give_whole_wish(academy, wish)
+	academy.add(&"star_sap")
+	academy.add(&"glow_moss")
+	same(academy.make(academy.spot(&"cafe"), Catalog.recipe(&"star_sap_tea")), true)
+	SaveManager.save_game()
+	same([SaveManager.load_game(), GameState.academy.is_wish_done(wish), GameState.academy.spot(&"cafe").tier, GameState.academy.spot(&"cafe").queue], [true, true, 2, [Catalog.recipe(&"star_sap_tea")] as Array[RecipeData]])
+	GameState.start_new_game()
+
+
+func test_a_muddled_wish_in_a_save_is_tidied() -> void:
+	var wish := Catalog.wish(&"cafe_big_oven")
+	var read := func(text: String) -> Academy:
+		var academy := make_academy()
+		academy.from_save(JSON.parse_string(text))
+		return academy
+	for text: String in ['{}', '{"wishes":7}', '{"wishes":{"cafe_big_oven":[]}}', '{"wishes":{"who":{"done":true}}}', '{"wishes":{"cafe_big_oven":{"given":{"bricks":-4,"who":3,"star_sap":"x"},"done":"yes"}}}']:
+		var academy: Academy = read.call(text)
+		same([text, academy.wishes, academy.spot(&"cafe").tier], [text, {}, 1])
+	var some: Academy = read.call('{"wishes":{"cafe_big_oven":{"given":{"bricks":900,"glow_gear":2,"star_sap":1},"done":false}}}')
+	same([some.wishes[wish.id]["given"], some.is_wish_done(wish)], [{&"bricks": 25, &"star_sap": 1}, false])
+	# With everything it came true, and the other way round. Then the building is as good as that.
+	for text: String in ['{"wishes":{"cafe_big_oven":{"given":{"bricks":25,"moss_muffin":3,"star_sap":2},"done":false}}}', '{"wishes":{"cafe_big_oven":{"given":{},"done":true}},"places":{"cafe":{"tier":-3}}}']:
+		var academy: Academy = read.call(text)
+		same([text, academy.is_wish_done(wish), academy.spot(&"cafe").tier, academy.wish_still_needs(wish, &"bricks")], [text, true, 2, 0])
+
+
+## A version 17 save from before keepers had wishes, with a muffin in the oven and a bridge half mended. Never change this text.
+func test_a_version_17_save_finds_every_building_as_it_was() -> void:
+	GameState.start_new_game()
+	_write_save(
+		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":4,"star_sap":3},"bricks":95,"orders":[{"from":"fox","needs":{"glow_moss":3}}],"places":{"cafe":{"decoration":"","left":9.0,"planted":false,"queue":["moss_muffin"],"ready":["moss_muffin"],"stage":2},'
+		+ '"greenhouse":{"decoration":"","left":14.0,"planted":true,"queue":[],"ready":[],"stage":2},"west_bridge":{"decoration":"","given":{"bricks":10},"left":0.0,"planted":false,"queue":[],"ready":[],"stage":0}},'
+		+ '"sent":21,"spare":{"lamp":1},"stars":60},"asked":["academy"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":17,"stay_home":[]}'
+	)
+	same(SaveManager.load_game(), true)
+	var academy := GameState.academy
+	same([academy.spots.all(func(one: Academy.Spot) -> bool: return one.tier == 1), academy.wishes], [true, {}])
+	same([academy.bricks, academy.stars, academy.sent, academy.basket, academy.spare], [95, 60, 21, {&"glow_moss": 4, &"star_sap": 3}, {&"lamp": 1}])
+	var cafe := academy.spot(&"cafe")
+	same([cafe.queue.size(), cafe.ready.size(), cafe.left, academy.spot(&"greenhouse").is_planted, academy.spot(&"west_bridge").given], [1, 1, 9.0, true, {&"bricks": 10}])
+	same([academy.orders[0].from, academy.orders[0].needs], [&"fox", {&"glow_moss": 3}])
+	wait_for(academy, 9.1)
+	academy.collect(cafe)
+	same([academy.count(&"moss_muffin"), academy.make(cafe, Catalog.recipe(&"moss_muffin")), academy.make(cafe, Catalog.recipe(&"star_sap_tea"))], [2, true, false])
+	same([academy.active_wish(cafe).id, academy.active_wish(academy.spot(&"greenhouse")).id], [&"cafe_big_oven", &"greenhouse_sunroof"])
+	SaveManager.save_game()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
+	same([saved["save_version"], saved["academy"]["places"]["cafe"]["tier"], saved["academy"]["wishes"]], [18.0, 1.0, {}])
+	same(OlderSaves.migrate({"save_version": 17.0, "academy": {"places": {"cafe": {"stage": 2.0}, "who": 3.0}}}, 18), {"save_version": 18.0, "academy": {"places": {"cafe": {"stage": 2.0, "tier": 1.0}, "who": 3.0}, "wishes": {}}})
+	GameState.start_new_game()
+
+
+func test_a_better_greenhouse_brings_moon_berries_too() -> void:
+	for golden: bool in [false, true]:
+		var academy := make_academy()
+		academy.data.golden_chance = 1 if golden else 0
+		var house := academy.spot(&"greenhouse")
+		house.stage = Academy.Stage.BUILT
+		var times := 2 if golden else 1
+		for tier: int in [1, 2]:
+			house.tier = tier
+			academy.basket.clear()
+			academy.plant(house)
+			house.left = 0
+			same([tier, academy.collect(house), academy.count(&"glow_moss"), academy.count(&"moon_berry")], [tier, true, 4 * times, 2 * times if tier == 2 else 0])
+		# The beds outside go on as before.
+		var bed := academy.spot(&"moss_bed_1")
+		bed.tier = 2
+		academy.basket.clear()
+		academy.plant(bed)
+		bed.left = 0
+		same([academy.collect(bed), academy.basket.keys()], [true, [&"glow_moss"]])
+
+
+func test_mushys_wish_never_stands_in_the_way_of_his_muffins() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.add(&"glow_moss", 2)
+	academy.bricks = 30
+	var world := open_cafe()
+	world._process(1 / 60.0)
+	# A heart from far away, and his oven from near by.
+	same([world._keeper().bubble.visible, world._keeper().bubble.texture], [true, InteriorWorld.WISH])
+	world._send_to(world._keeper())
+	walk_on(world)
+	var make := world._panel as MakePanel
+	same([make != null, make._tabs.size(), button_with(make, "Make one").disabled], [true, 0, false])
+	button_with(make, "Make one").pressed.emit()
+	same(academy.spot(&"cafe").queue.size(), 1)
+	button_with(make, "Wish").pressed.emit()
+	var give := world._panel as GivePanel
+	var words: Array = give.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	same(["Bricks", "Moss Muffin", "Star Sap"].all(func(called: String) -> bool: return called in words), true)
+	same([give != null, give._gives.keys(), give._gives[&"bricks"].disabled, give._gives[&"star_sap"].disabled], [true, [&"bricks", &"moss_muffin", &"star_sap"], false, true])
+	give._gives[&"bricks"].pressed.emit()
+	give._process(0)
+	same([give._counts[&"bricks"].text, give._words.text, academy.bricks], ["5/25", "Cakey and Cakey are stacking the warm stone right now!", 25])
+	give._gives[&"bricks"].pressed.emit()
+	same(give._words.text, "Ooh, that smells cozy already. Almost ready to bake!")
+	# It is saved with every gift.
+	same(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))["academy"]["wishes"]["cafe_big_oven"]["given"], {"bricks": 10.0})
+	world.free()
+	GameState.start_new_game()
+
+
+func test_the_big_oven_comes_while_she_looks_on() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var wish := Catalog.wish(&"cafe_big_oven")
+	var world := open_cafe()
+	same([stands_in(world, SMALL_OVEN), stands_in(world, OVEN)], [1, 0])
+	var at := Vector2(25.5, 8.5)
+	world._walker.position = at
+	world._process(1 / 60.0)
+	world._open_job()
+	button_with(world._panel, "Wish").pressed.emit()
+	give_whole_wish(academy, wish)
+	same([world._panel, stands_in(world, SMALL_OVEN), stands_in(world, OVEN), world._walker.position], [null, 0, 1, at])
+	var ovens := world._things.get_children().filter(func(node: Node) -> bool: return node is Sprite2D and node.texture and node.texture.resource_path == OVEN)
+	same(ovens[0].get_children().any(func(node: Node) -> bool: return node is WarmLight), true)
+	# She can still walk about, and never into the oven.
+	same([world._walker.is_open(Vector2(26.5, 4.5)), world._walker.can_reach(Vector2(9.5, 12.5))], [false, true])
+	for i in 100:
+		world._process(1 / 60.0)
+	same([hear_out(world), world._news.is_empty()], [["Thank you!"] as Array[String], true])
+	world._process(1 / 60.0)
+	# No more heart, and a tab for each of three recipes.
+	same([world._keeper().bubble.visible, world._wish], [false, null])
+	academy.basket = {&"star_sap": 1, &"glow_moss": 3, &"moon_berry": 2, &"moss_muffin": 1}
+	world._open_job()
+	var panel := world._panel as MakePanel
+	same([panel._tabs.size(), button_with(panel, "Wish"), panel._recipe.id], [3, null, &"moss_muffin"])
+	button_with(panel, "Make one").pressed.emit()
+	for i: int in [1, 2]:
+		panel._tabs[i].pressed.emit()
+		button_with(panel, "Make one").pressed.emit()
+	panel._process(0)
+	same(academy.spot(&"cafe").queue.map(func(recipe: RecipeData) -> StringName: return recipe.id), [&"moss_muffin", &"star_sap_tea", &"moon_berry_tart"])
+	same([panel._name.text, panel._needs.keys(), panel._slots[1].texture], ["Moon-berry Tart", [&"moon_berry", &"moss_muffin"], Catalog.item(&"star_sap_tea").icon])
+	world._panel.close()
+	wait_for(academy, 76)
+	# Each waits in his bubble with a picture of its own.
+	same([academy.spot(&"cafe").ready.size(), academy.spot(&"cafe").ready.all(func(item: StringName) -> bool: return SpotView.READY.has(item))], [3, true])
+	world._process(1 / 60.0)
+	academy.collect(academy.spot(&"cafe"))
+	same([academy.count(&"star_sap_tea"), academy.count(&"moon_berry_tart")], [1, 1])
+	world.free()
+	same(ResourceLoader.has_cached(OVEN), false)
+	# The next time it is there from the start.
+	world = open_cafe()
+	same([stands_in(world, SMALL_OVEN), stands_in(world, OVEN)], [0, 1])
+	world.free()
+	GameState.start_new_game()
+
+
+func test_hartwood_wishes_for_a_sunroof_once_the_badgers_are_home() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	var world := open_greenhouse()
+	world._process(1 / 60.0)
+	same([world._people[0].person.who, world._people[0].bubble.visible], [&"hartwood", false])
+	world._talk_to(world._people[0])
+	same([world._panel, hear_out(world)], [null, ["Next", "Thank you!"] as Array[String]])
+	world.free()
+	GameState.rescued.append(&"badgers")
+	academy.home.assign(GameState.rescued)
+	set_golden_chance(0)
+	world = open_greenhouse()
+	world._tend(world._tables[0])
+	world._send_to(world._people[0])
+	walk_on(world)
+	same([world._panel is GivePanel, world._people[0].bubble.texture == InteriorWorld.WISH, world._tables.size()], [true, true, 8])
+	same([ResourceLoader.has_cached(GLASS_WALL), ResourceLoader.has_cached(SUNROOF)], [true, false])
+	# Where a new table will stand, she is moved aside.
+	world._walker.position = Vector2(5.5, 23.5)
+	give_whole_wish(academy, Catalog.wish(&"greenhouse_sunroof"))
+	same([world._tables.size(), ResourceLoader.has_cached(GLASS_WALL), ResourceLoader.has_cached(SUNROOF)], [10, false, true])
+	same([world._walker.is_open(world._walker.position), world._walker.can_reach(Vector2(28.5, 27.5)), world._floppy.walker == world._walker], [true, true, true])
+	for i in 100:
+		world._process(1 / 60.0)
+	same(hear_out(world), ["Thank you!"] as Array[String])
+	# What was growing goes on, at the new tables too.
+	academy.spot(&"greenhouse").left = 0
+	var table: GrowingTableView = world._tables.filter(func(one: GrowingTableView) -> bool: return one.tiles.position.x == 3)[0]
+	academy.basket.clear()
+	for child in world._effects.find_children("*", "Label", true, false):
+		child.free()
+	world._send_to(table)
+	walk_on(world)
+	same([academy.count(&"glow_moss"), academy.count(&"moon_berry"), world._used], [4, 2, table])
+	var said: Array = world._effects.find_children("*", "Label", true, false)
+	same([said.map(func(label: Label) -> String: return label.text), said[1].position.y > said[0].position.y], [["+4 Glow Moss", "+2 Moon-berries"], true])
+	# And then he has his own words again.
+	world._talk_to(world._people[0])
+	same(hear_out(world), ["Next", "Thank you!"] as Array[String])
+	world.free()
+	same([ResourceLoader.has_cached(GLASS_WALL), ResourceLoader.has_cached(SUNROOF)], [false, false])
+	set_golden_chance(0.1)
+	GameState.start_new_game()
+
+
+func test_there_is_room_around_every_table_of_the_better_greenhouse() -> void:
+	var map: InteriorData = (load("res://data/interiors/greenhouse_map.tres") as InteriorData).at_tier(2)
+	var open := AcademyGround.new(map).reach(map.start, [])
+	same([map.tables().size(), map.walls["W"], map.walls["C"] != SUNROOF], [10, SUNROOF, true])
+	var ground := AcademyGround.new(map)
+	for table in map.tables():
+		for y in range(table.position.y - 2, table.end.y + 2):
+			for x in range(table.position.x - 2, table.end.x + 2):
+				if not table.has_point(Vector2i(x, y)):
+					same([x, y, ground.is_in(open, Vector2(x + 0.5, y + 0.5))], [x, y, true])
+
+
+func test_the_panels_of_a_wish_fit_and_can_be_tapped() -> void:
+	GameState.start_new_game()
+	var academy := GameState.academy
+	academy.home = [&"badgers"]
+	var cafe := academy.spot(&"cafe")
+	var panels: Array[SidePanel] = []
+	for wish in Catalog.wishes():
+		for line in wish.thanks:
+			panels.append(GivePanel.new(academy.spot(wish.building), wish))
+			(panels[-1] as GivePanel).thank()
+	panels.append(MakePanel.new(cafe))
+	(panels[-1] as MakePanel).offer_wish()
+	cafe.tier = 2
+	# A later wish may come beside the tabs.
+	panels.append(MakePanel.new(cafe))
+	(panels[-1] as MakePanel).offer_wish()
+	(panels[-1] as MakePanel).choose(Catalog.recipe(&"moon_berry_tart"))
+	for panel in panels:
+		panel.theme = load("res://data/theme.tres")
+		add_child(panel)
+		for frame in 3:
+			await get_tree().process_frame
+		same([panel.size.x <= SidePanel.AREA.size.x, panel.size.y <= SidePanel.AREA.size.y, panel.size], [true, true, panel.size])
+		for button: Button in panel.find_children("*", "Button", true, false):
+			same([button.text, button.size.x >= 64 and button.size.y >= 64], [button.text, true])
+		panel.free()
 	GameState.start_new_game()
 
 
@@ -2228,45 +2575,59 @@ func test_every_inside_is_complete() -> void:
 		if not spot.data.interior:
 			continue
 		count += 1
-		var map: InteriorData = load(spot.data.interior)
-		var tiles := map.size()
-		for y in tiles.y:
-			same([y, map.ground[y].length(), map.things[y].length()], [y, tiles.x, tiles.x])
-			for x in tiles.x:
-				var letter := map.ground[y][x]
-				same([x, y, letter in map.floors or letter in map.walls or letter in [InteriorData.TOP, MapData.BLANK]], [x, y, true])
-				letter = map.things[y][x]
-				if letter == ".":
-					continue
-				same([letter, map.piece(letter) != null], [letter, true])
-				# What stands is on the floor, and leaves the doorways free.
-				if map.covers(letter):
-					var under := map.under(x, y)
-					for i in under.size.x:
-						same([letter, map.ground[y][under.position.x + i] in [".", ":"]], [letter, true])
-		for piece in map.pieces.values():
-			same([piece, ResourceLoader.exists(Catalog.interior_piece(piece).picture)], [piece, true])
-		# Everybody can be reached from the door, and nobody stands in a table.
-		var ground := AcademyGround.new(map)
-		for tile in map.taken():
-			same([tile, ground.is_free(tile)], [tile, true])
-		var reached := ground.reach(map.start, map.taken())
-		for person in map.people:
-			same([person.who, ground.is_in(reached, person.from), OrdersPanel.FACES.has(person.who)], [person.who, true, true])
-		for i in map.seats.size():
-			# Friends sit behind their table, where she can't walk into them.
-			same([i, ground.is_in(reached, map.seats_from[i]), ground.is_in(reached, map.seats[i])], [i, true, false])
-		for line in Array(map.people.map(func(person: InteriorPersonData) -> PackedStringArray: return person.lines)).reduce(func(all: Array, lines: PackedStringArray) -> Array: return all + Array(lines), [map.hello]):
-			same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), QuestData.words(line).length() <= 120], [line, true, true])
-		# A keeper, or tables to tend in place of one. She can stand in front of every table.
-		var keepers := map.people.filter(func(person: InteriorPersonData) -> bool: return person.is_keeper).size()
-		same([spot.data.id, keepers, map.seats.size()], [spot.data.id, 0 if map.tables() else 1, map.seats_from.size()])
-		for table in map.tables():
-			for x in range(table.position.x, table.end.x):
-				same([x, ground.is_in(reached, Vector2(x + 0.5, table.end.y + 0.5))], [x, true])
-		# Its keeper is in here, so not out there too.
-		same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, keepers > 0])
+		var first: InteriorData = load(spot.data.interior)
+		same([first.at_tier(1), first.tiers.all(func(tier: InteriorTierData) -> bool: return tier.tier > 1)], [first, true])
+		check_inside(spot, first, first)
+		for tier in first.tiers:
+			check_inside(spot, first.at_tier(tier.tier), first)
 	same(count, 3)
+
+
+## `first` is the same building before anything about it got better.
+func check_inside(spot: Academy.Spot, map: InteriorData, first: InteriorData) -> void:
+	var tiles := map.size()
+	for y in tiles.y:
+		same([y, map.ground[y].length(), map.things[y].length()], [y, tiles.x, tiles.x])
+		for x in tiles.x:
+			var letter := map.ground[y][x]
+			same([x, y, letter in map.floors or letter in map.walls or letter in [InteriorData.TOP, MapData.BLANK]], [x, y, true])
+			letter = map.things[y][x]
+			if letter == ".":
+				continue
+			if first.tiers.any(func(tier: InteriorTierData) -> bool: return tier.pieces.has(letter)) and not map.piece(letter):
+				# It comes later, and leaves nothing behind now.
+				same([letter, map, map.covers(letter)], [letter, first, Vector2i.ZERO])
+				continue
+			same([letter, map.piece(letter) != null], [letter, true])
+			# What stands is on the floor, and leaves the doorways free.
+			if map.covers(letter):
+				var under := map.under(x, y)
+				for i in under.size.x:
+					same([letter, map.ground[y][under.position.x + i] in [".", ":"]], [letter, true])
+	for picture: String in map.walls.values() + map.floors.values():
+		same([picture, ResourceLoader.exists(picture)], [picture, true])
+	for piece in map.pieces.values():
+		same([piece, ResourceLoader.exists(Catalog.interior_piece(piece).picture)], [piece, true])
+	# Everybody can be reached from the door, and nobody stands in a table.
+	var ground := AcademyGround.new(map)
+	for tile in map.taken():
+		same([tile, ground.is_free(tile)], [tile, true])
+	var reached := ground.reach(map.start, map.taken())
+	for person in map.people:
+		same([person.who, ground.is_in(reached, person.from), OrdersPanel.FACES.has(person.who)], [person.who, true, true])
+	for i in map.seats.size():
+		# Friends sit behind their table, where she can't walk into them.
+		same([i, ground.is_in(reached, map.seats_from[i]), ground.is_in(reached, map.seats[i])], [i, true, false])
+	for line in Array(map.people.map(func(person: InteriorPersonData) -> PackedStringArray: return person.lines)).reduce(func(all: Array, lines: PackedStringArray) -> Array: return all + Array(lines), [map.hello]):
+		same([line, OrdersPanel.FACES.has(QuestData.speaker(line)), QuestData.words(line).length() <= 120], [line, true, true])
+	# A keeper, or tables to tend in place of one. She can stand in front of every table.
+	var keepers := map.people.filter(func(person: InteriorPersonData) -> bool: return person.is_keeper).size()
+	same([spot.data.id, keepers, map.seats.size()], [spot.data.id, 0 if map.tables() else 1, map.seats_from.size()])
+	for table in map.tables():
+		for x in range(table.position.x, table.end.x):
+			same([x, ground.is_in(reached, Vector2(x + 0.5, table.end.y + 0.5))], [x, true])
+	# Its keeper is in here, so not out there too.
+	same([spot.data.keeper_at, spot.data.keeper_texture != null], [Vector2.ZERO, keepers > 0])
 
 
 func test_she_never_walks_through_a_wall_of_the_cafe() -> void:
@@ -2488,7 +2849,7 @@ func test_a_version_16_save_opens_the_cafe_and_comes_out_at_its_door() -> void:
 	same(SaveManager.load_game(), true)
 	academy = GameState.academy
 	var cafe := academy.spot(&"cafe")
-	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 17])
+	same([cafe.data.foot, cafe.queue.size(), cafe.ready.size(), academy.bricks, SaveManager.SAVE_VERSION], [foot, 1, 1, 95, 18])
 	var main: Node2D = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	main._show_interior(&"cafe")
@@ -2738,7 +3099,7 @@ func test_a_version_17_save_walks_into_the_hall_and_out_of_its_door() -> void:
 		'{"academy":{"at":[48.5,64.5],"basket":{"glow_moss":4},"bricks":95,"places":{"hall":{"decoration":"","foot":[%s,%s],"left":0.0,"planted":false,"queue":[],"ready":[],"stage":2}},' % [foot.x, foot.y]
 		+ '"sent":21,"spare":{},"stars":60},"asked":["academy"],"friends":[],"kinds":["twinkle"],"music":false,"rescued":["badgers"],"save_version":17,"stay_home":[]}'
 	)
-	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 17])
+	same([SaveManager.load_game(), SaveManager.SAVE_VERSION], [true, 18])
 	academy = GameState.academy
 	var hall := academy.spot(&"hall")
 	same([hall.data.foot, academy.bricks], [foot, 95])
@@ -2760,7 +3121,7 @@ func test_a_version_17_save_walks_into_the_hall_and_out_of_its_door() -> void:
 	# Closed in here, it goes on outside. Only that she heard the hello is new.
 	SaveManager.save_game()
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
-	same([saved["save_version"], saved["academy"]["at"], "inside:hall" in saved["asked"]], [17.0, [48.5, 64.5], true])
+	same([saved["save_version"], saved["academy"]["at"], "inside:hall" in saved["asked"]], [18.0, [48.5, 64.5], true])
 	main._leave_building(&"hall")
 	same([main._world is AcademyWorld, academy.walker.position, hall.data.door], [true, hall.data.door, Catalog.building(&"hall").door + Vector2(by)])
 	main.free()
@@ -2828,7 +3189,7 @@ func test_every_piece_and_paper_has_a_number_and_kind_words_of_its_own() -> void
 		numbers[1].append(paper.number)
 	# The rooms' own sets come last, in the order of the rooms.
 	same([numbers[0].slice(-24), numbers[1].slice(-6)], [range(32, 56), range(11, 17)])
-	same(SaveManager.SAVE_VERSION, 17)
+	same(SaveManager.SAVE_VERSION, 18)
 
 
 func test_the_new_rooms_are_as_she_left_them() -> void:
@@ -3157,7 +3518,7 @@ func test_her_room_is_as_she_left_it() -> void:
 
 
 func test_a_version_12_save_has_her_room_and_two_gifts() -> void:
-	same(SaveManager.SAVE_VERSION, 17)
+	same(SaveManager.SAVE_VERSION, 18)
 	for stage: int in [0, 2]:
 		_write_save(
 			'{"academy":{"at":[48.0,34.0],"basket":{"moss_muffin":2.0},"bricks":15,"places":{"cottage":{"left":0.0,"stage":%d}},"sent":9,"stars":9},' % stage
@@ -3235,8 +3596,8 @@ func test_a_version_13_save_has_a_bedroom_and_no_wings() -> void:
 	same(cottage.tray, {&"moss_pot": 1, &"wardrobe_chest": 1, &"wooden_chair": 2} as Dictionary[StringName, int])
 	same([cottage.wall, cottage.floor, cottage.papers], [&"evening_stars", &"warm_plank", [&"cream_plaster", &"warm_plank", &"evening_stars"] as Array[StringName]])
 	same([GameState.academy.bricks, GameState.academy.spot(&"cottage").space().size], [41, Vector2i(8, 4)])
-	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 17)
-	same(older, {"save_version": 17.0, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
+	var older := OlderSaves.migrate({"save_version": 13.0, "home": {"rooms": {"center": {}}}}, 18)
+	same(older, {"save_version": 18.0, "academy": {"wishes": {}}, "home": {"rooms": {"center": {"kind": "bedroom"}}, "wings": []}, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -3245,7 +3606,7 @@ func test_a_version_14_save_opens_with_music_on() -> void:
 	_write_save('{"academy":{"bricks":41},"asked":["academy"],"friends":[],"joystick":true,"kinds":["twinkle"],"rescued":["badgers"],"save_version":14}')
 	GameState.music = false
 	same([SaveManager.load_game(), GameState.music, GameState.joystick, GameState.academy.bricks], [true, true, true, 41])
-	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 17), {"save_version": 17.0, "joystick": true, "music": true, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 14.0, "joystick": true}, 18), {"save_version": 18.0, "academy": {"wishes": {}}, "joystick": true, "music": true, "stay_home": []})
 	GameState.start_new_game()
 
 
@@ -4464,7 +4825,26 @@ func test_orders_ask_for_what_she_can_get() -> void:
 	for i in 300:
 		academy.swap(2)
 		asked.merge(academy.orders[2].needs)
-	same(asked.size(), Catalog.items().size())
+	# Nor for what takes a better Café or Greenhouse. A tart needs both, or nobody has the berries for it.
+	same(asked.size(), Catalog.items().size() - TIER_2_ITEMS.size())
+	academy.spot(&"cafe").tier = 2
+	same(wanted_of_tier_2(academy), [&"star_sap_tea"])
+	academy.spot(&"cafe").tier = 1
+	academy.spot(&"greenhouse").stage = Academy.Stage.BUILT
+	same(wanted_of_tier_2(academy), [])
+	academy.spot(&"greenhouse").tier = 2
+	same(wanted_of_tier_2(academy), [&"moon_berry"])
+	academy.spot(&"cafe").tier = 2
+	same(wanted_of_tier_2(academy), TIER_2_ITEMS)
+
+
+## What 400 orders ask for that takes a better building, sorted by name.
+func wanted_of_tier_2(academy: Academy) -> Array:
+	var asked := {}
+	for i in 400:
+		academy.swap(2)
+		asked.merge(academy.orders[2].needs)
+	return TIER_2_ITEMS.filter(func(item: StringName) -> bool: return asked.has(item))
 
 
 func test_every_friend_has_a_reason_for_everything_and_it_fits_the_card() -> void:
@@ -4485,7 +4865,7 @@ func test_every_friend_has_a_reason_for_everything_and_it_fits_the_card() -> voi
 			lines[reason] = true
 			var tall := font.get_multiline_string_size(reason, HORIZONTAL_ALIGNMENT_CENTER, SidePanel.COLUMN - 20, OrdersPanel.REASON_SIZE).y
 			same([reason, tall <= 2 * font.get_height(OrdersPanel.REASON_SIZE) + 1], [reason, true])
-	same(lines.size(), 49)
+	same(lines.size(), 70)
 	# The whole panel, with the fullest cards there can be. Three different friends ask at a time.
 	for i in friends.size():
 		for slot in 3:
@@ -5292,7 +5672,7 @@ func test_tiers_open_with_the_badgers_and_clover_path() -> void:
 		# From the build before tiers. Never change this text: it stands for saves already on iPads.
 		_write_save('{"academy":{"bricks":41},"asked":["academy","portal_shut"],"friends":[],"kinds":["twinkle"],"map_stars":%s,"rescued":%s,"save_version":13}' % [case[1], case[0]])
 		same([SaveManager.load_game(), GameState.academy.bricks, gates.call()], [true, 41, case[2]])
-	same(SaveManager.SAVE_VERSION, 17)
+	same(SaveManager.SAVE_VERSION, 18)
 	GameState.start_new_game()
 	same(gates.call(), [true, false, false])
 
@@ -5498,7 +5878,7 @@ func test_a_version_15_save_opens_with_and_without_sydney() -> void:
 		same([SaveManager.load_game(), GameState.academy.bricks, GameState.music, GameState.gentle], [true, 41, false, false])
 		same([GameState.battle.wave, GameState.battle.stardust, GameState.expedition.lit()], [2, 77, 1])
 		same([GameState.stay_home.is_empty(), GameState.next_hello() != null, GameState.expedition.heroes.size()], [true, stage == 2, 3 if stage == 2 else 2])
-	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 17), {"save_version": 17.0, "music": false, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 15.0, "music": false}, 18), {"save_version": 18.0, "academy": {"wishes": {}}, "music": false, "stay_home": []})
 	# Strangers and those who always come can't stay at home.
 	_write_save('{"academy":{"places":{"library":{"left":0.0,"stage":2}}},"friends":[],"save_version":17,"stay_home":["floppy","who","sydney","sydney",7]}')
 	same([SaveManager.load_game(), GameState.stay_home], [true, [&"sydney"] as Array[StringName]])
@@ -5804,9 +6184,9 @@ func test_older_battles_carry_on_with_floppy_alone() -> void:
 		same(battle.towers.map(func(tower: Tower) -> Array: return [tower.stone, tower.tier, tower.glow]), [[0, 2, 0], [1, 1, 2]])
 		# And their dinosaurs are no harder.
 		same(battle.arrive(Catalog.enemy(&"stomposaur")).blight, float(Catalog.enemy(&"stomposaur").base_blight))
-	same(SaveManager.SAVE_VERSION, 17)
-	same(OlderSaves.migrate({"save_version": 16.0, "battle": {"wave": 2.0}, "stay_home": ["sydney"]}, 17), {"save_version": 17.0, "battle": {"wave": 2.0, "squad": ["floppy"]}, "stay_home": []})
-	same(OlderSaves.migrate({"save_version": 16.0, "battle": {}}, 17), {"save_version": 17.0, "battle": {}, "stay_home": []})
+	same(SaveManager.SAVE_VERSION, 18)
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {"wave": 2.0}, "stay_home": ["sydney"]}, 18), {"save_version": 18.0, "academy": {"wishes": {}}, "battle": {"wave": 2.0, "squad": ["floppy"]}, "stay_home": []})
+	same(OlderSaves.migrate({"save_version": 16.0, "battle": {}}, 18), {"save_version": 18.0, "academy": {"wishes": {}}, "battle": {}, "stay_home": []})
 	GameState.start_new_game()
 
 

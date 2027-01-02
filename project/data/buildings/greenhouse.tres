@@ -23,4 +23,7 @@ grows = &"glow_moss"
 grow_sec = 30.0
 harvest = 4
 can_be_golden = true
+second_grows = &"moon_berry"
+second_harvest = 2
+second_tier = 2
 battle_lights = 1

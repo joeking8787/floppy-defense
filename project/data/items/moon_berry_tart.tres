@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/painted/ui/item-moon-berry-tart.webp" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"moon_berry_tart"
+display_name = "Moon-berry Tart"
+many_name = "Moon-berry Tarts"
+icon = ExtResource("icon")
+least_wanted = 1
+most_wanted = 2
+wanted_after = 3
+made_at = &"cafe"
+min_tier = 2
+bricks = 12
+likelihood = 0.5
+reasons = Dictionary[StringName, String]({
+&"olivia": "Someone has a birthday today, and I would like something special on the table.",
+&"sydney": "I worked out the perfect way to slice a tart. Now I need a tart, to check!",
+&"mushy": "I only meant to taste ONE, and now the whole tray is gone! Can we make more?",
+&"gregory": "I was told the pastry moon on top is the best part. I would like to make sure.",
+&"fox": "We want to surprise our friend with something sweet. Shh, it's a secret!",
+&"mouse": "I saved a seat for everybody. Now we only need a tart to put in the middle.",
+&"badgers": "We'd like to bring our new neighbours something sweet, to say thank you."
+})

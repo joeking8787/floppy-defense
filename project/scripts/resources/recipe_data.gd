@@ -4,6 +4,8 @@ extends Resource
 
 @export var id: StringName
 @export var building: StringName
+## The building has to be this good before it can make it.
+@export var min_tier := 1
 @export var needs: Dictionary[StringName, int] = {}
 @export var makes: StringName
 @export var seconds := 20.0

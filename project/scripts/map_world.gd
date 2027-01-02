@@ -23,6 +23,8 @@ const GOLDEN_SHINE := Color(1.6, 1.45, 1.1)
 ## Seconds that words take to rise. She needs longer to read about a golden harvest.
 const RISE_SEC := 1.0
 const GOLDEN_RISE_SEC := 2.2
+## Words about something else from the same harvest stand this far below the first.
+const NEXT_WORDS := 96.0
 const PARCEL := preload("res://assets/painted/ui/item-parcel.webp")
 const TWINKLE := preload("res://assets/painted/twinkle.webp")
 ## Scenery is drawn this far outside the screen, in tiles, so nothing pops up when the camera hurries.
@@ -48,6 +50,10 @@ var _held_sec := 0.0
 ## How large bubbles and what flies about are here.
 var _larger := LARGER
 var _shadow_tint := ContactShadow.OLIVE
+## What was collected last, and in which frame, so a harvest of two things says both.
+var _collected_last: ItemData
+var _collected_in := -1
+var _collected_rows := 0
 
 @onready var _world: Node2D = $World
 @onready var _things: Node2D = $World/Things
@@ -310,10 +316,15 @@ func _on_collected(spot: Academy.Spot, item: ItemData, count: int, is_golden: bo
 	for i in count:
 		_pop_into_basket(item.icon, from + Vector2(minf(APART, ALL_APART / count) * i, 0), i * 0.12, is_golden)
 	var words := "+%d %s" % [count, item.in_words(count)]
+	var is_same_harvest := _collected_in == Engine.get_process_frames() and _collected_last != item
+	_collected_rows = _collected_rows + 1 if is_same_harvest else 0
+	_collected_in = Engine.get_process_frames()
+	_collected_last = item
+	var above := from + Vector2(0, -120 + NEXT_WORDS * _larger / LARGER * _collected_rows)
 	if is_golden:
-		_rise("Golden harvest! " + words, from + Vector2(0, -120), GOLDEN_RISE_SEC)
+		_rise(words if _collected_rows else "Golden harvest! " + words, above, GOLDEN_RISE_SEC)
 	else:
-		_rise(words, from + Vector2(0, -120))
+		_rise(words, above)
 	EventBus.progress_made.emit()
 
 

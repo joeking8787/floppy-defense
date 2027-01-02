@@ -103,6 +103,15 @@ static func migrate(saved: Dictionary, newest: int) -> Dictionary:
 		# Everyone who can comes along now.
 		saved["stay_home"] = []
 		saved["save_version"] = 17.0
+	if saved["save_version"] < 18:
+		# Before keepers had wishes, every building was as it was first mended.
+		saved["academy"] = saved.get("academy", {})
+		saved["academy"]["wishes"] = {}
+		if saved["academy"].get("places") is Dictionary:
+			for place: Variant in saved["academy"]["places"].values():
+				if place is Dictionary:
+					place["tier"] = 1.0
+		saved["save_version"] = 18.0
 	return saved
 
 

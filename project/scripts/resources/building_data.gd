@@ -83,6 +83,10 @@ enum Job { LATER, HALL, ORDERS, PORTAL, GROW, MAKE, HOME, BOOK, PLOT, BRIDGE, CO
 @export var harvest := 1
 ## Now and then a harvest here comes up golden. AcademyData says how often.
 @export var can_be_golden := false
+## What comes along with every harvest once the building is this good, and how many.
+@export var second_grows: StringName
+@export var second_harvest := 0
+@export var second_tier := 2
 
 ## The picture itself. RegionLoader has it ready when Floppy is near, and otherwise it is loaded now.
 var sprite_texture: Texture2D:

@@ -24,6 +24,24 @@ const TOP := "|"
 @export var seats_from: PackedVector2Array = []
 ## What she hears the first time she comes in, written like the lines in QuestData.
 @export var hello := ""
+## What changes as the building gets better, the lowest tier first.
+@export var tiers: Array[InteriorTierData] = []
+
+
+## The same building as it is at this tier.
+func at_tier(tier: int) -> InteriorData:
+	var reached := tiers.filter(func(one: InteriorTierData) -> bool: return one.tier <= tier)
+	if reached.is_empty():
+		return self
+	var map: InteriorData = duplicate()
+	map.walls = walls.duplicate()
+	map.pieces = pieces.duplicate()
+	map.nudges = nudges.duplicate()
+	for one: InteriorTierData in reached:
+		map.walls.merge(one.walls, true)
+		map.pieces.merge(one.pieces, true)
+		map.nudges.merge(one.nudges, true)
+	return map
 
 
 ## Null for a letter that is nothing.

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="InteriorPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/interior_piece_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"cafe_oven_big"
+picture = "res://assets/painted/interiors/cafe/cafe-oven-big.webp"
+size = Vector2i(3, 1)
+lights = Array[Rect2]([Rect2(10, 200, 236, 130)])

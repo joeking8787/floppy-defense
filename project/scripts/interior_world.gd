@@ -10,6 +10,7 @@ signal academy_pressed
 const TALK := preload("res://assets/painted/ui/bubble-talk.webp")
 const OUT := preload("res://assets/painted/ui/bubble-gate.webp")
 const ORDER := preload("res://assets/painted/ui/bubble-parcel.webp")
+const WISH := preload("res://assets/painted/ui/bubble-heart.webp")
 ## The view is closer than the Academy's, so bubbles needn't be so much larger than life. Never less than 64 on the screen.
 const LARGER_INSIDE := 1.1
 ## In `asked`, with the building's id, once its keeper has said hello.
@@ -28,6 +29,8 @@ const WINDOW := &"window_arched"
 const FIRELIGHT := 2.4
 const FIRELIGHT_DEEP := 0.5
 const FIRELIGHT_STRONG := 1.7
+## She sees what has come true this long before its keeper says something about it.
+const WISH_SEC := 1.4
 
 
 ## Faint daylight that slants from each window down over the floor. It stays still.
@@ -105,6 +108,13 @@ var _spot: Academy.Spot
 var _inside: InteriorData
 var _ground: AcademyGround
 var _people: Array[IndoorPersonView] = []
+## The floor, the walls and the light, which are made anew when a wish comes true.
+var _shell: Array[Node2D] = []
+## What its keeper wishes for now, or null.
+var _wish: WishData
+## What she hears about a wish that came true, and in how many seconds.
+var _news: PackedStringArray = []
+var _news_in := 0.0
 ## Who sits at each table now, or null.
 var _guests: Array[IndoorPersonView] = []
 var _tables: Array[GrowingTableView] = []
@@ -130,24 +140,11 @@ func _ready() -> void:
 	_larger = LARGER_INSIDE
 	_shadow_tint = IndoorPersonView.SHADE
 	_spot = GameState.academy.spot(building)
-	_inside = load(_spot.data.interior)
-	_ground = AcademyGround.new(_inside)
-	var here := _inside.people.filter(func(person: InteriorPersonData) -> bool: return person.has_come(GameState.academy, GameState.rescued))
-	_ground.lay(_inside.taken(here))
-	var walker := AcademyWalker.new(_ground.grid)
-	walker.position = _inside.start
-	_come_to(_inside, walker)
+	_inside = _as_it_is()
+	_come_to(_inside, _make_walker(_inside.start))
 	_camera.bounds = _camera.bounds.grow_individual(0, HEADROOM * TILE, 0, 0)
-	for view: Node2D in [WallsView.make(_inside), _doormat(), InteriorFloorView.make(_inside)]:
-		_world.add_child(view)
-		_world.move_child(view, 0)
-	# The mat lies on the floor, beside the ledges of the doorway.
-	for region in _inside.regions:
-		_shown[region] = Shown.new()
-		_stand_scenery(region.area(), _shown[region])
-		_find_tables_and_doors(_shown[region])
-		_light_up(_shown[region])
-	for person: InteriorPersonData in here:
+	_furnish()
+	for person: InteriorPersonData in _who_is_here():
 		_add(IndoorPersonView.make(person))
 	_camera.add_child(Vignette.new())
 	_table_bubble.hide()
@@ -166,6 +163,8 @@ func _ready() -> void:
 	_academy.collected.connect(_on_collected)
 	_academy.made.connect(_on_made)
 	_academy.order_sent.connect(_on_order_sent)
+	_academy.wish_gave.connect(_on_wish_gave)
+	_academy.wish_completed.connect(_on_wish_completed)
 	if _inside.hello and HELLO % building not in GameState.asked:
 		_say_hello.call_deferred()
 	Music.play(&"peaceful")
@@ -181,6 +180,7 @@ func _process(delta: float) -> void:
 	_look_around()
 	_step_out()
 	_show_the_way_out()
+	_tell_news(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -193,6 +193,70 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch and not touch.pressed and touch.index == 0:
 		_is_held = false
+
+
+# The room itself
+
+
+## The map of this building, as good as the building is now.
+func _as_it_is() -> InteriorData:
+	return (load(_spot.data.interior) as InteriorData).at_tier(_spot.tier)
+
+
+func _who_is_here() -> Array[InteriorPersonData]:
+	return _inside.people.filter(func(person: InteriorPersonData) -> bool: return person.has_come(GameState.academy, GameState.rescued))
+
+
+## Someone who can walk anywhere in here that is free, from this tile or the nearest one she can stand on.
+func _make_walker(at: Vector2) -> Walker:
+	_ground = AcademyGround.new(_inside)
+	_ground.lay(_inside.taken(_who_is_here()))
+	var walker := AcademyWalker.new(_ground.grid)
+	walker.position = at if walker.is_open(at) else _ground.nearest(_ground.reach(_inside.start, _inside.taken(_who_is_here())), at)
+	return walker
+
+
+func _furnish() -> void:
+	# The mat lies on the floor, beside the ledges of the doorway.
+	for view: Node2D in [WallsView.make(_inside), _doormat(), InteriorFloorView.make(_inside)]:
+		_world.add_child(view)
+		_world.move_child(view, 0)
+		_shell.append(view)
+	for region in _inside.regions:
+		_shown[region] = Shown.new()
+		_stand_scenery(region.area(), _shown[region])
+		_find_tables_and_doors(_shown[region])
+		_light_up(_shown[region])
+
+
+## The building is better than when she came in. Everybody stays where they are.
+func _furnish_again() -> void:
+	var before := _inside
+	_inside = _as_it_is()
+	_map = _inside
+	_forget_wanted()
+	_is_held = false
+	_walker = _make_walker(_walker.position)
+	_floppy.walker = _walker
+	_nearest = null
+	_used = null
+	_tables.clear()
+	_doors.clear()
+	for shown: Shown in _shown.values():
+		for node in shown.nodes:
+			node.free()
+	_shown.clear()
+	for view in _shell:
+		view.free()
+	_shell.clear()
+	_furnish()
+	_seen = Rect2i()
+	_hide_what_is_far()
+	for y in _inside.things.size():
+		for x in _inside.things[y].length():
+			var letter := _inside.things[y][x]
+			if _inside.piece(letter) != before.piece(letter):
+				_effects.add_child(Burst.make((Vector2(x, y) + Vector2(0.5, -0.5)) * TILE, GOLD, 30))
 
 
 # Who is here
@@ -245,11 +309,17 @@ func _person_near() -> IndoorPersonView:
 func _bubble_of(view: IndoorPersonView, is_near: bool) -> Texture2D:
 	if view.order:
 		return ORDER
-	if not view.person.is_keeper:
-		return TALK if is_near else null
-	if _spot.ready:
+	if view.person.is_keeper and _spot.ready:
 		return SpotView.READY[_spot.ready[0]]
-	return _spot.data.bubble if is_near else null
+	if view.person.is_keeper and is_near:
+		return _spot.data.bubble
+	if _is_wishing(view):
+		return WISH
+	return TALK if is_near and not view.person.is_keeper else null
+
+
+func _is_wishing(view: IndoorPersonView) -> bool:
+	return _wish != null and view.person != null and view.person.who == _wish.keeper
 
 
 ## Null where nobody keeps the building.
@@ -281,6 +351,7 @@ func _light_up(shown: Shown) -> void:
 	for light: Node2D in [fires, daylight]:
 		_world.add_child(light)
 		_world.move_child(light, _flat.get_index() + 1)
+		_shell.append(light)
 
 
 # The growing tables
@@ -429,6 +500,7 @@ func _act() -> void:
 
 
 func _look_around() -> void:
+	_wish = _academy.active_wish(_spot)
 	var near := _person_near()
 	for view in _people:
 		view.look_for(_floppy.position)
@@ -446,6 +518,8 @@ func _talk_to(view: IndoorPersonView) -> void:
 		_open_order(view)
 	elif view.person.is_keeper:
 		_open_job()
+	elif _is_wishing(view):
+		_open_wish()
 	else:
 		view.hop()
 		_sounds.play(&"place")
@@ -457,6 +531,21 @@ func _open_job() -> void:
 	match _spot.data.job:
 		BuildingData.Job.MAKE: _open_make(_spot)
 		BuildingData.Job.HALL: _open_hall(_spot)
+	var panel := _panel as MakePanel
+	if panel and _wish:
+		panel.offer_wish()
+		panel.wish_pressed.connect(_open_wish)
+
+
+func _open_wish() -> void:
+	var wish := _wish
+	var panel := GivePanel.new(_spot, wish)
+	panel.give_pressed.connect(
+		func(what: StringName) -> void:
+			if _academy.give_wish(wish, what) and not _academy.is_wish_done(wish):
+				panel.thank()
+	)
+	_open_panel(panel)
 
 
 func _open_order(view: IndoorPersonView) -> void:
@@ -481,7 +570,7 @@ func _is_on_mat(tile: Vector2) -> bool:
 func _step_out() -> void:
 	if not _is_on_mat(_walker.position):
 		_has_been_off = true
-	elif not _popup and (_has_been_off or _wants_out and not _walker.is_running()):
+	elif not _popup and not _news and (_has_been_off or _wants_out and not _walker.is_running()):
 		_go_out()
 
 
@@ -548,6 +637,36 @@ func _on_planted(_at: Academy.Spot) -> void:
 func _on_collected(at: Academy.Spot, item: ItemData, count: int, is_golden: bool) -> void:
 	super(at, item, count, is_golden)
 	_bubble_rests = GOLDEN_RISE_SEC if is_golden else RISE_SEC
+
+
+func _on_wish_gave(wish: WishData, _what: StringName, _count: int) -> void:
+	_sounds.play(&"scoop")
+	for view in _people:
+		if view.person and view.person.who == wish.keeper:
+			view.hop()
+			_effects.add_child(Burst.make(view.position + HANDS, GOLD, 12))
+	EventBus.progress_made.emit()
+
+
+func _on_wish_completed(wish: WishData) -> void:
+	if _panel:
+		_panel.close()
+	_furnish_again()
+	_wish = _academy.active_wish(_spot)
+	_sounds.play(&"built")
+	_floppy.cheer()
+	_effects.add_child(Burst.make(_floppy.position + HANDS, GOLD, 30))
+	_news = wish.complete_lines
+	_news_in = WISH_SEC
+	EventBus.progress_made.emit()
+
+
+func _tell_news(delta: float) -> void:
+	_news_in -= delta
+	if _news and _news_in <= 0 and not _popup:
+		var lines := _news
+		_news = []
+		_speak(lines, "Thank you!", Callable())
 
 
 ## The beds outside go on growing too, and nobody sees them from in here.

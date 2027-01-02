@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/wish_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+id = &"greenhouse_sunroof"
+title = "Professor Hartwood's Wish"
+building = &"greenhouse"
+keeper = &"hartwood"
+requires_tier = 1
+requires_rescued = &"badgers"
+grants_tier = 2
+needs = Dictionary[StringName, int]({
+&"bricks": 30,
+&"glow_moss": 6,
+&"stomp_stone": 2
+})
+gifts = Dictionary[StringName, int]({
+&"bricks": 5,
+&"glow_moss": 2,
+&"stomp_stone": 1
+})
+ask = "With a bright glass sunroof and two more tables, we can grow Moon-berries alongside Glow Moss."
+thanks = PackedStringArray("hartwood: Wonderful! More sunlight is pouring across the flagstones already.", "hollyhock: My paws are itching to plant those new tables! Thank you, dear.")
+complete_lines = PackedStringArray("hartwood: Look up at that golden sky-glass! Two more tables are ready, and Moon-berries sprout at harvest!")
